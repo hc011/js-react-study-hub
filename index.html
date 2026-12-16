@@ -1,0 +1,2999 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JS and React study hub</title>
+<meta name="claude:search" content="A study website for JavaScript, React and TypeScript interview prep. Each topic explains a concept with an analogy, memory diagrams, an interview answer, common bugs, where it shows up in real code, DSA, LLD and HLD, curated resources, and exercises with hidden answers. Keywords are underlined with plain-English definitions on hover. Includes an event loop stepper, a built-in JavaScript editor that runs code, notes, four colour themes, and saved progress, like a personal course or handbook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<style>
+:root,[data-skin=plum]{color-scheme:dark;--bg:#1a0f1f;--side:#150b19;--p1:#22152a;--p2:#2c1b35;--ln:#3f2b4a;--ink:#f7f1f9;--mut:#c9bad2;--dusk:#8f7aa8;--rose:#ff8fa3;--rose-bg:rgba(255,143,163,.1);--rose-ln:rgba(255,143,163,.38);--onacc:#2a0f17;--sand:#ffd59e;--sky:#9ad1ff;--lav:#cdb8ff;--soon:#86739a;--soonb:#4c3a59;--icode:#ffe2e8;--code:#140a18;--codeb:#33223c;--codeink:#efe6f3;--diag:#120916;--diagb:#5b4569;--diagink:#e6dbec;--out:#0f0712;--outb:#3d2a47;--outink:#d7f0dc;--err:#ff9b9b;--tk-com:#8f7aa8;--tk-kw:#ff8fa3;--tk-str:#ffd59e;--tk-num:#9ad1ff;--tk-fn:#cdb8ff;--tk-cls:#ffc58f;--tk-p:#bba9c6;--cm:#3a1d2a;--cmb:#6d3346;--ct:#2b2540;--ctb:#4a3f6e;--cw:#3a2e1b;--cwb:#6b5530;--tagr-bg:#2b2540;--tagr:#cdb8ff;--tagp-bg:#3a2e1b;--tagp:#ffd59e;--shadow:rgba(0,0,0,.5)}
+[data-skin=graphite]{color-scheme:dark;--bg:#15171b;--side:#101216;--p1:#1d2026;--p2:#252a31;--ln:#343a44;--ink:#eef2f6;--mut:#b5bfcb;--dusk:#8590a0;--rose:#7cc4ff;--rose-bg:rgba(124,196,255,.1);--rose-ln:rgba(124,196,255,.38);--onacc:#0b1b2a;--sand:#c9b8ff;--sky:#7cc4ff;--lav:#c9b8ff;--soon:#6f7887;--soonb:#3a414c;--icode:#dcefff;--code:#101317;--codeb:#2a3039;--codeink:#e8edf3;--diag:#0f1215;--diagb:#46505e;--diagink:#dfe6ee;--out:#0c0f12;--outb:#2c333d;--outink:#c9f0d8;--err:#ff9b9b;--tk-com:#7d8898;--tk-kw:#ff9bb0;--tk-str:#e8c98a;--tk-num:#7cc4ff;--tk-fn:#c9b8ff;--tk-cls:#f0b47a;--tk-p:#a9b3c0;--cm:#1d2f42;--cmb:#2f5577;--ct:#2a2540;--ctb:#4a4170;--cw:#2c2a20;--cwb:#5a5330;--tagr-bg:#2a2540;--tagr:#c9b8ff;--tagp-bg:#1d2f42;--tagp:#7cc4ff;--shadow:rgba(0,0,0,.5)}
+[data-skin=paper]{color-scheme:light;--bg:#ffffff;--side:#f7f4f8;--p1:#faf7fb;--p2:#f1ebf3;--ln:#e3d9e7;--ink:#1e1423;--mut:#54445c;--dusk:#7d6b89;--rose:#c2385a;--rose-bg:rgba(194,56,90,.07);--rose-ln:rgba(194,56,90,.35);--onacc:#ffffff;--sand:#8a3d00;--sky:#1c5fae;--lav:#5b3fa8;--soon:#9a8aa5;--soonb:#d4c8db;--icode:#7a1f39;--code:#fbf8fc;--codeb:#e6dcea;--codeink:#2a1f30;--diag:#fbf8fc;--diagb:#c9b8d2;--diagink:#2a1f30;--out:#f4f9f4;--outb:#d6e6d8;--outink:#1d5a2c;--err:#b3261e;--tk-com:#8a7a93;--tk-kw:#b3264d;--tk-str:#8a5300;--tk-num:#1c5fae;--tk-fn:#5b3fa8;--tk-cls:#9c4a00;--tk-p:#6b5d73;--cm:#fbe7ec;--cmb:#efb6c4;--ct:#ece8fb;--ctb:#c7bdf0;--cw:#fbf1df;--cwb:#ebcf98;--tagr-bg:#ece8fb;--tagr:#4a32a0;--tagp-bg:#fbf1df;--tagp:#7a4800;--shadow:rgba(40,20,50,.18)}
+[data-skin=sky]{color-scheme:light;--bg:#ffffff;--side:#f4f7fb;--p1:#f7f9fc;--p2:#edf2f8;--ln:#dae2ec;--ink:#121c28;--mut:#46546a;--dusk:#748296;--rose:#1f6fd1;--rose-bg:rgba(31,111,209,.07);--rose-ln:rgba(31,111,209,.32);--onacc:#ffffff;--sand:#9a4d00;--sky:#1f6fd1;--lav:#5a3fb0;--soon:#93a0b1;--soonb:#cdd6e2;--icode:#0f4f99;--code:#f8fafd;--codeb:#dde4ee;--codeink:#18222e;--diag:#f8fafd;--diagb:#b8c6d8;--diagink:#18222e;--out:#f3f9f5;--outb:#d3e7da;--outink:#1b5e33;--err:#b3261e;--tk-com:#7a8696;--tk-kw:#c0275e;--tk-str:#8a5300;--tk-num:#1f6fd1;--tk-fn:#5a3fb0;--tk-cls:#9c4a00;--tk-p:#5d6878;--cm:#fde8ee;--cmb:#f2b3c4;--ct:#e9e7fb;--ctb:#c4bdf0;--cw:#e5f0fd;--cwb:#a9c9f0;--tagr-bg:#e9e7fb;--tagr:#4a32a0;--tagp-bg:#e5f0fd;--tagp:#16559f;--shadow:rgba(20,40,70,.16)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.1;margin:0;font-weight:600}
+p{margin:0 0 .9em}
+a{color:var(--rose);text-underline-offset:3px}
+code{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;overflow-wrap:anywhere}
+:not(pre)>code{background:var(--p2);border:1px solid var(--ln);padding:.08em .38em;border-radius:6px;color:var(--icode)}
+pre{overflow-x:auto;margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body>
+
+<style>
+.app{display:grid;grid-template-columns:288px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--side);border-right:1px solid var(--ln);padding:22px 14px 30px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 14px;text-decoration:none;color:var(--ink)}
+.brand b{font:600 18px/1.1 "Inter Tight",sans-serif}
+.brand small{display:block;color:var(--dusk);font-size:13px;font-weight:400}
+.dot{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0,var(--rose) 55%);flex:none;box-shadow:0 0 0 4px var(--rose-bg)}
+.skins{display:flex;align-items:center;gap:2px;padding:0 4px 10px}
+.skins button{width:40px;height:40px;border-radius:50%;border:0;background:transparent;cursor:pointer;display:grid;place-items:center}
+.skins button span{width:22px;height:22px;border-radius:50%;border:2px solid var(--ln);display:block}
+.skins button[aria-checked=true] span{border-color:var(--rose);box-shadow:0 0 0 3px var(--rose-bg)}
+.skins small{color:var(--dusk);font-size:13px;margin-left:6px}
+.grp{margin:16px 0 4px;padding:0 8px;color:var(--mut);font:600 14px/1.2 "Inter Tight",sans-serif;display:flex;justify-content:space-between}
+.grp span{color:var(--dusk);font-weight:400}
+.nav{flex:1}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;color:var(--mut);text-decoration:none;font-size:14.5px;line-height:1.3;min-height:40px}
+.nav a:hover{background:var(--p1);color:var(--ink)}
+.nav a.on{background:var(--p2);color:var(--ink)}
+.nav a.soon{color:var(--soon)}
+.nav i{width:16px;height:16px;border-radius:50%;border:2px solid var(--dusk);flex:none;display:grid;place-items:center;font-style:normal;font-size:10px}
+.nav a.ready i{border-color:var(--rose)}
+.nav a.done i{background:var(--rose);border-color:var(--rose);color:var(--onacc)}
+.nav a.done i::after{content:"✓";font-weight:700}
+.nav a.soon i{border-style:dashed;border-color:var(--soonb)}
+.sync{margin:18px 8px 0;padding-top:12px;border-top:1px solid var(--ln);color:var(--dusk);font-size:13px;display:flex;gap:8px;align-items:center}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--soon);flex:none}
+.sync.ok i{background:var(--rose)}
+.topbar{display:none;position:sticky;top:0;z-index:15;align-items:center;gap:12px;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--ln)}
+.topbar b{font:600 16px "Inter Tight",sans-serif}
+.menu{width:44px;height:44px;border-radius:10px;border:1px solid var(--ln);background:var(--p1);cursor:pointer;font-size:20px}
+.scrim{display:none}
+main{padding:0 max(4.5vw,16px) 110px;max-width:1080px}
+@media(max-width:900px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ .side{position:fixed;inset:0 auto 0 0;width:min(86vw,320px);z-index:30;transform:translateX(-102%);transition:transform .22s ease}
+ .side.open{transform:none;box-shadow:20px 0 60px var(--shadow)}
+ .scrim.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:25}
+ .topbar{display:flex}
+}
+</style>
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>JS and React study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="#home"><span class="dot"></span><span><b>Study hub</b><small>JavaScript · React · TypeScript</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+
+<style>
+.home{padding-top:clamp(28px,5vw,56px)}
+.home h1{font-weight:300;font-size:clamp(36px,6vw,58px);letter-spacing:-.02em;line-height:1.02;max-width:14ch}
+.home .lede{color:var(--mut);font-size:18px;max-width:60ch;margin:18px 0 0}
+.journey{margin:30px 0 0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.cont{background:var(--rose-bg);border:1px solid var(--rose-ln);border-radius:18px;padding:20px 22px;display:flex;flex-direction:column;gap:10px}
+.cont small{color:var(--dusk);font-size:14px}
+.cont a.go{align-self:flex-start;display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;background:var(--rose);color:var(--onacc);text-decoration:none;font-weight:600;font-size:16px}
+.cont h3{font-size:26px;font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--p1);border:1px solid var(--ln);border-radius:16px;padding:14px 14px 12px}
+.stat b{display:block;font:300 34px/1 "Inter Tight",sans-serif}
+.stat b span{font-size:18px;color:var(--dusk)}
+.stat small{color:var(--mut);font-size:13.5px}
+.days{grid-column:1/-1;background:var(--p1);border:1px solid var(--ln);border-radius:16px;padding:12px 14px}
+.days small{color:var(--mut);font-size:13.5px;display:block;margin-bottom:8px}
+.strip{display:grid;grid-template-columns:repeat(28,minmax(0,1fr));gap:4px}
+.strip i{aspect-ratio:1;border-radius:4px;background:var(--p2);border:1px solid var(--ln)}
+.strip i.on{background:var(--rose);border-color:var(--rose)}
+.strip i.today{outline:2px solid var(--dusk);outline-offset:1px}
+.metro{margin:28px 0 10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.line{background:var(--p1);border:1px solid var(--ln);border-radius:18px;padding:18px 18px 10px}
+.line h3{font-size:20px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.line h3 span{font:500 13.5px Inter,sans-serif;color:var(--dusk)}
+.bar{height:6px;border-radius:9px;background:var(--p2);margin:12px 0 14px;overflow:hidden}
+.bar b{display:block;height:100%;background:var(--rose);width:0;transition:width .4s}
+.stops{list-style:none;margin:0;padding:0 0 0 6px;position:relative}
+.stops::before{content:"";position:absolute;left:13px;top:12px;bottom:12px;width:3px;border-radius:3px;background:linear-gradient(var(--rose),var(--dusk))}
+.stops a{display:flex;align-items:center;gap:12px;padding:6px 6px;border-radius:9px;text-decoration:none;color:var(--mut);font-size:14.5px;line-height:1.3;position:relative;min-height:40px}
+.stops a:hover{background:var(--p2);color:var(--ink)}
+.stops i{width:17px;height:17px;border-radius:50%;background:var(--bg);border:3px solid var(--dusk);flex:none;z-index:1;font-style:normal}
+.stops a.ready{color:var(--ink)}
+.stops a.ready i{border-color:var(--rose);background:var(--rose-bg)}
+.stops a.done i{background:var(--rose);border-color:var(--rose)}
+.stops a.soon{color:var(--soon)}
+.stops a.soon i{border-color:var(--soonb)}
+.stops em{margin-left:auto;font-style:normal;font-size:12.5px;color:var(--rose);white-space:nowrap}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:30px 0 0}
+.how div{border-top:2px solid var(--ln);padding:14px 2px 0}
+.how h4{font-size:17px;margin-bottom:6px}
+.how p{color:var(--mut);font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:18px;color:var(--dusk);font-size:13.5px;margin-top:6px}
+@media(max-width:1000px){.metro{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.journey{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.metro,.how{grid-template-columns:minmax(0,1fr)}.strip{gap:3px}}
+</style>
+<section class="home view" id="home">
+ <h1>JavaScript, React and TypeScript, from the inside.</h1>
+ <p class="lede">Each topic gives you the picture first, then what's going on in memory, then the answer to say out loud in an interview. Try the exercises before you open the answers.</p>
+ <div class="journey">
+  <div class="cont" id="contCard"><small id="contLabel">Start here</small><h3 id="contTitle">Scope, hoisting and the TDZ</h3><a class="go" id="contGo" href="#scope-hoisting">Start studying →</a></div>
+  <div class="stats">
+   <div class="stat"><b id="stTopics">0<span>/28</span></b><small>topics done</small></div>
+   <div class="stat"><b id="stSolved">0</b><small>exercises solved</small></div>
+   <div class="stat"><b id="stDays">0</b><small>days studied</small></div>
+   <div class="days"><small id="daysLabel">Last 4 weeks</small><div class="strip" id="strip"></div></div>
+  </div>
+ </div>
+ <div class="metro" id="metro"></div>
+ <div class="legend"><span>● filled: done</span><span>◉ ring: ready to study</span><span>○ faded: coming next</span></div>
+ <div class="how">
+  <div><h4>Read it in a short slot</h4><p>20–30 minutes on the intuition, the diagram and the gotchas. Hover any underlined word for a plain-English definition.</p></div>
+  <div><h4>Code it blank, no AI</h4><p>Open the editor (bottom right), write the exercises from an empty file and press Run. Then open the answers.</p></div>
+  <div><h4>Say it out loud</h4><p>Answer the interview questions to a wall. If you stumble, reread that part. Then mark the topic done.</p></div>
+ </div>
+ <p class="cap" style="margin-top:26px">Every runnable example and exercise answer on these pages was run in Node 22 and in the built-in editor to confirm the output shown.</p>
+</section>
+
+<style>
+.topic{padding-top:clamp(26px,4vw,48px)}
+.crumb{color:var(--dusk);font-size:14px;margin-bottom:10px}
+.topic h1{font-weight:300;font-size:clamp(36px,5.6vw,54px);letter-spacing:-.02em;line-height:1.03}
+.topic h1 code{background:none;border:0;padding:0;color:var(--rose);font-size:.92em}
+.hook{font-size:19px;color:var(--mut);margin:14px 0 0;max-width:62ch}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:18px 0 0;color:var(--dusk);font-size:14px}
+.donebtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--ln);background:var(--p1);cursor:pointer;font-size:14.5px}
+.donebtn[aria-pressed=true]{background:var(--rose);border-color:var(--rose);color:var(--onacc);font-weight:600}
+.secnav{display:flex;gap:8px;overflow-x:auto;padding:14px 0 6px;margin-top:20px;border-top:1px solid var(--ln);scrollbar-width:thin}
+.secnav button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:transparent;color:var(--mut);cursor:pointer;font-size:14px}
+.secnav button:hover{color:var(--ink);border-color:var(--dusk)}
+@media(min-width:901px){.secnav{position:sticky;top:0;background:var(--bg);z-index:5}}
+.topic>section{margin-top:44px}
+.topic h2{font-size:clamp(25px,3.2vw,31px);margin-bottom:16px;font-weight:500}
+.topic h3{font-size:19px;margin:26px 0 10px}
+.topic p,.topic li{max-width:72ch}
+.topic ul,.topic ol{padding-left:1.25em}
+.topic li{margin:.3em 0}
+.tldr{margin-top:26px;background:var(--rose-bg);border:1px solid var(--rose-ln);border-radius:16px;padding:18px 20px}
+.tldr h4{font-size:15px;color:var(--rose);margin-bottom:8px;font-weight:600}
+.tldr p{margin:0;font-size:17px}
+.analogy{background:var(--p2);border-radius:18px;padding:22px 24px;font-size:18.5px;line-height:1.6}
+.analogy p:last-child{margin:0}
+.analogy b{color:var(--sand);font-weight:600}
+.diagram,.out{background:var(--diag);border:1px dashed var(--diagb);border-radius:14px;padding:16px 18px;font:14px/1.5 "JetBrains Mono",ui-monospace,monospace;color:var(--diagink);white-space:pre;margin:14px 0}
+.out{border-style:solid;border-color:var(--outb);color:var(--outink);background:var(--out)}
+.cap{color:var(--dusk);font-size:14px;margin:-6px 0 16px}
+.cb{position:relative;margin:14px 0}
+.cb pre{background:var(--code);border:1px solid var(--codeb);border-radius:14px;padding:16px 18px;font:14px/1.6 "JetBrains Mono",ui-monospace,monospace}
+.cb pre code{font-size:inherit;background:none;border:0;padding:0;color:var(--codeink)}
+.cbtns{position:absolute;top:8px;right:8px;display:flex;gap:6px}
+.cbtns button{min-height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--ln);background:var(--p1);color:var(--mut);font-size:12.5px;cursor:pointer;opacity:.9}
+.cbtns button:hover{opacity:1;color:var(--ink)}
+.cbtns button.try{color:var(--rose);border-color:var(--rose-ln)}
+.token.comment{color:var(--tk-com);font-style:italic}
+.token.keyword,.token.operator.arrow{color:var(--tk-kw)}
+.token.string,.token.template-string{color:var(--tk-str)}
+.token.number,.token.boolean{color:var(--tk-num)}
+.token.function{color:var(--tk-fn)}
+.token.class-name{color:var(--tk-cls)}
+.token.punctuation{color:var(--tk-p)}
+.token.tag{color:var(--tk-kw)}.token.attr-name{color:var(--tk-fn)}
+.note{border-radius:14px;padding:14px 18px;background:var(--p1);border:1px solid var(--ln);margin:16px 0;color:var(--mut)}
+.note b{color:var(--ink)}
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--ln);vertical-align:top}
+th{color:var(--mut);font-weight:600;font-family:"Inter Tight",sans-serif}
+td code{white-space:nowrap}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--dusk);white-space:normal}.stack td:empty{display:none}}
+.gotchas{display:grid;gap:14px}
+.g{background:var(--p1);border:1px solid var(--ln);border-radius:16px;padding:16px 18px}
+.g h4{font-size:17px;margin-bottom:6px}
+.g p{color:var(--mut);margin-bottom:.5em}
+.where{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.w{background:var(--p1);border:1px solid var(--ln);border-radius:16px;padding:16px 18px}
+.w h4{font-size:17px;margin-bottom:8px;color:var(--sand)}
+.w ul{margin:0;padding-left:1.1em;color:var(--mut);font-size:15.5px}
+.w li{margin:.35em 0}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center;color:var(--dusk);font-size:14px}
+.links a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:var(--p2);text-decoration:none;color:var(--ink);font-size:14px}
+.links a.soon{color:var(--soon)}
+@media(max-width:700px){.where{grid-template-columns:minmax(0,1fr)}}
+.res{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.res li{display:grid;grid-template-columns:70px minmax(0,1fr);gap:4px 14px;padding:14px 16px;background:var(--p1);border:1px solid var(--ln);border-radius:14px;max-width:none}
+.res li.pick{background:var(--rose-bg);border-color:var(--rose-ln)}
+.res li.pick>a::after{content:"Start here";display:inline-block;margin-left:10px;padding:1px 9px;border-radius:999px;background:var(--rose);color:var(--onacc);font-size:12px;font-weight:600;vertical-align:2px;text-decoration:none}
+.res .tag{grid-row:span 2;align-self:start;font-size:12.5px;font-weight:600;padding:4px 0;border-radius:8px;text-align:center}
+.tag.watch{background:var(--rose-bg);color:var(--rose)}.tag.read{background:var(--tagr-bg);color:var(--tagr)}.tag.play{background:var(--tagp-bg);color:var(--tagp)}
+.res a{font-weight:600}
+.res span{color:var(--mut);font-size:15px}
+.res em{font-style:normal;color:var(--dusk)}
+.ex{background:var(--p1);border:1px solid var(--ln);border-radius:16px;padding:16px 18px;margin:14px 0}
+.ex.solved{border-color:var(--rose-ln)}
+.exhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.ex h4{font-size:17px}
+.ex>p{color:var(--mut)}
+.solvebtn{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:transparent;color:var(--mut);font-size:13.5px;cursor:pointer}
+.solvebtn[aria-pressed=true]{background:var(--rose);border-color:var(--rose);color:var(--onacc);font-weight:600}
+details.ans{margin-top:12px;border-top:1px solid var(--ln);padding-top:10px}
+details.ans summary{cursor:pointer;display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;background:var(--p2);color:var(--rose);font-weight:600;font-size:14.5px;list-style:none}
+details.ans summary::-webkit-details-marker{display:none}
+details.ans[open] summary{background:var(--rose);color:var(--onacc)}
+details.ans>div{padding-top:12px}
+.say{background:var(--rose-bg);border:1px solid var(--rose-ln);border-radius:14px;padding:14px 18px;margin:10px 0}
+.say b{color:var(--rose)}
+.qa{border-top:1px solid var(--ln);padding:18px 0}
+.qa h4{font-size:18.5px;margin-bottom:10px}
+.qa .fu{color:var(--mut);font-size:15.5px}
+.flow{display:grid;gap:0;margin:16px 0;max-width:760px}
+.fs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);border:1px solid var(--ln);border-radius:14px;overflow:hidden;margin-bottom:10px}
+.fs .q{padding:14px 16px;background:var(--p1)}
+.fs .a{padding:14px 16px;background:var(--p2);color:var(--mut)}
+.fs .a b{color:var(--sand)}
+.fs .q b{font-family:"Inter Tight",sans-serif;font-size:16.5px}
+@media(max-width:600px){.fs{grid-template-columns:minmax(0,1fr)}}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:56px;padding-top:20px;border-top:1px solid var(--ln);flex-wrap:wrap}
+.pager a{display:flex;flex-direction:column;padding:12px 16px;border-radius:14px;background:var(--p1);border:1px solid var(--ln);text-decoration:none;color:var(--ink);min-width:0;max-width:48%}
+.pager a small{color:var(--dusk)}
+.pager a.next{margin-left:auto;text-align:right}
+@media(max-width:600px){.pager a{max-width:100%;flex:1 1 100%}}
+.soonview h1{font-weight:300;font-size:clamp(32px,5vw,48px)}
+.term{text-decoration:underline dotted var(--rose);text-decoration-thickness:1.5px;text-underline-offset:4px;cursor:help;border-radius:3px}
+.term:hover,.term:focus-visible,.term.open{background:var(--rose-bg);outline:none}
+#tip{font-feature-settings:"calt" 0;position:fixed;z-index:60;max-width:min(340px,calc(100vw - 24px));background:var(--p2);color:var(--ink);border:1px solid var(--rose-ln);border-radius:14px;padding:12px 14px;box-shadow:0 14px 40px var(--shadow);font-size:15px;line-height:1.5}
+#tip b{display:block;font:600 15.5px "Inter Tight",sans-serif;color:var(--rose);margin-bottom:4px}
+#tip a{display:inline-block;margin-top:8px;font-size:14px}
+</style>
+
+<article class="topic view" id="scope-hoisting" hidden>
+ <div class="crumb">JavaScript core</div>
+ <h1>Scope, hoisting and the TDZ</h1>
+ <p class="hook">Why can you call a function before you've written it, but touching a <code>let</code> early blows up?</p>
+ <div class="meta"><span>About 25 min to read, 45 min to practise</span><button class="donebtn" data-done="scope-hoisting" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>Before a scope runs, JavaScript registers every declaration in it. Function declarations are ready to call straight away, <code>var</code> starts as <code>undefined</code>, and <code>let</code>, <code>const</code> and <code>class</code> exist but stay locked until their line runs. That locked window is the temporal dead zone. Scope itself is lexical: you can tell what a function can see just by reading where it's written.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: the stage manager's walk-through</h2>
+  <div class="analogy">
+   <p>Before the curtain goes up, the stage manager walks through the script and puts a name card on a seat for every character in the scene. That walk-through is the <b>creation phase</b>, and putting out the name cards is <b>hoisting</b>.</p>
+   <p>A <b>function declaration</b> is an actor already sitting in their seat, in costume. You can call on them from the first line.</p>
+   <p>A <b>var</b> gets a name card on an empty seat. Ask for them early and you get an empty seat: <code>undefined</code>.</p>
+   <p>A <b>let, const or class</b> gets a seat that's roped off until their entrance line. Try to sit there early and security throws you out with a <code>ReferenceError</code>. That roped-off stretch is the <b>temporal dead zone</b>.</p>
+   <p>And scope? Every function and every <code>{ }</code> block is a room with one-way glass. From inside you can see out into the rooms around you, but nobody outside can see in.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p><b>Scope</b> is the part of your code where a name is visible. JavaScript's scope is <b>lexical</b>: it's fixed by where code is written, not by where a function is called from. There are four kinds: global, module (each ES module file), function, and block (any <code>{ }</code>, for <code>let</code>, <code>const</code> and <code>class</code>).</p>
+  <p>When you use a name, the engine looks in the current scope, then the one around it, and so on out to global. That path is the <b>scope chain</b>. If the name isn't anywhere on it, you get <code>ReferenceError: x is not defined</code>.</p>
+  <p><b>Hoisting</b> means every declaration in a scope is registered before any of that scope's code runs. What each one starts as depends on how you declared it:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Declaration</th><th>Scope</th><th>Used before its line</th><th>Redeclare in same scope</th></tr></thead>
+   <tbody>
+    <tr><td><code>function f() {}</code></td><td>Function (block in strict mode)</td><td>Works, it's fully ready</td><td>Allowed, last one wins</td></tr>
+    <tr><td><code>var x</code></td><td>Function</td><td>Gives <code>undefined</code></td><td>Allowed</td></tr>
+    <tr><td><code>let x</code></td><td>Block</td><td>ReferenceError (TDZ)</td><td>SyntaxError</td></tr>
+    <tr><td><code>const x</code></td><td>Block</td><td>ReferenceError (TDZ)</td><td>SyntaxError</td></tr>
+    <tr><td><code>class C {}</code></td><td>Block</td><td>ReferenceError (TDZ)</td><td>SyntaxError</td></tr>
+    <tr><td><code>const f = () =&gt; {}</code></td><td>Block</td><td>ReferenceError: it's just a const</td><td>SyntaxError</td></tr>
+   </tbody>
+  </table></div>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Reading before running lets you organise code top-down: main logic first, helper functions at the bottom. It also lets two functions call each other no matter which one is written first.</p>
+  <p><code>var</code>'s quirks (function scope, silently giving <code>undefined</code>) come from JavaScript's 1995 design. <code>let</code> and <code>const</code> arrived in 2015 to fix them. Block scope matches how you read code, and the TDZ turns "used before it was set" from a quiet <code>undefined</code> into a loud error you can't miss.</p>
+  <p>Why you should care: predict-the-output rounds love this topic, and real bugs come from it. Values leak out of <code>if</code> blocks, loop variables get shared by callbacks, and a missing keyword quietly creates a global.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. The engine reads before it runs</h3>
+<pre><code class="language-js">greet();             // works: function declarations are ready
+console.log(a);      // undefined: var exists, no value yet
+console.log(b);      // ReferenceError: b is still locked
+
+var a = 1;
+let b = 2;
+function greet() { console.log("hi"); }</code></pre>
+<pre class="out">hi
+undefined
+ReferenceError: Cannot access 'b' before initialization</pre>
+  <p>Here's the global scope right after the creation phase, before line 1 runs:</p>
+<pre class="diagram">Global scope, after the creation phase
+┌────────────────────────────────────────────
+│ greet → function greet() { ... }   ready
+│ a     → undefined                  var
+│ b     → (uninitialised)            TDZ
+└────────────────────────────────────────────
+Then the code runs top to bottom and fills in values.
+b's TDZ ends only when the line `let b = 2` runs.</pre>
+
+  <h3>2. Looking up a name walks outward</h3>
+<pre><code class="language-js">const app = "shop";
+
+function checkout() {
+  const total = 499;
+
+  function applyCoupon() {
+    const code = "NEW10";
+    console.log(code, total, app);   // finds all three
+  }
+
+  applyCoupon();
+}
+
+checkout();</code></pre>
+<pre class="out">NEW10 499 shop</pre>
+<pre class="diagram">applyCoupon scope   { code }                ← looks here first
+      │ outer
+checkout scope      { total, applyCoupon }
+      │ outer
+global scope        { app, checkout }
+      │ outer
+     null           ← not found anywhere: ReferenceError</pre>
+  <p class="cap">Each "outer" arrow is set when the function is written. Calling <code>applyCoupon</code> from somewhere else wouldn't change it.</p>
+  <div class="note">Hold onto those <b>outer</b> arrows. A closure is nothing more than a function keeping its arrow alive after the outer function has finished. That's the next topic.</div>
+
+  <h3>3. Blocks are scopes too, for let and const</h3>
+<pre><code class="language-js">if (true) {
+  var v = "var leaks out";
+  let l = "let stays in";
+}
+console.log(v);          // "var leaks out"
+console.log(typeof l);   // "undefined": l doesn't exist out here</code></pre>
+<pre class="out">var leaks out
+undefined</pre>
+
+  <h3>4. The TDZ is about time, not position</h3>
+  <p>The dead zone starts when the scope is entered and ends when the declaration line actually runs. You can <i>write</i> code above the declaration that uses the name. It just can't <i>run</i> before that line.</p>
+<pre><code class="language-js">function read() {
+  return value;       // fine to write this
+}
+// read();            // would throw here: value is still locked
+let value = 42;
+console.log(read());  // 42: the let line has run now</code></pre>
+<pre class="out">42</pre>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>An inner let hides the outer one, even above its line</h4>
+<pre><code class="language-js">let x = 1;
+{
+  console.log(x);   // ReferenceError, not 1
+  let x = 2;
+}</code></pre>
+    <p>The inner <code>let x</code> is hoisted to the top of the block, so inside the block every <code>x</code> means the inner one, which is still locked.</p></div>
+   <div class="g"><h4>Function expressions aren't hoisted as functions</h4>
+<pre><code class="language-js">sayHi();   // TypeError: sayHi is not a function
+var sayHi = function () { console.log("hi"); };</code></pre>
+    <p><code>sayHi</code> is just a <code>var</code>, so it's <code>undefined</code> at that point, and calling <code>undefined</code> is a TypeError. With <code>const</code> you'd get a ReferenceError instead.</p></div>
+   <div class="g"><h4>Forgetting the keyword creates a global</h4>
+    <p>In sloppy mode, <code>count = 0</code> inside a function with no declaration creates a global variable. Strict mode throws instead. ES modules and class bodies are always strict, which is one more reason modern code rarely hits this.</p></div>
+   <div class="g"><h4>const locks the name, not the object</h4>
+<pre><code class="language-js">const user = { name: "Asha" };
+user.name = "Ravi";   // fine: the object can change
+user = {};            // TypeError: Assignment to constant variable.</code></pre></div>
+   <div class="g"><h4>typeof isn't safe in the dead zone</h4>
+    <p><code>typeof somethingUndeclared</code> returns <code>"undefined"</code>, but <code>typeof x</code> before <code>let x</code> throws a ReferenceError.</p></div>
+   <div class="g"><h4>Top-level var lands on window</h4>
+    <p>In a classic browser script, <code>var x = 1</code> at the top level creates <code>window.x</code>. <code>let</code> and <code>const</code> don't, and in ES modules neither does.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>Linters ban <code>var</code> and flag use-before-define. Modern code uses <code>const</code> by default and <code>let</code> only when it reassigns.</li>
+    <li>ES modules give every file its own scope, so imports don't clash and nothing leaks onto <code>window</code>.</li>
+    <li>In React, each render is a fresh call of your component, so props, state and handlers are new <code>const</code>s in a new scope every time. That's the root of stale-closure bugs.</li>
+    <li>In a Node server, module-level variables are shared by every request in the process. Per-request data kept there leaks between users.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Write <code>solve()</code> first and helper function declarations below it. Hoisting makes that legal.</li>
+    <li>Use <code>let</code> in every loop so nested loops and callbacks don't share a counter.</li>
+    <li>Declare <code>visited</code>, <code>memo</code> or <code>result</code> in the outer function, and an inner <code>dfs</code> sees them through the scope chain without extra parameters.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Give state the smallest scope that works: inside the function, module or class that owns it. That's encapsulation at the language level.</li>
+    <li>One module per class or entity keeps names from colliding as the design grows.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Mostly a language topic. The real link: module scope means per process. An in-memory map at module level is a cache on one server only, and other instances behind the load balancer can't see it. That's why shared state moves to Redis or a database.</li>
+   </ul></div>
+  </div>
+  <div class="links">Connects to <a href="#closures">Closures</a><a href="#this-keyword">this</a><a href="#react-rendering" class="soon">How React renders</a></div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=Fnlnw8uY6jo">Namaste JavaScript, Ep. 3: Hoisting</a><span>Steps through the creation phase in the browser debugger, so you watch <code>undefined</code> vs "not defined" happen live.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=BNC6slYCj50">Namaste JavaScript, Ep. 8: let, const and the temporal dead zone</a><span>Short and focused on exactly the dead-zone cases interviewers ask about.</span></li>
+   <li><span class="tag read">Read</span><a href="https://javascript.info/var">javascript.info: The old "var"</a><span>Precise on function scope, hoisting, and why IIFEs used to exist. Has tasks at the end.</span></li>
+   <li><span class="tag read">Read</span><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/let#temporal_dead_zone_tdz">MDN: let, the temporal dead zone</a><span>The exact rules, including the edge cases with <code>typeof</code>, default parameters and <code>switch</code> blocks.</span></li>
+   <li><span class="tag read">Read</span><a href="https://github.com/getify/You-Dont-Know-JS/tree/2nd-ed/scope-closures">You Don't Know JS Yet: Scope &amp; Closures, ch. 1–5</a><span>The deepest free treatment of how the engine handles scope. <em>Read after the exercises here.</em></span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. The shadowed var</h4>
+<pre><code class="language-js">var a = 1;
+function f() {
+  console.log(a);
+  var a = 2;
+}
+f();</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">undefined</pre>
+    <p>Not <code>1</code>. The <code>var a</code> inside <code>f</code> is hoisted to the top of <code>f</code>, so the <code>a</code> in the log is the local one, which is <code>undefined</code> at that point. The global <code>a</code> is hidden.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Expression vs declaration</h4>
+<pre><code class="language-js">console.log(typeof foo);
+console.log(typeof bar);
+var foo = function () {};
+function bar() {}</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">undefined
+function</pre>
+    <p><code>foo</code> is a <code>var</code> that hasn't been assigned yet. <code>bar</code> is a function declaration, so it's ready from the start.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Outer or inner?</h4>
+<pre><code class="language-js">let x = "outer";
+function test() {
+  console.log(x);
+  let x = "inner";
+}
+test();</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">ReferenceError: Cannot access 'x' before initialization</pre>
+    <p>The inner <code>let x</code> is hoisted to the top of <code>test</code>, so it shadows the outer <code>x</code> for the whole function. At the log it's still in its dead zone. This is the proof that <code>let</code> is hoisted.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Loop counters</h4>
+<pre><code class="language-js">for (var i = 0; i &lt; 3; i++) {}
+console.log(i);
+for (let j = 0; j &lt; 3; j++) {}
+console.log(typeof j);</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">3
+undefined</pre>
+    <p><code>var i</code> belongs to the surrounding function or global scope, so it survives the loop at its final value. <code>let j</code> only exists inside the loop.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>5. Same name, function and var</h4>
+<pre><code class="language-js">console.log(typeof thing);
+var thing = 5;
+function thing() {}
+console.log(typeof thing);</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">function
+number</pre>
+    <p>In the creation phase, the function declaration sets <code>thing</code> to the function, and a bare <code>var thing</code> doesn't overwrite it. Then the code runs and <code>thing = 5</code> replaces it.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>6. The NaN invoice</h4>
+   <p>Premium users get 20% off. Non-premium totals come out as <code>NaN</code>. Why, and what's the cleanest fix?</p>
+<pre><code class="language-js">function total(prices, isPremium) {
+  if (isPremium) {
+    var discount = 0.2;
+  }
+  const sum = prices.reduce((s, p) =&gt; s + p, 0);
+  return sum * (1 - discount);
+}
+
+console.log(total([100, 200], true));   // 240
+console.log(total([100, 200], false));  // expected 300</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">240
+NaN</pre>
+    <p><code>var discount</code> is hoisted to the top of the function, so it exists on both paths, but it's only assigned when <code>isPremium</code> is true. Otherwise it's <code>undefined</code>, and <code>1 - undefined</code> is <code>NaN</code>. Give it a value on every path:</p>
+<pre><code class="language-js">function total(prices, isPremium) {
+  const discount = isPremium ? 0.2 : 0;
+  const sum = prices.reduce((s, p) =&gt; s + p, 0);
+  return sum * (1 - discount);
+}
+
+console.log(total([100, 200], true));
+console.log(total([100, 200], false));</code></pre>
+<pre class="out">240
+300</pre>
+    <p>If you'd written <code>let discount</code> inside the <code>if</code>, you'd get a ReferenceError instead of a silent <code>NaN</code>. A loud bug is a better bug.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Two counters that aren't</h4>
+<pre><code class="language-js">function makeCounter() {
+  count = 0;
+  return () =&gt; ++count;
+}
+const a = makeCounter();
+const b = makeCounter();
+a();
+a();
+console.log(b()); // expected 1</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">3</pre>
+    <p>No keyword, so in sloppy mode <code>count</code> becomes one global shared by both counters. Each <code>makeCounter()</code> resets it, then <code>a</code> takes it to 2 and <code>b</code> to 3. Declare it so each call gets its own:</p>
+<pre><code class="language-js">function makeCounter() {
+  let count = 0;
+  return () =&gt; ++count;
+}
+const a = makeCounter();
+const b = makeCounter();
+a();
+a();
+console.log(b());</code></pre>
+<pre class="out">1</pre>
+    <p>With <code>"use strict"</code> at the top, the original would have thrown <code>ReferenceError: count is not defined</code> straight away.</p>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. Build the scope chain yourself</h4>
+   <p>Write <code>createScope(parent)</code> that returns an object with:</p>
+   <ul>
+    <li><code>declare(name, kind)</code>: <code>"var"</code> starts as <code>undefined</code>, <code>"let"</code> starts locked.</li>
+    <li><code>init(name, value)</code>: runs when the declaration line executes and unlocks it.</li>
+    <li><code>get(name)</code>: walks up the chain. Throws <code>"x is not defined"</code> if it's nowhere, and <code>"Cannot access 'x' before initialization"</code> if it's found but locked.</li>
+   </ul>
+   <p>Building the engine's model yourself is the fastest way to stop guessing.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">const LOCKED = Symbol("tdz");
+
+function createScope(parent = null) {
+  const vars = new Map();
+  return {
+    declare(name, kind) {
+      vars.set(name, kind === "var" ? undefined : LOCKED);
+    },
+    init(name, value) {
+      if (!vars.has(name)) throw new Error(`${name} was never declared here`);
+      vars.set(name, value);
+    },
+    get(name) {
+      if (vars.has(name)) {
+        const value = vars.get(name);
+        if (value === LOCKED) {
+          throw new ReferenceError(`Cannot access '${name}' before initialization`);
+        }
+        return value;
+      }
+      if (parent) return parent.get(name);
+      throw new ReferenceError(`${name} is not defined`);
+    },
+  };
+}
+
+// tests
+const root = createScope();
+root.declare("app", "let");
+root.init("app", "shop");
+
+const fn = createScope(root);
+fn.declare("a", "var");
+fn.declare("b", "let");
+
+console.log(fn.get("app"));                                // found in parent
+console.log(fn.get("a"));                                  // var: undefined
+try { fn.get("b"); } catch (e) { console.log(e.message); } // locked
+try { fn.get("zzz"); } catch (e) { console.log(e.message); }
+fn.init("b", 2);
+console.log(fn.get("b"));</code></pre>
+<pre class="out">shop
+undefined
+Cannot access 'b' before initialization
+zzz is not defined
+2</pre>
+    <p>Notice it gets shadowing right for free: if a scope has its own locked <code>x</code>, <code>get</code> throws there and never looks at the parent's <code>x</code>. That's exactly predict-the-output question 3.</p>
+    <p><b>Stretch:</b> add <code>set(name, value)</code> that walks the chain to find where the name lives, and throws if it's nowhere (strict mode) or creates it on the root (sloppy mode).</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. Shrink the scopes</h4>
+   <p>This works once, then gives wrong results on the second call. Refactor it with <code>const</code>/<code>let</code> so every variable has the smallest scope that works.</p>
+<pre><code class="language-js">var results = [];
+function process(orders) {
+  for (var i = 0; i &lt; orders.length; i++) {
+    var order = orders[i];
+    if (order.paid) {
+      var amount = order.qty * order.price;
+      results.push(amount);
+    }
+  }
+  return results;
+}</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p><code>results</code> lives outside the function, so every call keeps appending to the same array. <code>i</code>, <code>order</code> and <code>amount</code> all leak to function scope too.</p>
+<pre><code class="language-js">function processOrders(orders) {
+  const results = [];
+  for (const order of orders) {
+    if (!order.paid) continue;
+    results.push(order.qty * order.price);
+  }
+  return results;
+}
+
+const orders = [
+  { paid: true, qty: 2, price: 50 },
+  { paid: false, qty: 1, price: 99 },
+];
+console.log(processOrders(orders));
+console.log(processOrders(orders));</code></pre>
+<pre class="out">[ 100 ]
+[ 100 ]</pre>
+    <p>The rename matters too: <code>process</code> is a global in Node, and shadowing it is asking for trouble.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What is hoisting?</h4>
+   <div class="say"><b>Say this:</b> "Before a scope runs, the engine registers every declaration in it. Function declarations are created fully, so you can call them early. <code>var</code> is created and set to <code>undefined</code>. <code>let</code>, <code>const</code> and <code>class</code> are created but stay uninitialised until their line runs, so touching them early throws. That gap is the temporal dead zone."</div>
+   <p class="fu"><b>Follow-up:</b> "So are let and const hoisted?" Yes. The proof is that an inner <code>let x</code> makes the outer <code>x</code> unreachable from the top of that block. If it weren't hoisted, you'd see the outer one.</p></div>
+  <div class="qa"><h4>var vs let vs const?</h4>
+   <div class="say"><b>Say this:</b> "Three differences. Scope: <code>var</code> is function-scoped, <code>let</code> and <code>const</code> are block-scoped. Before the declaration: <code>var</code> gives <code>undefined</code>, the others throw. Redeclaring: allowed for <code>var</code>, a SyntaxError for the others. <code>const</code> also can't be reassigned, though the object it points to can still change. I default to <code>const</code>, use <code>let</code> when I reassign, and don't use <code>var</code>."</div></div>
+  <div class="qa"><h4>What's the difference between "x is not defined" and "Cannot access 'x' before initialization"?</h4>
+   <div class="say"><b>Say this:</b> "The first means the name doesn't exist anywhere on the scope chain. The second means it does exist in that scope, because it was hoisted, but its <code>let</code> or <code>const</code> line hasn't run yet."</div></div>
+  <div class="qa"><h4>What is lexical scope?</h4>
+   <div class="say"><b>Say this:</b> "Scope is decided by where code is written, not where it's called from. A function looks up variables through the scopes around its definition. That's what makes closures possible."</div></div>
+ </section>
+ <div class="pager"></div>
+</article>
+
+<article class="topic view" id="closures" hidden>
+ <div class="crumb">JavaScript core</div>
+ <h1>Closures</h1>
+ <p class="hook">A function that remembers where it was born, even after that place is gone.</p>
+ <div class="meta"><span>About 30 min to read, 60 min to practise</span><button class="donebtn" data-done="closures" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>A closure is a function together with the variables from the scope where it was created. JavaScript functions keep a live link to their outer scope, so they can read and update those variables even after the outer function has returned. It's how you get private state, function factories, <code>once</code>, <code>memoize</code> and <code>debounce</code>, and it's the reason behind React's stale-state bugs.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: the backpack</h2>
+  <div class="analogy">
+   <p>Every function you create carries a <b>backpack</b>. When a function is created inside another one, it packs a link to the outer variables into its backpack before it leaves.</p>
+   <p>The outer function can finish and disappear. The inner function still has its backpack, so it can still use those variables.</p>
+   <p>One detail matters a lot: the backpack holds <b>the key to the room, not a photo of it</b>. If someone changes a variable later, the function sees the new value, because it's looking at the real thing.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>MDN's definition is a function bundled with references to its surrounding state, its lexical environment. In practice: <b>a function plus the outer variables it can still reach</b>.</p>
+  <p>Technically every JavaScript function is a closure. It only becomes interesting when the function <b>outlives the scope it was created in</b>: you return it, pass it as a callback, store it in an object, or hand it to a timer.</p>
+  <p>If you did the scope topic, here's the link: a closure is a function keeping its "outer" arrow alive. The engine can't throw away a scope while some function still points at it.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it matters</h2>
+  <ul>
+   <li><b>Private state without classes.</b> A variable inside a factory function can only be touched by the functions it returns.</li>
+   <li><b>Pre-loaded functions.</b> <code>makeAdder(5)</code> or <code>createApiClient(baseUrl)</code> return functions with their settings baked in.</li>
+   <li><b>Callbacks that need context.</b> A click handler or a <code>setTimeout</code> callback runs later, but still knows which item, which user, which request it was for.</li>
+   <li><b>Utilities you'll write in interviews.</b> <code>once</code>, <code>memoize</code>, <code>debounce</code>, <code>throttle</code> and rate limiters are all closures holding a bit of state between calls.</li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. A returned function keeps its outer scope alive</h3>
+<pre><code class="language-js">function makeCounter() {
+  let count = 0;
+  return function increment() {
+    count++;
+    return count;
+  };
+}
+
+const counter = makeCounter();   // makeCounter has finished...
+console.log(counter());          // ...but count is still alive
+console.log(counter());</code></pre>
+<pre class="out">1
+2</pre>
+<pre class="diagram">After const counter = makeCounter(), and two calls
+
+  counter ──► function increment
+                  │  backpack ([[Environment]])
+                  ▼
+             ┌──────────────┐
+             │  count: 2    │   makeCounter's scope from that call.
+             └──────────────┘   The call is over, but this box is kept
+                  │ outer       alive because increment points at it.
+                  ▼
+             global { makeCounter, counter }</pre>
+  <p class="cap">Nothing outside can reach <code>count</code> except through <code>increment</code>. That's private state.</p>
+
+  <h3>2. Every call packs a new backpack</h3>
+<pre><code class="language-js">function makeCounter() {
+  let count = 0;
+  return () =&gt; ++count;
+}
+
+const a = makeCounter();
+const b = makeCounter();
+a(); a(); a();
+console.log(a(), b());</code></pre>
+<pre class="out">4 1</pre>
+<pre class="diagram">a ──► increment ──► { count: 4 }    from call #1
+b ──► increment ──► { count: 1 }    from call #2</pre>
+
+  <h3>3. Functions made in the same call share one backpack</h3>
+<pre><code class="language-js">function createWallet(start) {
+  let balance = start;
+  return {
+    deposit(amount) { balance += amount; },
+    spend(amount) {
+      if (amount &gt; balance) throw new Error("Not enough balance");
+      balance -= amount;
+    },
+    getBalance: () =&gt; balance,
+  };
+}
+
+const wallet = createWallet(500);
+wallet.deposit(200);
+wallet.spend(100);
+console.log(wallet.getBalance());
+console.log(wallet.balance);   // there's no way in from outside</code></pre>
+<pre class="out">600
+undefined</pre>
+<pre class="diagram">deposit    ─┐
+spend      ─┼──► { balance: 600 }    one scope from createWallet(500),
+getBalance ─┘                        shared by all three functions</pre>
+  <p class="cap">This is the <b>module pattern</b>: an object of functions sharing private state. It's how JavaScript did encapsulation before classes and <code>#private</code> fields.</p>
+
+  <h3>4. It holds the variable, not a snapshot</h3>
+<pre><code class="language-js">let greeting = "Hi";
+const greet = (name) =&gt; `${greeting}, ${name}`;
+
+greeting = "Namaste";
+console.log(greet("Asha"));</code></pre>
+<pre class="out">Namaste, Asha</pre>
+  <p>The function didn't copy <code>"Hi"</code> when it was created. It reads <code>greeting</code> when it runs.</p>
+
+  <h3>5. The loop question everyone asks</h3>
+<pre><code class="language-js">for (var i = 0; i &lt; 3; i++) {
+  setTimeout(() =&gt; console.log("var", i), 0);
+}
+for (let j = 0; j &lt; 3; j++) {
+  setTimeout(() =&gt; console.log("let", j), 0);
+}</code></pre>
+<pre class="out">var 3
+var 3
+var 3
+let 0
+let 1
+let 2</pre>
+<pre class="diagram">var: one i for the whole loop
+  cb1 ─┐
+  cb2 ─┼──► { i: 3 }     all three share it and read it
+  cb3 ─┘                 after the loop has finished
+
+let: a fresh j for every iteration
+  cb1 ──► { j: 0 }
+  cb2 ──► { j: 1 }
+  cb3 ──► { j: 2 }</pre>
+  <p>The callbacks run after the loop is done (that's the event loop). With <code>var</code> there's only one <code>i</code>, and by then it's 3. A <code>let</code> in a <code>for</code> header gets a new binding per iteration, so each callback packs a different one.</p>
+
+  <h3>6. Closures and memory</h3>
+  <p>A scope stays in memory as long as some function that closes over it is reachable. Usually that's what you want. But a long-lived function (an event listener, a timer, a cache entry) that closes over something huge keeps the huge thing alive too.</p>
+<pre><code class="language-js">function attach(button) {
+  const bigReport = new Array(1_000_000).fill("row");
+  button.addEventListener("click", () =&gt; {
+    console.log(bigReport.length);   // keeps all of bigReport alive
+  });
+}</code></pre>
+  <div class="note">Fix it by keeping only what you need (<code>const rows = bigReport.length</code> outside the listener) or removing the listener when you're done. Engines like V8 keep only the variables some inner function actually uses, but all closures from the same call share that storage. If any one of them uses <code>bigReport</code>, they all keep it alive.</div>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Stale closures: the one you'll hit in React</h4>
+<pre><code class="language-js">function render(count) {
+  const onClick = () =&gt; console.log("count is", count);
+  return onClick;
+}
+
+const fromRender1 = render(0);
+const fromRender2 = render(5);
+fromRender1();   // still sees its own render's count</code></pre>
+<pre class="out">count is 0</pre>
+    <p>Every React render is a call like <code>render(count)</code>. A handler or effect created in an old render keeps seeing that render's values. You'll fix the React version in Practice, exercise 8.</p></div>
+   <div class="g"><h4>A factory called once gives everyone the same state</h4>
+    <p>An IIFE like <code>const nextId = (() =&gt; { let id = 0; return () =&gt; ++id; })()</code> runs once, so there's one backpack for the whole app. Sometimes that's the point (a global ID sequence). If each user needs their own, export the factory and call it per user.</p></div>
+   <div class="g"><h4>Closures capture variables, and this isn't one</h4>
+    <p>A regular function nested inside a method doesn't see the method's <code>this</code>. Arrow functions do, because they treat <code>this</code> like a normal outer variable. That's the next topic.</p></div>
+   <div class="g"><h4>Long-lived closures leak memory</h4>
+    <p>Listeners you never remove, intervals you never clear, and caches that only grow. In React, this is what effect cleanup functions are for.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li><code>debounce</code>, <code>throttle</code>, <code>once</code>, <code>memoize</code>: each keeps a timer, a flag or a cache between calls.</li>
+    <li>React: every handler and effect closes over the props and state of the render that made it. Dependency arrays exist to manage exactly that.</li>
+    <li>Factories like <code>createApiClient(baseUrl, token)</code> return functions with config baked in.</li>
+    <li>Express-style middleware: <code>rateLimit({ max: 100 })</code> returns <code>(req, res, next) =&gt; { … }</code> that remembers <code>max</code>.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>An inner <code>dfs</code> or <code>backtrack</code> closes over <code>grid</code>, <code>visited</code> and <code>result</code>, so you don't pass six arguments on every call.</li>
+    <li>Memoized recursion keeps its <code>memo</code> map in the outer function.</li>
+    <li>Comparator factories: <code>people.sort(byKey("age"))</code>.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Private state without classes, like the wallet above.</li>
+    <li>Observer pattern: <code>subscribe(fn)</code> returns an <code>unsubscribe</code> function that remembers which listener to remove.</li>
+    <li>Strategies as plain functions, and small stateful objects like a rate limiter or ID generator.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>A rate limiter, cache or circuit breaker held in a closure keeps its state in one process. Fine for one server. With ten servers behind a load balancer, each has its own count, so the real design moves that state to Redis. This is the classic in-memory vs distributed rate limiter discussion.</li>
+    <li>Retry wrappers like <code>withRetry(fn, { retries: 3 })</code> are closures around the real call.</li>
+   </ul></div>
+  </div>
+  <div class="links">Connects to <a href="#scope-hoisting">Scope and hoisting</a><a href="#this-keyword">this</a><a href="#event-loop">Event loop</a><a href="#debounce-throttle" class="soon">Debounce and throttle</a><a href="#use-effect" class="soon">useEffect</a></div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://javascript.info/closure">javascript.info: Variable scope, closure</a><span>The clearest step-by-step drawings of lexical environments anywhere. Do its tasks at the end too.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=qikxEIxsXco">Namaste JavaScript, Ep. 10: Closures</a><span>Shows the closure scope in the browser debugger, so you can see the backpack.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=eBTBG4nda2A">Namaste JavaScript, Ep. 11: setTimeout + closures interview question</a><span>The loop question, solved three ways.</span></li>
+   <li><span class="tag read">Read</span><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Closures">MDN: Closures</a><span>The reference, with the module pattern and the loop pitfall.</span></li>
+   <li><span class="tag read">Read</span><a href="https://github.com/getify/You-Dont-Know-JS/blob/2nd-ed/scope-closures/ch7.md">You Don't Know JS Yet, ch. 7: Using Closures</a><span>Why a closure is a live link and not a snapshot, in depth.</span></li>
+   <li><span class="tag read">Read</span><a href="https://overreacted.io/a-complete-guide-to-useeffect/">Dan Abramov: A Complete Guide to useEffect</a><span>Stale closures in React, from a React core team member. <em>Save it for the useEffect topic.</em></span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Adders</h4>
+<pre><code class="language-js">function makeAdder(x) {
+  return function (y) {
+    return x + y;
+  };
+}
+const add5 = makeAdder(5);
+const add10 = makeAdder(10);
+console.log(add5(2), add10(2));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">7 12</pre>
+    <p>Each call to <code>makeAdder</code> creates a new scope with its own <code>x</code>, and each returned function keeps its own.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Separate counters</h4>
+<pre><code class="language-js">function counter() {
+  let n = 0;
+  return { inc: () =&gt; ++n, get: () =&gt; n };
+}
+const c1 = counter();
+const c2 = counter();
+c1.inc(); c1.inc(); c2.inc();
+console.log(c1.get(), c2.get());</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">2 1</pre>
+    <p><code>inc</code> and <code>get</code> from the same call share one <code>n</code>. <code>c1</code> and <code>c2</code> come from different calls, so they don't.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. The old IIFE trick</h4>
+<pre><code class="language-js">const fns = [];
+for (var i = 0; i &lt; 3; i++) {
+  fns.push(((k) =&gt; () =&gt; k * 10)(i));
+}
+console.log(fns.map((f) =&gt; f()));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[ 0, 10, 20 ]</pre>
+    <p>The outer arrow runs immediately with the current <code>i</code> as <code>k</code>. Each run creates a new scope, so each inner function packs its own <code>k</code>. This is how people fixed the loop bug before <code>let</code> existed.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Same function, two names</h4>
+<pre><code class="language-js">function makeTracker() {
+  const seen = [];
+  return (item) =&gt; {
+    seen.push(item);
+    return seen.length;
+  };
+}
+const track = makeTracker();
+const trackAgain = track;
+track("a");
+trackAgain("b");
+console.log(track("c"), makeTracker()("d"));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">3 1</pre>
+    <p><code>trackAgain</code> is the same function as <code>track</code>, not a copy, so they share one <code>seen</code>. <code>makeTracker()("d")</code> makes a brand-new tracker with an empty list.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>5. let, but outside the loop</h4>
+<pre><code class="language-js">let n = 0;
+const readers = [];
+while (n &lt; 3) {
+  readers.push(() =&gt; n);
+  n++;
+}
+console.log(readers.map((f) =&gt; f()));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[ 3, 3, 3 ]</pre>
+    <p>Using <code>let</code> isn't magic. The per-iteration copy only happens for a <code>let</code> declared in a <code>for</code> loop's header. Here there's one <code>n</code>, and all three functions read it after it reached 3.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>6. Every item says it's item 3</h4>
+<pre><code class="language-js">var handlers = [];
+for (var i = 0; i &lt; 3; i++) {
+  handlers.push(() =&gt; console.log("clicked item", i));
+}
+handlers[0](); // expected "clicked item 0"</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">clicked item 3</pre>
+    <p>All three handlers share one <code>i</code>. Use <code>let</code> in the loop header so each iteration gets its own:</p>
+<pre><code class="language-js">const handlers = [];
+for (let i = 0; i &lt; 3; i++) {
+  handlers.push(() =&gt; console.log("clicked item", i));
+}
+handlers[0]();</code></pre>
+<pre class="out">clicked item 0</pre>
+    <p>Other fixes: <code>[0, 1, 2].forEach((i) =&gt; handlers.push(…))</code>, since each callback call has its own <code>i</code>, or the IIFE from exercise 3.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. One ID sequence for everyone</h4>
+   <p>Each user should get their own IDs starting at 1.</p>
+<pre><code class="language-js">const makeId = (() =&gt; {
+  let id = 0;
+  return () =&gt; ++id;
+})();
+
+const userA = makeId;
+const userB = makeId;
+userA();
+userA();
+console.log(userB()); // expected 1</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">3</pre>
+    <p>The IIFE ran once, so there's one backpack, and <code>userA</code> and <code>userB</code> are the same function. Keep the factory and call it once per user:</p>
+<pre><code class="language-js">function createIdGenerator() {
+  let id = 0;
+  return () =&gt; ++id;
+}
+
+const userA = createIdGenerator();
+const userB = createIdGenerator();
+userA();
+userA();
+console.log(userB());</code></pre>
+<pre class="out">1</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>8. The timer stuck at 1 (React)</h4>
+   <p>This shows 1 after a second and then never changes. Explain why using closures, then fix it.</p>
+<pre><code class="language-jsx">function Timer() {
+  const [seconds, setSeconds] = useState(0);
+
+  useEffect(() =&gt; {
+    const id = setInterval(() =&gt; {
+      setSeconds(seconds + 1);
+    }, 1000);
+    return () =&gt; clearInterval(id);
+  }, []);
+
+  return &lt;p&gt;{seconds}s&lt;/p&gt;;
+}</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>The effect runs once, after the first render, because of the empty <code>[]</code>. Its interval callback closes over <b>that render's</b> <code>seconds</code>, which is 0 forever. Every tick does <code>setSeconds(0 + 1)</code>. Later renders make new <code>seconds</code> variables, but the old callback never sees them.</p>
+    <p>Fix: don't read <code>seconds</code> from the closure at all. Pass an updater, and React hands you the latest value:</p>
+<pre><code class="language-jsx">useEffect(() =&gt; {
+  const id = setInterval(() =&gt; {
+    setSeconds((s) =&gt; s + 1);   // always the latest value
+  }, 1000);
+  return () =&gt; clearInterval(id);
+}, []);</code></pre>
+    <p>Putting <code>seconds</code> in the dependency array also works, but it tears down and recreates the interval every second. The updater is cleaner.</p>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>9. once(fn)</h4>
+   <p>Return a function that calls <code>fn</code> only the first time and returns that same result on every later call. Real use: stop a double click on "Pay" from charging twice.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">function once(fn) {
+  let called = false;
+  let result;
+  return function (...args) {
+    if (!called) {
+      called = true;
+      result = fn.apply(this, args);
+    }
+    return result;
+  };
+}
+
+// tests
+let charges = 0;
+const pay = once((amount) =&gt; {
+  charges++;
+  return `charged ₹${amount}`;
+});
+console.log(pay(499));
+console.log(pay(499));
+console.log(pay(999));
+console.log("charges:", charges);</code></pre>
+<pre class="out">charged ₹499
+charged ₹499
+charged ₹499
+charges: 1</pre>
+    <p><code>called</code> and <code>result</code> live in the backpack between calls. <code>fn.apply(this, args)</code> passes <code>this</code> through, so <code>once</code> still works when used as an object method.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>10. memoize(fn)</h4>
+   <p>Cache results by arguments so repeat calls skip the work. Then use it to make a fast recursive Fibonacci.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">function memoize(fn) {
+  const cache = new Map();
+  return function (...args) {
+    const key = JSON.stringify(args);
+    if (cache.has(key)) return cache.get(key);
+    const value = fn.apply(this, args);
+    cache.set(key, value);
+    return value;
+  };
+}
+
+// tests
+let calls = 0;
+const slowSquare = (n) =&gt; { calls++; return n * n; };
+const fastSquare = memoize(slowSquare);
+console.log(fastSquare(9), fastSquare(9), fastSquare(4));
+console.log("real calls:", calls);
+
+const fib = memoize((n) =&gt; (n &lt; 2 ? n : fib(n - 1) + fib(n - 2)));
+console.log(fib(50));</code></pre>
+<pre class="out">81 81 16
+real calls: 2
+12586269025</pre>
+    <p>Talk about the limits in an interview: <code>JSON.stringify</code> can't tell apart functions or objects with the same shape, and the cache grows forever. A real version caps its size, which is an LRU cache, a favourite LLD question.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>11. A rate limiter</h4>
+   <p>Write <code>createRateLimiter(limit, windowMs)</code> returning <code>tryRequest()</code>, which returns <code>true</code> if the request is allowed and <code>false</code> if this window's limit is used up. Take the clock as a parameter so you can test it without waiting.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">function createRateLimiter(limit, windowMs, now = Date.now) {
+  let windowStart = now();
+  let count = 0;
+  return function tryRequest() {
+    const t = now();
+    if (t - windowStart &gt;= windowMs) {
+      windowStart = t;
+      count = 0;
+    }
+    if (count &lt; limit) {
+      count++;
+      return true;
+    }
+    return false;
+  };
+}
+
+// tests with a fake clock
+let fakeTime = 0;
+const allow = createRateLimiter(2, 1000, () =&gt; fakeTime);
+console.log(allow(), allow(), allow());
+fakeTime = 1000;
+console.log(allow());</code></pre>
+<pre class="out">true true false
+true</pre>
+    <p>This is a fixed-window limiter. In an HLD round, the follow-ups are bursts at window edges (sliding windows or token buckets fix that) and many servers (move <code>count</code> to Redis with <code>INCR</code> and an expiry).</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What's a closure, and where have you used one?</h4>
+   <div class="say"><b>Say this:</b> "A function that remembers the variables from the scope where it was defined, even after that scope has finished running. I've used them for debounced search inputs, a <code>once</code> wrapper on a payment button, and factory functions that return pre-configured API calls. Every React event handler is one too."</div>
+   <p class="fu"><b>Follow-up:</b> they'll show the <code>var</code> loop with <code>setTimeout</code>. Be ready to draw one shared box vs three separate boxes.</p></div>
+  <div class="qa"><h4>Why does the var loop print 3, 3, 3? Give three fixes.</h4>
+   <div class="say"><b>Say this:</b> "<code>var</code> creates one <code>i</code> for the whole loop. The callbacks run after the loop finishes, and they all read that one variable, which is 3 by then. Fixes: use <code>let</code>, which gives a new binding per iteration; wrap the body in an IIFE that takes <code>i</code> as a parameter; or pass <code>i</code> as an extra argument to <code>setTimeout</code>."</div></div>
+  <div class="qa"><h4>Can closures cause memory leaks?</h4>
+   <div class="say"><b>Say this:</b> "Yes. A closure keeps its scope alive as long as the function is reachable. Event listeners that are never removed, intervals that are never cleared, or caches that only grow can keep large objects in memory. The fixes are cleanup, like removing listeners and clearing timers, not capturing more than you need, and using a <code>WeakMap</code> for caches keyed by objects."</div></div>
+  <div class="qa"><h4>How do you make a private variable in JavaScript?</h4>
+   <div class="say"><b>Say this:</b> "Two ways. A factory function with closures, where the variable only exists in the factory's scope. Or a class with <code>#private</code> fields, which the language enforces. Closures create new function copies per object; class methods live on the prototype and are shared, so classes are lighter when you have many instances."</div></div>
+ </section>
+ <div class="pager"></div>
+</article>
+
+<article class="topic view" id="this-keyword" hidden>
+ <div class="crumb">JavaScript core</div>
+ <h1>The <code>this</code> keyword</h1>
+ <p class="hook"><code>this</code> isn't where the function lives. It's who called it.</p>
+ <div class="meta"><span>About 25 min to read, 50 min to practise</span><button class="donebtn" data-done="this-keyword" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>For a normal function, <code>this</code> is decided when it's called, by how it's called. <code>obj.method()</code> gives <code>obj</code>. A plain <code>fn()</code> gives <code>undefined</code> in strict mode. <code>new Fn()</code> gives the new object. <code>call</code>, <code>apply</code> and <code>bind</code> give whatever you pass. Arrow functions don't have their own <code>this</code>; they use the <code>this</code> of the code around them. Most bugs come from passing a method as a callback, which separates it from its object.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: the word "me"</h2>
+  <div class="analogy">
+   <p><code>this</code> works like the word <b>"me"</b>. The sentence "give me the file" means something different depending on who says it. The words don't change; the speaker does.</p>
+   <p>A method is a line of script. <code>this</code> is <b>whoever is performing it right now</b>. Hand the same script to a different actor and "me" means them.</p>
+   <p>An arrow function is a <b>voice recording</b>. It plays back the voice of whoever was speaking when it was recorded, no matter who presses play later.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p><code>this</code> is a hidden parameter every regular function gets. You never declare it; the caller fills it in. That's why the same function can give different <code>this</code> values on different calls.</p>
+  <p>There are four ways a regular function gets called, and each fills <code>this</code> differently: as a method, with <code>new</code>, with <code>call</code>/<code>apply</code>/<code>bind</code>, or as a plain function. Arrow functions skip all four and borrow <code>this</code> from where they were written.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it's designed this way</h2>
+  <p>Dynamic <code>this</code> lets one function serve many objects. Every array shares one <code>push</code> on <code>Array.prototype</code>, and every instance of your class shares the same methods. That only works if the method finds out which object it's working on at call time.</p>
+  <p>The cost is that a method torn away from its object forgets who it belonged to. Arrow functions were added in 2015 largely to fix that inside callbacks.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How to work out this, every time</h2>
+  <h3>Look at the call, not the definition</h3>
+<pre><code class="language-js">"use strict";
+
+function whoAmI() {
+  return this ? this.name : this;
+}
+
+const asha = { name: "Asha", whoAmI };
+const ravi = { name: "Ravi", whoAmI };
+
+console.log(asha.whoAmI());   // same function...
+console.log(ravi.whoAmI());   // ...different caller
+console.log(whoAmI());        // nobody to the left of the dot</code></pre>
+<pre class="out">Asha
+Ravi
+undefined</pre>
+<pre class="diagram">asha.whoAmI()     →  this = asha        what's left of the dot, at call time
+ravi.whoAmI()     →  this = ravi
+whoAmI()          →  this = undefined   no dot (strict mode)
+
+const f = asha.whoAmI;
+f()               →  this = undefined   the dot was lost when you copied it</pre>
+
+  <h3>The five questions, in order</h3>
+  <p>Ask these top to bottom and stop at the first yes. This order is also the priority order when two rules seem to apply.</p>
+  <div class="flow">
+   <div class="fs"><div class="q"><b>Is it an arrow function?</b></div><div class="a">Yes: <b>this</b> is whatever it is in the code around where the arrow was written. Nothing at call time changes it, not even <code>bind</code>.</div></div>
+   <div class="fs"><div class="q"><b>Was it called with <code>new</code>?</b></div><div class="a">Yes: <b>this</b> is the brand-new object being built.</div></div>
+   <div class="fs"><div class="q"><b>Is it bound, or called with <code>call</code> / <code>apply</code>?</b></div><div class="a">Yes: <b>this</b> is the object you passed in.</div></div>
+   <div class="fs"><div class="q"><b>Was it called as <code>something.fn()</code>?</b></div><div class="a">Yes: <b>this</b> is <code>something</code>, the thing left of the dot.</div></div>
+   <div class="fs"><div class="q"><b>None of the above</b></div><div class="a"><b>undefined</b> in strict mode, ES modules and classes. The global object in old sloppy scripts.</div></div>
+  </div>
+
+  <h3>call, apply and bind</h3>
+<pre><code class="language-js">function intro(greeting, end) {
+  return `${greeting}, I'm ${this.name}${end}`;
+}
+const user = { name: "Asha" };
+
+console.log(intro.call(user, "Hi", "!"));        // args one by one
+console.log(intro.apply(user, ["Hello", "."]));  // args as an array
+const introAsha = intro.bind(user, "Namaste");   // new function, this locked
+console.log(introAsha("!!"));</code></pre>
+<pre class="out">Hi, I'm Asha!
+Hello, I'm Asha.
+Namaste, I'm Asha!!</pre>
+  <p class="cap">Memory hook: <b>call</b> takes commas, <b>apply</b> takes an array, <b>bind</b> is for later.</p>
+
+  <h3>What new actually does</h3>
+<pre><code class="language-js">function Car(brand) {
+  // new has already done: this = {}, linked to Car.prototype
+  this.brand = brand;
+  // ...and will return this automatically
+}
+const car = new Car("Tata");
+console.log(car.brand, car instanceof Car);</code></pre>
+<pre class="out">Tata true</pre>
+  <p><code>new</code> does four things: creates an empty object, links it to <code>Car.prototype</code>, calls <code>Car</code> with <code>this</code> set to that object, and returns it (unless the function returns a different object itself).</p>
+
+  <h3>Arrow functions borrow this</h3>
+<pre><code class="language-js">"use strict";
+const team = {
+  name: "Platform",
+  members: ["Asha", "Ravi"],
+  listRegular() {
+    return this.members.map(function (m) {
+      return `${m} (${this &amp;&amp; this.name})`;   // plain call from map: no this
+    });
+  },
+  listArrow() {
+    return this.members.map((m) =&gt; `${m} (${this.name})`);   // borrows listArrow's this
+  },
+};
+console.log(team.listRegular());
+console.log(team.listArrow());</code></pre>
+<pre class="out">[ 'Asha (undefined)', 'Ravi (undefined)' ]
+[ 'Asha (Platform)', 'Ravi (Platform)' ]</pre>
+<pre class="diagram">team.listArrow()            this = team
+   └─ (m) =&gt; ...this.name   arrow: no own this, looks outward
+                            like any closure variable → team</pre>
+
+  <h3>Classes: methods vs arrow fields</h3>
+<pre><code class="language-js">class Counter {
+  count = 0;
+  increment() { this.count++; }               // on the prototype, shared
+  incrementArrow = () =&gt; { this.count++; };   // own copy per instance, this locked
+}
+
+const c = new Counter();
+const { incrementArrow } = c;
+incrementArrow();
+incrementArrow();
+console.log(c.count);
+
+const { increment } = c;
+try { increment(); } catch (e) { console.log(e.constructor.name); }</code></pre>
+<pre class="out">2
+TypeError</pre>
+  <p>Class bodies are always strict, so a detached method gets <code>this = undefined</code> and crashes. Arrow fields survive being passed around, at the cost of one function copy per instance.</p>
+
+  <h3>Top-level this depends on where you are</h3>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Where</th><th>Top-level this</th></tr></thead>
+   <tbody>
+    <tr><td>Browser, classic script</td><td><code>window</code></td></tr>
+    <tr><td>ES module (browser or Node)</td><td><code>undefined</code></td></tr>
+    <tr><td>Node, CommonJS file</td><td><code>module.exports</code>, an empty object</td></tr>
+   </tbody>
+  </table></div>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Passing a method as a callback drops this</h4>
+    <p><code>setTimeout(obj.save)</code>, <code>items.forEach(cart.add)</code> and <code>button.addEventListener("click", this.handle)</code> all hand over the bare function. Whoever calls it later doesn't use your dot. Wrap it (<code>() =&gt; cart.add(x)</code>), bind it, or use an arrow field.</p></div>
+   <div class="g"><h4>An arrow function as an object method</h4>
+<pre><code class="language-js">const account = {
+  balance: 100,
+  show: () =&gt; this.balance,   // this is NOT account
+};</code></pre>
+    <p>The arrow borrows <code>this</code> from the code around the object literal, which is the module or global scope. Use method shorthand: <code>show() { return this.balance; }</code>.</p></div>
+   <div class="g"><h4>A regular function inside a method</h4>
+    <p>A <code>function tick() {}</code> declared inside a method and called as <code>tick()</code> is a plain call, so it doesn't get the method's <code>this</code>. Make it an arrow.</p></div>
+   <div class="g"><h4>Event listeners</h4>
+    <p>With a regular function, <code>this</code> is the element the listener is attached to (same as <code>event.currentTarget</code>). With an arrow, it's the outer <code>this</code>. Prefer <code>event.currentTarget</code>; it's clearer either way.</p></div>
+   <div class="g"><h4>bind only works once</h4>
+    <p><code>fn.bind(a).bind(b)</code> is still bound to <code>a</code>. And arrow functions ignore <code>bind</code>, <code>call</code> and <code>apply</code> completely.</p></div>
+   <div class="g"><h4>Destructuring a method off an object</h4>
+    <p><code>const { add } = cart; add("pen")</code> is the same as copying the method into a variable: the dot is gone.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>Classes for services, models and SDK clients, where every method reads state from <code>this</code>.</li>
+    <li>Older React class components with <code>this.handleClick = this.handleClick.bind(this)</code> in the constructor. You'll meet them in legacy codebases.</li>
+    <li>Chaining APIs that <code>return this</code>: query builders, test assertions like <code>expect(x).toBe(y)</code>, request builders.</li>
+    <li>Node's <code>EventEmitter</code> calls listeners with <code>this</code> set to the emitter; DOM listeners get the element.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Data structures written as classes (MinHeap, Trie, LRUCache, LinkedList) use <code>this</code> in every method.</li>
+    <li>Passing <code>heap.push</code> straight into <code>forEach</code> breaks. Use <code>nums.forEach((n) =&gt; heap.push(n))</code>.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Machine-coding rounds are classes calling each other, with state held on <code>this</code>.</li>
+    <li>Builder pattern: each setter returns <code>this</code> so calls chain.</li>
+    <li>Observer pattern: registering <code>this.onEvent</code> as a listener needs a bind or an arrow field, or the callback loses its object.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Not an HLD topic. It matters inside each service's code, not in how services fit together.</li>
+   </ul></div>
+  </div>
+  <div class="links">Connects to <a href="#closures">Closures</a><a href="#scope-hoisting">Scope and hoisting</a><a href="#prototypes" class="soon">Prototypes and classes</a></div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://web.dev/articles/javascript-this">Jake Archibald: JavaScript, what is the meaning of this?</a><span>Written as one long if/else chain, most specific case first: the same idea as the five questions above.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=9T4z98JcHR0">Namaste JavaScript, Season 2 Ep. 6: this keyword</a><span>Global, strict vs sloppy, methods, call/apply/bind and arrows, all in one video.</span></li>
+   <li><span class="tag read">Read</span><a href="https://javascript.info/object-methods">javascript.info: Object methods, "this"</a><span>Then <a href="https://javascript.info/bind">Function binding</a> and <a href="https://javascript.info/arrow-functions">Arrow functions revisited</a>. Short pages with tasks.</span></li>
+   <li><span class="tag read">Read</span><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this">MDN: this</a><span>The full reference, including getters, classes and callbacks. Use it to settle arguments.</span></li>
+   <li><span class="tag read">Read</span><a href="https://github.com/getify/You-Dont-Know-JS/tree/1st-ed/this%20%26%20object%20prototypes">You Don't Know JS: this &amp; Object Prototypes, ch. 1–2</a><span>The four binding rules and their priority, in depth. <em>1st edition, still accurate.</em></span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. The copied method</h4>
+<pre><code class="language-js">"use strict";
+const user = {
+  name: "Asha",
+  greet() {
+    console.log(this === user, this?.name);
+  },
+};
+user.greet();
+const g = user.greet;
+g();</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">true Asha
+false undefined</pre>
+    <p><code>g()</code> has nothing left of the dot, so in strict mode <code>this</code> is <code>undefined</code>. Same function, different call.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Regular, arrow, nested</h4>
+<pre><code class="language-js">"use strict";
+function make() {
+  return {
+    name: "box",
+    regular() { return this.name; },
+    arrow: () =&gt; this,
+    nested() {
+      const inner = () =&gt; this.name;
+      return inner();
+    },
+  };
+}
+const obj = make();
+console.log(obj.regular(), obj.arrow(), obj.nested());</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">box undefined box</pre>
+    <p><code>arrow</code> borrows <code>this</code> from <code>make</code>, which was called plainly in strict mode, so it's <code>undefined</code>. The object literal's braces aren't a scope for <code>this</code>. <code>inner</code> borrows from <code>nested</code>, which was called as <code>obj.nested()</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Who wins, bind or call?</h4>
+<pre><code class="language-js">function show() { return this.label; }
+const a = { label: "A" };
+const b = { label: "B" };
+const bound = show.bind(a);
+console.log(bound.call(b));
+console.log(bound.bind(b)());</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">A
+A</pre>
+    <p>A bound function ignores the <code>this</code> it's called with, and binding it again doesn't change it. Only <code>new</code> can override a bind.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Constructor without new</h4>
+<pre><code class="language-js">function Car(brand) {
+  this.brand = brand;
+}
+const c = new Car("Tata");
+console.log(c.brand);
+const d = Car.call({}, "Maruti");
+console.log(d);</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">Tata
+undefined</pre>
+    <p><code>Car.call({}, …)</code> sets <code>brand</code> on that empty object, but <code>Car</code> returns nothing, so <code>d</code> is <code>undefined</code>. Only <code>new</code> returns the object automatically.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>5. Can call change an arrow?</h4>
+<pre><code class="language-js">"use strict";
+function outer() {
+  const arrow = () =&gt; this.tag;
+  return arrow.call({ tag: "ignored" });
+}
+console.log(outer.call({ tag: "outer's this" }));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">outer's this</pre>
+    <p>Arrow functions have no <code>this</code> of their own, so <code>call</code> has nothing to set. The arrow reads <code>outer</code>'s <code>this</code>.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>6. The cart that crashes</h4>
+<pre><code class="language-js">class Cart {
+  constructor() { this.items = []; }
+  add(item) { this.items.push(item); }
+}
+const cart = new Cart();
+["pen", "book"].forEach(cart.add);
+console.log(cart.items);</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">TypeError: Cannot read properties of undefined (reading 'items')</pre>
+    <p><code>forEach</code> receives the bare <code>add</code> function and calls it plainly. Class code is strict, so <code>this</code> is <code>undefined</code>. Any of these fixes it:</p>
+<pre><code class="language-js">class Cart {
+  constructor() { this.items = []; }
+  add(item) { this.items.push(item); }
+}
+const cart = new Cart();
+["pen", "book"].forEach((item) =&gt; cart.add(item));   // 1. wrap it
+// ["pen", "book"].forEach(cart.add.bind(cart));     // 2. bind it
+// ["pen", "book"].forEach(cart.add, cart);          // 3. forEach's thisArg
+console.log(cart.items);</code></pre>
+<pre class="out">[ 'pen', 'book' ]</pre>
+    <p>A fourth option is changing the class: <code>add = (item) =&gt; { this.items.push(item); }</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. The withdrawal that returns NaN</h4>
+<pre><code class="language-js">const account = {
+  balance: 100,
+  withdraw: (amount) =&gt; {
+    this.balance -= amount;
+    return this.balance;
+  },
+};
+console.log(account.withdraw(30)); // expected 70</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">NaN</pre>
+    <p>The arrow borrows the outer <code>this</code>. In a Node CommonJS file that's <code>module.exports</code> (an empty object), so <code>this.balance</code> is <code>undefined</code> and you get <code>NaN</code>. In an ES module it'd be a TypeError. Use a regular method:</p>
+<pre><code class="language-js">const account = {
+  balance: 100,
+  withdraw(amount) {
+    this.balance -= amount;
+    return this.balance;
+  },
+};
+console.log(account.withdraw(30));</code></pre>
+<pre class="out">70</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>8. The helper inside a method</h4>
+<pre><code class="language-js">"use strict";
+const timer = {
+  seconds: 0,
+  start() {
+    function tick() {
+      this.seconds++;
+    }
+    tick();
+    tick();
+    return this.seconds;
+  },
+};
+console.log(timer.start()); // expected 2</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">TypeError: Cannot read properties of undefined (reading 'seconds')</pre>
+    <p><code>tick()</code> is a plain call, so it gets <code>undefined</code>, not <code>start</code>'s <code>this</code>. Make <code>tick</code> an arrow so it borrows <code>this</code> from <code>start</code>:</p>
+<pre><code class="language-js">"use strict";
+const timer = {
+  seconds: 0,
+  start() {
+    const tick = () =&gt; {
+      this.seconds++;
+    };
+    tick();
+    tick();
+    return this.seconds;
+  },
+};
+console.log(timer.start());</code></pre>
+<pre class="out">2</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>9. Write your own call</h4>
+   <p>Implement <code>Function.prototype.myCall(thisArg, ...args)</code> without using <code>call</code>, <code>apply</code> or <code>bind</code>. Hint: which of the four rules can you trigger yourself?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">Function.prototype.myCall = function (thisArg, ...args) {
+  const ctx = thisArg == null ? globalThis : Object(thisArg);
+  const key = Symbol("fn");
+  ctx[key] = this;               // `this` here is the function being called
+  try {
+    return ctx[key](...args);    // called with a dot, so this = ctx
+  } finally {
+    delete ctx[key];
+  }
+};
+
+// tests
+function intro(greeting) {
+  return `${greeting}, I'm ${this.name}`;
+}
+console.log(intro.myCall({ name: "Asha" }, "Hi"));
+
+const obj = { name: "Ravi" };
+intro.myCall(obj, "Hey");
+console.log(Object.getOwnPropertySymbols(obj).length);   // cleaned up</code></pre>
+<pre class="out">Hi, I'm Asha
+0</pre>
+    <p>The trick is the method-call rule: put the function on the object and call it with a dot. A <code>Symbol</code> key can't clash with a real property, and <code>finally</code> removes it even if the function throws.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>10. Write your own bind</h4>
+   <p>Implement <code>Function.prototype.myBind(thisArg, ...preset)</code>, including preset arguments. This is one of the most-asked JavaScript machine-coding questions.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">Function.prototype.myBind = function (thisArg, ...preset) {
+  const fn = this;
+  return function (...later) {
+    return fn.apply(thisArg, [...preset, ...later]);
+  };
+};
+
+// tests
+function sum(a, b, c) {
+  return `${this.label}: ${a + b + c}`;
+}
+const bound = sum.myBind({ label: "total" }, 1, 2);
+console.log(bound(3));
+console.log(bound.call({ label: "ignored" }, 10));</code></pre>
+<pre class="out">total: 6
+total: 13</pre>
+    <p>It's a closure holding <code>fn</code>, <code>thisArg</code> and <code>preset</code>, which is why this question tests closures and <code>this</code> together. <b>Stretch:</b> make <code>new bound()</code> ignore <code>thisArg</code>, like the real <code>bind</code>. Check <code>new.target</code> inside the returned function.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>11. A chainable query builder</h4>
+   <p>Build a <code>QueryBuilder</code> class so this works: <code>new QueryBuilder("orders").where(…).where(…).orderBy("created_at", "DESC").limit(10).build()</code>.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">class QueryBuilder {
+  constructor(table) {
+    this.table = table;
+    this.filters = [];
+    this.order = null;
+    this.max = null;
+  }
+  where(condition) {
+    this.filters.push(condition);
+    return this;
+  }
+  orderBy(column, dir = "ASC") {
+    this.order = `${column} ${dir}`;
+    return this;
+  }
+  limit(n) {
+    this.max = n;
+    return this;
+  }
+  build() {
+    let sql = `SELECT * FROM ${this.table}`;
+    if (this.filters.length) sql += ` WHERE ${this.filters.join(" AND ")}`;
+    if (this.order) sql += ` ORDER BY ${this.order}`;
+    if (this.max != null) sql += ` LIMIT ${this.max}`;
+    return sql;
+  }
+}
+
+console.log(
+  new QueryBuilder("orders")
+    .where("status = 'PAID'")
+    .where("amount &gt; 500")
+    .orderBy("created_at", "DESC")
+    .limit(10)
+    .build()
+);</code></pre>
+<pre class="out">SELECT * FROM orders WHERE status = 'PAID' AND amount &gt; 500 ORDER BY created_at DESC LIMIT 10</pre>
+    <p>Every setter returns <code>this</code>, the same object, so the next call has something to the left of its dot. In an interview, add that real builders use parameterised queries and never paste user input into SQL strings.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>How is the value of this decided?</h4>
+   <div class="say"><b>Say this:</b> "For regular functions it's decided at call time. Called with <code>new</code>, it's the new object. Bound or called with <code>call</code>/<code>apply</code>, it's what you passed. Called as <code>obj.method()</code>, it's <code>obj</code>. Otherwise it's <code>undefined</code> in strict mode. Arrow functions are the exception: they don't have their own <code>this</code> and use the one from the surrounding code."</div>
+   <p class="fu"><b>Follow-up:</b> "Why does passing <code>obj.method</code> to <code>setTimeout</code> break?" Because the timer calls the bare function later, without your dot.</p></div>
+  <div class="qa"><h4>call vs apply vs bind?</h4>
+   <div class="say"><b>Say this:</b> "All three set <code>this</code>. <code>call</code> runs the function now with arguments listed one by one. <code>apply</code> runs it now with arguments as an array. <code>bind</code> doesn't run it; it returns a new function with <code>this</code>, and optionally some arguments, locked in."</div></div>
+  <div class="qa"><h4>When shouldn't you use an arrow function?</h4>
+   <div class="say"><b>Say this:</b> "As an object or prototype method that needs <code>this</code>, as a constructor since arrows can't be used with <code>new</code>, and as a DOM handler where you want <code>this</code> to be the element. They're great for callbacks inside methods, precisely because they keep the outer <code>this</code>."</div></div>
+  <div class="qa"><h4>What's this inside an event listener?</h4>
+   <div class="say"><b>Say this:</b> "With a regular function, the element the listener is attached to, the same as <code>event.currentTarget</code>. With an arrow function, whatever <code>this</code> was outside. In React function components you don't use <code>this</code> at all, which removes this whole class of bugs."</div></div>
+ </section>
+ <div class="pager"></div>
+</article>
+
+<style>
+.loop{background:var(--p1);border:1px solid var(--ln);border-radius:20px;padding:16px;margin:18px 0}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.presets button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:transparent;color:var(--mut);cursor:pointer;font-size:14px}
+.presets button[aria-pressed=true]{background:var(--p2);color:var(--ink);border-color:var(--dusk)}
+.lgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"code code code code" "stack web micro task" "log log log log";gap:10px}
+.lp{background:var(--code);border:1px solid var(--codeb);border-radius:14px;padding:10px 12px;min-height:118px}
+.lp h5{margin:0 0 8px;font:600 13.5px/1.2 "Inter Tight",sans-serif;color:var(--mut)}
+.lp.code{grid-area:code}.lp.stack{grid-area:stack}.lp.web{grid-area:web}.lp.micro{grid-area:micro}.lp.task{grid-area:task}.lp.log{grid-area:log;min-height:0}
+.lcode{list-style:none;margin:0;padding:0 0 4px;font:13.5px/1.75 "JetBrains Mono",monospace;counter-reset:ln;overflow-x:auto}
+.lcode li{counter-increment:ln;white-space:pre;padding:0 10px 0 0;border-radius:6px;width:max-content;min-width:100%}
+.lcode li::before{content:counter(ln);display:inline-block;width:2.2em;color:var(--soon);text-align:right;margin-right:12px}
+.lcode li.cur{background:color-mix(in srgb,var(--rose) 16%,transparent);box-shadow:inset 3px 0 0 var(--rose)}
+.chips{display:flex;flex-direction:column;gap:6px}
+.lp.stack .chips{flex-direction:column-reverse;justify-content:flex-end}
+.chip{font:13px/1.35 "JetBrains Mono",monospace;padding:6px 10px;border-radius:9px;background:var(--p2);border:1px solid var(--ln);color:var(--ink);}
+.chip.new{animation:pop .3s ease}
+.lp.micro .chip{background:var(--cm);border-color:var(--cmb)}
+.lp.task .chip{background:var(--ct);border-color:var(--ctb)}
+.lp.web .chip{background:var(--cw);border-color:var(--cwb)}
+.chip.paused{background:transparent;border-style:dashed;color:var(--dusk)}
+.empty{color:var(--soon);font-size:13px}
+.llog{font:13.5px/1.6 "JetBrains Mono",monospace;color:var(--outink);display:flex;flex-wrap:wrap;gap:6px 14px}
+.llog span:last-child{color:var(--sand)}
+.lnote{margin:2px 2px 12px;font-size:16px;min-height:3.2em;max-width:none}
+.lctrl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
+.lctrl button{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--ln);background:var(--p2);cursor:pointer;font-size:15px}
+.lctrl button.primary{background:var(--rose);border-color:var(--rose);color:var(--onacc);font-weight:600}
+.lctrl button:disabled{opacity:.4;cursor:default}
+.lctrl span{color:var(--dusk);font-size:14px;margin-left:auto}
+@keyframes pop{from{transform:scale(.94);opacity:.3}to{transform:none;opacity:1}}
+@media(max-width:820px){.lgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"code code" "stack web" "micro task" "log log"}}
+.topic h1 code{background:none;border:0;padding:0;color:var(--rose);font-size:.92em}
+@media(max-width:480px){.lgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"code" "stack" "micro" "task" "web" "log"}.lp{min-height:0}}
+</style>
+<article class="topic view" id="event-loop" hidden>
+ <div class="crumb">JavaScript core</div>
+ <h1>The event loop</h1>
+ <p class="hook">JavaScript can only do one thing at a time. So how does it wait for a network call and keep the page responsive?</p>
+ <div class="meta"><span>About 35 min to read, 60 min to practise</span><button class="donebtn" data-done="event-loop" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>JavaScript runs on one thread with one call stack. Slow work like timers, network and file I/O is handed to the runtime: the browser or Node's libuv. When that work finishes, its callback is queued. The event loop's rule: when the stack is empty, run every microtask (promise callbacks, code after <code>await</code>) until that queue is empty, then take one task (a timer, an I/O callback, a click), and repeat. The browser can paint between tasks. That's why promises run before <code>setTimeout(…, 0)</code>, and why a long loop freezes the page.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: one chef, two order rails</h2>
+  <div class="analogy">
+   <p>A restaurant has <b>one chef</b>: the call stack. The chef cooks one dish at a time and always finishes the current dish before starting another.</p>
+   <p>The chef never stands and stares at the oven. Ovens, timers and delivery riders are the <b>browser's helpers</b> (Web APIs). The chef starts them and moves on.</p>
+   <p>When a helper is done, an order slip goes on the <b>normal rail</b>: the task queue. There's also a <b>VIP rail</b>: the microtask queue. After every dish, the chef clears every VIP slip, including VIP slips added while clearing, before taking one normal slip.</p>
+   <p>The waiter can only carry food out (<b>paint the screen</b>) between normal slips. If the chef spends ten minutes chopping one onion, nothing else happens: no slips, no serving. That's a frozen page.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What the pieces are</h2>
+  <ul>
+   <li><b>Call stack:</b> where your code runs, one frame on top of another. One stack means one thing at a time.</li>
+   <li><b>Web APIs / runtime:</b> timers, network, DOM events, file I/O. They run outside your JavaScript, on the browser's own threads or Node's libuv.</li>
+   <li><b>Task queue</b> (also called the macrotask or callback queue): timer callbacks, I/O completions, UI events like clicks. Running your script is itself a task.</li>
+   <li><b>Microtask queue:</b> promise callbacks, the code after an <code>await</code>, <code>queueMicrotask</code>. Drained completely after every task.</li>
+   <li><b>Rendering:</b> style, layout and paint. Happens between tasks, roughly every 16 ms at 60 fps, and only when something changed.</li>
+  </ul>
+  <h3>Where does each callback go?</h3>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Source</th><th>Queue</th></tr></thead>
+   <tbody>
+    <tr><td><code>setTimeout</code>, <code>setInterval</code></td><td>Task</td></tr>
+    <tr><td>Clicks, key presses, input events</td><td>Task</td></tr>
+    <tr><td>Network response, file read finished</td><td>Task (the promise it resolves then queues its <code>.then</code> as a microtask)</td></tr>
+    <tr><td><code>.then</code>, <code>.catch</code>, <code>.finally</code></td><td>Microtask</td></tr>
+    <tr><td>Code after <code>await</code></td><td>Microtask</td></tr>
+    <tr><td><code>queueMicrotask(fn)</code></td><td>Microtask</td></tr>
+    <tr><td><code>requestAnimationFrame</code></td><td>Just before the next paint</td></tr>
+    <tr><td>Node: <code>process.nextTick</code></td><td>Its own queue, before promise microtasks</td></tr>
+    <tr><td>Node: <code>setImmediate</code></td><td>The "check" phase, right after I/O</td></tr>
+   </tbody>
+  </table></div>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why one thread?</h2>
+  <p>With one thread, two pieces of your code never touch the same variable at the same moment. No locks, no <code>synchronized</code>, no data races. That's a big simplification compared to Java threads.</p>
+  <p>The price is that you must never block that thread. In exchange, Node can serve thousands of connections on one thread, because a typical server spends most of its time waiting on the database or the network, not computing. If you've used <code>asyncio</code> in Python, it's the same idea: <code>await</code> hands control back to the loop, and one blocking call freezes everything.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it runs, step by step</h2>
+  <h3>The loop in pseudo-code</h3>
+<pre class="diagram">while (true) {
+  task = taskQueue.takeOldest()     // the script, a timer callback, a click...
+  run(task)                         // runs to completion, nothing interrupts it
+
+  while (microtaskQueue is not empty)
+    run(microtaskQueue.takeOldest())   // ones queued now also run now
+
+  if (it's time to render) {
+    run requestAnimationFrame callbacks
+    style → layout → paint
+  }
+}</pre>
+
+  <h3>Step through it</h3>
+  <p>Pick an example and press Next. Watch where each callback waits, and what has to be empty before it can run. Arrow keys work too.</p>
+  <div class="loop" id="loopViz" tabindex="0" aria-label="Event loop stepper">
+   <div class="presets" id="lvPresets"></div>
+   <p class="lnote" id="lvNote" aria-live="polite"></p>
+   <div class="lctrl"><button id="lvBack">← Back</button><button id="lvNext" class="primary">Next →</button><button id="lvReset">Reset</button><span id="lvPos"></span></div>
+   <div class="lgrid">
+    <div class="lp code"><h5>Code</h5><ol class="lcode" id="lvCode"></ol></div>
+    <div class="lp stack"><h5>Call stack</h5><div class="chips" id="lvStack"></div></div>
+    <div class="lp web"><h5>Browser / runtime</h5><div class="chips" id="lvWeb"></div></div>
+    <div class="lp micro"><h5>Microtask queue</h5><div class="chips" id="lvMicro"></div></div>
+    <div class="lp task"><h5>Task queue</h5><div class="chips" id="lvTask"></div></div>
+    <div class="lp log"><h5>Console</h5><div class="llog" id="lvLog"></div></div>
+   </div>
+  </div>
+
+  <h3>async/await is promises underneath</h3>
+<pre><code class="language-js">async function f() {
+  console.log("A");
+  await null;
+  console.log("C");
+}
+f();
+console.log("B");</code></pre>
+<pre class="out">A
+B
+C</pre>
+  <p>Everything before the first <code>await</code> runs synchronously, the moment you call the function. Everything after it is scheduled as a microtask. The function above behaves like this:</p>
+<pre><code class="language-js">function f() {
+  console.log("A");
+  return Promise.resolve(null).then(() =&gt; {
+    console.log("C");
+  });
+}</code></pre>
+
+  <h3>setTimeout(fn, 0) doesn't mean "now"</h3>
+  <p>The delay is a minimum, not a promise. The callback waits for the current task to finish, for every microtask, and for any tasks ahead of it. Browsers also stretch nested timers to at least 4 ms after five levels, and throttle background tabs much harder.</p>
+
+  <h3>Blocking the loop</h3>
+<pre><code class="language-js">const start = Date.now();
+setTimeout(() =&gt; console.log("fired after", Date.now() - start, "ms"), 0);
+while (Date.now() - start &lt; 1000) {}   // one second of busy work
+// prints "fired after 1000 ms" or so. In a browser, clicks,
+// scrolling and painting are frozen for that whole second too.</code></pre>
+
+  <h3>Starving the loop with microtasks</h3>
+<pre><code class="language-js">function forever() {
+  Promise.resolve().then(forever);   // each microtask queues another
+}
+// forever();  ← the microtask queue never empties, so no timer,
+//               click or paint ever gets a turn</code></pre>
+
+  <h3>Node's version: phases</h3>
+<pre class="diagram">  ┌─► timers      setTimeout / setInterval callbacks
+  │   pending     some system callbacks
+  │   poll        I/O callbacks (network, files); waits here when idle
+  │   check       setImmediate callbacks
+  └── close       'close' events
+
+Between every single callback: the process.nextTick queue,
+then the promise microtask queue.</pre>
+  <p class="cap">This is the classic picture. Since Node 20 (libuv 1.45), timers run only after the poll phase instead of both before and after it. The official Node.js docs, linked below, cover the detail.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>forEach doesn't wait for async callbacks</h4><p><code>items.forEach(async (x) =&gt; await save(x))</code> starts every save and returns immediately. Use <code>for…of</code> with <code>await</code> (one at a time) or <code>await Promise.all(items.map(save))</code> (all at once). Exercise 7.</p></div>
+   <div class="g"><h4>Long synchronous work freezes the page</h4><p>Parsing a huge JSON, sorting 100k rows, rendering a giant list. The screen can't update until your task ends, so even "Loading…" never shows. Exercise 8.</p></div>
+   <div class="g"><h4>Awaiting one by one when you don't have to</h4><p>Two <code>await</code>s in a row for calls that don't depend on each other take the sum of both times. <code>Promise.all</code> takes the longer one. Exercise 9.</p></div>
+   <div class="g"><h4>Unhandled rejections</h4><p>A rejected promise with no <code>catch</code> logs "Uncaught (in promise)" in browsers. In Node 15 and later it crashes the process by default. Always handle errors at the top of an async chain.</p></div>
+   <div class="g"><h4>Counting ticks to keep time</h4><p>Timers drift. Don't build a countdown by adding 1 every <code>setInterval</code> tick; compute the remaining time from <code>Date.now()</code> or <code>performance.now()</code> each tick.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>Why a huge <code>JSON.parse</code> or a 10,000-row render freezes a React app, and why virtualised lists exist.</li>
+    <li>React batches several <code>setState</code> calls from one event into one render.</li>
+    <li>Debounced search boxes are timers being reset on every key press.</li>
+    <li>In Node, <code>fs.readFileSync</code>, heavy crypto or a giant <code>JSON.stringify</code> inside a request handler makes every user wait. Same rule in async Python servers.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Not about algorithms, but JavaScript rounds love "run these async tasks with at most N at a time" (exercise 11) and "what order does this print" puzzles.</li>
+    <li>Both queues are plain FIFO queues, the same structure as in BFS.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Common JS machine-coding asks: a task scheduler, a promise pool, retry with exponential backoff, debounce and throttle, a <code>Promise.all</code> polyfill, an event emitter. All of them need this model.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Node's single thread vs Spring's thread per request: great for I/O-heavy APIs, bad for CPU-heavy work.</li>
+    <li>CPU work moves to worker threads or a job queue (Kafka, BullMQ, Celery) with separate consumers, so the API thread stays free.</li>
+    <li>The same "reactor" idea runs nginx, Netty and Python's asyncio. Mentioning it shows you see the pattern, not just the language.</li>
+   </ul></div>
+  </div>
+  <div class="links">Connects to <a href="#closures">Closures</a><a href="#promises-async" class="soon">Promises and async/await</a><a href="#debounce-throttle" class="soon">Debounce and throttle</a><a href="#abort-fetch" class="soon">Fetch and AbortController</a><a href="#react-rendering" class="soon">How React renders</a></div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=eiC58R16hb8">Lydia Hallie: JavaScript Visualized, Event Loop, Web APIs, (Micro)task Queue</a><span>About 12 minutes, with the best animations of any explanation.</span></li>
+   <li><span class="tag read">Read</span><a href="https://jakearchibald.com/2015/tasks-microtasks-queues-and-schedules/">Jake Archibald: Tasks, microtasks, queues and schedules</a><span>An interactive step-through. The definitive explanation of when microtasks run.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=8aGhZQkoFbQ">Philip Roberts: What the heck is the event loop anyway? (JSConf EU 2014)</a><span>The classic talk. It skips microtasks, so pair it with Jake's article.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=cCOL7MC4Pl0">Jake Archibald: In The Loop</a><span>Where rendering and <code>requestAnimationFrame</code> fit in. <em>Watch once the basics click.</em></span></li>
+   <li><span class="tag read">Read</span><a href="https://javascript.info/event-loop">javascript.info: Event loop</a><span>Then <a href="https://javascript.info/microtask-queue">Microtasks</a>. Includes splitting heavy work into chunks.</span></li>
+   <li><span class="tag read">Read</span><a href="https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick">Node.js docs: The Node.js event loop, timers and process.nextTick()</a><span>The official explanation of Node's phases, <code>setImmediate</code> and <code>nextTick</code>.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. The classic</h4>
+<pre><code class="language-js">console.log("1");
+setTimeout(() =&gt; console.log("2"), 0);
+Promise.resolve().then(() =&gt; console.log("3"));
+console.log("4");</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">1
+4
+3
+2</pre>
+    <p>Sync code first (1, 4). Then the script task ends and all microtasks run (3). Then the next task, the timer (2).</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. async functions</h4>
+<pre><code class="language-js">async function a() {
+  console.log("a1");
+  await b();
+  console.log("a2");
+}
+async function b() {
+  console.log("b");
+}
+console.log("start");
+a();
+console.log("end");</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">start
+a1
+b
+end
+a2</pre>
+    <p>Calling <code>a()</code> runs it synchronously up to the <code>await</code>, which includes calling <code>b()</code>, so <code>b</code> logs right away. The rest of <code>a</code> becomes a microtask, so <code>end</code> prints first.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Promise constructor</h4>
+<pre><code class="language-js">console.log("A");
+new Promise((resolve) =&gt; {
+  console.log("B");
+  resolve();
+  console.log("C");
+}).then(() =&gt; console.log("D"));
+console.log("E");</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">A
+B
+C
+E
+D</pre>
+    <p>The function you pass to <code>new Promise</code> runs synchronously. <code>resolve()</code> doesn't stop it; it just marks the promise as fulfilled, so <code>C</code> still prints. Only the <code>.then</code> callback waits.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Timers and promises, nested</h4>
+<pre><code class="language-js">setTimeout(() =&gt; {
+  console.log("t1");
+  Promise.resolve().then(() =&gt; console.log("p-in-t1"));
+}, 0);
+setTimeout(() =&gt; console.log("t2"), 0);
+Promise.resolve().then(() =&gt; {
+  console.log("p1");
+  setTimeout(() =&gt; console.log("t3"), 0);
+});</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">p1
+t1
+p-in-t1
+t2
+t3</pre>
+    <p>After the script: microtasks first (<code>p1</code>, which queues <code>t3</code> behind <code>t1</code> and <code>t2</code>). Then task <code>t1</code>, and its microtask runs before the next task. Then <code>t2</code>, then <code>t3</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>5. Two chains, interleaved</h4>
+<pre><code class="language-js">Promise.resolve()
+  .then(() =&gt; console.log("A1"))
+  .then(() =&gt; console.log("A2"));
+Promise.resolve()
+  .then(() =&gt; console.log("B1"))
+  .then(() =&gt; console.log("B2"));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">A1
+B1
+A2
+B2</pre>
+    <p>Only the first <code>.then</code> of each chain is queued at the start. <code>A2</code> gets queued when <code>A1</code> finishes, which puts it behind <code>B1</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>6. Node only: nextTick, promise, timeout, immediate</h4>
+<pre><code class="language-js">setTimeout(() =&gt; console.log("timeout"), 0);
+setImmediate(() =&gt; console.log("immediate"));
+Promise.resolve().then(() =&gt; console.log("promise"));
+process.nextTick(() =&gt; console.log("nextTick"));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">nextTick
+promise
+timeout      ← these two can swap
+immediate    ←</pre>
+    <p><code>nextTick</code> runs before promise microtasks. Between <code>timeout</code> and <code>immediate</code>, the order isn't guaranteed when you run this from the main script: it depends on whether a millisecond has passed by the time the loop reaches the timers phase. Inside an I/O callback, <code>setImmediate</code> always comes first. Saying "it isn't deterministic, and here's why" is the answer interviewers want.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>7. "All saved" comes first</h4>
+<pre><code class="language-js">const save = (item) =&gt;
+  new Promise((res) =&gt; setTimeout(() =&gt; { console.log("saved", item); res(); }, 10));
+
+async function saveAll(items) {
+  items.forEach(async (item) =&gt; {
+    await save(item);
+  });
+  console.log("all saved");
+}
+saveAll(["a", "b"]);</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">all saved
+saved a
+saved b</pre>
+    <p><code>forEach</code> calls each async callback, gets a promise back, and ignores it. Nothing waits. Collect the promises and await them:</p>
+<pre><code class="language-js">const save = (item) =&gt;
+  new Promise((res) =&gt; setTimeout(() =&gt; { console.log("saved", item); res(); }, 10));
+
+async function saveAll(items) {
+  await Promise.all(items.map(save));     // all at once
+  // for (const item of items) await save(item);   // or one at a time
+  console.log("all saved");
+}
+saveAll(["a", "b"]);</code></pre>
+<pre class="out">saved a
+saved b
+all saved</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>8. "Processing…" never shows (browser)</h4>
+<pre><code class="language-js">button.addEventListener("click", () =&gt; {
+  status.textContent = "Processing…";
+  crunchNumbers();            // 2 seconds of synchronous work
+  status.textContent = "Done";
+});</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>The browser only paints between tasks. The whole click handler is one task, so the screen goes straight from the old text to "Done". The user sees a frozen page.</p>
+    <p>Quick fix: let the browser paint first by moving the work to a later task.</p>
+<pre><code class="language-js">button.addEventListener("click", () =&gt; {
+  status.textContent = "Processing…";
+  setTimeout(() =&gt; {
+    crunchNumbers();
+    status.textContent = "Done";
+  }, 0);
+});</code></pre>
+    <p>The page is still frozen during the work, just with the right message showing. Real fixes: split the work into chunks (exercise 12), or move it to a Web Worker so it runs on another thread.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. The slow page load</h4>
+<pre><code class="language-js">const wait = (ms, v) =&gt; new Promise((r) =&gt; setTimeout(() =&gt; r(v), ms));
+const getUser = () =&gt; wait(200, "Asha");
+const getOrders = () =&gt; wait(200, ["#1", "#2"]);
+
+async function loadPage() {
+  const t = Date.now();
+  const user = await getUser();
+  const orders = await getOrders();   // doesn't need user
+  console.log(user, orders.length, Date.now() - t &gt;= 350 ? "slow" : "fast");
+}
+loadPage();</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">Asha 2 slow</pre>
+    <p>The second request doesn't start until the first finishes, about 400 ms in total. Start both, then wait for both:</p>
+<pre><code class="language-js">const wait = (ms, v) =&gt; new Promise((r) =&gt; setTimeout(() =&gt; r(v), ms));
+const getUser = () =&gt; wait(200, "Asha");
+const getOrders = () =&gt; wait(200, ["#1", "#2"]);
+
+async function loadPage() {
+  const t = Date.now();
+  const [user, orders] = await Promise.all([getUser(), getOrders()]);
+  console.log(user, orders.length, Date.now() - t &gt;= 350 ? "slow" : "fast");
+}
+loadPage();</code></pre>
+<pre class="out">Asha 2 fast</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>10. sleep and withTimeout</h4>
+   <p>Write <code>sleep(ms)</code>, and <code>withTimeout(promise, ms)</code> that rejects with "Timed out after N ms" if the promise takes too long.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">const sleep = (ms) =&gt; new Promise((resolve) =&gt; setTimeout(resolve, ms));
+
+function withTimeout(promise, ms) {
+  let timer;
+  const timeout = new Promise((_, reject) =&gt; {
+    timer = setTimeout(() =&gt; reject(new Error(`Timed out after ${ms} ms`)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() =&gt; clearTimeout(timer));
+}
+
+// tests
+(async () =&gt; {
+  console.log(await withTimeout(sleep(20).then(() =&gt; "fast enough"), 100));
+  try {
+    await withTimeout(sleep(200), 50);
+  } catch (e) {
+    console.log(e.message);
+  }
+})();</code></pre>
+<pre class="out">fast enough
+Timed out after 50 ms</pre>
+    <p><code>Promise.race</code> settles with whichever finishes first. The <code>clearTimeout</code> matters: without it, every successful call leaves a timer behind. Note the slow promise keeps running after the timeout; to really cancel a request you need <code>AbortController</code> (coming up).</p>
+   </div></details></div>
+
+  <div class="ex"><h4>11. A promise pool</h4>
+   <p>Write <code>runWithLimit(tasks, limit)</code>. <code>tasks</code> is an array of functions that return promises. Run at most <code>limit</code> at a time, and resolve with all results in the original order. This is one of the most common JavaScript machine-coding questions.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">async function runWithLimit(tasks, limit) {
+  const results = new Array(tasks.length);
+  let next = 0;
+
+  async function worker() {
+    while (next &lt; tasks.length) {
+      const i = next++;             // safe: nothing else runs between these
+      results[i] = await tasks[i]();
+    }
+  }
+
+  const workers = Array.from({ length: Math.min(limit, tasks.length) }, worker);
+  await Promise.all(workers);
+  return results;
+}
+
+// tests: track how many run at once
+const wait = (ms, v) =&gt; new Promise((r) =&gt; setTimeout(() =&gt; r(v), ms));
+let running = 0;
+let peak = 0;
+const task = (ms, v) =&gt; async () =&gt; {
+  running++;
+  peak = Math.max(peak, running);
+  const out = await wait(ms, v);
+  running--;
+  return out;
+};
+
+(async () =&gt; {
+  const tasks = [task(50, "a"), task(10, "b"), task(30, "c"), task(20, "d"), task(10, "e")];
+  const results = await runWithLimit(tasks, 2);
+  console.log(results, "peak:", peak);
+})();</code></pre>
+<pre class="out">[ 'a', 'b', 'c', 'd', 'e' ] peak: 2</pre>
+    <p>The key insight for the interview: <code>const i = next++</code> needs no lock. JavaScript is single-threaded, so no other worker can run between reading <code>next</code> and incrementing it. In Java you'd need an <code>AtomicInteger</code> here.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>12. Chunk heavy work</h4>
+   <p>Write <code>processInChunks(items, fn, chunkSize)</code> that runs <code>fn</code> on each item, but yields to the event loop between chunks so timers, clicks and paints get a turn. Return a promise that resolves when done.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">function processInChunks(items, fn, chunkSize = 1000) {
+  return new Promise((resolve) =&gt; {
+    let i = 0;
+    function doChunk() {
+      const end = Math.min(i + chunkSize, items.length);
+      for (; i &lt; end; i++) fn(items[i], i);
+      if (i &lt; items.length) {
+        setTimeout(doChunk, 0);   // let the loop take other tasks first
+      } else {
+        resolve();
+      }
+    }
+    doChunk();
+  });
+}
+
+// tests
+const items = Array.from({ length: 10 }, (_, i) =&gt; i);
+let sum = 0;
+setTimeout(() =&gt; console.log("a timer got a turn in between"), 0);
+processInChunks(items, (n) =&gt; { sum += n; }, 4).then(() =&gt; console.log("sum:", sum));
+console.log("started");</code></pre>
+<pre class="out">started
+a timer got a turn in between
+sum: 45</pre>
+    <p>The first chunk runs immediately; each later chunk is a new task, so the waiting timer slips in between. In modern Chrome, <code>await scheduler.yield()</code> does the same job more cleanly. For truly heavy work, use a Web Worker.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>Explain the event loop.</h4>
+   <div class="say"><b>Say this:</b> "JavaScript runs one thing at a time on a single call stack. Slow operations like timers and network calls are handed to the runtime, and when they finish, their callbacks are queued. When the stack is empty, the event loop first runs every microtask, which means promise callbacks and code after <code>await</code>, then takes one task such as a timer callback or a click, lets the browser render if needed, and repeats."</div>
+   <p class="fu"><b>Follow-up:</b> a print-order puzzle. Say the rule out loud as you go: sync code first, then all microtasks, then one task, then microtasks again.</p></div>
+  <div class="qa"><h4>Microtasks vs tasks?</h4>
+   <div class="say"><b>Say this:</b> "Microtasks are promise callbacks, <code>await</code> continuations and <code>queueMicrotask</code>. Tasks are timers, I/O callbacks and UI events. After each task, the whole microtask queue is drained, including microtasks added during draining, before the next task or a render. So promises always beat <code>setTimeout(0)</code>, and an endless chain of microtasks can starve the page."</div></div>
+  <div class="qa"><h4>Is JavaScript single-threaded?</h4>
+   <div class="say"><b>Say this:</b> "Your JavaScript runs on one main thread with one call stack, yes. The runtime isn't: the browser uses other threads for networking and timers, Node's libuv has a thread pool for file system, DNS and crypto work, and you can create Web Workers or <code>worker_threads</code>, which have their own event loops and talk through messages."</div></div>
+  <div class="qa"><h4>How do you keep the UI responsive during heavy work?</h4>
+   <div class="say"><b>Say this:</b> "First, do less on the main thread: virtualise long lists and debounce expensive input handlers. For heavy computation, split it into chunks that yield between them, or move it to a Web Worker. If it's really heavy, it probably belongs on the server."</div></div>
+  <div class="qa"><h4>Node: nextTick vs setImmediate vs setTimeout(0)?</h4>
+   <div class="say"><b>Say this:</b> "<code>process.nextTick</code> runs right after the current operation, before promise microtasks; recursive nextTicks can starve I/O. <code>setImmediate</code> runs in the check phase, right after I/O polling. <code>setTimeout(0)</code> runs in the timers phase. From the main script, timeout vs immediate order isn't guaranteed; inside an I/O callback, immediate always runs first."</div></div>
+ </section>
+ <div class="pager"></div>
+</article>
+
+<article class="topic view soonview" id="soon" hidden>
+ <div class="crumb" id="soonCrumb"></div>
+ <h1 id="soonTitle"></h1>
+ <p class="hook">Not written yet. It'll follow the same format as the finished topics: intuition, memory diagrams, the interview answer, gotchas, where it's used, resources and exercises with answers.</p>
+ <div class="tldr"><h4>What it will cover</h4><p id="soonCovers"></p></div>
+ <div class="pager"></div>
+</article>
+
+</main>
+</div>
+
+<style>
+.edfab{position:fixed;right:18px;bottom:18px;z-index:35;display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 20px;border-radius:999px;border:0;background:var(--rose);color:var(--onacc);font-weight:600;font-size:15px;cursor:pointer;box-shadow:0 10px 30px var(--shadow)}
+body.ed-open .edfab{display:none}
+.ed{position:fixed;top:0;right:0;bottom:0;width:min(580px,100vw);z-index:40;background:var(--side);border-left:1px solid var(--ln);display:flex;flex-direction:column;box-shadow:-18px 0 50px var(--shadow)}
+.ed[hidden]{display:none}
+.edhead{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--ln)}
+.edtabs{display:flex;gap:4px;background:var(--p1);border:1px solid var(--ln);border-radius:999px;padding:3px;flex:none}
+.edtabs button{min-height:36px;padding:0 14px;border-radius:999px;border:0;background:transparent;color:var(--mut);cursor:pointer;font-size:14px}
+.edtabs button[aria-selected=true]{background:var(--p2);color:var(--ink);font-weight:600}
+.edwho{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.edwho b{font:600 14.5px "Inter Tight",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.edwho small{font-size:12.5px;color:var(--dusk)}
+.edx{width:44px;height:44px;border-radius:10px;border:1px solid var(--ln);background:var(--p1);cursor:pointer;font-size:18px;flex:none}
+.edpane{flex:1;display:flex;flex-direction:column;min-height:0}
+.edpane[hidden]{display:none}
+.edbar{display:flex;align-items:center;gap:8px;padding:8px 12px;flex-wrap:wrap}
+.edbar button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--ln);background:var(--p1);cursor:pointer;font-size:14px}
+.edbar button.primary{background:var(--rose);border-color:var(--rose);color:var(--onacc);font-weight:600}
+.edbar .kbd{color:var(--dusk);font-size:12.5px;margin-right:auto}
+.edcm{flex:1 1 58%;min-height:170px;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);display:flex;min-width:0;position:relative}
+.edcm>textarea{flex:1;min-width:0}
+.edcm .CodeMirror{position:absolute;inset:0;height:auto}
+.edcm>textarea{margin:0;border:0;background:var(--code);color:var(--codeink);padding:12px 14px;font:14px/1.6 "JetBrains Mono",monospace;resize:none;tab-size:2;white-space:pre;overflow:auto}
+.edcm .CodeMirror{background:var(--code);color:var(--codeink);font:14px/1.6 "JetBrains Mono",monospace}
+.edcm .CodeMirror-gutters{background:var(--code);border-right:1px solid var(--codeb)}
+.edcm .CodeMirror-linenumber{color:var(--soon)}
+.edcm .CodeMirror-cursor{border-left:2px solid var(--rose)}
+.edcm .CodeMirror-selected{background:var(--rose-bg)}
+.edcm .CodeMirror-focused .CodeMirror-selected,.edcm .CodeMirror-line::selection,.edcm .CodeMirror-line>span::selection,.edcm .CodeMirror-line>span>span::selection{background:var(--rose-ln)}
+.edcm .cm-s-default .cm-keyword{color:var(--tk-kw)}
+.edcm .cm-s-default .cm-string,.edcm .cm-s-default .cm-string-2{color:var(--tk-str)}
+.edcm .cm-s-default .cm-number,.edcm .cm-s-default .cm-atom{color:var(--tk-num)}
+.edcm .cm-s-default .cm-def,.edcm .cm-s-default .cm-variable-2,.edcm .cm-s-default .cm-variable-3{color:var(--tk-fn)}
+.edcm .cm-s-default .cm-variable,.edcm .cm-s-default .cm-property{color:var(--codeink)}
+.edcm .cm-s-default .cm-comment{color:var(--tk-com);font-style:italic}
+.edcm .cm-s-default .cm-operator,.edcm .cm-s-default .cm-punctuation{color:var(--tk-p)}
+.edcm .CodeMirror-matchingbracket{color:var(--rose)!important;text-decoration:underline}
+.edout{flex:1 1 42%;min-height:120px;overflow:auto;background:var(--out);padding:10px 14px 16px;font:13.5px/1.55 "JetBrains Mono",monospace;color:var(--outink)}
+.edout div{white-space:pre-wrap;word-break:break-word;padding:1px 0}
+.edout .err{color:var(--err)}
+.edout .warn{color:var(--sand)}
+.edout .info,.edout .fin{color:var(--dusk);font:13px/1.5 Inter,sans-serif}
+.edout .fin{border-top:1px dashed var(--outb);margin-top:6px;padding-top:6px}
+#edNotes{flex:1;margin:0;border:0;border-top:1px solid var(--ln);background:var(--code);color:var(--codeink);padding:16px;font:16px/1.6 Inter,sans-serif;resize:none}
+.notehint{padding:8px 14px;color:var(--dusk);font-size:13px}
+@media(max-width:600px){.edbar .kbd{display:none}.edbar button.primary{margin-right:auto}.edbar button{padding:0 12px}}
+@media(min-width:1300px){body.ed-open .app{margin-right:min(580px,40vw)}body.ed-open .ed{width:min(580px,40vw);box-shadow:none}}
+</style>
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Code runs in your browser, so Node-only things like <code>process</code> and <code>setImmediate</code> aren't available.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script>
+{
+/* ---------- topics ---------- */
+const S = { js: "JavaScript core", react: "React", ts: "TypeScript" };
+const T = [
+ { id: "scope-hoisting", t: "Scope, hoisting and the TDZ", s: "js", r: 1 },
+ { id: "closures", t: "Closures", s: "js", r: 1 },
+ { id: "this-keyword", t: "The this keyword", s: "js", r: 1 },
+ { id: "event-loop", t: "The event loop", s: "js", r: 1 },
+ { id: "promises-async", t: "Promises and async/await", s: "js", c: "Promise states, chaining, error handling, Promise.all, allSettled, race and any, writing your own Promise.all, and async/await error patterns." },
+ { id: "values-references", t: "Values, references and copying", s: "js", c: "Primitives vs objects, how arguments are passed, shallow vs deep copy, structuredClone, and why React state has to be treated as immutable." },
+ { id: "equality-coercion", t: "Types, equality and coercion", s: "js", c: "== vs ===, truthy and falsy values, the coercion rules, NaN, Object.is and typeof quirks." },
+ { id: "prototypes", t: "Prototypes and classes", s: "js", c: "The prototype chain, what class turns into underneath, inheritance, own vs inherited properties, and Object.create." },
+ { id: "debounce-throttle", t: "Debounce and throttle", s: "js", c: "When to use which, building both from scratch with closures and timers, and leading vs trailing calls." },
+ { id: "abort-fetch", t: "Fetch, AbortController and race conditions", s: "js", c: "fetch basics and error handling, cancelling requests with AbortController, and stale responses in search boxes." },
+ { id: "react-rendering", t: "How React renders", s: "react", c: "Render vs commit, what triggers a re-render, why children re-render, and the virtual DOM in plain words." },
+ { id: "state-updates", t: "State, batching and immutability", s: "react", c: "useState, batching, updater functions, immutable updates to objects and arrays, and derived state." },
+ { id: "keys-reconciliation", t: "Keys and reconciliation", s: "react", c: "How React compares lists, why index keys break things, and resetting state with a key." },
+ { id: "use-effect", t: "useEffect, cleanup and stale closures", s: "react", c: "Effects as synchronisation, dependency arrays, cleanup, stale closures, and when you don't need an effect at all." },
+ { id: "use-ref", t: "useRef and the DOM", s: "react", c: "Refs vs state, DOM access, storing values without re-rendering, and passing refs to children." },
+ { id: "memoization", t: "useMemo, useCallback and React.memo", s: "react", c: "What each one costs, when they actually help, and what the React Compiler changes." },
+ { id: "custom-hooks", t: "Custom hooks", s: "react", c: "Extracting logic, the rules of hooks, and building useFetch, useDebounce and useLocalStorage." },
+ { id: "forms", t: "Forms: controlled vs uncontrolled", s: "react", c: "Controlled and uncontrolled inputs, validation, form libraries, and React 19 form actions." },
+ { id: "context-state", t: "Context vs state libraries", s: "react", c: "Context and its re-render cost, useReducer, Zustand and Redux Toolkit, and server state vs client state." },
+ { id: "data-fetching", t: "Data fetching and TanStack Query", s: "react", c: "Loading and error states, race conditions, caching, and TanStack Query basics." },
+ { id: "error-suspense", t: "Error boundaries, Suspense and code splitting", s: "react", c: "Catching render errors, Suspense, lazy loading routes and components." },
+ { id: "performance", t: "Profiling and performance", s: "react", c: "The React DevTools Profiler, finding wasted renders, virtualised lists and bundle size." },
+ { id: "testing", t: "Testing: RTL and Playwright", s: "react", c: "React Testing Library, user-event, mocking network calls, and Playwright end-to-end basics." },
+ { id: "react-19", t: "React 19: Actions, use, useOptimistic", s: "react", c: "Actions, useActionState, useOptimistic, the use API, and Server Components in plain words." },
+ { id: "ts-narrowing", t: "Types, unions and narrowing", s: "ts", c: "Annotations, union types, narrowing with typeof, in and discriminated unions, and unknown vs any." },
+ { id: "ts-generics", t: "Generics", s: "ts", c: "Generic functions and types, constraints, inference and keyof." },
+ { id: "ts-utility", t: "Utility types", s: "ts", c: "Partial, Pick, Omit, Record, ReturnType, and writing your own mapped types." },
+ { id: "ts-react", t: "Typing React", s: "ts", c: "Typing props, children, events, useState, useRef, custom hooks and context." },
+];
+
+/* ---------- glossary: plain-English definitions for underlined words ---------- */
+const G = [
+ ["call stack", "The list of functions running right now, newest on top. JavaScript always runs whatever is on top and removes it when it returns. One stack means one thing at a time.", "event-loop", "call stacks"],
+ ["execution context", "The package the engine sets up for each script or function call: its variables, its this, and a link to the scope around it.", "scope-hoisting", "execution contexts"],
+ ["creation phase", "The first pass over a scope, before any of its code runs, where the engine registers every declaration. That's hoisting.", "scope-hoisting"],
+ ["hoisting", "Registering all of a scope's declarations before running its code. It's why some names can be used above the line that declares them.", "scope-hoisting", "hoisted", "hoists"],
+ ["temporal dead zone", "The time between entering a scope and reaching a let, const or class line. Touching the name in that window throws a ReferenceError.", "scope-hoisting", "TDZ", "dead zone"],
+ ["lexical scope", "Scope decided by where code is written, not where it's called from. You can work it out just by reading the code.", "scope-hoisting", "lexical scoping", "lexical"],
+ ["lexical environment", "The engine's record of one scope: its variables plus a pointer to the scope around it. A closure keeps this record alive.", "closures", "lexical environments"],
+ ["scope chain", "The path the engine follows to find a name: the current scope first, then the one around it, and so on out to global.", "scope-hoisting"],
+ ["block scope", "A scope created by any { } block. let, const and class only exist inside the block where they're declared.", "scope-hoisting", "block-scoped"],
+ ["function scope", "A scope created by a function. var ignores blocks and is visible everywhere inside its function.", "scope-hoisting", "function-scoped"],
+ ["scope", "The part of your code where a name can be seen and used.", "scope-hoisting", "scopes"],
+ ["global object", "The object holding built-in globals: window in browsers, globalThis everywhere. Top-level var in old scripts and sloppy-mode assignments land on it.", "this-keyword"],
+ ["shadowing", "When an inner scope declares a name that already exists outside, hiding the outer one inside that scope.", "scope-hoisting", "shadows", "shadow", "shadowed"],
+ ["closure", "A function plus the outer variables it can still reach, even after the outer function has finished.", "closures", "closures"],
+ ["garbage collection", "The engine automatically freeing memory that nothing can reach any more. Anything a live closure points to can't be freed.", "closures", "garbage-collected", "garbage collected", "garbage collector"],
+ ["strict mode", "A safer mode, switched on by \"use strict\", ES modules and classes. Silent mistakes become errors, and a plain function call gets this = undefined.", "this-keyword"],
+ ["sloppy mode", "The old default mode without \"use strict\". It's forgiving in ways that hide bugs, like creating a global when you forget let.", "scope-hoisting"],
+ ["IIFE", "Immediately Invoked Function Expression: a function defined and called on the spot, like (() => { … })(). Used to get a private scope.", "closures", "IIFEs"],
+ ["module pattern", "A function that returns an object of methods sharing private variables through a closure. Encapsulation without classes.", "closures"],
+ ["factory function", "A plain function that builds and returns a new object or function every time you call it.", "closures", "factory functions", "factory"],
+ ["callback", "A function you hand to other code so it can call it later, for example when a timer fires or a button is clicked.", "event-loop", "callbacks"],
+ ["event loop", "The loop that decides what runs next: when the call stack is empty, it runs every microtask, then one task, and repeats.", "event-loop"],
+ ["task queue", "The waiting line for timer callbacks, I/O results and UI events. The event loop takes one at a time, only when the stack is empty.", "event-loop", "macrotask queue", "callback queue", "macrotask", "macrotasks"],
+ ["microtask", "A small high-priority job: a promise callback, the code after an await, or queueMicrotask. All of them run after each task, before the next task or a repaint.", "event-loop", "microtasks", "microtask queue"],
+ ["Web APIs", "Features the browser provides outside JavaScript itself, like timers, fetch and DOM events. They do the waiting so your code doesn't have to.", "event-loop"],
+ ["libuv", "The C library inside Node.js that runs its event loop, timers, and async file and network work.", "event-loop"],
+ ["promise", "An object standing for a value that isn't ready yet. It starts pending, then becomes fulfilled with a value or rejected with an error.", "promises-async", "promises"],
+ ["async function", "A function that always returns a promise and is allowed to use await inside.", "promises-async", "async functions"],
+ ["resolved", "A promise that has been given its value. Its .then callbacks are queued as microtasks.", "promises-async", "resolves"],
+ ["paint", "The browser drawing pixels on screen. It only happens between tasks, so long-running JavaScript delays it.", "event-loop", "painting", "paints", "repaint"],
+ ["re-render", "React calling your component function again to work out what the screen should show now.", "react-rendering", "re-renders", "re-rendering"],
+ ["Web Worker", "A separate background thread for JavaScript in the browser. It can't touch the page, but it can crunch numbers without freezing it.", "event-loop", "Web Workers", "worker threads"],
+ ["single-threaded", "Running one thing at a time on one thread.", "event-loop"],
+ ["thread", "One sequence of instructions a CPU works through. Several threads can run at once; JavaScript gives your code just one.", "event-loop", "threads"],
+ ["blocking", "Code that keeps the thread busy until it finishes, so nothing else can run in the meantime.", "event-loop", "block", "blocked"],
+ ["non-blocking", "Starting slow work and moving on straight away, then getting the result later through a callback or promise.", "event-loop"],
+ ["I/O", "Input/output: anything outside the CPU, like the network, the disk or a database. Mostly it's waiting.", "event-loop", "I/O-heavy", "I/O-bound"],
+ ["memoize", "Caching a function's results by its arguments so repeat calls skip the work.", "closures", "memoization", "memoized"],
+ ["debounce", "Waiting until calls stop for a moment, then running once. Classic use: a search box that waits until you stop typing.", "debounce-throttle", "debounced"],
+ ["throttle", "Running at most once per time window, however often it's called. Classic use: scroll handlers.", "debounce-throttle"],
+ ["rate limiter", "Code that caps how many requests are allowed in a time window.", "closures", "rate limiters", "rate limiting"],
+ ["fixed window", "A rate-limit window with hard edges, like each clock minute. Simple, but it lets bursts through at the edges.", "closures", "fixed-window"],
+ ["token bucket", "A rate limiter that refills tokens at a steady rate; each request spends one. It allows short bursts but caps the average.", "closures", "token buckets"],
+ ["sliding window", "A rate-limit window that moves with time, counting requests in the last N seconds. Smoother than a fixed window.", "closures", "sliding windows"],
+ ["LRU cache", "A fixed-size cache that throws out the Least Recently Used item when it's full.", "closures"],
+ ["prototype", "The object another object falls back to when it doesn't have a property itself. Methods shared by all instances live there.", "prototypes"],
+ ["arrow function", "The (x) => … syntax. Shorter, and it has no this of its own: it uses the this of the code around it.", "this-keyword", "arrow functions", "arrow"],
+ ["binding", "The link between a name and its value in a scope. let in a for loop header creates a new binding on every iteration.", "closures", "bindings"],
+ ["ES module", "A file that uses import and export. Each one has its own scope and always runs in strict mode.", "scope-hoisting", "ES modules"],
+ ["CommonJS", "Node's older module system, using require() and module.exports.", "this-keyword"],
+ ["stale closure", "A function still reading values from an old call or render, so it sees out-of-date data.", "closures", "stale closures", "stale-closure", "stale-state"],
+ ["dependency array", "The list at the end of useEffect, useMemo or useCallback. React re-runs or recomputes only when something in it changes.", "use-effect", "dependency arrays"],
+ ["encapsulation", "Keeping data private so only the code that owns it can change it.", "closures"],
+ ["observer pattern", "Objects subscribe to another object's events and get notified when they happen. addEventListener is one.", "closures"],
+ ["builder pattern", "Building an object step by step through chained calls, then finishing with build().", "this-keyword"],
+ ["Redis", "A very fast in-memory data store, often used as a shared cache or counter across many servers.", null],
+ ["load balancer", "A server that spreads incoming requests across several copies of your app.", null],
+ ["race condition", "A bug where the result depends on which of two things finishes first.", "abort-fetch", "race conditions"],
+ ["starvation", "When some work never gets a turn because other work keeps jumping ahead of it.", "event-loop", "starve", "starving"],
+ ["reactor", "One thread waiting on many I/O sources and running a handler as each one becomes ready. The design behind Node, nginx and Netty.", "event-loop", "reactor pattern"],
+ ["parameterised queries", "SQL where user input is sent separately from the query text, so it can never be run as SQL. The fix for SQL injection.", null, "parameterised query"],
+ ["data races", "Two threads touching the same data at the same moment, at least one of them writing. The result depends on timing.", "event-loop", "data race"],
+ ["locks", "A way to let only one thread use something at a time.", "event-loop", "lock"],
+ ["virtualised lists", "Rendering only the rows on screen and swapping them as you scroll, so a huge list stays fast.", "performance", "virtualise", "virtualised"],
+ ["job queue", "A list of background jobs that separate worker processes pick up, so slow work doesn't hold up user requests.", null],
+ ["thread pool", "A fixed set of threads that take turns doing queued work.", "event-loop"],
+ ["polyfill", "Code that adds a missing built-in feature, or rebuilds one to show how it works.", null],
+ ["instance", "One object made from a class or constructor.", "this-keyword", "instances"],
+ ["machine coding", "An interview round where you build a small working program, like a rate limiter or parking lot, in about 60–90 minutes.", null, "machine-coding"],
+ ["batches", "React grouping several state updates from one event into a single re-render.", "state-updates", "batching"],
+];
+const GK = new Map();
+G.forEach((g) => { const [k, d, l, ...al] = g; [k, ...al].forEach((a) => GK.set(a.toLowerCase(), { k, d, l })); });
+const GRE = new RegExp("(?<![\\w-])(" + [...GK.keys()].sort((a, b) => b.length - a.length).map((a) => a.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")).join("|") + ")(?![\\w-])", "gi");
+
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad2 = (n) => String(n).padStart(2, "0");
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const dayDiff = (at) => { const a = new Date(at); a.setHours(0, 0, 0, 0); const b = new Date(); b.setHours(0, 0, 0, 0); return Math.round((b - a) / 864e5); };
+const ago = (at) => { const n = dayDiff(at); return n <= 0 ? "today" : n === 1 ? "yesterday" : `${n} days ago`; };
+
+/* ---------- saved state (browser first, account when available) ---------- */
+const SKEY = "studyhub.state.v2";
+const blank = () => ({ v: 2, updatedAt: 0, done: [], solved: [], last: null, days: [], skin: null });
+function norm(o) {
+  const s = blank();
+  if (!o || typeof o !== "object") return s;
+  for (const k of ["done", "solved", "days"]) s[k] = Array.isArray(o[k]) ? o[k].filter((x) => typeof x === "string").slice(-1500) : [];
+  s.updatedAt = Number(o.updatedAt) || 0;
+  s.last = o.last && typeof o.last.id === "string" ? { id: o.last.id, at: Number(o.last.at) || 0 } : null;
+  s.skin = typeof o.skin === "string" ? o.skin : null;
+  return s;
+}
+let state = blank();
+try {
+  const raw = JSON.parse(localStorage.getItem(SKEY) || "null");
+  if (raw) state = norm(raw);
+  else {
+    const old = JSON.parse(localStorage.getItem("studyhub.done.v1") || "[]");
+    if (Array.isArray(old) && old.length) { state.done = old.filter((x) => typeof x === "string"); state.updatedAt = 1; }
+  }
+} catch (e) {}
+const saveLocal = () => { try { localStorage.setItem(SKEY, JSON.stringify(state)); } catch (e) {} };
+function commit() { state.updatedAt = Date.now(); if (!Sync.ready) Sync.dirty = true; saveLocal(); Sync.push(); }
+const union = (a, b) => [...new Set([...a, ...b])];
+function merge(remote, local) {
+  const m = blank();
+  m.done = union(remote.done, local.done);
+  m.solved = union(remote.solved, local.solved);
+  m.days = union(remote.days, local.days).sort();
+  m.last = !remote.last ? local.last : !local.last ? remote.last : (local.last.at >= remote.last.at ? local.last : remote.last);
+  m.skin = local.skin || remote.skin;
+  m.updatedAt = Date.now();
+  return m;
+}
+function markStudy() { const d = dayKey(); if (!state.days.includes(d)) { state.days.push(d); return true; } return false; }
+
+const writers = {};
+function write(path, data) {
+  if (!Sync.db) return;
+  const w = writers[path] || (writers[path] = { busy: false, next: null });
+  w.next = data;
+  if (w.busy) return;
+  w.busy = true;
+  (async () => {
+    while (w.next) {
+      const d = w.next; w.next = null;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try { await Sync.db.doc(path).set(d); Sync.status(true, "Progress saved to your account"); break; }
+        catch (e) {
+          if (e && e.code === "unavailable" && attempt === 0) { await new Promise((r) => setTimeout(r, 600 + Math.random() * 900)); continue; }
+          Sync.status(false, e && e.code === "quota_exceeded" ? "Account storage is full, saving in this browser" : "Couldn't reach your account, saving in this browser");
+          break;
+        }
+      }
+    }
+    w.busy = false;
+  })();
+}
+const Sync = {
+  db: null, base: "", ready: false, dirty: false, pushT: 0,
+  status(ok, text) { const el = $("#sync"); el.classList.toggle("ok", ok); $("span", el).textContent = text; },
+  push(now) {
+    if (!this.db || !this.ready) return;
+    clearTimeout(this.pushT);
+    this.pushT = setTimeout(() => write(this.base + "/progress", JSON.parse(JSON.stringify(state))), now ? 0 : 1200);
+  },
+  async start() {
+    const c = window.claude;
+    if (!c || typeof c.use !== "function") { this.status(false, "Saved in this browser only"); return; }
+    const to = setTimeout(() => { if (!this.ready) this.status(false, "Can't reach your account yet, saving in this browser"); }, 10000);
+    try {
+      const [db, user] = await Promise.all([c.use("db"), c.use("user")]);
+      const uid = user && typeof user.id === "function" ? await user.id() : null;
+      if (!db || !uid) { clearTimeout(to); this.status(false, "Saved in this browser only"); return; }
+      this.db = db; this.base = "data/users/" + uid;
+      db.doc(this.base + "/progress").onSnapshot((snap) => {
+        if (snap.metadata.hasPendingWrites) return;
+        const remote = snap.exists ? norm(snap.data()) : null;
+        const adopt = (s) => { state = s; saveLocal(); applyAll(); };
+        if (!this.ready) {
+          if (snap.metadata.fromCache) { if (remote && !this.dirty && remote.updatedAt > state.updatedAt) adopt(remote); return; }
+          clearTimeout(to);
+          this.ready = true;
+          this.status(true, "Progress saved to your account");
+          if (remote && this.dirty) { adopt(merge(remote, state)); this.push(true); }
+          else if (remote && remote.updatedAt > state.updatedAt) adopt(remote);
+          else if (state.updatedAt > 0 && (!remote || remote.updatedAt < state.updatedAt)) this.push(true);
+          this.dirty = false;
+          return;
+        }
+        if (remote && remote.updatedAt > state.updatedAt) adopt(remote);
+      }, () => { clearTimeout(to); this.db = null; this.status(false, "Saved in this browser only"); });
+    } catch (e) { clearTimeout(to); this.status(false, "Saved in this browser only"); }
+  },
+};
+
+/* ---------- themes ---------- */
+const SKINS = [
+ { k: "plum", n: "Plum", c: "#ff8fa3", b: "#1a0f1f" },
+ { k: "graphite", n: "Graphite", c: "#7cc4ff", b: "#15171b" },
+ { k: "paper", n: "Paper", c: "#c2385a", b: "#ffffff" },
+ { k: "sky", n: "Sky", c: "#1f6fd1", b: "#ffffff" },
+];
+$("#skins").innerHTML = SKINS.map((s) => `<button type="button" role="radio" data-skin="${s.k}" aria-label="${s.n} theme" title="${s.n}"><span style="background:linear-gradient(135deg,${s.b} 50%,${s.c} 50%)"></span></button>`).join("") + '<small id="skinName"></small>';
+function applySkin(k) {
+  const s = SKINS.find((x) => x.k === k) || SKINS.find((x) => x.k === document.documentElement.dataset.skin) || SKINS[0];
+  document.documentElement.dataset.skin = s.k;
+  $$("#skins button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.skin === s.k)));
+  $("#skinName").textContent = s.n;
+}
+$("#skins").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-skin]");
+  if (!b) return;
+  state.skin = b.dataset.skin; applySkin(state.skin); commit();
+});
+
+/* ---------- navigation, metro and journey ---------- */
+const exCount = {};
+$$("article.topic").forEach((a) => { exCount[a.id] = $$(".ex", a).length; });
+const exTotal = Object.values(exCount).reduce((a, b) => a + b, 0);
+const solvedIn = (id) => state.solved.filter((x) => x.startsWith(id + ":")).length;
+const cls = (x) => (state.done.includes(x.id) ? "ready done" : x.r ? "ready" : "soon");
+
+function drawNav() {
+  $("#nav").innerHTML = Object.entries(S).map(([k, name]) => {
+    const list = T.filter((x) => x.s === k);
+    const n = list.filter((x) => state.done.includes(x.id)).length;
+    return `<div class="grp">${name}<span>${n}/${list.length}</span></div>` +
+      list.map((x) => `<a href="#${x.id}" class="${cls(x)}" data-id="${x.id}"><i></i>${esc(x.t)}</a>`).join("");
+  }).join("");
+  $("#metro").innerHTML = Object.entries(S).map(([k, name]) => {
+    const list = T.filter((x) => x.s === k);
+    const n = list.filter((x) => state.done.includes(x.id)).length;
+    const ready = list.filter((x) => x.r).length;
+    return `<div class="line"><h3>${name}<span>${n} done · ${ready} ready · ${list.length} total</span></h3>
+      <div class="bar"><b style="width:${Math.round((n / list.length) * 100)}%"></b></div>
+      <ul class="stops">${list.map((x) => {
+        const s = solvedIn(x.id);
+        const tag = state.done.includes(x.id) ? "done" : x.r ? (s ? `${s}/${exCount[x.id]} solved` : "start") : "";
+        return `<li><a href="#${x.id}" class="${cls(x)}"><i></i>${esc(x.t)}${tag ? `<em>${tag}</em>` : ""}</a></li>`;
+      }).join("")}</ul></div>`;
+  }).join("");
+  markActive();
+}
+function drawJourney() {
+  const last = state.last && T.find((x) => x.id === state.last.id);
+  const next = T.find((x) => x.r && !state.done.includes(x.id)) || T[0];
+  const go = last || next;
+  $("#contLabel").textContent = last ? `Continue where you left off · opened ${ago(state.last.at)}` : "Start here";
+  $("#contTitle").textContent = go.t;
+  $("#contGo").href = "#" + go.id;
+  $("#contGo").textContent = last ? "Continue →" : "Start studying →";
+  $("#stTopics").innerHTML = `${state.done.length}<span>/${T.length}</span>`;
+  $("#stSolved").innerHTML = `${state.solved.length}<span>/${exTotal}</span>`;
+  $("#stDays").textContent = state.days.length;
+  const today = new Date(); const cells = []; let hits = 0;
+  for (let i = 27; i >= 0; i--) {
+    const d = new Date(today); d.setDate(today.getDate() - i);
+    const k = dayKey(d); const on = state.days.includes(k); if (on) hits++;
+    cells.push(`<i class="${on ? "on" : ""} ${i === 0 ? "today" : ""}" title="${k}${on ? ": studied" : ""}"></i>`);
+  }
+  $("#strip").innerHTML = cells.join("");
+  $("#daysLabel").textContent = `Last 4 weeks: studied on ${hits} ${hits === 1 ? "day" : "days"}`;
+}
+function markActive() {
+  const id = location.hash.slice(1);
+  $$("#nav a").forEach((a) => a.classList.toggle("on", a.dataset.id === id));
+}
+function pagerFor(el, id) {
+  const i = T.findIndex((x) => x.id === id);
+  const p = T[i - 1], n = T[i + 1];
+  $(".pager", el).innerHTML =
+    (p ? `<a href="#${p.id}"><small>← Previous</small>${esc(p.t)}</a>` : "") +
+    (n ? `<a class="next" href="#${n.id}"><small>Next →</small>${esc(n.t)}${n.r ? "" : " (coming)"}</a>` : "");
+}
+function show() {
+  const id = location.hash.slice(1) || "home";
+  const topic = T.find((x) => x.id === id);
+  $$(".view").forEach((v) => (v.hidden = true));
+  let el = $("#home");
+  if (topic && topic.r) el = document.getElementById(id);
+  else if (topic) {
+    el = $("#soon");
+    $("#soonCrumb").textContent = S[topic.s] + " · coming next";
+    $("#soonTitle").textContent = topic.t;
+    $("#soonCovers").textContent = topic.c || "";
+  }
+  if (topic) {
+    pagerFor(el, id);
+    state.last = { id, at: Date.now() };
+    markStudy();
+    commit();
+  } else drawJourney();
+  el.hidden = false;
+  document.title = topic ? `${topic.t} · Study hub` : "JS and React study hub";
+  markActive();
+  closeMenu();
+  hideTip();
+  window.scrollTo(0, 0);
+  Editor.follow();
+}
+
+/* ---------- done and solved ---------- */
+function syncDone() {
+  $$(".donebtn").forEach((b) => {
+    const on = state.done.includes(b.dataset.done);
+    b.setAttribute("aria-pressed", String(on));
+    b.textContent = on ? "✓ Done" : "Mark as done";
+  });
+}
+function syncSolved() {
+  $$(".solvebtn").forEach((b) => {
+    const on = state.solved.includes(b.dataset.ex);
+    b.setAttribute("aria-pressed", String(on));
+    b.textContent = on ? "✓ Solved" : "Mark solved";
+    b.closest(".ex").classList.toggle("solved", on);
+  });
+}
+const toggleIn = (arr, v) => { const i = arr.indexOf(v); i >= 0 ? arr.splice(i, 1) : arr.push(v); };
+document.addEventListener("click", (e) => {
+  const d = e.target.closest(".donebtn");
+  if (d) { toggleIn(state.done, d.dataset.done); markStudy(); commit(); syncDone(); drawNav(); return; }
+  const s = e.target.closest(".solvebtn");
+  if (s) { toggleIn(state.solved, s.dataset.ex); markStudy(); commit(); syncSolved(); drawNav(); }
+});
+$$("article.topic").forEach((art) => {
+  $$(".ex", art).forEach((ex, i) => {
+    const h = $("h4", ex);
+    if (!h) return;
+    const head = document.createElement("div");
+    head.className = "exhead";
+    h.replaceWith(head);
+    head.appendChild(h);
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "solvebtn"; b.dataset.ex = `${art.id}:${i + 1}`;
+    head.appendChild(b);
+  });
+});
+
+$$("table.stack").forEach((tb) => {
+  const heads = $$("thead th", tb).map((th) => th.textContent);
+  $$("tbody tr", tb).forEach((tr) => $$("td", tr).forEach((td, i) => { td.dataset.l = heads[i] || ""; }));
+});
+
+/* ---------- section nav ---------- */
+$$("article.topic").forEach((art) => {
+  const secs = $$(":scope > section", art).filter((s) => $("h2", s));
+  if (!secs.length) return;
+  const nav = document.createElement("nav");
+  nav.className = "secnav";
+  nav.setAttribute("aria-label", "Sections");
+  secs.forEach((s, i) => {
+    const h = $("h2", s);
+    s.id = `${art.id}-s${i}`;
+    const btn = document.createElement("button");
+    btn.textContent = h.dataset.short || h.textContent;
+    btn.addEventListener("click", () => s.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+    nav.appendChild(btn);
+  });
+  ($(".tldr", art) || $("h1", art)).after(nav);
+});
+
+/* ---------- glossary underlines and tooltip ---------- */
+function glossarize(root) {
+  const skip = "pre,code,a,button,h1,h2,h3,h4,h5,summary,.term,.res,.lp,.crumb,.meta,.pager,.secnav,.links,th,.exhead,#tip,script,style";
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) => (n.nodeValue.trim() && !n.parentElement.closest(skip) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
+  });
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  const used = new Map();
+  for (const node of nodes) {
+    const scopeEl = node.parentElement.closest("section,.tldr,.hook") || root;
+    if (!used.has(scopeEl)) used.set(scopeEl, new Set());
+    const seen = used.get(scopeEl);
+    const text = node.nodeValue;
+    let m, last = 0, frag = null;
+    GRE.lastIndex = 0;
+    while ((m = GRE.exec(text))) {
+      const g = GK.get(m[1].toLowerCase());
+      if (!g || seen.has(g.k)) continue;
+      seen.add(g.k);
+      frag = frag || document.createDocumentFragment();
+      frag.append(text.slice(last, m.index));
+      const span = document.createElement("span");
+      span.className = "term"; span.tabIndex = 0; span.dataset.k = g.k; span.textContent = m[1];
+      frag.append(span);
+      last = m.index + m[1].length;
+    }
+    if (frag) { frag.append(text.slice(last)); node.replaceWith(frag); }
+  }
+}
+$$("article.topic").forEach(glossarize);
+const tip = $("#tip");
+let tipFor = null, tipT = 0, shownAt = 0;
+function showTip(el) {
+  clearTimeout(tipT);
+  const g = GK.get(el.dataset.k.toLowerCase());
+  if (!g) return;
+  if (tipFor) tipFor.classList.remove("open");
+  if (tipFor !== el || tip.hidden) shownAt = Date.now();
+  tipFor = el; el.classList.add("open");
+  $("b", tip).textContent = g.k;
+  $("span", tip).textContent = g.d;
+  const old = $("a", tip); if (old) old.remove();
+  const here = el.closest("article") && el.closest("article").id;
+  const t = g.l && T.find((x) => x.id === g.l);
+  if (t && here !== g.l) { const a = document.createElement("a"); a.href = "#" + t.id; a.textContent = `${t.r ? "Read" : "Coming:"} ${t.t} →`; tip.appendChild(a); }
+  tip.hidden = false;
+  const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = Math.max(12, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 12));
+  let y = r.bottom + 8;
+  if (y + h > innerHeight - 12) y = Math.max(12, r.top - h - 8);
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+  el.setAttribute("aria-describedby", "tip");
+}
+function hideTip() { clearTimeout(tipT); tip.hidden = true; if (tipFor) { tipFor.classList.remove("open"); tipFor.removeAttribute("aria-describedby"); } tipFor = null; }
+const hideSoon = () => { clearTimeout(tipT); tipT = setTimeout(hideTip, 220); };
+document.addEventListener("mouseover", (e) => {
+  const t = e.target.closest(".term");
+  if (t) { showTip(t); return; }
+  if (e.target.closest("#tip")) { clearTimeout(tipT); return; }
+  if (tipFor) hideSoon();
+});
+document.addEventListener("focusin", (e) => { const t = e.target.closest(".term"); if (t) showTip(t); });
+document.addEventListener("focusout", (e) => { if (e.target.closest(".term")) hideSoon(); });
+document.addEventListener("click", (e) => {
+  const t = e.target.closest(".term");
+  if (t) { tipFor === t && !tip.hidden && Date.now() - shownAt > 450 ? hideTip() : showTip(t); return; }
+  if (!e.target.closest("#tip")) hideTip();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") hideTip();
+  if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("term")) { e.preventDefault(); showTip(e.target); }
+});
+addEventListener("scroll", () => { if (!tip.hidden) hideTip(); }, { passive: true });
+
+/* ---------- code blocks: copy and try it ---------- */
+$$("pre > code[class*=language-]").forEach((code) => {
+  const pre = code.parentElement;
+  const wrap = document.createElement("div");
+  wrap.className = "cb";
+  pre.replaceWith(wrap);
+  wrap.appendChild(pre);
+  const btns = document.createElement("div");
+  btns.className = "cbtns";
+  if (code.classList.contains("language-js")) {
+    const tryb = document.createElement("button");
+    tryb.type = "button"; tryb.className = "try"; tryb.textContent = "Try it";
+    tryb.addEventListener("click", () => Editor.load(code.textContent));
+    btns.appendChild(tryb);
+  }
+  const copy = document.createElement("button");
+  copy.type = "button"; copy.textContent = "Copy";
+  copy.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(code.textContent); copy.textContent = "Copied"; }
+    catch (e) {
+      const r = document.createRange(); r.selectNodeContents(code);
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      copy.textContent = "Selected, press Ctrl+C";
+    }
+    setTimeout(() => (copy.textContent = "Copy"), 1800);
+  });
+  btns.appendChild(copy);
+  wrap.appendChild(btns);
+});
+try { if (window.Prism && Prism.highlightAll) Prism.highlightAll(); } catch (e) {}
+
+/* ---------- mobile menu ---------- */
+const side = $("#side"), scrim = $("#scrim");
+function closeMenu() { side.classList.remove("open"); scrim.classList.remove("open"); }
+$("#menuBtn").addEventListener("click", () => { side.classList.add("open"); scrim.classList.add("open"); });
+scrim.addEventListener("click", closeMenu);
+
+/* ---------- code runner (runs in a Web Worker so loops can't freeze the page) ---------- */
+function prelude() {
+  const seen = new Set();
+  const isId = (k) => /^[A-Za-z_$][\w$]*$/.test(k);
+  const wrap = (o, items, c) => {
+    const one = o + " " + items.join(", ") + " " + c;
+    return one.length <= 72 && !one.includes("\n") ? one : o + "\n  " + items.map((s) => s.replace(/\n/g, "\n  ")).join(",\n  ") + "\n" + c;
+  };
+  function fmt(v, d, top) {
+    const t = typeof v;
+    if (t === "string") return top ? v : "'" + v.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\n/g, "\\n") + "'";
+    if (t === "number") return Object.is(v, -0) ? "-0" : String(v);
+    if (t === "bigint") return v + "n";
+    if (t === "boolean" || v === undefined || v === null) return String(v);
+    if (t === "symbol") return v.toString();
+    if (t === "function") {
+      if (/^class[\s{]/.test(Function.prototype.toString.call(v))) return "[class " + (v.name || "(anonymous)") + "]";
+      return v.name ? "[Function: " + v.name + "]" : "[Function (anonymous)]";
+    }
+    if (v instanceof Error) return top || d === 0 ? v.name + ": " + v.message : "[" + v.name + ": " + v.message + "]";
+    if (seen.has(v)) return "[Circular]";
+    if (d > 2) return Array.isArray(v) ? "[Array]" : "[Object]";
+    seen.add(v);
+    try {
+      if (Array.isArray(v)) return v.length ? wrap("[", Array.from(v, (x) => fmt(x, d + 1)), "]") : "[]";
+      if (v instanceof Map) { const it = [...v].map(([k, x]) => fmt(k, d + 1) + " => " + fmt(x, d + 1)); return "Map(" + v.size + ") " + (it.length ? wrap("{", it, "}") : "{}"); }
+      if (v instanceof Set) { const it = [...v].map((x) => fmt(x, d + 1)); return "Set(" + v.size + ") " + (it.length ? wrap("{", it, "}") : "{}"); }
+      if (v instanceof Promise) return "Promise { … }";
+      if (v instanceof Date) return isNaN(v) ? "Invalid Date" : v.toISOString();
+      if (v instanceof RegExp) return String(v);
+      const proto = Object.getPrototypeOf(v);
+      const name = proto === null ? "[Object: null prototype] " : proto.constructor && proto.constructor.name && proto.constructor.name !== "Object" ? proto.constructor.name + " " : "";
+      const it = Object.keys(v).map((k) => (isId(k) ? k : "'" + k + "'") + ": " + fmt(v[k], d + 1));
+      Object.getOwnPropertySymbols(v).forEach((s) => it.push("[" + s.toString() + "]: " + fmt(v[s], d + 1)));
+      return name + (it.length ? wrap("{", it, "}") : "{}");
+    } finally { seen.delete(v); }
+  }
+  const errText = (e) => (e instanceof Error ? e.name + ": " + e.message : fmt(e, 0));
+  const send = (type, args) => postMessage({ type, text: args.map((a) => fmt(a, 0, true)).join(" ") });
+  console.log = (...a) => send("log", a);
+  console.info = console.log; console.debug = console.log; console.table = console.log;
+  console.dir = (v) => send("log", [v]);
+  console.warn = (...a) => send("warn", a);
+  console.error = (...a) => send("err", a);
+  const pending = new Set();
+  const st = self.setTimeout.bind(self), ct = self.clearTimeout.bind(self), si = self.setInterval.bind(self), ci = self.clearInterval.bind(self);
+  const ch = new MessageChannel();
+  let checking = false;
+  ch.port1.onmessage = () => { checking = false; if (pending.size === 0) postMessage({ type: "done" }); };
+  const check = () => { if (!checking) { checking = true; ch.port2.postMessage(0); } };
+  self.setTimeout = (fn, ms, ...args) => { const id = st(() => { pending.delete(id); try { fn(...args); } finally { check(); } }, ms); pending.add(id); return id; };
+  self.clearTimeout = (id) => { pending.delete(id); ct(id); check(); };
+  self.setInterval = (fn, ms, ...args) => { const id = si(() => { try { fn(...args); } finally { check(); } }, ms); pending.add(id); return id; };
+  self.clearInterval = (id) => { pending.delete(id); ci(id); check(); };
+  self.onerror = (msg, src, line, col, err) => { postMessage({ type: "err", text: "Uncaught " + (err !== undefined && err !== null ? errText(err) : msg), line }); check(); return true; };
+  self.onunhandledrejection = (e) => { e.preventDefault(); postMessage({ type: "err", text: "Uncaught (in promise) " + errText(e.reason) }); check(); };
+  self.__shCheck = check;
+}
+const PRE = "(" + prelude.toString() + ")();\n";
+const PRE_LINES = PRE.split("\n").length - 1;
+const STRICT = /^(?:\s|\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)*(["'])use strict\1/;
+const Runner = {
+  wk: null, kill: 0, url: null,
+  stop() { if (this.wk) { this.wk.terminate(); this.wk = null; } clearTimeout(this.kill); if (this.url) { URL.revokeObjectURL(this.url); this.url = null; } },
+  run(code, out) {
+    this.stop();
+    const strict = STRICT.test(code);
+    const src = (strict ? '"use strict";\n' : "") + PRE + code + "\n;self.__shCheck();\n";
+    const off = PRE_LINES + (strict ? 1 : 0);
+    const t0 = performance.now();
+    let ended = false;
+    const finish = (msg) => { if (ended) return; ended = true; out("fin", msg || `Finished in ${Math.round(performance.now() - t0)} ms`); this.stop(); };
+    const lineNote = (line) => (line && line > off ? ` (line ${line - off})` : "");
+    try {
+      this.url = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
+      this.wk = new Worker(this.url);
+    } catch (e) { out("err", "This page can't start the code runner here: " + e.message); return; }
+    this.wk.onmessage = (e) => {
+      const m = e.data || {};
+      if (m.type === "done") return finish();
+      let text = String(m.text);
+      if (m.type === "err") {
+        text += lineNote(m.line);
+        if (/\b(process|setImmediate|require|module) is not defined/.test(text)) text += "\nThat's a Node-only feature. This editor runs in your browser.";
+      }
+      out(m.type, text);
+    };
+    this.wk.onerror = (e) => { e.preventDefault(); out("err", (e.message || "Uncaught error") + lineNote(e.lineno)); finish("Didn't run. Fix the error above and run again."); };
+    this.kill = setTimeout(() => finish("Stopped after 6 seconds. Is there an infinite loop, or a timer that never stops?"), 6000);
+  },
+};
+
+/* ---------- editor drawer ---------- */
+const Editor = (() => {
+  const ed = $("#ed"), outEl = $("#edOut"), notes = $("#edNotes"), ta = $("#edText");
+  let cm = null, key = null, at = 0, touched = false, suppress = false, lt = 0, rt = 0, built = false;
+  const getCode = () => (cm ? cm.getValue() : ta.value);
+  const setCode = (v, undoable) => {
+    suppress = true;
+    if (cm) { if (undoable) cm.replaceRange(v, { line: 0, ch: 0 }, { line: cm.lastLine() }); else { cm.setValue(v); cm.clearHistory(); } }
+    else ta.value = v;
+    suppress = false;
+  };
+  const nameOf = (k) => { const t = T.find((x) => x.id === k); return t ? t.t : "General"; };
+  const starter = (k) => `// Scratchpad for ${nameOf(k)}.\n// Write code here and press Run (Ctrl + Enter). It saves automatically.\n\n`;
+  const badge = (t) => { $("#edSave").textContent = t; };
+  function out(type, text) {
+    const d = document.createElement("div");
+    d.className = type === "log" ? "" : type;
+    d.textContent = text;
+    outEl.appendChild(d);
+    outEl.scrollTop = outEl.scrollHeight;
+  }
+  const clearOut = () => { outEl.textContent = ""; };
+  function build() {
+    if (built) return; built = true;
+    if (window.CodeMirror) {
+      try {
+        const run = () => runNow();
+        cm = CodeMirror.fromTextArea(ta, {
+          mode: "javascript", lineNumbers: true, tabSize: 2, indentUnit: 2, autoCloseBrackets: true, matchBrackets: true,
+          extraKeys: { "Ctrl-Enter": run, "Cmd-Enter": run, Tab: (c) => c.execCommand(c.somethingSelected() ? "indentMore" : "insertSoftTab"), "Shift-Tab": "indentLess" },
+        });
+        cm.on("change", edited);
+      } catch (e) { cm = null; }
+    }
+    if (!cm) {
+      ta.addEventListener("input", edited);
+      ta.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); runNow(); }
+        if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); ta.setRangeText("  ", ta.selectionStart, ta.selectionEnd, "end"); edited(); }
+      });
+    }
+    notes.addEventListener("input", edited);
+  }
+  function saveLocal() { try { localStorage.setItem("studyhub.code." + key, JSON.stringify({ code: getCode(), notes: notes.value, at })); } catch (e) {} }
+  function saveRemote() {
+    if (!Sync.db || !Sync.ready || !touched) return;
+    const body = { code: getCode(), notes: notes.value, at };
+    if (JSON.stringify(body).length > 200000) { badge("Too long to save to your account, saved in this browser"); return; }
+    write(Sync.base + "/code-" + key, body);
+  }
+  function edited() {
+    if (suppress) return;
+    touched = true; at = Date.now();
+    badge("Saving…");
+    clearTimeout(lt); lt = setTimeout(() => { saveLocal(); badge(Sync.db && Sync.ready ? "Saved to your account" : "Saved in this browser"); }, 400);
+    clearTimeout(rt); rt = setTimeout(saveRemote, 2000);
+  }
+  function flush() { if (!key || !touched) return; clearTimeout(lt); clearTimeout(rt); saveLocal(); saveRemote(); }
+  function loadPad(k) {
+    flush();
+    key = k; touched = false;
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem("studyhub.code." + k) || "null"); } catch (e) {}
+    setCode(d && typeof d.code === "string" ? d.code : starter(k));
+    suppress = true; notes.value = d && typeof d.notes === "string" ? d.notes : ""; suppress = false;
+    at = d ? Number(d.at) || 0 : 0;
+    $("#edTopic").textContent = "Scratchpad: " + nameOf(k);
+    badge("Saved automatically");
+    if (Sync.db && Sync.ready) {
+      Sync.db.doc(Sync.base + "/code-" + k).get().then((snap) => {
+        if (key !== k || touched || !snap.exists) return;
+        const r = snap.data() || {};
+        if ((Number(r.at) || 0) > at) {
+          setCode(typeof r.code === "string" ? r.code : "");
+          suppress = true; notes.value = typeof r.notes === "string" ? r.notes : ""; suppress = false;
+          at = Number(r.at) || 0; saveLocal();
+        }
+      }).catch(() => {});
+    }
+  }
+  const padKey = () => { const id = location.hash.slice(1); return T.some((x) => x.id === id) ? id : "general"; };
+  function open(tab) {
+    ed.hidden = false; document.body.classList.add("ed-open");
+    build();
+    if (padKey() !== key) loadPad(padKey());
+    setTab(tab || "code");
+    if (cm) { cm.refresh(); if ((tab || "code") === "code") cm.focus(); }
+  }
+  function close() { flush(); ed.hidden = true; document.body.classList.remove("ed-open"); $("#edOpen").focus(); }
+  function setTab(t) {
+    $("#tabCode").setAttribute("aria-selected", String(t === "code"));
+    $("#tabNotes").setAttribute("aria-selected", String(t === "notes"));
+    $("#paneCode").hidden = t !== "code"; $("#paneNotes").hidden = t !== "notes";
+    if (t === "notes") notes.focus(); else if (cm) cm.refresh();
+  }
+  function runNow() {
+    clearOut();
+    Runner.run(getCode(), out);
+    if (markStudy()) { commit(); drawJourney(); }
+  }
+  $("#edOpen").addEventListener("click", () => open());
+  $("#edClose").addEventListener("click", close);
+  $("#tabCode").addEventListener("click", () => setTab("code"));
+  $("#tabNotes").addEventListener("click", () => setTab("notes"));
+  $("#edRun").addEventListener("click", runNow);
+  $("#edClearOut").addEventListener("click", clearOut);
+  let wipeArm = 0;
+  $("#edWipe").addEventListener("click", (e) => {
+    const b = e.currentTarget;
+    if (!wipeArm) { b.textContent = "Click again to clear"; wipeArm = setTimeout(() => { wipeArm = 0; b.textContent = "Clear code"; }, 3000); return; }
+    clearTimeout(wipeArm); wipeArm = 0; b.textContent = "Clear code";
+    setCode("", true); edited(); if (cm) cm.focus();
+  });
+  addEventListener("pagehide", flush);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) flush(); });
+  return {
+    follow() { if (!ed.hidden && padKey() !== key) loadPad(padKey()); },
+    load(code) {
+      open("code");
+      setCode(code, true); edited();
+      clearOut(); out("info", "Example loaded. Predict the output first, then press Run. Ctrl + Z brings back what you had before.");
+    },
+  };
+})();
+
+/* ---------- event loop stepper ---------- */
+const P = [
+ { name: "Promise vs setTimeout",
+   code: ['console.log("script start");', 'setTimeout(() => console.log("timeout"), 0);', "Promise.resolve()", '  .then(() => console.log("promise 1"))', '  .then(() => console.log("promise 2"));', 'console.log("script end");'],
+   f: [
+    { l: 0, t: ["run script"], n: "The whole script is the first task. The event loop picks it up and starts running it on the call stack." },
+    { l: 1, st: ["script", "console.log"], o: "script start", n: "Plain synchronous code runs immediately on the call stack." },
+    { l: 2, st: ["script", "setTimeout"], w: ["timer 0 ms → timeout cb"], n: "setTimeout hands the callback to the browser's timer and returns at once. JavaScript doesn't wait for it." },
+    { l: 4, st: ["script", ".then"], w: ["timer 0 ms → timeout cb"], m: ["promise 1 cb"], n: "The promise is already resolved, so the first .then callback goes straight to the microtask queue. The second .then hangs off a promise that isn't resolved yet, so nothing is queued for it." },
+    { l: 6, st: ["script", "console.log"], w: ["timer 0 ms → timeout cb"], m: ["promise 1 cb"], o: "script end", n: "Still the same task. The script runs to the end before anything queued can start." },
+    { l: 0, m: ["promise 1 cb"], t: ["timeout cb"], n: "The script task is done and the stack is empty. The timer has finished, so its callback waits in the task queue. But first, the loop empties the microtask queue." },
+    { l: 4, st: ["promise 1 cb"], t: ["timeout cb"], o: "promise 1", n: "The first microtask runs." },
+    { l: 5, m: ["promise 2 cb"], t: ["timeout cb"], n: "Returning from promise 1's callback resolves the next promise in the chain, which queues promise 2's callback. It's a microtask, so it still goes ahead of the timer." },
+    { l: 5, st: ["promise 2 cb"], t: ["timeout cb"], o: "promise 2", n: "Microtasks queued while the queue is being drained run in the same drain." },
+    { l: 0, t: ["timeout cb"], n: "The microtask queue is empty. The browser may paint now, then the loop takes the next task." },
+    { l: 2, st: ["timeout cb"], o: "timeout", n: "Finally the timer's callback runs. That's why a 0 ms timeout doesn't mean right now." },
+    { l: 0, n: "Done. Order: script start, script end, promise 1, promise 2, timeout. Sync code, then every microtask, then the next task." },
+   ] },
+ { name: "async / await",
+   code: ["async function load() {", '  console.log("load start");', "  const user = await fetchUser();", '  console.log("got", user);', "}", "function fetchUser() {", '  return new Promise((res) => setTimeout(() => res("Asha"), 100));', "}", "load();", 'console.log("sync done");'],
+   f: [
+    { l: 0, t: ["run script"], n: "The script is the first task. The two function declarations are hoisted, so nothing visible happens until line 9." },
+    { l: 9, st: ["script", "load"], n: "load() is called like any function. async doesn't make it start later: it runs right now, up to its first await." },
+    { l: 2, st: ["script", "load", "console.log"], o: "load start", n: "Synchronous, inside load()." },
+    { l: 7, st: ["script", "load", "fetchUser"], w: ["timer 100 ms → res('Asha')"], n: "fetchUser starts a 100 ms timer and returns a promise that isn't resolved yet." },
+    { l: 3, st: ["script"], w: ["timer 100 ms → res('Asha')"], p: ["load() paused at await"], n: "await on a pending promise pauses load() and takes it off the stack. The rest of load() will come back later as a microtask, once that promise resolves." },
+    { l: 10, st: ["script", "console.log"], w: ["timer 100 ms → res('Asha')"], p: ["load() paused at await"], o: "sync done", n: "The script carries on without waiting. That's why sync done prints before got Asha." },
+    { l: 0, w: ["timer 100 ms → res('Asha')"], p: ["load() paused at await"], n: "The script task is over and there are no microtasks. The loop is idle, so clicks and paints can still happen while we wait." },
+    { l: 0, t: ["timer cb"], p: ["load() paused at await"], n: "100 ms later the timer finishes and its callback joins the task queue." },
+    { l: 7, st: ["timer cb"], m: ["resume load()"], p: ["load() paused at await"], n: "The callback calls res('Asha'). Resolving the promise queues the rest of load() as a microtask." },
+    { l: 0, m: ["resume load()"], p: ["load() paused at await"], n: "That task is done. Microtasks are next." },
+    { l: 4, st: ["load (resumed)"], o: "got Asha", n: "load() continues right after the await, with user set to 'Asha'." },
+    { l: 0, n: "Done. Order: load start, sync done, got Asha. Code before the first await runs immediately; code after it runs later as a microtask." },
+   ] },
+ { name: "Microtask inside a task",
+   code: ["setTimeout(() => {", '  console.log("task 1");', '  queueMicrotask(() => console.log("micro from task 1"));', "}, 0);", 'setTimeout(() => console.log("task 2"), 0);'],
+   f: [
+    { l: 0, t: ["run script"], n: "The script is the first task." },
+    { l: 1, st: ["script", "setTimeout"], w: ["timer A 0 ms"], n: "The first timer is handed to the browser." },
+    { l: 5, st: ["script", "setTimeout"], w: ["timer A 0 ms", "timer B 0 ms"], n: "The second timer is handed off too." },
+    { l: 0, t: ["timer A cb", "timer B cb"], n: "The script is done. Both timers finish and their callbacks queue up in order. No microtasks yet." },
+    { l: 2, st: ["timer A cb"], t: ["timer B cb"], o: "task 1", n: "The loop takes one task: timer A's callback." },
+    { l: 3, st: ["timer A cb", "queueMicrotask"], t: ["timer B cb"], m: ["micro from task 1"], n: "It queues a microtask." },
+    { l: 0, t: ["timer B cb"], m: ["micro from task 1"], n: "Timer A's task is over. Before taking timer B, the loop drains the microtask queue." },
+    { l: 3, st: ["microtask"], t: ["timer B cb"], o: "micro from task 1", n: "The microtask runs ahead of timer B, even though timer B was queued first." },
+    { l: 5, st: ["timer B cb"], o: "task 2", n: "Now the next task." },
+    { l: 0, n: "Done. Order: task 1, micro from task 1, task 2. Microtasks run after every task, not after all the tasks." },
+   ] },
+];
+const lv = $("#loopViz");
+if (lv) {
+  let pi = 0, fi = 0, prev = {};
+  const hl = (line) => {
+    try { if (window.Prism && Prism.languages && Prism.languages.javascript) return Prism.highlight(line, Prism.languages.javascript, "javascript"); } catch (e) {}
+    return esc(line);
+  };
+  const chips = (arr, extra = "", was = []) => (arr && arr.length ? arr.map((x) => `<div class="chip ${extra} ${(was || []).includes(x) ? "" : "new"}">${esc(x)}</div>`).join("") : "");
+  $("#lvPresets").innerHTML = P.map((p, i) => `<button type="button" data-p="${i}">${esc(p.name)}</button>`).join("");
+  function render() {
+    const p = P[pi], fr = p.f[fi];
+    $$("#lvPresets button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.p === pi)));
+    $("#lvCode").innerHTML = p.code.map((c, i) => `<li class="${fr.l === i + 1 ? "cur" : ""}">${hl(c) || " "}</li>`).join("");
+    const st = chips(fr.st, "", prev.st) + chips(fr.p, "paused", prev.p);
+    $("#lvStack").innerHTML = st || '<span class="empty">empty</span>';
+    $("#lvWeb").innerHTML = chips(fr.w, "", prev.w) || '<span class="empty">nothing waiting</span>';
+    $("#lvMicro").innerHTML = chips(fr.m, "", prev.m) || '<span class="empty">empty</span>';
+    $("#lvTask").innerHTML = chips(fr.t, "", prev.t) || '<span class="empty">empty</span>';
+    prev = fr;
+    const logs = p.f.slice(0, fi + 1).filter((x) => x.o).map((x) => x.o);
+    $("#lvLog").innerHTML = logs.length ? logs.map((x) => `<span>${esc(x)}</span>`).join("") : '<span class="empty">nothing printed yet</span>';
+    $("#lvNote").textContent = fr.n;
+    $("#lvPos").textContent = `Step ${fi + 1} of ${p.f.length}`;
+    $("#lvBack").disabled = fi === 0;
+    $("#lvNext").disabled = fi === p.f.length - 1;
+  }
+  const step = (d) => { fi = Math.max(0, Math.min(P[pi].f.length - 1, fi + d)); render(); };
+  $("#lvPresets").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; pi = +b.dataset.p; fi = 0; prev = {}; render(); });
+  $("#lvNext").addEventListener("click", () => step(1));
+  $("#lvBack").addEventListener("click", () => step(-1));
+  $("#lvReset").addEventListener("click", () => { fi = 0; prev = {}; render(); });
+  lv.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+  });
+  render();
+}
+
+/* ---------- start ---------- */
+function applyAll() { applySkin(state.skin); drawNav(); syncDone(); syncSolved(); drawJourney(); }
+applyAll();
+show();
+window.addEventListener("hashchange", show);
+Sync.start();
+}
+</script>
+</body>
+</html>
