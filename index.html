@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JS and React study hub</title>
-<meta name="claude:search" content="A study website for JavaScript, React and TypeScript interview prep. Each topic explains a concept with an analogy, memory diagrams, an interview answer, common bugs, where it shows up in real code, DSA, LLD and HLD, curated resources, and exercises with hidden answers. Keywords are underlined with plain-English definitions on hover. Includes an event loop stepper, a built-in JavaScript editor that runs code, notes, four colour themes, and saved progress, like a personal course or handbook.">
+<meta name="claude:search" content="A study website for full-stack interview prep: JavaScript, React, TypeScript, Python, FastAPI, Postgres, system design, LLD and DSA. Topics explain each concept with an analogy, memory diagrams, an interview answer, gotchas, resources and exercises with hidden answers. A connection map links every topic to what it builds on. Has hover definitions, a JavaScript and Python editor, notes, colour themes and saved progress, like a personal handbook.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -73,11 +73,11 @@ main{padding:0 max(4.5vw,16px) 110px;max-width:1080px}
  .topbar{display:flex}
 }
 </style>
-<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>JS and React study hub</b></div>
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
 <div class="scrim" id="scrim"></div>
 <div class="app">
 <aside class="side" id="side">
- <a class="brand" href="#home"><span class="dot"></span><span><b>Study hub</b><small>JavaScript · React · TypeScript</small></span></a>
+ <a class="brand" href="#home"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
  <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
  <nav class="nav" id="nav"></nav>
  <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
@@ -104,7 +104,7 @@ main{padding:0 max(4.5vw,16px) 110px;max-width:1080px}
 .strip i{aspect-ratio:1;border-radius:4px;background:var(--p2);border:1px solid var(--ln)}
 .strip i.on{background:var(--rose);border-color:var(--rose)}
 .strip i.today{outline:2px solid var(--dusk);outline-offset:1px}
-.metro{margin:28px 0 10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.metro{margin:28px 0 10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
 .line{background:var(--p1);border:1px solid var(--ln);border-radius:18px;padding:18px 18px 10px}
 .line h3{font-size:20px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .line h3 span{font:500 13.5px Inter,sans-serif;color:var(--dusk)}
@@ -130,8 +130,8 @@ main{padding:0 max(4.5vw,16px) 110px;max-width:1080px}
 @media(max-width:640px){.metro,.how{grid-template-columns:minmax(0,1fr)}.strip{gap:3px}}
 </style>
 <section class="home view" id="home">
- <h1>JavaScript, React and TypeScript, from the inside.</h1>
- <p class="lede">Each topic gives you the picture first, then what's going on in memory, then the answer to say out loud in an interview. Try the exercises before you open the answers.</p>
+ <h1>Full-stack interview prep, from the inside.</h1>
+ <p class="lede">JavaScript, React, Python, FastAPI, Postgres, system design, LLD and DSA, all connected. Each topic gives you the picture first, then what's going on in memory, then the answer to say out loud in an interview. <span id="homeReady"></span> <a href="#map">Open the connection map</a> to see how everything links up.</p>
  <div class="journey">
   <div class="cont" id="contCard"><small id="contLabel">Start here</small><h3 id="contTitle">Scope, hoisting and the TDZ</h3><a class="go" id="contGo" href="#scope-hoisting">Start studying →</a></div>
   <div class="stats">
@@ -148,7 +148,7 @@ main{padding:0 max(4.5vw,16px) 110px;max-width:1080px}
   <div><h4>Code it blank, no AI</h4><p>Open the editor (bottom right), write the exercises from an empty file and press Run. Then open the answers.</p></div>
   <div><h4>Say it out loud</h4><p>Answer the interview questions to a wall. If you stumble, reread that part. Then mark the topic done.</p></div>
  </div>
- <p class="cap" style="margin-top:26px">Every runnable example and exercise answer on these pages was run in Node 22 and in the built-in editor to confirm the output shown.</p>
+ <p class="cap" style="margin-top:26px">Every runnable example and exercise answer on these pages was run in Node 22 or Python 3.13, and in the built-in editor, to confirm the output shown.</p>
 </section>
 
 <style>
@@ -2103,11 +2103,1377 @@ sum: 45</pre>
  <div class="pager"></div>
 </article>
 
+<article class="topic view" id="py-references" hidden>
+ <div class="crumb">Python</div>
+ <h1>Names, references and mutability</h1>
+ <p class="hook">In Python, <code>=</code> never copies anything. It sticks a name on an object.</p>
+ <div class="meta"><span>About 25 min to read, 50 min to practise</span><button class="donebtn" data-done="py-references" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>Python variables are names bound to objects, and assignment only binds a name; it never copies. Objects are either mutable, like lists, dicts and sets, or immutable, like ints, strings and tuples. Arguments are passed by sharing: the function gets the same object, so mutating it changes it for the caller, but rebinding the parameter doesn't. That one rule explains aliasing bugs, the mutable default argument bug, and why dict keys must be immutable.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: name tags on boxes</h2>
+  <div class="analogy">
+   <p>Every object is a <b>box</b> in memory. A name is a <b>sticky tag</b> you put on a box. <code>a = [1, 2]</code> makes a list box and sticks the tag <code>a</code> on it.</p>
+   <p><code>b = a</code> doesn't make a new box. It sticks a <b>second tag on the same box</b>. Put something in through <code>b</code> and you see it through <code>a</code>, because there's only one box.</p>
+   <p><code>b = [9]</code> peels the <code>b</code> tag off and sticks it on a brand-new box. The old box and its <code>a</code> tag are untouched.</p>
+   <p>Immutable objects are <b>sealed boxes</b>. You can't change what's inside, so "changing" a string or an int really means making a new box and moving the tag.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>Every value in Python is an object with an <b>identity</b> (<code>id(x)</code>, which never changes), a <b>type</b>, and a <b>value</b>. A name is just a reference to one object. <code>is</code> compares identity (same box?); <code>==</code> compares value (same contents?).</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Immutable (sealed)</th><th>Mutable (can change in place)</th></tr></thead>
+   <tbody>
+    <tr><td><code>int</code>, <code>float</code>, <code>bool</code>, <code>None</code></td><td><code>list</code></td></tr>
+    <tr><td><code>str</code>, <code>bytes</code></td><td><code>dict</code></td></tr>
+    <tr><td><code>tuple</code>, <code>frozenset</code></td><td><code>set</code>, <code>bytearray</code></td></tr>
+    <tr><td>frozen dataclasses</td><td>most objects of your own classes</td></tr>
+   </tbody>
+  </table></div>
+  <p>Passing an argument is just one more assignment: the parameter name gets stuck on the caller's object. People call this <b>call by sharing</b> or "pass by object reference". It's neither classic pass-by-value nor pass-by-reference.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Never copying keeps Python fast and memory-light: passing a million-row list to a function costs nothing. Immutability is what makes hashing safe. A dict finds a key by its hash, so if a key could change after you stored it, the dict would lose it. That's why strings and tuples can be keys and lists can't.</p>
+  <p>Why you should care: this is the most common source of "it changed but I never touched it" bugs, in production code and in DSA rounds, and interviewers love the default-argument question.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. Assignment binds a name; it doesn't copy</h3>
+<pre><code class="language-python">a = [1, 2]
+b = a              # second tag, same box
+b.append(3)
+print(a, a is b)
+
+b = [9]            # move tag b to a new box
+print(a, b, a is b)</code></pre>
+<pre class="out">[1, 2, 3] True
+[1, 2, 3] [9] False</pre>
+<pre class="diagram">after b = a, b.append(3)        after b = [9]
+
+a ─┐                            a ──► [1, 2, 3]
+   ├──► [1, 2, 3]
+b ─┘                            b ──► [9]</pre>
+
+  <h3>2. "Changing" an immutable object makes a new one</h3>
+<pre><code class="language-python">s = "hi"
+t = s
+s += "!"          # builds a new string, moves tag s
+print(s, t)
+
+n = 10
+m = n
+n += 1
+print(n, m)</code></pre>
+<pre class="out">hi! hi
+11 10</pre>
+
+  <h3>3. Functions get the caller's object</h3>
+<pre><code class="language-python">def add_item(items):
+    items.append("new")      # changes the caller's list
+
+def replace(items):
+    items = ["fresh"]        # only moves the local tag
+
+cart = ["pen"]
+add_item(cart)
+replace(cart)
+print(cart)</code></pre>
+<pre class="out">['pen', 'new']</pre>
+<pre class="diagram">inside add_item:   cart ─┐
+                   items ┴──► ['pen', 'new']    same box: change is visible
+
+inside replace:    cart  ──► ['pen', 'new']
+                   items ──► ['fresh']          new box, thrown away on return</pre>
+
+  <h3>4. Shallow vs deep copies</h3>
+<pre><code class="language-python">import copy
+
+grid = [[0, 0], [0, 0]]
+shallow = grid.copy()          # same as list(grid) or grid[:]
+deep = copy.deepcopy(grid)
+
+grid[0][0] = 1
+print(shallow[0][0], deep[0][0])</code></pre>
+<pre class="out">1 0</pre>
+  <p>A shallow copy is a new outer list holding the <b>same inner lists</b>. A deep copy copies all the way down.</p>
+
+  <h3>5. The <code>[[0] * n] * m</code> trap</h3>
+<pre><code class="language-python">bad = [[0] * 3] * 3            # three tags on ONE inner list
+bad[0][0] = 1
+print(bad)
+
+good = [[0] * 3 for _ in range(3)]   # three separate lists
+good[0][0] = 1
+print(good)</code></pre>
+<pre class="out">[[1, 0, 0], [1, 0, 0], [1, 0, 0]]
+[[1, 0, 0], [0, 0, 0], [0, 0, 0]]</pre>
+
+  <h3>6. is vs ==</h3>
+  <p>Use <code>==</code> to compare values. Use <code>is</code> only to check identity with singletons: <code>x is None</code>. Small integers and some strings happen to be reused by CPython, so <code>a is b</code> on numbers sometimes works by accident. Don't rely on it.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Mutable default arguments are created once</h4>
+    <p><code>def f(x, items=[])</code> creates the list when <code>def</code> runs, once, and every call that uses the default shares it. Use <code>items=None</code> and create the list inside. Exercise 5.</p></div>
+   <div class="g"><h4>+= behaves differently on lists and tuples</h4>
+    <p>On a list, <code>+=</code> extends the same list in place. On a tuple or string, it builds a new object and rebinds the name. So other names pointing at a list see the change; with a tuple they don't.</p></div>
+   <div class="g"><h4>A tuple holding a list isn't really frozen</h4>
+    <p><code>t = ([1, 2], "a")</code> can't have its slots reassigned, but <code>t[0].append(3)</code> works. It also can't be a dict key: hashing a tuple hashes everything inside it, and lists aren't hashable.</p></div>
+   <div class="g"><h4>Changing a list while looping over it</h4>
+    <p>Removing items from a list inside <code>for x in items</code> skips elements. Loop over a copy (<code>items[:]</code>) or build a new list with a comprehension.</p></div>
+   <div class="g"><h4>Returning internal lists leaks your state</h4>
+    <p>A method that returns <code>self._items</code> lets callers change your object from outside. Return a copy or a tuple when that matters.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>Pydantic and dataclasses make you write <code>Field(default_factory=list)</code> or <code>field(default_factory=list)</code>. That's the fix for the mutable default bug, built into the library.</li>
+    <li>A module-level dict used as config or a cache is shared by every request in a FastAPI process. Mutating it in one request changes it for all of them.</li>
+    <li>React's "never mutate state" rule is the same idea from the other side: React compares references, so changing an object in place hides the change.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Build grids with a comprehension, never <code>[[0] * n] * m</code>.</li>
+    <li>In backtracking, save <code>path[:]</code> or <code>path.copy()</code>, not <code>path</code> itself. Exercise 7.</li>
+    <li>Use tuples as dict keys and memo keys: <code>memo[(i, j)]</code>, <code>seen.add((r, c))</code>.</li>
+    <li><code>nums.sort()</code> changes the list in place and returns <code>None</code>; <code>sorted(nums)</code> returns a new list.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Value objects like <code>Money</code> or <code>Coordinate</code> should be immutable: <code>@dataclass(frozen=True)</code>. They're safe to share and can be dict keys.</li>
+    <li>Return copies from getters so callers can't bypass your methods.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Shared mutable state across threads or requests is where data races come from. Immutable messages are why queues like Kafka are safe to fan out.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://nedbatchelder.com/text/names.html">Ned Batchelder: Facts and myths about Python names and values</a><span>The clearest explanation there is, with diagrams. Everything on this page builds on it.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=_AEJHKGk9ns">Ned Batchelder: Python Names and Values (PyCon 2015)</a><span>The same ideas as a 25-minute talk with animated diagrams.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.python.org/3/faq/programming.html#why-are-default-values-shared-between-objects">Python FAQ: Why are default values shared between objects?</a><span>The official word on the default-argument bug, and the <code>None</code> fix.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.python.org/3/library/copy.html">Python docs: copy, shallow and deep copy</a><span>Short, and covers how to control copying in your own classes.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. + vs +=</h4>
+<pre><code class="language-python">x = [1, 2, 3]
+y = x
+x = x + [4]
+print(y)
+
+z = y
+z += [5]
+print(y)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[1, 2, 3]
+[1, 2, 3, 5]</pre>
+    <p><code>x + [4]</code> builds a new list and moves the <code>x</code> tag, so <code>y</code> still sees the old one. <code>z += [5]</code> extends the list in place, and <code>z</code> and <code>y</code> are tags on the same list.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. The tuple that half-changes</h4>
+<pre><code class="language-python">t = ([1, 2], "a")
+t[0].append(3)
+print(t)
+try:
+    t[0] += [4]
+except TypeError as e:
+    print("TypeError:", e)
+print(t)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">([1, 2, 3], 'a')
+TypeError: 'tuple' object does not support item assignment
+([1, 2, 3, 4], 'a')</pre>
+    <p>A famous puzzle. <code>t[0] += [4]</code> does two things: extend the list in place (which works), then assign the result back into <code>t[0]</code> (which fails, because tuples don't allow item assignment). The list was already changed before the error.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Defaults remember</h4>
+<pre><code class="language-python">def f(n, acc=[]):
+    acc.append(n)
+    return acc
+
+print(f(1))
+print(f(2))
+print(f(3, []))
+print(f(4))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[1]
+[1, 2]
+[3]
+[1, 2, 4]</pre>
+    <p>The default list is created once, when <code>def</code> runs. Every call that doesn't pass <code>acc</code> shares it. The call with <code>[]</code> uses its own fresh list, then <code>f(4)</code> goes back to the shared one.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Same value, same object?</h4>
+<pre><code class="language-python">a = [1, 2]
+b = [1, 2]
+print(a == b, a is b)
+c = None
+print(c is None, c == None)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">True False
+True True</pre>
+    <p>Two separate lists with equal contents: <code>==</code> is true, <code>is</code> is false. There's only one <code>None</code> object, so both work, but <code>is None</code> is the idiom.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. Everyone gets every tag</h4>
+<pre><code class="language-python">def add_tag(tag, tags=[]):
+    tags.append(tag)
+    return tags
+
+user_a = add_tag("admin")
+user_b = add_tag("viewer")
+print(user_a, user_b)   # expected ['admin'] ['viewer']</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">['admin', 'viewer'] ['admin', 'viewer']</pre>
+    <p>Both calls share the one default list, so both users end up holding the same list. Use <code>None</code> as the default and create a list per call:</p>
+<pre><code class="language-python">def add_tag(tag, tags=None):
+    if tags is None:
+        tags = []
+    tags.append(tag)
+    return tags
+
+user_a = add_tag("admin")
+user_b = add_tag("viewer")
+print(user_a, user_b)</code></pre>
+<pre class="out">['admin'] ['viewer']</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. One visit marks a whole column</h4>
+<pre><code class="language-python">rows, cols = 3, 4
+visited = [[False] * cols] * rows
+visited[0][0] = True
+print(sum(row.count(True) for row in visited))   # expected 1</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">3</pre>
+    <p><code>* rows</code> repeats the reference to one inner list, so all three rows are the same list. Build each row separately:</p>
+<pre><code class="language-python">rows, cols = 3, 4
+visited = [[False] * cols for _ in range(rows)]
+visited[0][0] = True
+print(sum(row.count(True) for row in visited))</code></pre>
+<pre class="out">1</pre>
+    <p>This exact bug sinks grid BFS and DP solutions in interviews.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. All the subsets are empty</h4>
+<pre><code class="language-python">def subsets(nums):
+    result, path = [], []
+
+    def backtrack(i):
+        if i == len(nums):
+            result.append(path)
+            return
+        backtrack(i + 1)
+        path.append(nums[i])
+        backtrack(i + 1)
+        path.pop()
+
+    backtrack(0)
+    return result
+
+print(subsets([1, 2]))   # expected [[], [2], [1], [1, 2]]</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[[], [], [], []]</pre>
+    <p><code>result</code> ends up holding four tags on the same <code>path</code> list, which is empty once backtracking has undone everything. Save a snapshot instead:</p>
+<pre><code class="language-python">def subsets(nums):
+    result, path = [], []
+
+    def backtrack(i):
+        if i == len(nums):
+            result.append(path[:])     # copy what path holds right now
+            return
+        backtrack(i + 1)
+        path.append(nums[i])
+        backtrack(i + 1)
+        path.pop()
+
+    backtrack(0)
+    return result
+
+print(subsets([1, 2]))</code></pre>
+<pre class="out">[[], [2], [1], [1, 2]]</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. Your own deep copy</h4>
+   <p>Write <code>deep_copy(obj)</code> for nested lists, dicts, tuples and plain values. If the same list appears twice in the input, the copy should also share one list in both places, like <code>copy.deepcopy</code> does.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">def deep_copy(obj, memo=None):
+    if memo is None:
+        memo = {}
+    if id(obj) in memo:                # seen this exact object already
+        return memo[id(obj)]
+    if isinstance(obj, list):
+        new = []
+        memo[id(obj)] = new
+        new.extend(deep_copy(x, memo) for x in obj)
+        return new
+    if isinstance(obj, dict):
+        new = {}
+        memo[id(obj)] = new
+        for k, v in obj.items():
+            new[deep_copy(k, memo)] = deep_copy(v, memo)
+        return new
+    if isinstance(obj, tuple):
+        return tuple(deep_copy(x, memo) for x in obj)
+    return obj                         # immutable: safe to share
+
+# tests
+shared = [1, 2]
+data = {"a": shared, "b": shared, "c": (shared, "x")}
+clone = deep_copy(data)
+clone["a"].append(3)
+print(data["a"], clone["b"])
+print(clone["a"] is clone["b"], clone["c"][0] is clone["a"], clone["a"] is shared)</code></pre>
+<pre class="out">[1, 2] [1, 2, 3]
+True True False</pre>
+    <p>The <code>memo</code> dict maps each original object's id to its copy, which keeps shared references shared and stops infinite loops on objects that contain themselves.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. An immutable Money value object</h4>
+   <p>Build a <code>Money</code> type that can't be changed after creation, can be used as a dict key, and returns a new object when you add two amounts. A classic LLD building block.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Money:
+    amount: int              # in paise, never floats for money
+    currency: str = "INR"
+
+    def __add__(self, other):
+        if self.currency != other.currency:
+            raise ValueError("currency mismatch")
+        return Money(self.amount + other.amount, self.currency)
+
+a = Money(500)
+b = a + Money(250)
+plans = {a: "basic", b: "pro"}
+print(a, b)
+print(plans[Money(750)])
+try:
+    a.amount = 1
+except Exception as e:
+    print(type(e).__name__)</code></pre>
+<pre class="out">Money(amount=500, currency='INR') Money(amount=750, currency='INR')
+pro
+FrozenInstanceError</pre>
+    <p><code>frozen=True</code> blocks assignment and generates <code>__hash__</code> from the fields, so two equal amounts are the same dict key.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>Is Python pass-by-value or pass-by-reference?</h4>
+   <div class="say"><b>Say this:</b> "Neither, exactly. It's call by sharing: the parameter becomes another name for the caller's object. If the function mutates that object, the caller sees it. If it rebinds the parameter to something new, the caller doesn't, because only the local name moved."</div></div>
+  <div class="qa"><h4>Why is a mutable default argument a bug?</h4>
+   <div class="say"><b>Say this:</b> "Default values are evaluated once, when the function is defined, not on each call. A list or dict default is one object shared by every call that uses it, so changes leak between calls. Use <code>None</code> as the default and create the object inside."</div></div>
+  <div class="qa"><h4>Shallow copy vs deep copy?</h4>
+   <div class="say"><b>Say this:</b> "A shallow copy makes a new container holding the same inner objects, so nested lists are still shared. A deep copy recursively copies everything. <code>list.copy()</code>, slicing and <code>dict(d)</code> are shallow; <code>copy.deepcopy</code> is deep."</div></div>
+  <div class="qa"><h4>Why can't a list be a dict key?</h4>
+   <div class="say"><b>Say this:</b> "Dicts find keys by their hash, so a key's hash must never change. A list can change, so it isn't hashable. Tuples of immutable values, strings, numbers and frozen dataclasses are fine."</div></div>
+ </section>
+ <div class="pager"></div>
+</article>
+
+<article class="topic view" id="py-decorators" hidden>
+ <div class="crumb">Python</div>
+ <h1>Scope, closures and decorators</h1>
+ <p class="hook">A decorator is just a function that takes a function and hands back a better one.</p>
+ <div class="meta"><span>About 30 min to read, 60 min to practise</span><button class="donebtn" data-done="py-decorators" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>Python looks names up in LEGB order: local, enclosing, global, then built-in. An inner function that uses variables from its enclosing function is a closure, and it keeps those variables alive. A decorator is a function that takes a function and returns a wrapped version; <code>@timed</code> above a def is shorthand for <code>f = timed(f)</code>. Decorators add logging, timing, caching, retries and auth checks without touching the function itself, and frameworks like FastAPI use them to register routes.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: a phone case</h2>
+  <div class="analogy">
+   <p>A decorator is a <b>phone case</b>. The phone inside is the same phone and makes the same calls, but now it has a stand, a card slot and a grip. You can <b>stack cases</b>, and you can take the case off without changing the phone.</p>
+   <p>The case remembers which phone it wraps the same way a closure remembers its variables: the inner wrapper function carries a <b>backpack</b> holding the original function. It's the same backpack you met in the JavaScript closures topic.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Scope</th><th>Where the name lives</th><th>Example</th></tr></thead>
+   <tbody>
+    <tr><td>Local</td><td>Inside the current function</td><td>a parameter, or <code>x = 1</code> in the function</td></tr>
+    <tr><td>Enclosing</td><td>In an outer function, for nested functions</td><td>the <code>count</code> a counter's inner function uses</td></tr>
+    <tr><td>Global</td><td>Top level of the module</td><td><code>CONFIG = {...}</code></td></tr>
+    <tr><td>Built-in</td><td>Always available</td><td><code>len</code>, <code>print</code>, <code>range</code></td></tr>
+   </tbody>
+  </table></div>
+  <p>Assigning to a name inside a function makes it local for the <b>whole</b> function. To rebind an enclosing variable, declare <code>nonlocal x</code>; for a module-level one, <code>global x</code>. Reading needs no keyword.</p>
+  <p>Functions are ordinary objects: you can pass them, return them and store them. A <b>decorator</b> takes a function and returns a function. <code>@deco</code> on the line above <code>def f</code> runs <code>f = deco(f)</code> right after the function is defined.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it matters</h2>
+  <p>Decorators separate the job a function does from the cross-cutting things around it: logging, timing, caching, retries, permission checks, registering a route. You write that logic once and apply it with one line, and the business code stays clean.</p>
+  <p>You also use decorators every day without writing them: <code>@app.get</code> in FastAPI, <code>@pytest.fixture</code>, <code>@property</code>, <code>@dataclass</code>, <code>@functools.cache</code>. Interviews ask you to write one, often with arguments.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. LEGB lookup</h3>
+<pre><code class="language-python">x = "global"
+
+def outer():
+    x = "enclosing"
+    def inner():
+        print(x)          # not local, so look in the enclosing scope
+    inner()
+
+outer()
+print(len("abc"))         # len comes from built-ins</code></pre>
+<pre class="out">enclosing
+3</pre>
+
+  <h3>2. Closures, and nonlocal to change them</h3>
+<pre><code class="language-python">def make_counter():
+    count = 0
+    def inc():
+        nonlocal count     # without this, count += 1 is an error
+        count += 1
+        return count
+    return inc
+
+c = make_counter()
+c(); c()
+print(c(), c.__closure__[0].cell_contents)</code></pre>
+<pre class="out">3 3</pre>
+  <p>You can see the backpack: <code>c.__closure__</code> holds a cell for <code>count</code> that survives after <code>make_counter</code> returns.</p>
+
+  <h3>3. A decorator, by hand</h3>
+<pre><code class="language-python">import functools
+
+def logged(fn):
+    @functools.wraps(fn)                 # keep fn's name and docstring
+    def wrapper(*args, **kwargs):
+        print(f"calling {fn.__name__}{args}")
+        result = fn(*args, **kwargs)
+        print(f"{fn.__name__} returned {result}")
+        return result
+    return wrapper
+
+@logged                                  # same as: add = logged(add)
+def add(a, b):
+    return a + b
+
+add(2, 3)
+print(add.__name__)</code></pre>
+<pre class="out">calling add(2, 3)
+add returned 5
+add</pre>
+<pre class="diagram">@logged
+def add(...)      →    add = logged(add)
+
+the name add  ──► wrapper
+                    │ closure (backpack)
+                    ▼
+                  fn ──► the original add</pre>
+
+  <h3>4. A decorator that takes arguments: three layers</h3>
+<pre><code class="language-python">import functools
+
+def retry(times):                       # 1. takes the settings
+    def decorator(fn):                  # 2. takes the function
+        @functools.wraps(fn)
+        def wrapper(*args, **kwargs):   # 3. runs on every call
+            for attempt in range(1, times + 1):
+                try:
+                    return fn(*args, **kwargs)
+                except ConnectionError as e:
+                    print(f"attempt {attempt} failed: {e}")
+            raise ConnectionError(f"gave up after {times} attempts")
+        return wrapper
+    return decorator
+
+calls = 0
+
+@retry(times=3)          # retry(3) runs first and returns the real decorator
+def flaky():
+    global calls
+    calls += 1
+    if calls &lt; 3:
+        raise ConnectionError("timeout")
+    return "ok"
+
+print(flaky())</code></pre>
+<pre class="out">attempt 1 failed: timeout
+attempt 2 failed: timeout
+ok</pre>
+
+  <h3>5. Stacking order</h3>
+  <p><code>@a</code> above <code>@b</code> above <code>def f</code> means <code>f = a(b(f))</code>. The decorator closest to the function wraps first; the top one is the outermost layer and runs first on each call.</p>
+
+  <h3>6. The built-in cache decorator</h3>
+<pre><code class="language-python">import functools
+
+@functools.cache          # remembers every result by its arguments
+def fib(n):
+    return n if n &lt; 2 else fib(n - 1) + fib(n - 2)
+
+print(fib(80))
+print(fib.cache_info().hits &gt; 0)</code></pre>
+<pre class="out">23416728348467685
+True</pre>
+  <p>Without the cache, <code>fib(80)</code> would take longer than the universe has existed. With it, each <code>n</code> is computed once. That's top-down DP in one line. Python ints never overflow, unlike JavaScript numbers.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Forgetting functools.wraps</h4>
+    <p>Without it, the decorated function's <code>__name__</code> becomes <code>wrapper</code> and its docstring disappears. Logs, debuggers, pytest and FastAPI's docs all read those. Exercise 5.</p></div>
+   <div class="g"><h4>UnboundLocalError on a variable you only meant to update</h4>
+    <p>Any assignment, including <code>+=</code>, makes a name local to the whole function. Reading it before assigning then fails. Add <code>nonlocal</code> or <code>global</code>. Exercises 4 and 6.</p></div>
+   <div class="g"><h4>Late binding in loops</h4>
+    <p><code>[lambda: i for i in range(3)]</code> gives three functions that all see the final <code>i</code>, the same as JavaScript's <code>var</code> loop bug. Bind it as a default argument: <code>lambda i=i: i</code>.</p></div>
+   <div class="g"><h4>Decorators run at import time</h4>
+    <p>The decorator body runs when the module loads, not when the function is called. That's how route registration works, and also why a slow or failing decorator breaks your import.</p></div>
+   <div class="g"><h4>functools.cache needs hashable arguments</h4>
+    <p>Passing a list raises <code>TypeError: unhashable type</code>. And an unbounded cache grows forever in a long-running server; use <code>lru_cache(maxsize=...)</code> there.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li><code>@app.get("/users")</code> in FastAPI registers your function as a route when the module loads.</li>
+    <li><code>@pytest.fixture</code>, <code>@property</code>, <code>@dataclass</code>, <code>@functools.lru_cache</code>, <code>@staticmethod</code> and <code>@classmethod</code>.</li>
+    <li>Retry and backoff decorators around calls to other services, timing decorators that send metrics, permission checks on admin actions.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li><code>@functools.cache</code> turns a plain recursive solution into top-down DP.</li>
+    <li>A nested <code>dfs</code> that updates a best answer needs <code>nonlocal best</code>, or keep the answer in a list or on <code>self</code>.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>The decorator <b>pattern</b> (wrapping an object to add behaviour) is the same idea at the class level.</li>
+    <li>Add logging, metrics or validation to methods without editing them, which is the open/closed principle in practice.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Retries with backoff, circuit breakers, rate limits and caching are all "wrap the call" ideas. In a design round they become middleware, gateways and Redis caches.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://realpython.com/primer-on-python-decorators/">Real Python: Primer on Python Decorators</a><span>Goes from functions as objects to decorators with arguments and classes, with many small examples.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.python.org/3/tutorial/classes.html#python-scopes-and-namespaces">Python tutorial: Python scopes and namespaces</a><span>The official explanation of LEGB, <code>global</code> and <code>nonlocal</code>, with a short example worth running.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.python.org/3/library/functools.html">Python docs: functools</a><span>The reference for <code>wraps</code>, <code>cache</code>, <code>lru_cache</code> and <code>partial</code>.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://us.pycon.org/2020/schedule/presentation/75/">Geir Arne Hjelle: Introduction to Decorators (PyCon tutorial)</a><span>A long hands-on tutorial by a Real Python author. <em>Pick the parts you need.</em></span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Lambdas in a loop</h4>
+<pre><code class="language-python">fns = [lambda: i * 10 for i in range(3)]
+print([f() for f in fns])
+
+fixed = [lambda i=i: i * 10 for i in range(3)]
+print([f() for f in fixed])</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[20, 20, 20]
+[0, 10, 20]</pre>
+    <p>The first lambdas look up <code>i</code> when they run, after the loop has finished. A default argument is evaluated when each lambda is created, so it captures the value at that moment.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Stacked decorators</h4>
+<pre><code class="language-python">def tag(name):
+    def deco(fn):
+        def wrapper():
+            return f"&lt;{name}&gt;{fn()}&lt;/{name}&gt;"
+        return wrapper
+    return deco
+
+@tag("b")
+@tag("i")
+def hello():
+    return "hi"
+
+print(hello())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">&lt;b&gt;&lt;i&gt;hi&lt;/i&gt;&lt;/b&gt;</pre>
+    <p><code>hello = tag("b")(tag("i")(hello))</code>. The italic wrapper is applied first, so it's on the inside.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. When does the decorator run?</h4>
+<pre><code class="language-python">registry = []
+
+def register(fn):
+    registry.append(fn.__name__)
+    print("registered", fn.__name__)
+    return fn
+
+print("start")
+
+@register
+def ping():
+    return "pong"
+
+print(registry, ping())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">start
+registered ping
+['ping'] pong</pre>
+    <p>The decorator runs once, when the <code>def</code> executes, before <code>ping</code> is ever called. FastAPI's <code>@app.get</code> works exactly like this register function.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Updating a global</h4>
+<pre><code class="language-python">total = 0
+
+def add(n):
+    total += n
+    return total
+
+try:
+    add(5)
+except UnboundLocalError:
+    print("UnboundLocalError")</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">UnboundLocalError</pre>
+    <p><code>total += n</code> assigns to <code>total</code>, so Python treats it as local for the whole function. Reading it before it has a local value fails. <code>global total</code> fixes it, though passing values in and out is usually cleaner.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. The function that forgot its name</h4>
+<pre><code class="language-python">def logged(fn):
+    def wrapper(*args, **kwargs):
+        return fn(*args, **kwargs)
+    return wrapper
+
+@logged
+def get_user(user_id):
+    """Fetch one user by id."""
+    return {"id": user_id}
+
+print(get_user.__name__, get_user.__doc__)   # expected: get_user Fetch one user by id.</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">wrapper None</pre>
+    <p>The name <code>get_user</code> now points at <code>wrapper</code>, and nothing copied the original's metadata across. <code>functools.wraps</code> does exactly that:</p>
+<pre><code class="language-python">import functools
+
+def logged(fn):
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        return fn(*args, **kwargs)
+    return wrapper
+
+@logged
+def get_user(user_id):
+    """Fetch one user by id."""
+    return {"id": user_id}
+
+print(get_user.__name__, get_user.__doc__)</code></pre>
+<pre class="out">get_user Fetch one user by id.</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. The counter that can't count</h4>
+<pre><code class="language-python">def make_hit_counter():
+    count = 0
+    def hit():
+        count += 1
+        return count
+    return hit
+
+hit = make_hit_counter()
+try:
+    print(hit())
+except UnboundLocalError:
+    print("UnboundLocalError")</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">UnboundLocalError</pre>
+    <p>Same rule as exercise 4, one level in: the assignment makes <code>count</code> local to <code>hit</code>. Tell Python it belongs to the enclosing function:</p>
+<pre><code class="language-python">def make_hit_counter():
+    count = 0
+    def hit():
+        nonlocal count
+        count += 1
+        return count
+    return hit
+
+hit = make_hit_counter()
+hit()
+print(hit())</code></pre>
+<pre class="out">2</pre>
+    <p>JavaScript closures don't need a keyword for this, because <code>let</code> marks declarations explicitly. Python decides by assignment instead.</p>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>7. Your own @memoize</h4>
+   <p>Write <code>@memoize</code> that caches results by positional arguments and adds a <code>cache_clear()</code> method. Then use it on "climbing stairs": how many ways to climb <code>n</code> stairs taking 1 or 2 steps at a time.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">import functools
+
+def memoize(fn):
+    cache = {}
+    @functools.wraps(fn)
+    def wrapper(*args):
+        if args not in cache:
+            cache[args] = fn(*args)
+        return cache[args]
+    wrapper.cache_clear = cache.clear
+    return wrapper
+
+calls = 0
+
+@memoize
+def slow_square(n):
+    global calls
+    calls += 1
+    return n * n
+
+print(slow_square(9), slow_square(9), slow_square(4), "real calls:", calls)
+
+@memoize
+def ways(n):
+    return 1 if n &lt;= 1 else ways(n - 1) + ways(n - 2)
+
+print(ways(90))</code></pre>
+<pre class="out">81 81 16 real calls: 2
+4660046610375530309</pre>
+    <p>The cache lives in the closure, one per decorated function. Recursive calls go through <code>wrapper</code> too, because the name <code>ways</code> points at it.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>8. A role check, like an admin-only endpoint</h4>
+   <p>Write <code>@require_role("admin")</code>. The decorated function takes a <code>user</code> dict first; raise <code>Forbidden</code> if the user doesn't have the role.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">import functools
+
+class Forbidden(Exception):
+    pass
+
+def require_role(role):
+    def decorator(fn):
+        @functools.wraps(fn)
+        def wrapper(user, *args, **kwargs):
+            if role not in user.get("roles", []):
+                raise Forbidden(f"{user['name']} needs role {role!r}")
+            return fn(user, *args, **kwargs)
+        return wrapper
+    return decorator
+
+@require_role("admin")
+def delete_order(user, order_id):
+    return f"order {order_id} deleted by {user['name']}"
+
+print(delete_order({"name": "Asha", "roles": ["admin"]}, 42))
+try:
+    delete_order({"name": "Ravi", "roles": ["viewer"]}, 42)
+except Forbidden as e:
+    print("Forbidden:", e)</code></pre>
+<pre class="out">order 42 deleted by Asha
+Forbidden: Ravi needs role 'admin'</pre>
+    <p>FastAPI solves the same problem with a dependency instead: <code>user = Depends(require_admin)</code>. That's in the Depends topic.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What's a decorator, and how does it work?</h4>
+   <div class="say"><b>Say this:</b> "A function that takes a function and returns a new one, usually a wrapper that runs extra code before or after calling the original. The <code>@</code> syntax is shorthand: <code>@d</code> above <code>def f</code> means <code>f = d(f)</code>. The wrapper is a closure, so it keeps a reference to the original function."</div>
+   <p class="fu"><b>Follow-up:</b> "Write one that takes arguments." Three layers: the outer function takes the settings and returns the real decorator.</p></div>
+  <div class="qa"><h4>Explain LEGB, and nonlocal vs global.</h4>
+   <div class="say"><b>Say this:</b> "Name lookup goes local, enclosing, global, built-in. Assigning to a name makes it local to the whole function, so to rebind a variable from an enclosing function you declare it <code>nonlocal</code>, and for a module-level variable, <code>global</code>."</div></div>
+  <div class="qa"><h4>Why use functools.wraps?</h4>
+   <div class="say"><b>Say this:</b> "It copies the original function's name, docstring and signature details onto the wrapper. Without it, debugging, logging, documentation tools and frameworks that inspect functions all see <code>wrapper</code> instead."</div></div>
+  <div class="qa"><h4>How do closures differ between Python and JavaScript?</h4>
+   <div class="say"><b>Say this:</b> "The idea is the same: an inner function keeps its enclosing variables alive. The difference is rebinding: in JavaScript you just assign, while in Python an assignment makes the name local, so you need <code>nonlocal</code>. Both have the late-binding loop bug."</div></div>
+ </section>
+ <div class="pager"></div>
+</article>
+
+<article class="topic view" id="py-asyncio" hidden>
+ <div class="crumb">Python</div>
+ <h1>asyncio and the event loop</h1>
+ <p class="hook">One thread, thousands of waiting tasks: the same trick as JavaScript, with every pause point marked by <code>await</code>.</p>
+ <div class="meta"><span>About 35 min to read, 60 min to practise</span><button class="donebtn" data-done="py-asyncio" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>asyncio runs coroutines on a single-threaded event loop. Calling an <code>async def</code> function returns a coroutine object and runs nothing; it only runs when it's awaited or wrapped in a Task. <code>await</code> hands control back to the loop until the thing you're waiting on is ready, so many I/O-bound jobs overlap on one thread. Use <code>gather</code> or a <code>TaskGroup</code> to run work concurrently, and never call blocking code like <code>time.sleep</code> or <code>requests</code> inside a coroutine: use <code>asyncio.sleep</code>, async clients, or <code>asyncio.to_thread</code>.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: the chef who only switches at "wait here"</h2>
+  <div class="analogy">
+   <p>It's the same restaurant as in the JavaScript event loop topic: <b>one chef</b>, many orders. The difference is that this chef follows recipe cards, and only puts a dish down where the card says <b>"wait here"</b>: that's <code>await</code>.</p>
+   <p>A coroutine is a <b>recipe card that can be paused</b>. Writing the card (calling the function) doesn't cook anything. The chef has to pick it up: you <code>await</code> it, or hand it to the loop as a Task.</p>
+   <p>If a recipe says "stand at the oven for 10 minutes" with no "wait here" (that's <code>time.sleep</code>), the chef just stands there and every other order stops. This is called cooperative multitasking: it only works if every recipe cooperates.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What the pieces are</h2>
+  <ul>
+   <li><b>Coroutine:</b> what calling an <code>async def</code> function gives you. A paused computation that hasn't started.</li>
+   <li><b>Event loop:</b> the scheduler. <code>asyncio.run(main())</code> starts one, runs <code>main</code> to completion, and closes it.</li>
+   <li><b>Task:</b> a coroutine the loop is actively running in the background. Made with <code>asyncio.create_task</code> or inside a <code>TaskGroup</code>.</li>
+   <li><b>await:</b> pause this coroutine until the awaitable finishes, and let the loop run something else meanwhile.</li>
+  </ul>
+  <h3>JavaScript vs Python, side by side</h3>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Idea</th><th>JavaScript</th><th>Python asyncio</th></tr></thead>
+   <tbody>
+    <tr><td>Calling an async function</td><td>Starts running right away, until the first <code>await</code></td><td>Runs <b>nothing</b> until awaited or made a Task</td></tr>
+    <tr><td>The loop</td><td>Always running, built in</td><td>You start it: <code>asyncio.run(main())</code></td></tr>
+    <tr><td>A pending result</td><td>Promise</td><td>Future, or a Task</td></tr>
+    <tr><td>Run several at once</td><td><code>Promise.all</code></td><td><code>asyncio.gather</code> or <code>TaskGroup</code></td></tr>
+    <tr><td>Wait without blocking</td><td><code>setTimeout</code> in a promise</td><td><code>await asyncio.sleep(s)</code></td></tr>
+    <tr><td>Cancel</td><td><code>AbortController</code></td><td><code>task.cancel()</code>, <code>asyncio.timeout()</code></td></tr>
+   </tbody>
+  </table></div>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it exists</h2>
+  <p>Most backend time is spent waiting: for the database, another service, the network. Threads can overlap that waiting too, but each one costs memory and brings locking problems. A single event loop can keep thousands of waiting connections going cheaply, which is why async web servers, and FastAPI's <code>async def</code> endpoints, can handle so many slow requests at once.</p>
+  <p>It doesn't make CPU-heavy work faster. Crunching numbers never hits an <code>await</code>, so it just blocks the loop. That work belongs in processes or a job queue, which is the threads and processes topic.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. Calling a coroutine function doesn't run it</h3>
+<pre><code class="language-python">import asyncio
+
+async def greet():
+    print("hello")
+    return "done"
+
+coro = greet()                 # nothing printed yet
+print(type(coro).__name__)
+print(asyncio.run(coro))</code></pre>
+<pre class="out">coroutine
+hello
+done</pre>
+  <p>This is the biggest difference from JavaScript, where calling an async function runs it straight away up to its first <code>await</code>.</p>
+
+  <h3>2. Sequential vs concurrent</h3>
+<pre><code class="language-python">import asyncio, time
+
+async def fetch(name, delay):
+    await asyncio.sleep(delay)        # pretend network call
+    return f"{name} done"
+
+async def main():
+    t = time.perf_counter()
+    a = await fetch("a", 0.2)
+    b = await fetch("b", 0.2)
+    print(a, b, "sequential:", round(time.perf_counter() - t, 1))
+
+    t = time.perf_counter()
+    a, b = await asyncio.gather(fetch("a", 0.2), fetch("b", 0.2))
+    print(a, b, "concurrent:", round(time.perf_counter() - t, 1))
+
+asyncio.run(main())</code></pre>
+<pre class="out">a done b done sequential: 0.4
+a done b done concurrent: 0.2</pre>
+<pre class="diagram">sequential   a ████████
+             b         ████████          0.4 s
+
+gather       a ████████
+             b ████████                  0.2 s   both wait at the same time</pre>
+
+  <h3>3. Who runs when</h3>
+<pre><code class="language-python">import asyncio
+
+async def worker(name):
+    print(name, "start")
+    await asyncio.sleep(0)        # hand control back to the loop
+    print(name, "end")
+
+async def main():
+    t1 = asyncio.create_task(worker("A"))
+    t2 = asyncio.create_task(worker("B"))
+    print("tasks created")        # tasks haven't started yet
+    await t1
+    await t2
+
+asyncio.run(main())</code></pre>
+<pre class="out">tasks created
+A start
+B start
+A end
+B end</pre>
+  <p><code>create_task</code> schedules the task, but it only starts when <code>main</code> gives the loop a turn, here at <code>await t1</code>. Each <code>await asyncio.sleep(0)</code> lets the other task run.</p>
+
+  <h3>4. Blocking the loop</h3>
+<pre><code class="language-python">import asyncio, time
+
+def busy(seconds):                # CPU work: never reaches an await
+    end = time.perf_counter() + seconds
+    while time.perf_counter() &lt; end:
+        pass
+
+async def bad():
+    busy(0.3)                     # blocks the whole thread, like time.sleep or requests.get
+async def good():
+    await asyncio.sleep(0.3)      # yields to the loop
+
+async def main():
+    t = time.perf_counter()
+    await asyncio.gather(bad(), bad())
+    print("blocking:", round(time.perf_counter() - t, 1))
+
+    t = time.perf_counter()
+    await asyncio.gather(good(), good())
+    print("non-blocking:", round(time.perf_counter() - t, 1))
+
+asyncio.run(main())</code></pre>
+<pre class="out">blocking: 0.6
+non-blocking: 0.3</pre>
+  <div class="note">In a FastAPI <code>async def</code> endpoint, a blocking call does the same thing to <b>every request on that worker</b>. If you must call blocking code, use a plain <code>def</code> endpoint (FastAPI runs those in a thread pool) or <code>await asyncio.to_thread(blocking_fn)</code>.</div>
+
+  <h3>5. Structured concurrency and timeouts (Python 3.11+)</h3>
+<pre><code class="language-python">async def main():
+    async with asyncio.timeout(2):            # cancel everything after 2 s
+        async with asyncio.TaskGroup() as tg:
+            user = tg.create_task(get_user())
+            orders = tg.create_task(get_orders())
+    # here both are finished; if one failed, the other was cancelled
+    print(user.result(), orders.result())</code></pre>
+  <p><code>TaskGroup</code> is the modern replacement for <code>gather</code>: if any task fails, it cancels the rest and raises the errors together.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Forgetting await</h4>
+    <p><code>save()</code> without <code>await</code> creates a coroutine and throws it away. Nothing runs, and you only get a <code>RuntimeWarning: coroutine was never awaited</code>. Exercise 2.</p></div>
+   <div class="g"><h4>Blocking calls inside async code</h4>
+    <p><code>time.sleep</code>, <code>requests.get</code>, a sync database driver, or heavy CPU work. Use <code>asyncio.sleep</code>, <code>httpx.AsyncClient</code>, an async driver like asyncpg, or <code>asyncio.to_thread</code>.</p></div>
+   <div class="g"><h4>Losing a task</h4>
+    <p>The loop keeps only a weak reference to tasks. A <code>create_task(...)</code> whose result you don't store can be garbage-collected mid-run. Keep a reference, or use a <code>TaskGroup</code>.</p></div>
+   <div class="g"><h4>gather and errors</h4>
+    <p>By default the first exception propagates and the other tasks keep running in the background. Pass <code>return_exceptions=True</code> to collect errors, or use <code>TaskGroup</code>, which cancels the rest.</p></div>
+   <div class="g"><h4>asyncio.run inside a running loop</h4>
+    <p>It raises an error in Jupyter or inside FastAPI, where a loop is already running. There you just <code>await</code>.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>FastAPI and Starlette run <code>async def</code> endpoints on the event loop, with async database drivers and <code>httpx.AsyncClient</code> for calls to other services.</li>
+    <li>WebSocket servers, background consumers, and scripts that call an API thousands of times.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Not used in algorithm rounds, but "run these N requests with at most K at once" is a common Python machine-coding question (exercise 7).</li>
+    <li><code>asyncio.Queue</code> is a FIFO queue like the one in BFS, just with waiting built in.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Async rate limiters, worker pools and schedulers. Saying where the <code>await</code> points are and what can interleave there is how you discuss concurrency in an LLD round.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Event-driven servers hold many idle connections cheaply, which matters for chat and notifications.</li>
+    <li>The asyncio producer and consumer pattern is Kafka consumer groups in miniature.</li>
+    <li>Know when to pick each: async for lots of I/O, threads for blocking libraries, processes or a job queue for CPU work.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://realpython.com/async-io-python/">Real Python: Async IO in Python, a complete walkthrough</a><span>The most thorough free guide: coroutines, tasks, queues, and how it compares with threads.</span></li>
+   <li><span class="tag read">Read</span><a href="https://fastapi.tiangolo.com/async/">FastAPI docs: Concurrency and async / await</a><span>The famous burgers analogy, and exactly when to use <code>async def</code> vs <code>def</code> in endpoints.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.python.org/3/library/asyncio-task.html">Python docs: Coroutines and Tasks</a><span>The reference for <code>create_task</code>, <code>gather</code>, <code>TaskGroup</code>, timeouts and cancellation.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.python.org/3/library/asyncio-dev.html">Python docs: Developing with asyncio</a><span>The official list of common mistakes: blocking calls, unawaited coroutines, debug mode.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Task vs await</h4>
+<pre><code class="language-python">import asyncio
+
+async def say(msg, delay):
+    await asyncio.sleep(delay)
+    print(msg)
+
+async def main():
+    task = asyncio.create_task(say("A", 0.2))
+    await say("B", 0.1)
+    print("C")
+    await task
+
+asyncio.run(main())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">B
+C
+A</pre>
+    <p>The task starts waiting 0.2 s in the background. <code>main</code> waits only 0.1 s for B, prints C, then waits for the task to finish.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. The missing await</h4>
+<pre><code class="language-python">import asyncio
+
+async def save():
+    print("saved")
+
+async def main():
+    save()            # no await
+    print("after")
+
+asyncio.run(main())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">after</pre>
+    <p>"saved" never prints: the coroutine was created and dropped. Python also writes <code>RuntimeWarning: coroutine 'save' was never awaited</code> to stderr, which you'll see in red in the editor.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Finish order vs result order</h4>
+<pre><code class="language-python">import asyncio
+
+async def job(name, delay):
+    await asyncio.sleep(delay)
+    print("finished", name)
+    return name
+
+async def main():
+    results = await asyncio.gather(job("slow", 0.2), job("fast", 0.1))
+    print(results)
+
+asyncio.run(main())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">finished fast
+finished slow
+['slow', 'fast']</pre>
+    <p>Jobs finish in time order, but <code>gather</code> returns results in the order you passed them in, just like <code>Promise.all</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Taking turns</h4>
+<pre><code class="language-python">import asyncio
+
+async def count(name):
+    for i in range(2):
+        print(name, i)
+        await asyncio.sleep(0)
+
+async def main():
+    await asyncio.gather(count("x"), count("y"))
+
+asyncio.run(main())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">x 0
+y 0
+x 1
+y 1</pre>
+    <p>Each <code>await asyncio.sleep(0)</code> gives the other coroutine a turn. Without it, x would print both lines before y started.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. Prices one at a time</h4>
+<pre><code class="language-python">import asyncio, time
+
+async def get_price(item):
+    await asyncio.sleep(0.2)          # pretend API call
+    return len(item) * 100
+
+async def main():
+    t = time.perf_counter()
+    prices = []
+    for item in ["pen", "book", "bag"]:
+        prices.append(await get_price(item))
+    print(prices, "slow" if time.perf_counter() - t &gt; 0.4 else "fast")
+
+asyncio.run(main())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[300, 400, 300] slow</pre>
+    <p>Awaiting inside the loop makes each call wait for the previous one: about 0.6 s. Start them all, then wait once:</p>
+<pre><code class="language-python">import asyncio, time
+
+async def get_price(item):
+    await asyncio.sleep(0.2)
+    return len(item) * 100
+
+async def main():
+    t = time.perf_counter()
+    prices = await asyncio.gather(*(get_price(i) for i in ["pen", "book", "bag"]))
+    print(prices, "slow" if time.perf_counter() - t &gt; 0.4 else "fast")
+
+asyncio.run(main())</code></pre>
+<pre class="out">[300, 400, 300] fast</pre>
+    <p>Same bug and same fix as the JavaScript event loop topic's "slow page load", with <code>gather</code> in place of <code>Promise.all</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>6. The endpoint that freezes the server</h4>
+   <p>This FastAPI endpoint makes every other request wait while it runs. Why, and what are two fixes?</p>
+<pre><code class="language-python">import requests
+
+@app.get("/weather")
+async def weather(city: str):
+    r = requests.get(f"https://api.example.com/weather?q={city}")   # blocking
+    return r.json()</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p><code>requests</code> is synchronous. Inside an <code>async def</code> endpoint it runs on the event loop thread, so the loop can't serve anyone else until the HTTP call returns.</p>
+<pre><code class="language-python">import httpx
+
+client = httpx.AsyncClient(timeout=5)
+
+@app.get("/weather")
+async def weather(city: str):              # fix 1: an async client
+    r = await client.get("https://api.example.com/weather", params={"q": city})
+    return r.json()
+
+@app.get("/weather-sync")
+def weather_sync(city: str):               # fix 2: plain def runs in a thread pool
+    return requests.get("https://api.example.com/weather", params={"q": city}).json()</code></pre>
+    <p>Passing <code>params</code> instead of building the URL by hand also handles escaping for you.</p>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>7. At most K at a time</h4>
+   <p>Write <code>run_with_limit(factories, limit)</code>: run async jobs with at most <code>limit</code> running at once, and return results in the original order. It's the Python version of the promise pool in the JavaScript event loop topic.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">import asyncio
+
+async def run_with_limit(factories, limit):
+    sem = asyncio.Semaphore(limit)
+    async def guarded(make):
+        async with sem:                  # wait for a free slot
+            return await make()
+    return await asyncio.gather(*(guarded(m) for m in factories))
+
+# tests: track how many run at once
+running = peak = 0
+
+def job(delay, value):
+    async def run():
+        global running, peak
+        running += 1
+        peak = max(peak, running)
+        await asyncio.sleep(delay)
+        running -= 1
+        return value
+    return run
+
+async def main():
+    jobs = [job(0.05, "a"), job(0.01, "b"), job(0.03, "c"), job(0.02, "d"), job(0.01, "e")]
+    print(await run_with_limit(jobs, 2), "peak:", peak)
+
+asyncio.run(main())</code></pre>
+<pre class="out">['a', 'b', 'c', 'd', 'e'] peak: 2</pre>
+    <p>Like the JavaScript version, <code>running += 1</code> needs no lock: only one coroutine runs at a time, and it can only be interrupted at an <code>await</code>. With threads, the same line would be a race condition.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>8. Producer and consumers</h4>
+   <p>One producer puts jobs 1 to 5 on an <code>asyncio.Queue</code>. Two workers take jobs and record the job number squared. Wait until every job is processed, stop the workers, and print the sorted results.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">import asyncio
+
+async def producer(q, n):
+    for i in range(1, n + 1):
+        await q.put(i)
+
+async def worker(q, done):
+    while True:
+        job = await q.get()
+        await asyncio.sleep(0.01 * job)    # pretend work
+        done.append(job * job)
+        q.task_done()
+
+async def main():
+    q, done = asyncio.Queue(), []
+    workers = [asyncio.create_task(worker(q, done)) for _ in range(2)]
+    await producer(q, 5)
+    await q.join()                         # until every job is task_done()
+    for w in workers:
+        w.cancel()
+    print(sorted(done))
+
+asyncio.run(main())</code></pre>
+<pre class="out">[1, 4, 9, 16, 25]</pre>
+    <p>This is Kafka consumer groups in miniature: a queue between the part that makes work and the parts that do it, so each side runs at its own pace.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>How does asyncio work?</h4>
+   <div class="say"><b>Say this:</b> "A single-threaded event loop runs coroutines. A coroutine runs until it hits an <code>await</code> on something that isn't ready, like a network response, and then hands control back so the loop can run another one. That lets many I/O-bound tasks overlap on one thread. It's cooperative: code that never awaits, or blocks, stalls everything."</div></div>
+  <div class="qa"><h4>asyncio vs threads vs processes: when do you use each?</h4>
+   <div class="say"><b>Say this:</b> "asyncio for lots of concurrent I/O with async libraries. Threads for I/O when the libraries are blocking. Processes for CPU-heavy work, because the GIL lets only one thread run Python bytecode at a time. Python 3.14 has an officially supported free-threaded build without the GIL, but it's opt-in, so for now processes are still the default answer for CPU work."</div></div>
+  <div class="qa"><h4>What happens if you call a blocking function in an async FastAPI endpoint?</h4>
+   <div class="say"><b>Say this:</b> "It blocks the event loop, so every other request on that worker waits until it returns. Either use an async library, declare the endpoint with plain <code>def</code> so FastAPI runs it in a thread pool, or wrap the call in <code>asyncio.to_thread</code>."</div></div>
+  <div class="qa"><h4>How are Python coroutines different from JavaScript async functions?</h4>
+   <div class="say"><b>Say this:</b> "Calling a JavaScript async function starts it right away and gives you a promise. Calling a Python coroutine function gives you a coroutine that does nothing until you await it or schedule it as a task. Also, JavaScript's loop is always running, while in Python you start one with <code>asyncio.run</code>."</div></div>
+ </section>
+ <div class="pager"></div>
+</article>
+
+<script>
+/* Curriculum: every topic, what it covers, what it builds on (pre) and the same idea elsewhere (rel). */
+const SH_SECTIONS = {
+  js: "JavaScript core", react: "React", ts: "TypeScript", py: "Python", fa: "FastAPI",
+  db: "Postgres and Redis", web: "Web and APIs", hld: "System design (HLD)", lld: "LLD and machine coding",
+  dsa: "DSA patterns (in Python)", ops: "Delivery and tooling", sec: "Security", ai: "AI in apps", beh: "Interviews and behavioural",
+};
+const SH_TOPICS = [
+ // JavaScript core
+ { id: "scope-hoisting", t: "Scope, hoisting and the TDZ", s: "js", r: 1, c: "How JavaScript registers declarations before running, var vs let vs const, block scope, the scope chain and the temporal dead zone.", pre: [], rel: [["py-decorators", "Python's LEGB scope rules"], ["values-references", "what a variable actually holds"]] },
+ { id: "closures", t: "Closures", s: "js", r: 1, c: "Functions that keep their outer variables alive: private state, factories, once, memoize, and the loop and stale-closure bugs.", pre: ["scope-hoisting"], rel: [["py-decorators", "closures and decorators in Python"], ["use-effect", "stale closures in React"], ["lld-rate-limiter", "state kept inside a closure"], ["hld-rate-limit", "the same limiter across many servers"]] },
+ { id: "this-keyword", t: "The this keyword", s: "js", r: 1, c: "How this is decided at call time, call/apply/bind, arrow functions, and why passing a method as a callback breaks it.", pre: ["scope-hoisting"], rel: [["py-classes", "Python's explicit self"], ["prototypes", "where shared methods live"], ["lld-solid", "classes in machine-coding rounds"]] },
+ { id: "event-loop", t: "The event loop", s: "js", r: 1, c: "One thread, the call stack, tasks vs microtasks, why promises beat setTimeout(0), blocking, and Node's phases.", pre: ["closures"], rel: [["py-asyncio", "Python's asyncio loop"], ["fa-async", "async endpoints in FastAPI"], ["hld-queues", "async work at system scale"], ["dsa-stack", "the call stack is a stack"]] },
+ { id: "promises-async", t: "Promises and async/await", s: "js", c: "Promise states, chaining, error handling, Promise.all, allSettled, race and any, writing your own Promise.all, and async/await error patterns.", pre: ["event-loop"], rel: [["py-asyncio", "coroutines and await in Python"], ["data-fetching", "promises inside React"]] },
+ { id: "values-references", t: "Values, references and copying", s: "js", c: "Primitives vs objects, how arguments are passed, shallow vs deep copy, structuredClone, and why React state has to be treated as immutable.", pre: ["scope-hoisting"], rel: [["py-references", "the same model in Python"], ["state-updates", "immutable updates in React"]] },
+ { id: "equality-coercion", t: "Types, equality and coercion", s: "js", c: "== vs ===, truthy and falsy values, the coercion rules, NaN, Object.is and typeof quirks.", pre: ["values-references"], rel: [["ts-narrowing", "types catch coercion bugs early"]] },
+ { id: "prototypes", t: "Prototypes and classes", s: "js", c: "The prototype chain, what class turns into underneath, inheritance, own vs inherited properties, and Object.create.", pre: ["this-keyword"], rel: [["py-classes", "classes and inheritance in Python"], ["lld-solid", "inheritance vs composition"]] },
+ { id: "debounce-throttle", t: "Debounce and throttle", s: "js", c: "When to use which, building both from scratch with closures and timers, and leading vs trailing calls.", pre: ["closures", "event-loop"], rel: [["hld-rate-limit", "throttling at system scale"], ["custom-hooks", "useDebounce"], ["dsa-tries", "autocomplete search boxes"]] },
+ { id: "abort-fetch", t: "Fetch, AbortController and race conditions", s: "js", c: "fetch basics and error handling, cancelling requests with AbortController, and stale responses in search boxes.", pre: ["promises-async"], rel: [["data-fetching", "race conditions in React"], ["web-http", "what fetch actually sends"]] },
+ // React
+ { id: "react-rendering", t: "How React renders", s: "react", c: "Render vs commit, what triggers a re-render, why children re-render, and the virtual DOM in plain words.", pre: ["closures"], rel: [["dsa-trees", "the component tree is a tree"], ["performance", "measuring renders"]] },
+ { id: "state-updates", t: "State, batching and immutability", s: "react", c: "useState, batching, updater functions, immutable updates to objects and arrays, and derived state.", pre: ["react-rendering", "values-references"], rel: [["py-references", "aliasing bugs in Python"]] },
+ { id: "keys-reconciliation", t: "Keys and reconciliation", s: "react", c: "How React compares lists, why index keys break things, and resetting state with a key.", pre: ["react-rendering"], rel: [["dsa-hashing", "keys are identity lookups"]] },
+ { id: "use-effect", t: "useEffect, cleanup and stale closures", s: "react", c: "Effects as synchronisation, dependency arrays, cleanup, stale closures, and when you don't need an effect at all.", pre: ["state-updates", "closures"], rel: [["abort-fetch", "cancel requests in cleanup"], ["py-context-managers", "setup and cleanup in Python"]] },
+ { id: "use-ref", t: "useRef and the DOM", s: "react", c: "Refs vs state, DOM access, storing values without re-rendering, and passing refs to children.", pre: ["react-rendering"], rel: [] },
+ { id: "memoization", t: "useMemo, useCallback and React.memo", s: "react", c: "What each one costs, when they actually help, and what the React Compiler changes.", pre: ["react-rendering", "closures"], rel: [["py-decorators", "functools.cache"], ["hld-caching", "caching at system scale"], ["dsa-dp", "memoised recursion"]] },
+ { id: "custom-hooks", t: "Custom hooks", s: "react", c: "Extracting logic, the rules of hooks, and building useFetch, useDebounce and useLocalStorage.", pre: ["use-effect"], rel: [["debounce-throttle", "the logic inside useDebounce"]] },
+ { id: "forms", t: "Forms: controlled vs uncontrolled", s: "react", c: "Controlled and uncontrolled inputs, validation, form libraries, and React 19 form actions.", pre: ["state-updates"], rel: [["fa-basics", "validating the same data with Pydantic"], ["lld-state-machine", "form states are a state machine"]] },
+ { id: "context-state", t: "Context vs state libraries", s: "react", c: "Context and its re-render cost, useReducer, Zustand and Redux Toolkit, and server state vs client state.", pre: ["state-updates"], rel: [["lld-solid", "observer pattern"], ["lld-state-machine", "reducers are state machines"]] },
+ { id: "data-fetching", t: "Data fetching and TanStack Query", s: "react", c: "Loading and error states, race conditions, caching, and TanStack Query basics.", pre: ["use-effect", "promises-async"], rel: [["web-caching", "HTTP caching"], ["web-api-design", "pagination from the API side"]] },
+ { id: "error-suspense", t: "Error boundaries, Suspense and code splitting", s: "react", c: "Catching render errors, Suspense, lazy loading routes and components.", pre: ["react-rendering"], rel: [["py-errors", "error handling in Python"]] },
+ { id: "performance", t: "Profiling and performance", s: "react", c: "The React DevTools Profiler, finding wasted renders, virtualised lists and bundle size.", pre: ["memoization", "keys-reconciliation"], rel: [["ops-observability", "measuring in production"], ["db-indexes", "measure before you optimise"]] },
+ { id: "testing", t: "Testing: RTL and Playwright", s: "react", c: "React Testing Library, user-event, mocking network calls, and Playwright end-to-end basics.", pre: ["custom-hooks"], rel: [["py-testing", "pytest"], ["fa-testing", "testing the API"], ["ai-coding", "tests catch AI mistakes"]] },
+ { id: "react-19", t: "React 19: Actions, use, useOptimistic", s: "react", c: "Actions, useActionState, useOptimistic, the use API, and Server Components in plain words.", pre: ["forms", "data-fetching"], rel: [] },
+ // TypeScript
+ { id: "ts-narrowing", t: "Types, unions and narrowing", s: "ts", c: "Annotations, union types, narrowing with typeof, in and discriminated unions, and unknown vs any.", pre: ["equality-coercion"], rel: [["py-typing", "type hints in Python"]] },
+ { id: "ts-generics", t: "Generics", s: "ts", c: "Generic functions and types, constraints, inference and keyof.", pre: ["ts-narrowing"], rel: [["py-typing", "generics and Protocols in Python"]] },
+ { id: "ts-utility", t: "Utility types", s: "ts", c: "Partial, Pick, Omit, Record, ReturnType, and writing your own mapped types.", pre: ["ts-generics"], rel: [["fa-basics", "Pydantic models as API types"]] },
+ { id: "ts-react", t: "Typing React", s: "ts", c: "Typing props, children, events, useState, useRef, custom hooks and context.", pre: ["ts-utility", "custom-hooks"], rel: [] },
+ // Python
+ { id: "py-references", t: "Names, references and mutability", s: "py", r: 1, c: "Names stuck on objects, mutable vs immutable, call by sharing, shallow vs deep copy, and the mutable default argument bug.", pre: [], rel: [["values-references", "the same model in JavaScript"], ["dsa-hashing", "why dict keys must be immutable"], ["dsa-backtracking", "copying the path when saving results"]] },
+ { id: "py-decorators", t: "Scope, closures and decorators", s: "py", r: 1, c: "LEGB lookup, nonlocal, closures, writing decorators with and without arguments, functools.wraps and functools.cache.", pre: ["py-references"], rel: [["closures", "closures in JavaScript"], ["fa-depends", "FastAPI is built on decorators"], ["memoization", "useMemo vs functools.cache"], ["dsa-dp", "@cache for top-down DP"]] },
+ { id: "py-iterators", t: "Iterators, generators and comprehensions", s: "py", c: "The iteration protocol, yield, lazy pipelines, generator expressions vs list comprehensions, and memory use.", pre: ["py-references"], rel: [["fa-realtime", "streaming responses"], ["dsa-trees", "lazy tree traversal"]] },
+ { id: "py-context-managers", t: "Context managers and with", s: "py", c: "What with does, __enter__/__exit__, contextlib.contextmanager, and cleanup that always runs.", pre: ["py-decorators", "py-errors"], rel: [["fa-db", "sessions closed with yield dependencies"], ["db-transactions", "transactions as with-blocks"], ["use-effect", "cleanup functions in React"]] },
+ { id: "py-classes", t: "Classes, dunder methods and dataclasses", s: "py", c: "self, class vs instance attributes, special methods, inheritance and the MRO, properties, dataclasses and slots.", pre: ["py-references"], rel: [["this-keyword", "this in JavaScript"], ["prototypes", "JavaScript's classes underneath"], ["lld-solid", "OOP in machine coding"]] },
+ { id: "py-typing", t: "Type hints, Protocols and generics", s: "py", c: "Annotations, Optional and unions, generics, Protocols for duck typing, TypedDict, and running mypy or pyright.", pre: ["py-classes"], rel: [["ts-narrowing", "the TypeScript side"], ["ts-generics", "generics in TypeScript"], ["fa-basics", "FastAPI reads your type hints"]] },
+ { id: "py-stdlib-dsa", t: "collections, heapq, bisect and itertools", s: "py", c: "Counter, defaultdict, deque, heapq, bisect, itertools and functools: the standard library you use in every DSA round.", pre: ["py-iterators"], rel: [["dsa-heaps", "heapq in practice"], ["dsa-binary-search", "bisect"], ["dsa-hashing", "Counter and defaultdict"]] },
+ { id: "py-errors", t: "Exceptions and error handling", s: "py", c: "try/except/else/finally, exception hierarchies, custom exceptions, raise from, and when not to catch.", pre: ["py-classes"], rel: [["error-suspense", "error boundaries in React"], ["web-http", "mapping errors to status codes"]] },
+ { id: "py-concurrency", t: "The GIL, threads and processes", s: "py", c: "What the GIL blocks and what it doesn't, threads for I/O, processes for CPU, concurrent.futures, and the free-threaded build.", pre: ["py-errors"], rel: [["event-loop", "one thread in JavaScript"], ["lld-concurrency", "locks and thread safety"], ["hld-scaling", "scaling out with processes"]] },
+ { id: "py-asyncio", t: "asyncio and the event loop", s: "py", r: 1, c: "Coroutines, tasks and the loop, gather and TaskGroup, blocking the loop, semaphores, queues, and how it maps to JavaScript.", pre: ["py-iterators", "py-concurrency"], rel: [["event-loop", "the JavaScript event loop"], ["promises-async", "await in JavaScript"], ["fa-async", "async endpoints in FastAPI"], ["hld-queues", "producers and consumers at scale"]] },
+ { id: "py-testing", t: "Testing with pytest", s: "py", c: "Test layout, fixtures, parametrize, mocking with monkeypatch, coverage, and testing async code.", pre: ["py-errors"], rel: [["testing", "React tests"], ["fa-testing", "API tests"]] },
+ { id: "py-packaging", t: "Environments and packaging", s: "py", c: "venv, pip, uv, pyproject.toml, lock files, and keeping dependencies reproducible.", pre: [], rel: [["ops-docker", "packaging the app in a container"]] },
+ // FastAPI
+ { id: "fa-basics", t: "Routes, parameters and Pydantic models", s: "fa", c: "Path and query parameters, request bodies, response models, validation errors, and the auto-generated docs.", pre: ["py-typing"], rel: [["web-http", "HTTP methods and status codes"], ["forms", "validation on the client"], ["ts-utility", "typing the same shapes in TypeScript"]] },
+ { id: "fa-depends", t: "Dependency injection with Depends", s: "fa", c: "How Depends works, yield dependencies for setup and teardown, sub-dependencies, and overriding them in tests.", pre: ["fa-basics", "py-decorators"], rel: [["lld-solid", "dependency inversion"], ["py-context-managers", "yield-based cleanup"]] },
+ { id: "fa-async", t: "async def vs def endpoints", s: "fa", c: "When FastAPI runs your code on the event loop vs a thread pool, blocking calls, and async database drivers.", pre: ["fa-basics", "py-asyncio"], rel: [["event-loop", "don't block the loop"], ["hld-scaling", "concurrency per server"]] },
+ { id: "fa-auth", t: "Auth: hashing, JWT and OAuth2", s: "fa", c: "Password hashing, OAuth2 password flow, JWT access and refresh tokens, and protecting routes with dependencies.", pre: ["fa-depends"], rel: [["web-auth", "how auth works on the web"], ["sec-auth-pitfalls", "token and password mistakes"]] },
+ { id: "fa-db", t: "Database sessions and transactions", s: "fa", c: "SQLAlchemy 2.0 sessions per request, commits and rollbacks, async sessions, and Alembic migrations.", pre: ["fa-depends", "py-context-managers"], rel: [["db-transactions", "what a transaction guarantees"], ["db-n-plus-one", "query patterns that hurt"]] },
+ { id: "fa-realtime", t: "Background tasks, WebSockets and SSE", s: "fa", c: "BackgroundTasks, when to use a real job queue, WebSocket endpoints, Server-Sent Events and streaming responses.", pre: ["fa-async"], rel: [["web-realtime", "choosing between them"], ["hld-chat", "a real-time system end to end"], ["hld-queues", "when you need a real queue"]] },
+ { id: "fa-testing", t: "Testing FastAPI apps", s: "fa", c: "TestClient and httpx, dependency overrides, a test database, and testing auth.", pre: ["fa-depends", "py-testing"], rel: [["testing", "frontend tests"]] },
+ { id: "fa-deploy", t: "Settings, middleware, CORS and deployment", s: "fa", c: "pydantic-settings, middleware, CORS, lifespan events, uvicorn workers and running in Docker.", pre: ["fa-basics"], rel: [["web-cors", "why CORS exists"], ["ops-docker", "containers"]] },
+ // Postgres and Redis
+ { id: "sql-joins", t: "SQL: joins, GROUP BY and HAVING", s: "db", c: "Inner and outer joins, aggregation, HAVING vs WHERE, subqueries, and parameterised queries.", pre: [], rel: [["dsa-hashing", "hash joins are hash maps"], ["sec-owasp", "SQL injection"]] },
+ { id: "sql-windows", t: "Window functions and CTEs", s: "db", c: "ROW_NUMBER, RANK, running totals, LAG and LEAD, and readable queries with CTEs.", pre: ["sql-joins"], rel: [["dsa-sliding-window", "running windows over data"]] },
+ { id: "db-schema", t: "Schema design and normalisation", s: "db", c: "Tables from entities, keys and constraints, one-to-many and many-to-many, normal forms and when to denormalise.", pre: ["sql-joins"], rel: [["lld-framework", "entities become tables"], ["hld-data", "SQL vs NoSQL"]] },
+ { id: "db-indexes", t: "Indexes and EXPLAIN", s: "db", c: "B-tree indexes, composite and covering indexes, reading EXPLAIN ANALYZE, and when indexes hurt.", pre: ["db-schema"], rel: [["dsa-binary-search", "B-trees are sorted search"], ["dsa-complexity", "why lookups are O(log n)"]] },
+ { id: "db-transactions", t: "Transactions, ACID and isolation levels", s: "db", c: "ACID, read committed vs repeatable read vs serializable, dirty and phantom reads, and what Postgres defaults to.", pre: ["db-schema"], rel: [["py-context-managers", "transactions as with-blocks"], ["hld-consistency", "consistency across services"]] },
+ { id: "db-locks", t: "Locks, deadlocks and optimistic concurrency", s: "db", c: "Row locks, SELECT ... FOR UPDATE, deadlocks, and optimistic locking with version columns.", pre: ["db-transactions"], rel: [["lld-concurrency", "locks in application code"], ["py-concurrency", "threads and shared data"]] },
+ { id: "db-n-plus-one", t: "N+1 queries and pagination", s: "db", c: "Spotting N+1 queries, eager loading in the ORM, and offset vs keyset pagination.", pre: ["sql-joins", "fa-db"], rel: [["web-api-design", "cursor pagination in APIs"], ["data-fetching", "infinite scroll on the client"]] },
+ { id: "db-scaling", t: "Replication, sharding and connection pooling", s: "db", c: "Read replicas and lag, partitioning and sharding, connection pools and PgBouncer.", pre: ["db-indexes", "db-transactions"], rel: [["hld-data", "databases in a design round"]] },
+ { id: "redis-caching", t: "Redis: data structures and caching", s: "db", c: "Strings, hashes, sets, sorted sets, TTLs, cache-aside and write-through, and invalidation.", pre: ["db-indexes"], rel: [["hld-caching", "caching strategy"], ["memoization", "the same idea in the UI"], ["hld-rate-limit", "Redis counters for limits"], ["lld-lru", "eviction policies"]] },
+ // Web and APIs
+ { id: "web-http", t: "HTTP, REST and status codes", s: "web", c: "Methods, headers, status codes, REST resource design, and what happens when you type a URL.", pre: [], rel: [["fa-basics", "building endpoints"], ["abort-fetch", "calling them from the browser"]] },
+ { id: "web-auth", t: "Cookies, sessions, JWT and OAuth", s: "web", c: "Session cookies vs tokens, where to store tokens, refresh flows, and OAuth and OpenID Connect in plain words.", pre: ["web-http"], rel: [["fa-auth", "implementing it in FastAPI"], ["sec-auth-pitfalls", "common mistakes"]] },
+ { id: "web-cors", t: "CORS and browser security", s: "web", c: "Same-origin policy, CORS preflights, XSS, CSRF, and the headers that defend against them.", pre: ["web-http"], rel: [["fa-deploy", "CORS middleware"], ["sec-owasp", "the wider list of attacks"]] },
+ { id: "web-realtime", t: "WebSockets vs SSE vs polling", s: "web", c: "How each works, the trade-offs, reconnects and heartbeats, and scaling connections.", pre: ["web-http", "event-loop"], rel: [["fa-realtime", "building them in FastAPI"], ["hld-chat", "a chat system design"]] },
+ { id: "web-api-design", t: "API design: pagination, idempotency, versioning", s: "web", c: "Consistent errors, pagination styles, idempotency keys, versioning, and rate-limit headers.", pre: ["web-http"], rel: [["hld-consistency", "idempotency at system scale"], ["db-n-plus-one", "keyset pagination in SQL"]] },
+ { id: "web-caching", t: "HTTP caching and CDNs", s: "web", c: "Cache-Control, ETags, revalidation, CDNs and what to cache where.", pre: ["web-http"], rel: [["hld-caching", "caching layers"], ["data-fetching", "client-side caching"]] },
+ // System design
+ { id: "hld-basics", t: "How to run a system design round", s: "hld", c: "Requirements, estimates, API, data model, high-level design, deep dives and trade-offs, in 45 minutes.", pre: ["web-http"], rel: [["lld-framework", "the same requirements-first habit"], ["beh-intro", "explaining your own projects"]] },
+ { id: "hld-scaling", t: "Scaling: load balancers and stateless services", s: "hld", c: "Vertical vs horizontal scaling, load balancing, stateless services, autoscaling and back-pressure.", pre: ["hld-basics"], rel: [["py-concurrency", "processes per machine"], ["event-loop", "Node's single thread"], ["ops-cloud", "running it in the cloud"]] },
+ { id: "hld-caching", t: "Caching strategies and invalidation", s: "hld", c: "Where to cache, cache-aside vs write-through, TTLs, invalidation, stampedes and hot keys.", pre: ["hld-scaling"], rel: [["redis-caching", "Redis in practice"], ["web-caching", "HTTP and CDN caching"], ["memoization", "caching in the UI"]] },
+ { id: "hld-data", t: "Databases at scale", s: "hld", c: "SQL vs NoSQL, replication, sharding keys, and choosing storage for the access pattern.", pre: ["hld-scaling", "db-scaling"], rel: [["db-schema", "modelling the data"], ["db-indexes", "indexes for access patterns"]] },
+ { id: "hld-queues", t: "Queues, Kafka and async processing", s: "hld", c: "Why queues, Kafka topics and partitions, consumer groups, at-least-once delivery and retries.", pre: ["hld-scaling"], rel: [["event-loop", "the same producer and consumer idea"], ["py-asyncio", "asyncio.Queue"], ["fa-realtime", "moving work off the request"]] },
+ { id: "hld-consistency", t: "Consistency, CAP and idempotency", s: "hld", c: "Strong vs eventual consistency, CAP and PACELC, idempotent operations, and the outbox pattern.", pre: ["hld-data"], rel: [["db-transactions", "consistency inside one database"], ["web-api-design", "idempotency keys"]] },
+ { id: "hld-rate-limit", t: "Design: rate limiter", s: "hld", c: "Fixed window, sliding window and token bucket, Redis-based limits, and limits across many servers.", pre: ["hld-caching"], rel: [["lld-rate-limiter", "the code version"], ["closures", "a limiter in one process"], ["debounce-throttle", "throttling on the client"]] },
+ { id: "hld-url-shortener", t: "Design: URL shortener", s: "hld", c: "ID generation, storage, redirects, caching hot links and analytics.", pre: ["hld-caching", "hld-data"], rel: [["lld-framework", "you've already done the LLD version"]] },
+ { id: "hld-chat", t: "Design: chat and notifications", s: "hld", c: "WebSocket gateways, message storage, fan-out, presence, delivery receipts and push notifications.", pre: ["hld-queues", "web-realtime"], rel: [["fa-realtime", "WebSockets in FastAPI"]] },
+ // LLD
+ { id: "lld-framework", t: "The 4-step LLD framework", s: "lld", c: "Requirements as testable sentences, entities from nouns, classes from what the orchestrator needs, then happy path and edge cases.", pre: [], rel: [["hld-basics", "the same habit at system level"], ["db-schema", "entities become tables"]] },
+ { id: "lld-solid", t: "SOLID and the patterns that matter", s: "lld", c: "SOLID in plain words, composition over inheritance, and strategy, observer, factory, builder and state patterns.", pre: ["lld-framework"], rel: [["py-classes", "OOP in Python"], ["prototypes", "OOP in JavaScript"], ["fa-depends", "dependency injection in practice"]] },
+ { id: "lld-lru", t: "LRU cache", s: "lld", c: "O(1) get and put with a hash map and a doubly linked list, OrderedDict, and thread safety.", pre: ["lld-framework", "dsa-linked-list", "dsa-hashing"], rel: [["redis-caching", "eviction in Redis"], ["memoization", "bounded memo caches"]] },
+ { id: "lld-rate-limiter", t: "Machine coding: rate limiter", s: "lld", c: "Strategy pattern for fixed window, sliding log and token bucket, per-user limits, and clean tests.", pre: ["lld-framework"], rel: [["hld-rate-limit", "the system design version"], ["closures", "limiter state in a closure"]] },
+ { id: "lld-state-machine", t: "State machines: vending machine and ATM", s: "lld", c: "Modelling states and transitions, the state pattern, invalid transitions and error handling.", pre: ["lld-solid"], rel: [["context-state", "reducers are state machines"], ["forms", "form states"]] },
+ { id: "lld-elevator", t: "Elevator and scheduling problems", s: "lld", c: "Requests, direction, picking a car, the step loop, and extending to many elevators.", pre: ["lld-state-machine"], rel: [["dsa-heaps", "choosing the nearest request"]] },
+ { id: "lld-concurrency", t: "Concurrency in LLD: locks and thread safety", s: "lld", c: "Race conditions in shared objects, locks, atomic operations, and talking about concurrency in an interview.", pre: ["lld-solid"], rel: [["py-concurrency", "threads in Python"], ["db-locks", "locks in the database"], ["event-loop", "why JavaScript rarely needs locks"]] },
+ // DSA
+ { id: "dsa-complexity", t: "Big-O and analysing your code", s: "dsa", c: "Time and space complexity, amortised cost, the cost of Python built-ins, and estimating from constraints.", pre: [], rel: [["db-indexes", "why indexes make lookups fast"]] },
+ { id: "dsa-hashing", t: "Arrays and hashing", s: "dsa", c: "Hash maps and sets, counting, prefix sums, and grouping problems.", pre: ["dsa-complexity", "py-stdlib-dsa"], rel: [["py-references", "keys must be hashable"], ["sql-joins", "hash joins"]] },
+ { id: "dsa-two-pointers", t: "Two pointers", s: "dsa", c: "Opposite ends, fast and slow pointers, and in-place array problems.", pre: ["dsa-hashing"], rel: [] },
+ { id: "dsa-sliding-window", t: "Sliding window", s: "dsa", c: "Fixed and variable windows, when to shrink, and counting with a hash map.", pre: ["dsa-two-pointers"], rel: [["sql-windows", "window functions in SQL"], ["hld-rate-limit", "sliding window rate limits"]] },
+ { id: "dsa-stack", t: "Stacks and monotonic stacks", s: "dsa", c: "Matching brackets, next greater element, monotonic stacks and evaluating expressions.", pre: ["dsa-complexity"], rel: [["event-loop", "the call stack"]] },
+ { id: "dsa-binary-search", t: "Binary search", s: "dsa", c: "The template that avoids off-by-one errors, searching on the answer, and rotated arrays.", pre: ["dsa-complexity"], rel: [["db-indexes", "B-tree lookups"], ["py-stdlib-dsa", "bisect"]] },
+ { id: "dsa-linked-list", t: "Linked lists", s: "dsa", c: "Reversal, dummy nodes, fast and slow pointers, and merging.", pre: ["dsa-complexity"], rel: [["lld-lru", "the LRU cache's list"]] },
+ { id: "dsa-trees", t: "Trees: DFS and BFS", s: "dsa", c: "Recursive and iterative traversals, level order, binary search trees and lowest common ancestor.", pre: ["dsa-stack", "dsa-linked-list"], rel: [["react-rendering", "the component tree"], ["db-indexes", "B-trees"]] },
+ { id: "dsa-heaps", t: "Heaps and top-K", s: "dsa", c: "heapq, top-K, merging K sorted lists, and running medians.", pre: ["dsa-trees"], rel: [["py-stdlib-dsa", "heapq"], ["lld-elevator", "scheduling"]] },
+ { id: "dsa-graphs", t: "Graphs: BFS, DFS, topo sort, Dijkstra", s: "dsa", c: "Adjacency lists, grid BFS, cycle detection, topological sort, union-find and shortest paths.", pre: ["dsa-trees"], rel: [["ops-cicd", "build steps form a DAG"]] },
+ { id: "dsa-backtracking", t: "Backtracking", s: "dsa", c: "The choose, explore, undo template, subsets, permutations and pruning.", pre: ["dsa-trees"], rel: [["py-references", "copying the path when you save it"]] },
+ { id: "dsa-dp", t: "Dynamic programming", s: "dsa", c: "From recursion to memo to table, 1D and 2D DP, and the classic patterns.", pre: ["dsa-backtracking"], rel: [["py-decorators", "@functools.cache"], ["memoization", "memoising in React"]] },
+ { id: "dsa-intervals-greedy", t: "Intervals and greedy", s: "dsa", c: "Merging intervals, meeting rooms, and when a greedy choice is safe.", pre: ["dsa-complexity"], rel: [] },
+ { id: "dsa-tries", t: "Tries", s: "dsa", c: "Insert and search, prefix matching, and word search problems.", pre: ["dsa-trees"], rel: [["debounce-throttle", "autocomplete boxes"]] },
+ // Delivery and tooling
+ { id: "ops-git", t: "Git beyond add, commit, push", s: "ops", c: "Branches, rebase vs merge, resolving conflicts, reset vs revert, and a clean pull request.", pre: [], rel: [["ops-cicd", "what runs on every push"]] },
+ { id: "ops-linux", t: "Linux and the command line", s: "ops", c: "Files and permissions, processes and signals, grep, find, pipes, and debugging a server.", pre: [], rel: [["ops-docker", "containers are Linux processes"]] },
+ { id: "ops-docker", t: "Docker and Docker Compose", s: "ops", c: "Images vs containers, writing a good Dockerfile, layers and caching, volumes, and Compose for local stacks.", pre: ["ops-linux"], rel: [["py-packaging", "reproducible dependencies"], ["fa-deploy", "running FastAPI in a container"]] },
+ { id: "ops-cicd", t: "CI/CD with GitHub Actions", s: "ops", c: "Workflows, jobs and steps, running tests and builds, secrets, and deploying on merge.", pre: ["ops-git", "ops-docker"], rel: [["testing", "frontend tests in CI"], ["py-testing", "pytest in CI"], ["dsa-graphs", "jobs form a DAG"]] },
+ { id: "ops-cloud", t: "Cloud basics (AWS)", s: "ops", c: "Compute, storage, databases, networking basics, IAM, and what to say about deployment in interviews.", pre: ["ops-docker"], rel: [["hld-scaling", "scaling in a design round"]] },
+ { id: "ops-observability", t: "Observability: logs, metrics and traces", s: "ops", c: "Structured logs, metrics and alerts, distributed tracing, and debugging production issues.", pre: ["ops-cloud"], rel: [["performance", "frontend performance"], ["hld-basics", "monitoring in a design"]] },
+ // Security
+ { id: "sec-owasp", t: "OWASP Top 10 in practice", s: "sec", c: "Injection, broken access control, XSS, insecure design and misconfiguration, with the fix for each.", pre: ["web-http"], rel: [["web-cors", "browser-side defences"], ["sql-joins", "parameterised queries"]] },
+ { id: "sec-auth-pitfalls", t: "Passwords, tokens and secrets", s: "sec", c: "Hashing with bcrypt or argon2, token storage, expiry and rotation, and keeping secrets out of code.", pre: ["web-auth"], rel: [["fa-auth", "doing it right in FastAPI"]] },
+ // AI in apps
+ { id: "ai-llm-apis", t: "Calling LLM APIs", s: "ai", c: "Structured output, streaming, retries and timeouts, token costs, and keeping keys on the server.", pre: ["promises-async", "fa-async"], rel: [["fa-realtime", "streaming responses"]] },
+ { id: "ai-rag", t: "RAG with embeddings and pgvector", s: "ai", c: "Embeddings, chunking, vector search in Postgres, and when RAG beats putting text in the prompt.", pre: ["ai-llm-apis", "db-indexes"], rel: [["hld-data", "choosing storage"]] },
+ { id: "ai-coding", t: "Working with AI coding tools", s: "ai", c: "Using assistants without losing the skill, reviewing AI-written code, and testing what it produces.", pre: [], rel: [["testing", "tests catch AI mistakes"]] },
+ // Interviews and behavioural
+ { id: "beh-star", t: "Behavioural answers with STAR", s: "beh", c: "Situation, task, action, result, plus what you learned, and how to keep answers to two minutes.", pre: [], rel: [] },
+ { id: "beh-intro", t: "Tell me about yourself and your projects", s: "beh", c: "A 90-second intro, walking through a project like a design, and handling deep follow-ups honestly.", pre: ["beh-star"], rel: [["hld-basics", "explain projects like a design"]] },
+ { id: "beh-questions", t: "Questions to ask, salary and offers", s: "beh", c: "Good questions for each round, talking about notice periods and CTC, and comparing offers.", pre: ["beh-intro"], rel: [] },
+];
+</script>
+
+<section class="view mapview" id="map" hidden>
+ <h1>Connection map</h1>
+ <p class="lede">Pick any topic to see what it builds on, what it unlocks, and where the same idea shows up in another part of the stack. Click anything to move around the map.</p>
+ <div class="mapbar"><input id="mapSearch" list="mapList" placeholder="Jump to a topic, like Redis or decorators" aria-label="Find a topic" autocomplete="off"><datalist id="mapList"></datalist></div>
+ <div class="mgrid" id="mapTop">
+  <div class="ccol"><h3>Builds on</h3><div id="mapPre"></div></div>
+  <div class="mcenter" id="mapCenter"></div>
+  <div class="ccol"><h3>Leads to</h3><div id="mapNext"></div></div>
+ </div>
+ <div class="ccol mrow"><h3>Same idea elsewhere</h3><div id="mapRel" class="relgrid"></div></div>
+ <h3 class="mh">Learning path to this topic</h3>
+ <div class="mpath" id="mapPath"></div>
+ <h3 class="mh" style="margin-top:34px">Every topic, by area</h3>
+ <div class="mindex" id="mapIndex"></div>
+</section>
+
 <article class="topic view soonview" id="soon" hidden>
  <div class="crumb" id="soonCrumb"></div>
  <h1 id="soonTitle"></h1>
  <p class="hook">Not written yet. It'll follow the same format as the finished topics: intuition, memory diagrams, the interview answer, gotchas, where it's used, resources and exercises with answers.</p>
  <div class="tldr"><h4>What it will cover</h4><p id="soonCovers"></p></div>
+ <section class="connsec"><h2>How it connects</h2><div class="conn" id="soonConn"></div>
+  <h3 class="mh">Study these first</h3><div class="mpath" id="soonPath"></div>
+  <p class="cap mapcap"><a href="#map" id="soonMap" data-mapsel="">See it on the connection map →</a></p></section>
  <div class="pager"></div>
 </article>
 
@@ -2159,6 +3525,51 @@ body.ed-open .edfab{display:none}
 .edout .fin{border-top:1px dashed var(--outb);margin-top:6px;padding-top:6px}
 #edNotes{flex:1;margin:0;border:0;border-top:1px solid var(--ln);background:var(--code);color:var(--codeink);padding:16px;font:16px/1.6 Inter,sans-serif;resize:none}
 .notehint{padding:8px 14px;color:var(--dusk);font-size:13px}
+#edLang{min-height:40px;border-radius:10px;border:1px solid var(--ln);background:var(--p1);color:var(--ink);padding:0 8px;font-size:14px}
+.grp-d>summary{list-style:none;cursor:pointer;align-items:center;min-height:38px;border-radius:9px;margin:4px 0 2px}
+.grp-d>summary::-webkit-details-marker{display:none}
+.grp-d>summary::before{content:"▸";color:var(--dusk);margin-right:8px;font-size:11px}
+.grp-d[open]>summary::before{content:"▾"}
+.grp-d>summary:hover{background:var(--p1)}
+.grp-d>summary span{margin-left:auto}
+.nav a.maplink{margin:4px 0 8px;background:var(--rose-bg);color:var(--ink);font-weight:600}
+.nav a.maplink i{border-radius:4px;border-color:var(--rose);transform:rotate(45deg) scale(.8)}
+.conn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ccol{background:var(--p1);border:1px solid var(--ln);border-radius:16px;padding:14px}
+.ccol h3{font-size:16px;margin:0 0 8px;color:var(--sand)}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:10px;text-decoration:none;color:var(--ink);background:transparent;border:0;width:100%;text-align:left;cursor:pointer;font:inherit}
+.ck:hover{background:var(--p2)}
+.ck i{width:12px;height:12px;border-radius:50%;border:2px solid var(--dusk);flex:none;margin-top:5px}
+.ck.ready i{border-color:var(--rose)}.ck.done i{background:var(--rose);border-color:var(--rose)}
+.ck.soon b{color:var(--mut)}.ck.soon i{border-style:dashed;border-color:var(--soonb)}
+.ck b{display:block;font-weight:600;font-size:15px;line-height:1.3}
+.ck small{display:block;color:var(--dusk);font-size:13px;line-height:1.35;margin-top:2px}
+.cempty{color:var(--dusk);font-size:14px;margin:4px 8px}
+.mh{font-size:17px;margin:22px 0 8px}
+.mpath{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pstep,.mchip{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--ln);background:var(--p1);color:var(--ink);font-size:13.5px;cursor:pointer;text-decoration:none}
+.pstep.soon,.mchip.soon{color:var(--mut);border-style:dashed}
+.pstep.done,.mchip.done{border-color:var(--rose)}
+.pstep.cur,.mchip.cur{background:var(--rose);border-color:var(--rose);color:var(--onacc);font-weight:600}
+.arr{color:var(--dusk)}
+.mapcap{margin-top:14px}
+.mapview{padding-top:clamp(28px,5vw,56px)}
+.mapview h1{font-weight:300;font-size:clamp(34px,5.5vw,52px);letter-spacing:-.02em;line-height:1.05}
+.mapview .lede{color:var(--mut);font-size:18px;max-width:62ch;margin:14px 0 0}
+.mapbar{margin:20px 0 18px}
+.mapbar input{width:100%;max-width:520px;min-height:46px;border-radius:12px;border:1px solid var(--ln);background:var(--p1);color:var(--ink);padding:0 14px;font-size:16px}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+.mcenter{background:var(--rose-bg);border:1px solid var(--rose-ln);border-radius:18px;padding:20px}
+.mcenter small{color:var(--dusk);font-size:13.5px}
+.mcenter h2{font-size:28px;font-weight:500;margin:6px 0 10px}
+.mcenter p{color:var(--mut)}
+.mcenter a.go{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--rose);color:var(--onacc);text-decoration:none;font-weight:600}
+.mrow{margin-top:14px}
+.relgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px}
+.mindex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.mi h4{font-size:15px;color:var(--mut);margin-bottom:8px}
+.mi div{display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:900px){.conn,.mgrid,.relgrid,.mindex{grid-template-columns:minmax(0,1fr)}.mgrid .mcenter{order:-1}}
 @media(max-width:600px){.edbar .kbd{display:none}.edbar button.primary{margin-right:auto}.edbar button{padding:0 12px}}
 @media(min-width:1300px){body.ed-open .app{margin-right:min(580px,40vw)}body.ed-open .ed{width:min(580px,40vw);box-shadow:none}}
 </style>
@@ -2170,9 +3581,9 @@ body.ed-open .edfab{display:none}
   <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
  </div>
  <div class="edpane" id="paneCode">
-  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="py">Python</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
   <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
-  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Code runs in your browser, so Node-only things like <code>process</code> and <code>setImmediate</code> aren't available.</div></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick JavaScript or Python above. Code runs in your browser, so Node-only things like <code>process</code> aren't available, and Python loads on its first run.</div></div>
  </div>
  <div class="edpane" id="paneNotes" hidden>
   <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
@@ -2184,44 +3595,17 @@ body.ed-open .edfab{display:none}
 <script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
 <script>
 {
-/* ---------- topics ---------- */
-const S = { js: "JavaScript core", react: "React", ts: "TypeScript" };
-const T = [
- { id: "scope-hoisting", t: "Scope, hoisting and the TDZ", s: "js", r: 1 },
- { id: "closures", t: "Closures", s: "js", r: 1 },
- { id: "this-keyword", t: "The this keyword", s: "js", r: 1 },
- { id: "event-loop", t: "The event loop", s: "js", r: 1 },
- { id: "promises-async", t: "Promises and async/await", s: "js", c: "Promise states, chaining, error handling, Promise.all, allSettled, race and any, writing your own Promise.all, and async/await error patterns." },
- { id: "values-references", t: "Values, references and copying", s: "js", c: "Primitives vs objects, how arguments are passed, shallow vs deep copy, structuredClone, and why React state has to be treated as immutable." },
- { id: "equality-coercion", t: "Types, equality and coercion", s: "js", c: "== vs ===, truthy and falsy values, the coercion rules, NaN, Object.is and typeof quirks." },
- { id: "prototypes", t: "Prototypes and classes", s: "js", c: "The prototype chain, what class turns into underneath, inheritance, own vs inherited properties, and Object.create." },
- { id: "debounce-throttle", t: "Debounce and throttle", s: "js", c: "When to use which, building both from scratch with closures and timers, and leading vs trailing calls." },
- { id: "abort-fetch", t: "Fetch, AbortController and race conditions", s: "js", c: "fetch basics and error handling, cancelling requests with AbortController, and stale responses in search boxes." },
- { id: "react-rendering", t: "How React renders", s: "react", c: "Render vs commit, what triggers a re-render, why children re-render, and the virtual DOM in plain words." },
- { id: "state-updates", t: "State, batching and immutability", s: "react", c: "useState, batching, updater functions, immutable updates to objects and arrays, and derived state." },
- { id: "keys-reconciliation", t: "Keys and reconciliation", s: "react", c: "How React compares lists, why index keys break things, and resetting state with a key." },
- { id: "use-effect", t: "useEffect, cleanup and stale closures", s: "react", c: "Effects as synchronisation, dependency arrays, cleanup, stale closures, and when you don't need an effect at all." },
- { id: "use-ref", t: "useRef and the DOM", s: "react", c: "Refs vs state, DOM access, storing values without re-rendering, and passing refs to children." },
- { id: "memoization", t: "useMemo, useCallback and React.memo", s: "react", c: "What each one costs, when they actually help, and what the React Compiler changes." },
- { id: "custom-hooks", t: "Custom hooks", s: "react", c: "Extracting logic, the rules of hooks, and building useFetch, useDebounce and useLocalStorage." },
- { id: "forms", t: "Forms: controlled vs uncontrolled", s: "react", c: "Controlled and uncontrolled inputs, validation, form libraries, and React 19 form actions." },
- { id: "context-state", t: "Context vs state libraries", s: "react", c: "Context and its re-render cost, useReducer, Zustand and Redux Toolkit, and server state vs client state." },
- { id: "data-fetching", t: "Data fetching and TanStack Query", s: "react", c: "Loading and error states, race conditions, caching, and TanStack Query basics." },
- { id: "error-suspense", t: "Error boundaries, Suspense and code splitting", s: "react", c: "Catching render errors, Suspense, lazy loading routes and components." },
- { id: "performance", t: "Profiling and performance", s: "react", c: "The React DevTools Profiler, finding wasted renders, virtualised lists and bundle size." },
- { id: "testing", t: "Testing: RTL and Playwright", s: "react", c: "React Testing Library, user-event, mocking network calls, and Playwright end-to-end basics." },
- { id: "react-19", t: "React 19: Actions, use, useOptimistic", s: "react", c: "Actions, useActionState, useOptimistic, the use API, and Server Components in plain words." },
- { id: "ts-narrowing", t: "Types, unions and narrowing", s: "ts", c: "Annotations, union types, narrowing with typeof, in and discriminated unions, and unknown vs any." },
- { id: "ts-generics", t: "Generics", s: "ts", c: "Generic functions and types, constraints, inference and keyof." },
- { id: "ts-utility", t: "Utility types", s: "ts", c: "Partial, Pick, Omit, Record, ReturnType, and writing your own mapped types." },
- { id: "ts-react", t: "Typing React", s: "ts", c: "Typing props, children, events, useState, useRef, custom hooks and context." },
-];
+/* ---------- topics (from the curriculum script) ---------- */
+const S = SH_SECTIONS;
+const T = SH_TOPICS;
 
 /* ---------- glossary: plain-English definitions for underlined words ---------- */
 const G = [
@@ -2295,6 +3679,30 @@ const G = [
  ["instance", "One object made from a class or constructor.", "this-keyword", "instances"],
  ["machine coding", "An interview round where you build a small working program, like a rate limiter or parking lot, in about 60–90 minutes.", null, "machine-coding"],
  ["batches", "React grouping several state updates from one event into a single re-render.", "state-updates", "batching"],
+ ["coroutine", "What calling an async def function gives you: a paused computation that does nothing until it's awaited or scheduled as a task.", "py-asyncio", "coroutines"],
+ ["GIL", "The Global Interpreter Lock: in standard CPython only one thread runs Python bytecode at a time, so threads don't speed up CPU-heavy Python code.", "py-concurrency", "Global Interpreter Lock"],
+ ["free-threaded", "A CPython build without the GIL. Officially supported since Python 3.14, but you have to opt in to it.", "py-concurrency", "free-threaded build"],
+ ["decorator", "A function that takes a function and returns a wrapped version. @name above a def is shorthand for f = name(f).", "py-decorators", "decorators"],
+ ["LEGB", "Python's name lookup order: Local, Enclosing, Global, Built-in.", "py-decorators"],
+ ["immutable", "Can't be changed after it's created; 'changing' it makes a new object. ints, strings and tuples are immutable.", "py-references", "immutability"],
+ ["mutable", "Can be changed in place after it's created, like a list, dict or set.", "py-references", "mutability", "mutate", "mutates", "mutating"],
+ ["hashable", "An object whose hash never changes, so it can be a dict key or set member. Immutable built-ins are hashable; lists and dicts aren't.", "py-references", "unhashable"],
+ ["call by sharing", "How Python passes arguments: the function gets the caller's object itself, not a copy, but rebinding the parameter doesn't affect the caller.", "py-references", "pass by object reference"],
+ ["shallow copy", "A new outer container holding the same inner objects, so nested lists and dicts are still shared.", "py-references", "shallow copies"],
+ ["deep copy", "A copy that recursively copies every nested object, so nothing is shared with the original.", "py-references", "deep copies"],
+ ["dataclass", "A class whose __init__, __repr__ and __eq__ are generated from its fields by @dataclass. frozen=True makes it immutable.", "py-classes", "dataclasses"],
+ ["Pydantic", "A library that validates data against Python type hints. FastAPI uses it for request bodies and responses.", "fa-basics"],
+ ["dependency injection", "Handing a function or class what it needs from outside instead of it creating those things itself. FastAPI's Depends does this.", "fa-depends"],
+ ["semaphore", "A counter that lets at most N tasks into a section at once; the rest wait for a free slot.", "py-asyncio", "semaphores"],
+ ["cooperative multitasking", "Tasks take turns by giving up control at agreed points, like await. One task that never yields blocks all the others.", "py-asyncio", "cooperative"],
+ ["Kafka", "A distributed log used as a message queue: producers append messages to topics, and consumer groups read them at their own pace.", "hld-queues"],
+ ["consumer groups", "A set of consumers sharing a Kafka topic, each partition read by one member, so the work is split and can scale out.", "hld-queues", "consumer group"],
+ ["backtracking", "Trying a choice, exploring from there, then undoing it before trying the next one. Used for subsets, permutations and puzzles.", "dsa-backtracking"],
+ ["top-down DP", "Dynamic programming written as recursion plus a cache, so each subproblem is solved only once.", "dsa-dp"],
+ ["open/closed principle", "Code should be open to extension but closed to modification: add behaviour without editing code that already works.", "lld-solid"],
+ ["middleware", "Code that runs around every request in a web app, before and after your handler, for things like logging, auth or CORS.", "fa-deploy"],
+ ["circuit breaker", "A wrapper that stops calling a failing service for a while after repeated errors, so failures don't pile up.", "hld-consistency", "circuit breakers"],
+ ["value object", "A small immutable object compared by its contents, like Money or a Coordinate.", "lld-solid", "value objects"],
 ];
 const GK = new Map();
 G.forEach((g) => { const [k, d, l, ...al] = g; [k, ...al].forEach((a) => GK.set(a.toLowerCase(), { k, d, l })); });
@@ -2425,19 +3833,61 @@ $("#skins").addEventListener("click", (e) => {
   state.skin = b.dataset.skin; applySkin(state.skin); commit();
 });
 
-/* ---------- navigation, metro and journey ---------- */
+/* ---------- navigation, connections, map and journey ---------- */
 const exCount = {};
 $$("article.topic").forEach((a) => { exCount[a.id] = $$(".ex", a).length; });
 const exTotal = Object.values(exCount).reduce((a, b) => a + b, 0);
 const solvedIn = (id) => state.solved.filter((x) => x.startsWith(id + ":")).length;
 const cls = (x) => (state.done.includes(x.id) ? "ready done" : x.r ? "ready" : "soon");
-
+const byId = Object.fromEntries(T.map((x) => [x.id, x]));
+const nextOf = (id) => T.filter((x) => (x.pre || []).includes(id));
+function relOf(id) {
+  const out = new Map();
+  (byId[id].rel || []).forEach(([rid, why]) => { if (byId[rid]) out.set(rid, why); });
+  T.forEach((x) => (x.rel || []).forEach(([rid]) => { if (rid === id && !out.has(x.id)) out.set(x.id, ""); }));
+  return [...out].map(([rid, why]) => ({ x: byId[rid], why }));
+}
+function pathTo(id) {
+  const seen = new Set(), order = [];
+  const visit = (k) => { if (seen.has(k) || !byId[k]) return; seen.add(k); (byId[k].pre || []).forEach(visit); order.push(byId[k]); };
+  visit(id);
+  return order;
+}
+const chip = (x, sub, sel) => sel
+  ? `<button type="button" data-sel="${x.id}" class="ck ${cls(x)}"><i></i><span><b>${esc(x.t)}</b><small>${esc(sub)}</small></span></button>`
+  : `<a href="#${x.id}" class="ck ${cls(x)}"><i></i><span><b>${esc(x.t)}</b><small>${esc(sub)}</small></span></a>`;
+function connCols(id, sel) {
+  const t = byId[id];
+  const col = (title, items, empty) => `<div class="ccol"><h3>${title}</h3>${items.length ? items.join("") : `<p class="cempty">${empty}</p>`}</div>`;
+  return col("Builds on", (t.pre || []).map((k) => byId[k]).filter(Boolean).map((x) => chip(x, S[x.s], sel)), "Nothing. It's a good starting point.") +
+    col("Leads to", nextOf(id).map((x) => chip(x, S[x.s], sel)), "Nothing builds on this directly.") +
+    col("Same idea elsewhere", relOf(id).map(({ x, why }) => chip(x, why ? `${S[x.s]} · ${why}` : S[x.s], sel)), "No cross-links yet.");
+}
+const pathHTML = (id) => pathTo(id).map((x) => `<a href="#${x.id}" class="pstep ${cls(x)} ${x.id === id ? "cur" : ""}">${esc(x.t)}</a>`).join('<span class="arr">→</span>');
+$$("article.topic").forEach((art) => {
+  if (!byId[art.id]) return;
+  const sec = document.createElement("section");
+  sec.className = "connsec";
+  sec.innerHTML = `<h2 data-short="Connections">How it connects</h2><div class="conn" data-conn="${art.id}"></div>
+    <h3 class="mh">Learning path to this topic</h3><div class="mpath" data-path="${art.id}"></div>
+    <p class="cap mapcap"><a href="#map" data-mapsel="${art.id}">See it on the connection map →</a></p>`;
+  const res = $$(":scope > section", art).find((x) => { const h = $("h2", x); return h && h.dataset.short === "Resources"; });
+  res ? res.before(sec) : $(".pager", art).before(sec);
+});
+function drawConns() {
+  $$("[data-conn]").forEach((el) => { if (byId[el.dataset.conn]) el.innerHTML = connCols(el.dataset.conn); });
+  $$("[data-path]").forEach((el) => { if (byId[el.dataset.path]) el.innerHTML = pathHTML(el.dataset.path); });
+  $$(".links a").forEach((a) => { const t = byId[(a.getAttribute("href") || "").slice(1)]; if (t) a.classList.toggle("soon", !t.r); });
+}
+const openGroups = new Set(["js", "py"]);
 function drawNav() {
-  $("#nav").innerHTML = Object.entries(S).map(([k, name]) => {
+  const cur = byId[location.hash.slice(1)];
+  if (cur) openGroups.add(cur.s);
+  $("#nav").innerHTML = `<a class="maplink" href="#map" data-id="map"><i></i>Connection map</a>` + Object.entries(S).map(([k, name]) => {
     const list = T.filter((x) => x.s === k);
     const n = list.filter((x) => state.done.includes(x.id)).length;
-    return `<div class="grp">${name}<span>${n}/${list.length}</span></div>` +
-      list.map((x) => `<a href="#${x.id}" class="${cls(x)}" data-id="${x.id}"><i></i>${esc(x.t)}</a>`).join("");
+    return `<details class="grp-d" data-s="${k}" ${openGroups.has(k) ? "open" : ""}><summary class="grp">${name}<span>${n}/${list.length}</span></summary>` +
+      list.map((x) => `<a href="#${x.id}" class="${cls(x)}" data-id="${x.id}"><i></i>${esc(x.t)}</a>`).join("") + "</details>";
   }).join("");
   $("#metro").innerHTML = Object.entries(S).map(([k, name]) => {
     const list = T.filter((x) => x.s === k);
@@ -2451,10 +3901,42 @@ function drawNav() {
         return `<li><a href="#${x.id}" class="${cls(x)}"><i></i>${esc(x.t)}${tag ? `<em>${tag}</em>` : ""}</a></li>`;
       }).join("")}</ul></div>`;
   }).join("");
+  drawConns();
   markActive();
 }
+$("#nav").addEventListener("toggle", (e) => {
+  const d = e.target;
+  if (d && d.matches && d.matches("details.grp-d")) d.open ? openGroups.add(d.dataset.s) : openGroups.delete(d.dataset.s);
+}, true);
+let mapSel = null;
+$("#mapList").innerHTML = T.map((x) => `<option value="${esc(x.t)}"></option>`).join("");
+function drawMap() {
+  if (!byId[mapSel]) mapSel = state.last && byId[state.last.id] ? state.last.id : "closures";
+  const id = mapSel, t = byId[id];
+  $("#mapCenter").innerHTML = `<small>${esc(S[t.s])} · ${t.r ? "ready to study" : "coming next"}</small><h2>${esc(t.t)}</h2><p>${esc(t.c || "")}</p><a class="go" href="#${t.id}">${t.r ? "Open topic →" : "See what it covers →"}</a>`;
+  const col = (items, empty) => (items.length ? items.join("") : `<p class="cempty">${empty}</p>`);
+  $("#mapPre").innerHTML = col((t.pre || []).map((k) => byId[k]).filter(Boolean).map((x) => chip(x, S[x.s], true)), "Nothing. It's a starting point.");
+  $("#mapNext").innerHTML = col(nextOf(id).map((x) => chip(x, S[x.s], true)), "Nothing builds on this directly.");
+  $("#mapRel").innerHTML = col(relOf(id).map(({ x, why }) => chip(x, why ? `${S[x.s]} · ${why}` : S[x.s], true)), "No cross-links yet.");
+  $("#mapPath").innerHTML = pathTo(id).map((x) => `<button type="button" data-sel="${x.id}" class="pstep ${cls(x)} ${x.id === id ? "cur" : ""}">${esc(x.t)}</button>`).join('<span class="arr">→</span>');
+  $("#mapIndex").innerHTML = Object.entries(S).map(([k, name]) => `<div class="mi"><h4>${name}</h4><div>${T.filter((x) => x.s === k).map((x) => `<button type="button" data-sel="${x.id}" class="mchip ${cls(x)} ${x.id === id ? "cur" : ""}">${esc(x.t)}</button>`).join("")}</div></div>`).join("");
+}
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("[data-mapsel]");
+  if (a) { mapSel = a.dataset.mapsel; return; }
+  const b = e.target.closest("[data-sel]");
+  if (!b) return;
+  mapSel = b.dataset.sel; drawMap();
+  const top = $("#mapTop").getBoundingClientRect().top + scrollY - 90;
+  if (scrollY > top) window.scrollTo({ top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+});
+$("#mapSearch").addEventListener("change", (e) => {
+  const v = e.target.value.trim().toLowerCase();
+  const t = T.find((x) => x.t.toLowerCase() === v) || T.find((x) => x.t.toLowerCase().includes(v));
+  if (t) { mapSel = t.id; drawMap(); e.target.value = ""; }
+});
 function drawJourney() {
-  const last = state.last && T.find((x) => x.id === state.last.id);
+  const last = state.last && byId[state.last.id];
   const next = T.find((x) => x.r && !state.done.includes(x.id)) || T[0];
   const go = last || next;
   $("#contLabel").textContent = last ? `Continue where you left off · opened ${ago(state.last.at)}` : "Start here";
@@ -2472,6 +3954,7 @@ function drawJourney() {
   }
   $("#strip").innerHTML = cells.join("");
   $("#daysLabel").textContent = `Last 4 weeks: studied on ${hits} ${hits === 1 ? "day" : "days"}`;
+  $("#homeReady").textContent = `${T.filter((x) => x.r).length} of ${T.length} topics are written so far, across ${Object.keys(S).length} areas.`;
 }
 function markActive() {
   const id = location.hash.slice(1);
@@ -2486,24 +3969,29 @@ function pagerFor(el, id) {
 }
 function show() {
   const id = location.hash.slice(1) || "home";
-  const topic = T.find((x) => x.id === id);
+  const topic = byId[id];
   $$(".view").forEach((v) => (v.hidden = true));
   let el = $("#home");
-  if (topic && topic.r) el = document.getElementById(id);
+  if (id === "map") { el = $("#map"); drawMap(); }
+  else if (topic && topic.r) el = document.getElementById(id);
   else if (topic) {
     el = $("#soon");
     $("#soonCrumb").textContent = S[topic.s] + " · coming next";
     $("#soonTitle").textContent = topic.t;
     $("#soonCovers").textContent = topic.c || "";
+    $("#soonConn").innerHTML = connCols(id);
+    $("#soonPath").innerHTML = pathHTML(id);
+    $("#soonMap").dataset.mapsel = id;
   }
   if (topic) {
     pagerFor(el, id);
     state.last = { id, at: Date.now() };
     markStudy();
     commit();
-  } else drawJourney();
+    if (!openGroups.has(topic.s)) { openGroups.add(topic.s); drawNav(); }
+  } else if (id !== "map") drawJourney();
   el.hidden = false;
-  document.title = topic ? `${topic.t} · Study hub` : "JS and React study hub";
+  document.title = topic ? `${topic.t} · Study hub` : id === "map" ? "Connection map · Study hub" : "JS and React study hub";
   markActive();
   closeMenu();
   hideTip();
@@ -2555,6 +4043,7 @@ $$("table.stack").forEach((tb) => {
 
 /* ---------- section nav ---------- */
 $$("article.topic").forEach((art) => {
+  if (art.id === "soon") return;
   const secs = $$(":scope > section", art).filter((s) => $("h2", s));
   if (!secs.length) return;
   const nav = document.createElement("nav");
@@ -2573,7 +4062,7 @@ $$("article.topic").forEach((art) => {
 
 /* ---------- glossary underlines and tooltip ---------- */
 function glossarize(root) {
-  const skip = "pre,code,a,button,h1,h2,h3,h4,h5,summary,.term,.res,.lp,.crumb,.meta,.pager,.secnav,.links,th,.exhead,#tip,script,style";
+  const skip = "pre,code,a,button,h1,h2,h3,h4,h5,summary,.term,.res,.lp,.crumb,.meta,.pager,.secnav,.links,th,.exhead,.conn,.mpath,#tip,script,style";
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode: (n) => (n.nodeValue.trim() && !n.parentElement.closest(skip) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
   });
@@ -2655,10 +4144,11 @@ $$("pre > code[class*=language-]").forEach((code) => {
   wrap.appendChild(pre);
   const btns = document.createElement("div");
   btns.className = "cbtns";
-  if (code.classList.contains("language-js")) {
+  const lang = code.classList.contains("language-js") ? "js" : code.classList.contains("language-python") ? "py" : null;
+  if (lang) {
     const tryb = document.createElement("button");
     tryb.type = "button"; tryb.className = "try"; tryb.textContent = "Try it";
-    tryb.addEventListener("click", () => Editor.load(code.textContent));
+    tryb.addEventListener("click", () => Editor.load(code.textContent, lang));
     btns.appendChild(tryb);
   }
   const copy = document.createElement("button");
@@ -2775,10 +4265,78 @@ const Runner = {
   },
 };
 
+/* ---------- Python runner (Pyodide in a Web Worker) ---------- */
+const PY_BASE = "https://cdn.jsdelivr.net/pyodide/v0.29.5/full/";
+function pyWorker() {
+  self.importScripts(BASE + "pyodide.js");
+  const boot = loadPyodide({ indexURL: BASE, stdout: (t) => postMessage({ type: "log", text: t }), stderr: (t) => postMessage({ type: "err", text: t }) });
+  boot.then(() => postMessage({ type: "ready" }), (e) => postMessage({ type: "fatal", text: String((e && e.message) || e) }));
+  self.onmessage = async (e) => {
+    let py;
+    try { py = await boot; } catch (err) { return; }
+    const g = py.globals.get("dict")();
+    g.set("__name__", "__main__");
+    try {
+      await py.loadPackagesFromImports(e.data);
+      await py.runPythonAsync("async def __sh_arun(c):\n    return await c\n", { globals: g });
+      await py.runPythonAsync(e.data, { globals: g });
+    } catch (err) {
+      postMessage({ type: "pyerr", text: String((err && err.message) || err) });
+    }
+    try { g.destroy(); } catch (_) {}
+    postMessage({ type: "done" });
+  };
+}
+const PY_SRC = "const BASE = " + JSON.stringify(PY_BASE) + ";\n(" + pyWorker.toString() + ")();";
+const PyRunner = {
+  wk: null, url: null, ready: false, kill: 0, cur: null,
+  reset() { if (this.wk) this.wk.terminate(); this.wk = null; this.ready = false; if (this.url) URL.revokeObjectURL(this.url); this.url = null; clearTimeout(this.kill); },
+  finish(cur, msg, hard) {
+    if (cur.ended) return;
+    cur.ended = true; clearTimeout(this.kill);
+    cur.out("fin", msg || `Finished in ${Math.round(performance.now() - cur.t0)} ms`);
+    if (hard) this.reset();
+  },
+  start(cur) {
+    cur.t0 = performance.now();
+    clearTimeout(this.kill);
+    this.kill = setTimeout(() => this.finish(cur, "Stopped after 10 seconds. Is there an infinite loop?", true), 10000);
+  },
+  run(code, out) {
+    if (this.cur && !this.cur.ended) this.reset();
+    const cur = (this.cur = { out, ended: false, t0: 0, waiting: false });
+    if (!this.wk) {
+      try {
+        this.url = URL.createObjectURL(new Blob([PY_SRC], { type: "text/javascript" }));
+        this.wk = new Worker(this.url);
+      } catch (e) { out("err", "This page can't start the Python runner here: " + e.message); return; }
+      this.wk.onmessage = (e) => this.onmsg(e.data || {});
+      this.wk.onerror = (e) => { e.preventDefault(); if (this.cur) { this.cur.out("err", "Couldn't load Python: " + (e.message || "the runner failed to start")); this.finish(this.cur, "Didn't run", true); } };
+    }
+    if (this.ready) this.start(cur);
+    else { cur.waiting = true; out("info", "Loading Python in your browser (about 10 MB, first run only)…"); }
+    this.wk.postMessage(code.replace(/\basyncio\.run\(/g, "await __sh_arun("));
+  },
+  onmsg(m) {
+    const cur = this.cur;
+    if (m.type === "ready") { this.ready = true; if (cur && cur.waiting) { cur.waiting = false; this.start(cur); } return; }
+    if (!cur || cur.ended) return;
+    if (m.type === "fatal") { cur.out("err", "Couldn't load Python here: " + m.text); this.finish(cur, "Didn't run", true); return; }
+    if (m.type === "done") { this.finish(cur); return; }
+    if (m.type === "pyerr") {
+      const lines = m.text.trim().split("\n");
+      const at = [...m.text.matchAll(/File "<exec>", line (\d+)/g)].pop();
+      cur.out("err", lines[lines.length - 1] + (at ? ` (line ${at[1]})` : ""));
+      return;
+    }
+    cur.out(m.type === "err" ? "err" : "", m.text);
+  },
+};
+
 /* ---------- editor drawer ---------- */
 const Editor = (() => {
   const ed = $("#ed"), outEl = $("#edOut"), notes = $("#edNotes"), ta = $("#edText");
-  let cm = null, key = null, at = 0, touched = false, suppress = false, lt = 0, rt = 0, built = false;
+  let cm = null, key = null, at = 0, touched = false, suppress = false, lt = 0, rt = 0, built = false, lang = "js";
   const getCode = () => (cm ? cm.getValue() : ta.value);
   const setCode = (v, undoable) => {
     suppress = true;
@@ -2787,7 +4345,14 @@ const Editor = (() => {
     suppress = false;
   };
   const nameOf = (k) => { const t = T.find((x) => x.id === k); return t ? t.t : "General"; };
-  const starter = (k) => `// Scratchpad for ${nameOf(k)}.\n// Write code here and press Run (Ctrl + Enter). It saves automatically.\n\n`;
+  const defLang = (k) => { const t = T.find((x) => x.id === k); return t && ["py", "fa", "dsa", "lld"].includes(t.s) ? "py" : "js"; };
+  const starter = (k, l) => { const c = l === "py" ? "#" : "//"; return `${c} Scratchpad for ${nameOf(k)}.\n${c} Write code here and press Run (Ctrl + Enter). It saves automatically.\n\n`; };
+  function setLang(l) {
+    const was = lang; lang = l === "py" ? "py" : "js";
+    $("#edLang").value = lang;
+    if (cm) { cm.setOption("mode", lang === "py" ? "python" : "javascript"); cm.setOption("indentUnit", lang === "py" ? 4 : 2); cm.setOption("tabSize", lang === "py" ? 4 : 2); }
+    if (key && was !== lang && getCode() === starter(key, was)) setCode(starter(key, lang));
+  }
   const badge = (t) => { $("#edSave").textContent = t; };
   function out(type, text) {
     const d = document.createElement("div");
@@ -2818,10 +4383,10 @@ const Editor = (() => {
     }
     notes.addEventListener("input", edited);
   }
-  function saveLocal() { try { localStorage.setItem("studyhub.code." + key, JSON.stringify({ code: getCode(), notes: notes.value, at })); } catch (e) {} }
+  function saveLocal() { try { localStorage.setItem("studyhub.code." + key, JSON.stringify({ code: getCode(), notes: notes.value, at, lang })); } catch (e) {} }
   function saveRemote() {
     if (!Sync.db || !Sync.ready || !touched) return;
-    const body = { code: getCode(), notes: notes.value, at };
+    const body = { code: getCode(), notes: notes.value, at, lang };
     if (JSON.stringify(body).length > 200000) { badge("Too long to save to your account, saved in this browser"); return; }
     write(Sync.base + "/code-" + key, body);
   }
@@ -2838,7 +4403,8 @@ const Editor = (() => {
     key = k; touched = false;
     let d = null;
     try { d = JSON.parse(localStorage.getItem("studyhub.code." + k) || "null"); } catch (e) {}
-    setCode(d && typeof d.code === "string" ? d.code : starter(k));
+    setLang(d && (d.lang === "py" || d.lang === "js") ? d.lang : defLang(k));
+    setCode(d && typeof d.code === "string" ? d.code : starter(k, lang));
     suppress = true; notes.value = d && typeof d.notes === "string" ? d.notes : ""; suppress = false;
     at = d ? Number(d.at) || 0 : 0;
     $("#edTopic").textContent = "Scratchpad: " + nameOf(k);
@@ -2848,6 +4414,7 @@ const Editor = (() => {
         if (key !== k || touched || !snap.exists) return;
         const r = snap.data() || {};
         if ((Number(r.at) || 0) > at) {
+          if (r.lang === "py" || r.lang === "js") setLang(r.lang);
           setCode(typeof r.code === "string" ? r.code : "");
           suppress = true; notes.value = typeof r.notes === "string" ? r.notes : ""; suppress = false;
           at = Number(r.at) || 0; saveLocal();
@@ -2872,7 +4439,7 @@ const Editor = (() => {
   }
   function runNow() {
     clearOut();
-    Runner.run(getCode(), out);
+    (lang === "py" ? PyRunner : Runner).run(getCode(), out);
     if (markStudy()) { commit(); drawJourney(); }
   }
   $("#edOpen").addEventListener("click", () => open());
@@ -2881,6 +4448,7 @@ const Editor = (() => {
   $("#tabNotes").addEventListener("click", () => setTab("notes"));
   $("#edRun").addEventListener("click", runNow);
   $("#edClearOut").addEventListener("click", clearOut);
+  $("#edLang").addEventListener("change", (e) => { setLang(e.target.value); edited(); if (cm) cm.focus(); });
   let wipeArm = 0;
   $("#edWipe").addEventListener("click", (e) => {
     const b = e.currentTarget;
@@ -2892,8 +4460,9 @@ const Editor = (() => {
   document.addEventListener("visibilitychange", () => { if (document.hidden) flush(); });
   return {
     follow() { if (!ed.hidden && padKey() !== key) loadPad(padKey()); },
-    load(code) {
+    load(code, l) {
       open("code");
+      setLang(l || "js");
       setCode(code, true); edited();
       clearOut(); out("info", "Example loaded. Predict the output first, then press Run. Ctrl + Z brings back what you had before.");
     },
