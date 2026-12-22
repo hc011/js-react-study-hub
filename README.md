@@ -3,9 +3,7 @@
 A single-page study site covering JavaScript, React, TypeScript, Python, FastAPI, Postgres and Redis,
 web APIs, system design, LLD, DSA, delivery, security, AI in apps, and behavioural interviews.
 
-77 of the 107 topics are written so far: all of React, TypeScript, Python, FastAPI, Postgres/Redis and DSA,
-most of JavaScript core and LLD, and the first system design topics. The rest show what they will cover
-and how they connect.
+All 107 topics are written.
 Each written topic has an intuition-first explanation, memory diagrams, a 30-second interview answer,
 gotchas, where it shows up (real code, DSA, LLD, HLD), curated resources, and exercises with hidden
 answers. A connection map links every topic to what it builds on, what it leads to, and where the same
@@ -17,7 +15,9 @@ per-topic notes, and progress tracking. Every runnable example on the site was r
 
 ## Run it
 
-It's one static file with no build step. Open `index.html` in a browser, or deploy the repo to any
-static host (Vercel: framework preset "Other", no build command, output directory `.`).
+It's static files with no build step: `index.html` (the page and half the topics), `topics-b.js`
+(the other half, loaded by the page) and `sucrase.js` (the TypeScript/JSX compiler, loaded the first time
+you run TS or React code). Deploy the repo to any static host (Vercel: framework preset "Other", no build
+command, output directory `.`).
 
 Progress, code and notes are saved in the browser's local storage.
