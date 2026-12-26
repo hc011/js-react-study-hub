@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LRU cache (LLD and machine coding) · Study hub</title>
+<meta name="description" content="O(1) get and put with a hash map and a doubly linked list, OrderedDict, and thread safety.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/lld-lru">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="LRU cache (LLD and machine coding) · Study hub">
+<meta property="og:description" content="O(1) get and put with a hash map and a doubly linked list, OrderedDict, and thread safety.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/lld-lru">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="lld-lru">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld" open><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready on" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="lld-lru">
+ <div class="crumb">LLD and machine coding</div>
+ <h1>LRU cache</h1>
+ <p class="hook">The most-asked machine-coding problem exists to check one thing: can you make "find it" and "reorder it" both O(1)?</p>
+ <div class="meta"><span>About 35 min to read, 90 min to practise</span><button class="donebtn" data-done="lld-lru" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>An LRU cache holds a fixed number of items and, when full, throws out the one that was used least recently. To make both <code>get</code> and <code>put</code> O(1), I combine a hash map from key to node with a doubly linked list ordered by recency. The map finds a node instantly; the list lets me unlink it and move it to the front in constant time, and the tail is always the next victim. Sentinel head and tail nodes remove the empty-list edge cases. In Python I'd use <code>OrderedDict</code> in practice, <code>functools.lru_cache</code> for function results, and a lock for thread safety. Redis doesn't track exact LRU; it samples a few keys and evicts the oldest of the sample.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: the desk pile</h2>
+  <div class="analogy">
+   <p>Your desk only fits five books. Every time you use a book, you put it on <b>top of the pile</b>. When you need room for a sixth, you take the book from the <b>bottom</b>, the one you've not touched for longest.</p>
+   <p>Two things make this fast for a computer. You need to <b>find</b> a book instantly (an index, which is the hash map), and you need to <b>pull it out of the middle and put it on top</b> without shuffling everything (a linked list, where moving a node is just re-pointing a few links).</p>
+   <p>The analogy hides one detail: a real pile makes you search for the book. The hash map is what saves you from searching.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>A <b>cache</b> keeps a small, fast copy of data that's expensive to fetch. When the cache is full, an <b>eviction policy</b> decides what to drop. <b>LRU</b> (least recently used) drops the item whose last access is oldest, on the bet that what you used recently, you'll use again soon.</p>
+  <p>The interface is tiny: <code>get(key)</code> and <code>put(key, value)</code>. Both must be <b>O(1)</b> on average, and both count as "using" the key.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Structure</th><th>Find a key</th><th>Move to most recent</th></tr></thead>
+   <tbody>
+    <tr><td>Dict alone</td><td>O(1)</td><td>No order to move</td></tr>
+    <tr><td>List alone</td><td>O(n) search</td><td>O(n) remove and insert</td></tr>
+    <tr><td><b>Dict + doubly linked list</b></td><td>O(1) via dict</td><td>O(1) re-pointing links</td></tr>
+   </tbody>
+  </table></div>
+  <p>The problem comes straight from <a href="/lld-framework">the 4-step LLD framework</a>. Start there if the step names below are new.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Each half covers the other's weakness. A <a href="/dsa-hashing">hash map</a> gives O(1) lookup but has no useful order. A <a href="/dsa-linked-list">linked list</a> keeps order and can unlink a node in O(1) <i>if you already hold the node</i>, but finding it takes O(n). Store the node itself as the map's value and you hold it the moment you look up the key.</p>
+  <p>It must be a <b>doubly</b> linked list. To unlink a node from the middle you need its predecessor, and a singly linked list would have to walk from the head to find it.</p>
+  <p>Why you should care: this appears constantly in interviews, and the same structure sits inside browser caches, database buffer pools and CDNs. It's also a clean demo of the whole LLD process, so use it to practise.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+
+  <h3>1. Requirements (step 1 of the framework)</h3>
+  <div class="note"><p>I'm assuming in-memory, keys are hashable, values can be anything, a miss returns <code>None</code>. Right?<br>
+  1. The system should create a cache with a fixed capacity; a capacity below 1 should raise <code>ValueError</code>.<br>
+  2. <code>get(key)</code> should return the value and mark the key as most recently used.<br>
+  3. If the key is not present, <code>get</code> should return <code>None</code>.<br>
+  4. <code>put(key, value)</code> should store the value and mark the key as most recently used; if the key exists, it should replace the value.<br>
+  5. If the cache is full and the key is new, <code>put</code> should first evict the least recently used key.<br>
+  6. <code>get</code> and <code>put</code> should run in O(1) average time.<br>
+  <b>Out of scope:</b> thread safety, expiry, statistics, persistence (I'll come back to threads and expiry as extensions).</p></div>
+
+  <h3>2. Entities and class design (steps 2 and 3)</h3>
+  <p>Nouns: cache (does something: the class), key and value (plain values), capacity (a field), and the ordering of use, which needs a structure. A node holds key, value and two links, and its links change over time, so <code>Node</code> is a class. The map goes inside the cache as a field.</p>
+  <p>What the orchestrator (<code>LRUCache</code>) needs: find a node by key (the map), unlink a node, push a node to the front, and look at the tail. Those become two small private helpers. <b>Sentinels</b> are dummy head and tail nodes that never hold data. They mean every real node always has a neighbour on both sides, so unlinking never needs an <code>if node is head</code> check.</p>
+<pre class="diagram">  map:  key ──► node (same node objects as in the list)
+
+  most recent                                      least recent
+  ┌──────┐   ┌───┐   ┌───┐   ┌───┐   ┌───┐   ┌──────┐
+  │ HEAD │◄─►│ c │◄─►│ a │◄─►│ d │◄─►│ b │◄─►│ TAIL │
+  └──────┘   └───┘   └───┘   └───┘   └───┘   └──────┘
+   dummy                                       dummy
+     │                                           │
+     └ used or new nodes go right after HEAD     │
+       eviction removes the node right before TAIL ┘</pre>
+  <p class="cap">The map and the list point at the same node objects. One node, two ways to reach it.</p>
+
+  <h3>3. Implementation: the linked-list version (step 4)</h3>
+<pre><code class="language-python">class Node:
+    __slots__ = ("key", "value", "prev", "next")
+
+    def __init__(self, key=None, value=None):
+        self.key = key
+        self.value = value
+        self.prev = None
+        self.next = None
+
+
+class LRUCache:
+    def __init__(self, capacity):
+        if capacity &lt; 1:
+            raise ValueError("capacity must be at least 1")
+        self._capacity = capacity
+        self._map = {}                       # key -&gt; Node
+        self._head = Node()                  # sentinel on the most-recent side
+        self._tail = Node()                  # sentinel on the least-recent side
+        self._head.next = self._tail
+        self._tail.prev = self._head
+
+    def _unlink(self, node):
+        node.prev.next = node.next
+        node.next.prev = node.prev
+
+    def _push_front(self, node):
+        node.prev = self._head
+        node.next = self._head.next
+        self._head.next.prev = node
+        self._head.next = node
+
+    def get(self, key):
+        node = self._map.get(key)
+        if node is None:
+            return None
+        self._unlink(node)                   # using a key makes it most recent
+        self._push_front(node)
+        return node.value
+
+    def put(self, key, value):
+        node = self._map.get(key)
+        if node is not None:                 # existing key: update and refresh
+            node.value = value
+            self._unlink(node)
+            self._push_front(node)
+            return
+        if len(self._map) == self._capacity: # full: evict the node before TAIL
+            victim = self._tail.prev
+            self._unlink(victim)
+            del self._map[victim.key]        # forget it in the map too
+        node = Node(key, value)
+        self._map[key] = node
+        self._push_front(node)
+
+    def keys(self):                          # most recent first, handy for tests
+        out, node = [], self._head.next
+        while node is not self._tail:
+            out.append(node.key)
+            node = node.next
+        return out
+
+
+cache = LRUCache(2)
+cache.put("a", 1)
+cache.put("b", 2)
+print(cache.get("a"), cache.keys())
+cache.put("c", 3)                            # full: evicts b, the least recent
+print(cache.get("b"), cache.keys())
+cache.put("a", 10)                           # update refreshes recency
+print(cache.get("a"), cache.keys())
+try:
+    LRUCache(0)
+except ValueError as e:
+    print("ValueError:", e)</code></pre>
+<pre class="out">1 ['a', 'b']
+None ['c', 'a']
+10 ['a', 'c']
+ValueError: capacity must be at least 1</pre>
+  <p>Say the invariant out loud: <b>the map's keys are exactly the nodes in the list, and the list order is recency</b>. Every bug in this problem is a place where those two drift apart, most often forgetting <code>del self._map[victim.key]</code>. That's why the node stores its own key.</p>
+  <p>Say what you'd test: a miss, an update, eviction order after a mix of gets and puts, capacity 1, and a failed construction. Extensibility: a different eviction policy means swapping the list logic, which is the <a href="/lld-solid">strategy pattern</a>; keep that as a spoken point unless asked.</p>
+
+  <h3>4. The OrderedDict version: what you'd write at work</h3>
+  <p>Python's <code>OrderedDict</code> is a dict that remembers insertion order and can <code>move_to_end</code> a key in O(1). Under the hood it's the same idea: a hash map plus a linked list. That shrinks the whole class to a few lines:</p>
+<pre><code class="language-python">from collections import OrderedDict
+
+
+class LRUCache:
+    def __init__(self, capacity):
+        if capacity &lt; 1:
+            raise ValueError("capacity must be at least 1")
+        self._capacity = capacity
+        self._data = OrderedDict()           # last item = most recent
+
+    def get(self, key):
+        if key not in self._data:
+            return None
+        self._data.move_to_end(key)          # mark most recent
+        return self._data[key]
+
+    def put(self, key, value):
+        if key in self._data:
+            self._data.move_to_end(key)
+        self._data[key] = value
+        if len(self._data) &gt; self._capacity:
+            self._data.popitem(last=False)   # drop the oldest
+
+    def keys(self):
+        return list(reversed(self._data))    # most recent first
+
+
+cache = LRUCache(2)
+cache.put("a", 1)
+cache.put("b", 2)
+cache.get("a")
+cache.put("c", 3)
+print(cache.keys(), cache.get("b"))</code></pre>
+<pre class="out">['c', 'a'] None</pre>
+  <p>In an interview, ask whether you may use it. Many interviewers want the manual version because the point is to see the structure; say you know both and offer to write the manual one. Knowing the shortcut exists is a plus, hiding behind it is not.</p>
+
+  <h3>5. functools.lru_cache: the same policy for function results</h3>
+  <p><code>functools.lru_cache</code> memoises a function: same arguments, cached result. It's an LRU cache with a size limit (<code>maxsize=128</code> by default) and it reports its own stats. This is the standard-library cousin of the <a href="/memoization">memoisation</a> idea in React and of caching in <a href="/py-decorators">decorators</a>.</p>
+<pre><code class="language-python">from functools import lru_cache
+
+@lru_cache(maxsize=2)
+def square(n):
+    print("computing", n)
+    return n * n
+
+square(1)
+square(2)
+square(1)          # hit: 1 is now the most recent
+square(3)          # miss: evicts 2, the least recent
+square(2)          # miss again: 2 was evicted, which evicts 1
+print(square.cache_info())
+square.cache_clear()
+print(square.cache_info())</code></pre>
+<pre class="out">computing 1
+computing 2
+computing 3
+computing 2
+CacheInfo(hits=1, misses=4, maxsize=2, currsize=2)
+CacheInfo(hits=0, misses=0, maxsize=2, currsize=0)</pre>
+  <p>Limits worth knowing: arguments must be hashable; on a method, <code>self</code> becomes part of the cache key, so the cache keeps instances alive; and it caches <i>results</i>, so it's wrong for functions with side effects or answers that change over time. It's thread-safe in the sense that its internal data stays consistent, but the wrapped function can still run more than once if two threads miss at the same moment.</p>
+
+  <h3>6. Extension: TTL (expiry)</h3>
+  <p>"What if entries expire after N seconds?" Store an expiry time with each value, and treat an expired entry as a miss. The clean trick for testing is to <b>inject the clock</b> (a function that returns "now"), so tests control time and never sleep.</p>
+<pre><code class="language-python">import time
+from collections import OrderedDict
+
+
+class TTLCache:
+    def __init__(self, capacity, ttl, clock=time.monotonic):
+        self._capacity = capacity
+        self._ttl = ttl
+        self._clock = clock                  # injected, so tests can fake time
+        self._data = OrderedDict()           # key -&gt; (value, expires_at)
+
+    def get(self, key):
+        item = self._data.get(key)
+        if item is None:
+            return None
+        value, expires_at = item
+        if self._clock() &gt;= expires_at:      # expired: remove, report a miss
+            del self._data[key]
+            return None
+        self._data.move_to_end(key)
+        return value
+
+    def put(self, key, value):
+        self._data[key] = (value, self._clock() + self._ttl)
+        self._data.move_to_end(key)
+        if len(self._data) &gt; self._capacity:
+            self._data.popitem(last=False)
+
+
+now = [0]
+cache = TTLCache(2, ttl=10, clock=lambda: now[0])
+cache.put("a", 1)
+now[0] = 5
+print(cache.get("a"))
+now[0] = 10
+print(cache.get("a"), len(cache._data))</code></pre>
+<pre class="out">1
+None 0</pre>
+  <p>This version only removes an expired entry when someone asks for it. A real one also needs a cleanup pass (a background sweep, or checking a few entries on each <code>put</code>), or expired items sit there using up capacity.</p>
+
+  <h3>7. Thread safety</h3>
+  <p><code>get</code> looks read-only, but it <i>reorders</i> the list, so it writes. Two threads can interleave inside <code>move_to_end</code> or the unlink steps and corrupt the structure, or both pass the "is the cache full?" check and overfill it. The simplest fix is one <b>lock</b> around every public method. See <a href="/lld-concurrency">concurrency in LLD</a> and <a href="/py-concurrency">threads in Python</a>.</p>
+<pre><code class="language-python" data-norun>import threading
+from collections import OrderedDict
+
+
+class SafeLRUCache:
+    def __init__(self, capacity):
+        self._capacity = capacity
+        self._data = OrderedDict()
+        self._lock = threading.Lock()         # one lock guards all state
+
+    def get(self, key):
+        with self._lock:
+            if key not in self._data:
+                return None
+            self._data.move_to_end(key)
+            return self._data[key]
+
+    def put(self, key, value):
+        with self._lock:
+            if key in self._data:
+                self._data.move_to_end(key)
+            self._data[key] = value
+            if len(self._data) &gt; self._capacity:
+                self._data.popitem(last=False)
+
+    def size(self):
+        with self._lock:
+            return len(self._data)
+
+
+cache = SafeLRUCache(10)
+
+def worker(offset):
+    for i in range(500):
+        cache.put((offset + i) % 50, i)
+        cache.get(i % 50)
+
+threads = [threading.Thread(target=worker, args=(n * 7,)) for n in range(4)]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+print("size:", cache.size(), "capacity respected:", cache.size() &lt;= 10)</code></pre>
+<pre class="out">size: 10 capacity respected: True</pre>
+  <p>A single lock makes every operation take turns, which is correct but limits throughput. Faster designs shard the cache into several smaller ones with a lock each (hash the key to pick a shard). Say that as a talking point; you don't need to build it. A lock doesn't fix a different problem, the cache stampede, where many threads miss on the same key and all recompute it.</p>
+
+  <h3>8. How Redis approximates LRU</h3>
+  <p>Keeping an exact global recency list for millions of keys costs memory (two pointers per key) and work on every read. So <a href="/redis-caching">Redis</a> doesn't. When it hits its memory limit, it <b>samples a few random keys</b>, and evicts the one that was used longest ago among the sample. The sample size is configurable with <code>maxmemory-samples</code>; a larger sample is closer to true LRU and costs more CPU. Redis also offers LFU (least frequently used) policies and TTL-based ones. The trade-off is the interesting part to say out loud: <b>slightly worse eviction decisions in return for much less memory and no per-read bookkeeping</b>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Forgetting to delete from the map on eviction</h4>
+    <p>You unlink the tail node but leave its key in the dict. The cache then reports hits for evicted keys, and the dict grows forever. That's why <code>Node</code> stores its <code>key</code>.</p></div>
+   <div class="g"><h4><code>get</code> that doesn't refresh recency</h4>
+    <p>A <code>get</code> that just returns the value turns the cache into FIFO. Reads must count as use. Same for <code>put</code> on an existing key.</p></div>
+   <div class="g"><h4><code>None</code> as both a miss and a value</h4>
+    <p>If someone caches <code>None</code>, a miss and a hit look the same. Say it in the requirements; or return a sentinel, or raise <code>KeyError</code>, or return <code>(found, value)</code>.</p></div>
+   <div class="g"><h4>Order of operations at capacity</h4>
+    <p>Evict <i>before</i> inserting a new key, or you briefly hold capacity + 1. And check that the key is new first: updating an existing key must never evict anything.</p></div>
+   <div class="g"><h4>Singly linked list or no sentinels</h4>
+    <p>Without a <code>prev</code> pointer you can't unlink in O(1). Without sentinels you need special cases for an empty list, a one-node list, head and tail, and that's where interview bugs live.</p></div>
+   <div class="g"><h4><code>lru_cache</code> on methods</h4>
+    <p><code>self</code> is part of the key, so the cache holds every instance alive, and two equal-but-different instances don't share entries. Cache a module-level function, or build a per-instance cache.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li><code>functools.lru_cache</code> for pure functions; per-process caches for config or parsed templates.</li>
+    <li>Browser caches, OS page caches and database buffer pools all use LRU or close relatives.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>A classic problem. It uses <a href="/dsa-hashing">hashing</a> and the <a href="/dsa-linked-list">linked-list</a> tricks: dummy nodes, re-pointing, keeping two structures in sync.</li>
+    <li>LFU (least frequently used) is the harder follow-up. See exercise 7.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>A showcase for the <a href="/lld-framework">4-step framework</a>. Follow-ups are predictable: TTL, thread safety, a pluggable eviction policy (strategy), generics.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li><a href="/redis-caching">Redis</a> approximates LRU and offers other eviction policies. See also <a href="/hld-caching">caching strategy</a> for where a cache sits and what to do on invalidation.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://docs.python.org/3/library/collections.html#collections.OrderedDict">collections: Container datatypes (OrderedDict)</a><span>Documents <code>move_to_end</code> and <code>popitem(last=False)</code>, and has LRU recipes to compare with yours.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.python.org/3/library/functools.html#functools.lru_cache">functools: Higher-order functions and operations on callable objects (lru_cache)</a><span>Defaults, <code>cache_info</code>, thread-safety notes and the method caveat.</span></li>
+   <li><span class="tag read">Read</span><a href="https://redis.io/docs/latest/develop/reference/eviction/">Key eviction | Docs</a><span>How Redis approximates LRU by sampling, plus every eviction policy.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Who gets evicted?</h4>
+<pre><code class="language-python">from collections import OrderedDict
+
+class LRU:
+    def __init__(self, cap):
+        self.cap, self.d = cap, OrderedDict()
+    def get(self, k):
+        if k not in self.d:
+            return -1
+        self.d.move_to_end(k)
+        return self.d[k]
+    def put(self, k, v):
+        if k in self.d:
+            self.d.move_to_end(k)
+        self.d[k] = v
+        if len(self.d) &gt; self.cap:
+            self.d.popitem(last=False)
+
+c = LRU(3)
+for k in "abc":
+    c.put(k, k.upper())
+c.get("a")
+c.put("d", "D")
+c.put("b", "B2")
+print(c.get("c"), c.get("b"), list(c.d))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">-1 B2 ['a', 'd', 'b']</pre>
+    <p>After <code>a, b, c</code> and <code>get a</code>, the order (oldest first) is <code>b, c, a</code>. <code>put d</code> evicts <code>b</code>. <code>put b</code> then inserts it new, which evicts <code>c</code>. So <code>get c</code> is a miss, <code>get b</code> returns <code>B2</code> and moves <code>b</code> to the end. Final order, oldest first, is <code>a, d, b</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. lru_cache stats</h4>
+<pre><code class="language-python">from functools import lru_cache
+
+@lru_cache(maxsize=None)
+def fib(n):
+    return n if n &lt; 2 else fib(n - 1) + fib(n - 2)
+
+fib(10)
+print(fib.cache_info())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">CacheInfo(hits=8, misses=11, maxsize=None, currsize=11)</pre>
+    <p>11 distinct arguments (0 to 10) are each computed once, which are the 11 misses. Each <code>fib(n)</code> for n from 3 to 10 calls <code>fib(n-1)</code> (new) and then <code>fib(n-2)</code> (already cached), which gives the 8 hits. <code>maxsize=None</code> means no eviction at all.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Unhashable argument</h4>
+<pre><code class="language-python">from functools import lru_cache
+
+@lru_cache(maxsize=4)
+def total(nums):
+    return sum(nums)
+
+print(total((1, 2, 3)))
+try:
+    print(total([1, 2, 3]))
+except TypeError as e:
+    print("TypeError:", e)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">6
+TypeError: unhashable type: 'list'</pre>
+    <p>The arguments become the dict key, so they must be hashable. Use a tuple. This also hints at why the same rule applies to your own cache's keys.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>4. The cache that forgets nothing</h4>
+<pre><code class="language-python">class Node:
+    def __init__(self, key=None, value=None):
+        self.key, self.value, self.prev, self.next = key, value, None, None
+
+class LRUCache:
+    def __init__(self, cap):
+        self.cap, self.map = cap, {}
+        self.head, self.tail = Node(), Node()
+        self.head.next, self.tail.prev = self.tail, self.head
+
+    def _unlink(self, n):
+        n.prev.next, n.next.prev = n.next, n.prev
+
+    def _front(self, n):
+        n.prev, n.next = self.head, self.head.next
+        self.head.next.prev = n
+        self.head.next = n
+
+    def get(self, key):
+        n = self.map.get(key)
+        if n is None:
+            return None
+        self._unlink(n)
+        self._front(n)
+        return n.value
+
+    def put(self, key, value):
+        if key in self.map:
+            n = self.map[key]
+            n.value = value
+            self._unlink(n)
+            self._front(n)
+            return
+        if len(self.map) == self.cap:
+            self._unlink(self.tail.prev)          # bug is around here
+        n = Node(key, value)
+        self.map[key] = n
+        self._front(n)
+
+c = LRUCache(2)
+c.put("a", 1); c.put("b", 2); c.put("c", 3)
+print(c.get("a"), len(c.map))     # expected None 2</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">1 3</pre>
+    <p><code>a</code> was unlinked from the list but is still in the map, so <code>get("a")</code> finds the node and even re-inserts it. Delete the key from the map when you evict:</p>
+<pre><code class="language-python">class Node:
+    def __init__(self, key=None, value=None):
+        self.key, self.value, self.prev, self.next = key, value, None, None
+
+class LRUCache:
+    def __init__(self, cap):
+        self.cap, self.map = cap, {}
+        self.head, self.tail = Node(), Node()
+        self.head.next, self.tail.prev = self.tail, self.head
+
+    def _unlink(self, n):
+        n.prev.next, n.next.prev = n.next, n.prev
+
+    def _front(self, n):
+        n.prev, n.next = self.head, self.head.next
+        self.head.next.prev = n
+        self.head.next = n
+
+    def get(self, key):
+        n = self.map.get(key)
+        if n is None:
+            return None
+        self._unlink(n)
+        self._front(n)
+        return n.value
+
+    def put(self, key, value):
+        if key in self.map:
+            n = self.map[key]
+            n.value = value
+            self._unlink(n)
+            self._front(n)
+            return
+        if len(self.map) == self.cap:
+            victim = self.tail.prev
+            self._unlink(victim)
+            del self.map[victim.key]              # keep map and list in sync
+        n = Node(key, value)
+        self.map[key] = n
+        self._front(n)
+
+c = LRUCache(2)
+c.put("a", 1); c.put("b", 2); c.put("c", 3)
+print(c.get("a"), len(c.map))</code></pre>
+<pre class="out">None 2</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>5. It behaves like FIFO</h4>
+<pre><code class="language-python">from collections import OrderedDict
+
+class LRU:
+    def __init__(self, cap):
+        self.cap, self.d = cap, OrderedDict()
+    def get(self, k):
+        return self.d.get(k)                 # bug: reads don't refresh
+    def put(self, k, v):
+        self.d[k] = v
+        if len(self.d) &gt; self.cap:
+            self.d.popitem(last=False)
+
+c = LRU(2)
+c.put("a", 1); c.put("b", 2)
+c.get("a")
+c.put("c", 3)
+print(list(c.d))     # expected ['a', 'c']</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">['b', 'c']</pre>
+    <p>The read of <code>a</code> didn't move it, so <code>a</code> was still the oldest and got evicted. <code>put</code> on an existing key has the same flaw: assigning to an existing key in an <code>OrderedDict</code> keeps its old position. Fix both with <code>move_to_end</code>:</p>
+<pre><code class="language-python">from collections import OrderedDict
+
+class LRU:
+    def __init__(self, cap):
+        self.cap, self.d = cap, OrderedDict()
+    def get(self, k):
+        if k not in self.d:
+            return None
+        self.d.move_to_end(k)
+        return self.d[k]
+    def put(self, k, v):
+        self.d[k] = v
+        self.d.move_to_end(k)
+        if len(self.d) &gt; self.cap:
+            self.d.popitem(last=False)
+
+c = LRU(2)
+c.put("a", 1); c.put("b", 2)
+c.get("a")
+c.put("c", 3)
+print(list(c.d))</code></pre>
+<pre class="out">['a', 'c']</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>6. Generic cache with a pluggable policy</h4>
+   <p>Build <code>Cache(capacity, policy)</code> where the policy object decides what to evict. Implement an <code>LRUPolicy</code> and a <code>FIFOPolicy</code>, each with <code>on_access(key)</code>, <code>on_insert(key)</code>, <code>evict()</code>. Show both policies giving different answers on the same input.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">from collections import OrderedDict
+
+
+class LRUPolicy:
+    def __init__(self):
+        self._order = OrderedDict()
+    def on_insert(self, key):
+        self._order[key] = None
+    def on_access(self, key):
+        self._order.move_to_end(key)         # reads refresh recency
+    def evict(self):
+        key, _ = self._order.popitem(last=False)
+        return key
+
+
+class FIFOPolicy(LRUPolicy):
+    def on_access(self, key):
+        pass                                 # reads change nothing
+
+
+class Cache:
+    def __init__(self, capacity, policy):
+        self._capacity = capacity
+        self._policy = policy                # injected strategy
+        self._data = {}
+
+    def get(self, key):
+        if key not in self._data:
+            return None
+        self._policy.on_access(key)
+        return self._data[key]
+
+    def put(self, key, value):
+        if key in self._data:
+            self._data[key] = value
+            self._policy.on_access(key)
+            return
+        if len(self._data) == self._capacity:
+            del self._data[self._policy.evict()]
+        self._data[key] = value
+        self._policy.on_insert(key)
+
+
+for policy in (LRUPolicy(), FIFOPolicy()):
+    c = Cache(2, policy)
+    c.put("a", 1); c.put("b", 2)
+    c.get("a")
+    c.put("c", 3)
+    print(type(policy).__name__, sorted(c._data))</code></pre>
+<pre class="out">LRUPolicy ['a', 'c']
+FIFOPolicy ['b', 'c']</pre>
+    <p>The cache doesn't know which policy it has. A new policy is a new class. (<code>FIFOPolicy</code> inheriting from <code>LRUPolicy</code> is a shortcut for the demo; in real code, give both a common small interface instead, which keeps <a href="/lld-solid">Liskov substitution</a> honest.)</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. LFU cache</h4>
+   <p>Build an LFU (least frequently used) cache with O(1) <code>get</code> and <code>put</code>. On a tie in frequency, evict the least recently used among them.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Keep three things: <code>key -&gt; (value, freq)</code>, <code>freq -&gt; OrderedDict of keys</code> (insertion order gives recency within a frequency), and the current <code>min_freq</code>. On each use, move the key from its bucket to the next frequency's bucket. If its old bucket was the min and is now empty, bump <code>min_freq</code>. A new key always has frequency 1, so <code>min_freq</code> resets to 1.</p>
+<pre><code class="language-python">from collections import defaultdict, OrderedDict
+
+
+class LFUCache:
+    def __init__(self, capacity):
+        if capacity &lt; 1:
+            raise ValueError("capacity must be at least 1")
+        self._capacity = capacity
+        self._vals = {}                          # key -&gt; (value, freq)
+        self._buckets = defaultdict(OrderedDict) # freq -&gt; keys, oldest first
+        self._min_freq = 0
+
+    def _touch(self, key):
+        value, freq = self._vals[key]
+        del self._buckets[freq][key]
+        if not self._buckets[freq]:
+            del self._buckets[freq]
+            if self._min_freq == freq:
+                self._min_freq += 1
+        self._vals[key] = (value, freq + 1)
+        self._buckets[freq + 1][key] = None
+
+    def get(self, key):
+        if key not in self._vals:
+            return None
+        self._touch(key)
+        return self._vals[key][0]
+
+    def put(self, key, value):
+        if key in self._vals:
+            self._vals[key] = (value, self._vals[key][1])
+            self._touch(key)
+            return
+        if len(self._vals) == self._capacity:
+            victim, _ = self._buckets[self._min_freq].popitem(last=False)
+            if not self._buckets[self._min_freq]:
+                del self._buckets[self._min_freq]
+            del self._vals[victim]
+        self._vals[key] = (value, 1)
+        self._buckets[1][key] = None
+        self._min_freq = 1
+
+
+c = LFUCache(2)
+c.put("a", 1); c.put("b", 2)
+c.get("a"); c.get("a"); c.get("b")      # a used 3 times, b used 2 times
+c.put("c", 3)                           # evicts b, the least frequent
+print(c.get("b"), c.get("a"), c.get("c"))</code></pre>
+<pre class="out">None 1 3</pre>
+    <p>The usual trap is the <code>min_freq</code> bookkeeping. LFU also has a known weakness: an item that was hot long ago keeps a high count and can hang around, which is why real systems age the counts.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>Design an LRU cache with O(1) get and put.</h4>
+   <div class="say"><b>Say this:</b> "I use a hash map from key to node, plus a doubly linked list ordered by recency, with dummy head and tail nodes. Get looks up the node, moves it to the front and returns the value. Put updates and moves an existing key, or, for a new key at capacity, unlinks the node before the tail, deletes its key from the map, and then inserts the new node at the front. Everything is a constant number of pointer changes and dict operations."</div>
+   <p class="fu"><b>Follow-up:</b> "Why a doubly linked list?" To unlink a node in O(1) you need its previous node, and the node has it. A singly linked list would need an O(n) walk.</p></div>
+  <div class="qa"><h4>Why store the key inside the node?</h4>
+   <div class="say"><b>Say this:</b> "When I evict the node at the tail, I also have to remove it from the map, and the map is keyed by key. The list only gives me the node, so the node must remember its own key."</div></div>
+  <div class="qa"><h4>How would you make it thread-safe?</h4>
+   <div class="say"><b>Say this:</b> "Even <code>get</code> writes, because it reorders the list, so I need a lock around every public method. One lock is simple and correct. If it becomes a bottleneck, I'd shard the cache by key hash, each shard with its own lock and capacity."</div>
+   <p class="fu"><b>Follow-up:</b> "What about two threads missing on the same key?" That's a stampede: both compute the value. A per-key lock or a "loading" marker fixes it, at extra complexity.</p></div>
+  <div class="qa"><h4>How would you add expiry?</h4>
+   <div class="say"><b>Say this:</b> "Store an expiry time next to each value. On <code>get</code>, if the entry has expired I delete it and report a miss. I'd inject the clock so tests can control time. And I'd add a cleanup, either a background sweep or checking a few entries per <code>put</code>, so dead entries don't use up capacity."</div></div>
+  <div class="qa"><h4>Does Redis implement true LRU?</h4>
+   <div class="say"><b>Say this:</b> "No, it approximates it. At the memory limit it samples a few random keys and evicts the least recently used of the sample. The sample size is configurable. It trades a bit of accuracy for far less memory and no list maintenance on every read."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

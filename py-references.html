@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Names, references and mutability (Python) · Study hub</title>
+<meta name="description" content="Names stuck on objects, mutable vs immutable, call by sharing, shallow vs deep copy, and the mutable default argument bug.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/py-references">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Names, references and mutability (Python) · Study hub">
+<meta property="og:description" content="Names stuck on objects, mutable vs immutable, call by sharing, shallow vs deep copy, and the mutable default argument bug.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/py-references">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="py-references">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready on" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="py-references">
+ <div class="crumb">Python</div>
+ <h1>Names, references and mutability</h1>
+ <p class="hook">In Python, <code>=</code> never copies anything. It sticks a name on an object.</p>
+ <div class="meta"><span>About 25 min to read, 50 min to practise</span><button class="donebtn" data-done="py-references" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>Python variables are names bound to objects, and assignment only binds a name; it never copies. Objects are either mutable, like lists, dicts and sets, or immutable, like ints, strings and tuples. Arguments are passed by sharing: the function gets the same object, so mutating it changes it for the caller, but rebinding the parameter doesn't. That one rule explains aliasing bugs, the mutable default argument bug, and why dict keys must be immutable.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: name tags on boxes</h2>
+  <div class="analogy">
+   <p>Every object is a <b>box</b> in memory. A name is a <b>sticky tag</b> you put on a box. <code>a = [1, 2]</code> makes a list box and sticks the tag <code>a</code> on it.</p>
+   <p><code>b = a</code> doesn't make a new box. It sticks a <b>second tag on the same box</b>. Put something in through <code>b</code> and you see it through <code>a</code>, because there's only one box.</p>
+   <p><code>b = [9]</code> peels the <code>b</code> tag off and sticks it on a brand-new box. The old box and its <code>a</code> tag are untouched.</p>
+   <p>Immutable objects are <b>sealed boxes</b>. You can't change what's inside, so "changing" a string or an int really means making a new box and moving the tag.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>Every value in Python is an object with an <b>identity</b> (<code>id(x)</code>, which never changes), a <b>type</b>, and a <b>value</b>. A name is just a reference to one object. <code>is</code> compares identity (same box?); <code>==</code> compares value (same contents?).</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Immutable (sealed)</th><th>Mutable (can change in place)</th></tr></thead>
+   <tbody>
+    <tr><td><code>int</code>, <code>float</code>, <code>bool</code>, <code>None</code></td><td><code>list</code></td></tr>
+    <tr><td><code>str</code>, <code>bytes</code></td><td><code>dict</code></td></tr>
+    <tr><td><code>tuple</code>, <code>frozenset</code></td><td><code>set</code>, <code>bytearray</code></td></tr>
+    <tr><td>frozen dataclasses</td><td>most objects of your own classes</td></tr>
+   </tbody>
+  </table></div>
+  <p>Passing an argument is just one more assignment: the parameter name gets stuck on the caller's object. People call this <b>call by sharing</b> or "pass by object reference". It's neither classic pass-by-value nor pass-by-reference.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Never copying keeps Python fast and memory-light: passing a million-row list to a function costs nothing. Immutability is what makes hashing safe. A dict finds a key by its hash, so if a key could change after you stored it, the dict would lose it. That's why strings and tuples can be keys and lists can't.</p>
+  <p>Why you should care: this is the most common source of "it changed but I never touched it" bugs, in production code and in DSA rounds, and interviewers love the default-argument question.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. Assignment binds a name; it doesn't copy</h3>
+<pre><code class="language-python">a = [1, 2]
+b = a              # second tag, same box
+b.append(3)
+print(a, a is b)
+
+b = [9]            # move tag b to a new box
+print(a, b, a is b)</code></pre>
+<pre class="out">[1, 2, 3] True
+[1, 2, 3] [9] False</pre>
+<pre class="diagram">after b = a, b.append(3)        after b = [9]
+
+a ─┐                            a ──► [1, 2, 3]
+   ├──► [1, 2, 3]
+b ─┘                            b ──► [9]</pre>
+
+  <h3>2. "Changing" an immutable object makes a new one</h3>
+<pre><code class="language-python">s = "hi"
+t = s
+s += "!"          # builds a new string, moves tag s
+print(s, t)
+
+n = 10
+m = n
+n += 1
+print(n, m)</code></pre>
+<pre class="out">hi! hi
+11 10</pre>
+
+  <h3>3. Functions get the caller's object</h3>
+<pre><code class="language-python">def add_item(items):
+    items.append("new")      # changes the caller's list
+
+def replace(items):
+    items = ["fresh"]        # only moves the local tag
+
+cart = ["pen"]
+add_item(cart)
+replace(cart)
+print(cart)</code></pre>
+<pre class="out">['pen', 'new']</pre>
+<pre class="diagram">inside add_item:   cart ─┐
+                   items ┴──► ['pen', 'new']    same box: change is visible
+
+inside replace:    cart  ──► ['pen', 'new']
+                   items ──► ['fresh']          new box, thrown away on return</pre>
+
+  <h3>4. Shallow vs deep copies</h3>
+<pre><code class="language-python">import copy
+
+grid = [[0, 0], [0, 0]]
+shallow = grid.copy()          # same as list(grid) or grid[:]
+deep = copy.deepcopy(grid)
+
+grid[0][0] = 1
+print(shallow[0][0], deep[0][0])</code></pre>
+<pre class="out">1 0</pre>
+  <p>A shallow copy is a new outer list holding the <b>same inner lists</b>. A deep copy copies all the way down.</p>
+
+  <h3>5. The <code>[[0] * n] * m</code> trap</h3>
+<pre><code class="language-python">bad = [[0] * 3] * 3            # three tags on ONE inner list
+bad[0][0] = 1
+print(bad)
+
+good = [[0] * 3 for _ in range(3)]   # three separate lists
+good[0][0] = 1
+print(good)</code></pre>
+<pre class="out">[[1, 0, 0], [1, 0, 0], [1, 0, 0]]
+[[1, 0, 0], [0, 0, 0], [0, 0, 0]]</pre>
+
+  <h3>6. is vs ==</h3>
+  <p>Use <code>==</code> to compare values. Use <code>is</code> only to check identity with singletons: <code>x is None</code>. Small integers and some strings happen to be reused by CPython, so <code>a is b</code> on numbers sometimes works by accident. Don't rely on it.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Mutable default arguments are created once</h4>
+    <p><code>def f(x, items=[])</code> creates the list when <code>def</code> runs, once, and every call that uses the default shares it. Use <code>items=None</code> and create the list inside. Exercise 5.</p></div>
+   <div class="g"><h4>+= behaves differently on lists and tuples</h4>
+    <p>On a list, <code>+=</code> extends the same list in place. On a tuple or string, it builds a new object and rebinds the name. So other names pointing at a list see the change; with a tuple they don't.</p></div>
+   <div class="g"><h4>A tuple holding a list isn't really frozen</h4>
+    <p><code>t = ([1, 2], "a")</code> can't have its slots reassigned, but <code>t[0].append(3)</code> works. It also can't be a dict key: hashing a tuple hashes everything inside it, and lists aren't hashable.</p></div>
+   <div class="g"><h4>Changing a list while looping over it</h4>
+    <p>Removing items from a list inside <code>for x in items</code> skips elements. Loop over a copy (<code>items[:]</code>) or build a new list with a comprehension.</p></div>
+   <div class="g"><h4>Returning internal lists leaks your state</h4>
+    <p>A method that returns <code>self._items</code> lets callers change your object from outside. Return a copy or a tuple when that matters.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>Pydantic and dataclasses make you write <code>Field(default_factory=list)</code> or <code>field(default_factory=list)</code>. That's the fix for the mutable default bug, built into the library.</li>
+    <li>A module-level dict used as config or a cache is shared by every request in a FastAPI process. Mutating it in one request changes it for all of them.</li>
+    <li>React's "never mutate state" rule is the same idea from the other side: React compares references, so changing an object in place hides the change.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Build grids with a comprehension, never <code>[[0] * n] * m</code>.</li>
+    <li>In backtracking, save <code>path[:]</code> or <code>path.copy()</code>, not <code>path</code> itself. Exercise 7.</li>
+    <li>Use tuples as dict keys and memo keys: <code>memo[(i, j)]</code>, <code>seen.add((r, c))</code>.</li>
+    <li><code>nums.sort()</code> changes the list in place and returns <code>None</code>; <code>sorted(nums)</code> returns a new list.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Value objects like <code>Money</code> or <code>Coordinate</code> should be immutable: <code>@dataclass(frozen=True)</code>. They're safe to share and can be dict keys.</li>
+    <li>Return copies from getters so callers can't bypass your methods.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Shared mutable state across threads or requests is where data races come from. Immutable messages are why queues like Kafka are safe to fan out.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://nedbatchelder.com/text/names.html">Ned Batchelder: Facts and myths about Python names and values</a><span>The clearest explanation there is, with diagrams. Everything on this page builds on it.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=_AEJHKGk9ns">Ned Batchelder: Python Names and Values (PyCon 2015)</a><span>The same ideas as a 25-minute talk with animated diagrams.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.python.org/3/faq/programming.html#why-are-default-values-shared-between-objects">Python FAQ: Why are default values shared between objects?</a><span>The official word on the default-argument bug, and the <code>None</code> fix.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.python.org/3/library/copy.html">Python docs: copy, shallow and deep copy</a><span>Short, and covers how to control copying in your own classes.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. + vs +=</h4>
+<pre><code class="language-python">x = [1, 2, 3]
+y = x
+x = x + [4]
+print(y)
+
+z = y
+z += [5]
+print(y)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[1, 2, 3]
+[1, 2, 3, 5]</pre>
+    <p><code>x + [4]</code> builds a new list and moves the <code>x</code> tag, so <code>y</code> still sees the old one. <code>z += [5]</code> extends the list in place, and <code>z</code> and <code>y</code> are tags on the same list.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. The tuple that half-changes</h4>
+<pre><code class="language-python">t = ([1, 2], "a")
+t[0].append(3)
+print(t)
+try:
+    t[0] += [4]
+except TypeError as e:
+    print("TypeError:", e)
+print(t)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">([1, 2, 3], 'a')
+TypeError: 'tuple' object does not support item assignment
+([1, 2, 3, 4], 'a')</pre>
+    <p>A famous puzzle. <code>t[0] += [4]</code> does two things: extend the list in place (which works), then assign the result back into <code>t[0]</code> (which fails, because tuples don't allow item assignment). The list was already changed before the error.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Defaults remember</h4>
+<pre><code class="language-python">def f(n, acc=[]):
+    acc.append(n)
+    return acc
+
+print(f(1))
+print(f(2))
+print(f(3, []))
+print(f(4))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[1]
+[1, 2]
+[3]
+[1, 2, 4]</pre>
+    <p>The default list is created once, when <code>def</code> runs. Every call that doesn't pass <code>acc</code> shares it. The call with <code>[]</code> uses its own fresh list, then <code>f(4)</code> goes back to the shared one.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Same value, same object?</h4>
+<pre><code class="language-python">a = [1, 2]
+b = [1, 2]
+print(a == b, a is b)
+c = None
+print(c is None, c == None)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">True False
+True True</pre>
+    <p>Two separate lists with equal contents: <code>==</code> is true, <code>is</code> is false. There's only one <code>None</code> object, so both work, but <code>is None</code> is the idiom.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. Everyone gets every tag</h4>
+<pre><code class="language-python">def add_tag(tag, tags=[]):
+    tags.append(tag)
+    return tags
+
+user_a = add_tag("admin")
+user_b = add_tag("viewer")
+print(user_a, user_b)   # expected ['admin'] ['viewer']</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">['admin', 'viewer'] ['admin', 'viewer']</pre>
+    <p>Both calls share the one default list, so both users end up holding the same list. Use <code>None</code> as the default and create a list per call:</p>
+<pre><code class="language-python">def add_tag(tag, tags=None):
+    if tags is None:
+        tags = []
+    tags.append(tag)
+    return tags
+
+user_a = add_tag("admin")
+user_b = add_tag("viewer")
+print(user_a, user_b)</code></pre>
+<pre class="out">['admin'] ['viewer']</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. One visit marks a whole column</h4>
+<pre><code class="language-python">rows, cols = 3, 4
+visited = [[False] * cols] * rows
+visited[0][0] = True
+print(sum(row.count(True) for row in visited))   # expected 1</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">3</pre>
+    <p><code>* rows</code> repeats the reference to one inner list, so all three rows are the same list. Build each row separately:</p>
+<pre><code class="language-python">rows, cols = 3, 4
+visited = [[False] * cols for _ in range(rows)]
+visited[0][0] = True
+print(sum(row.count(True) for row in visited))</code></pre>
+<pre class="out">1</pre>
+    <p>This exact bug sinks grid BFS and DP solutions in interviews.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. All the subsets are empty</h4>
+<pre><code class="language-python">def subsets(nums):
+    result, path = [], []
+
+    def backtrack(i):
+        if i == len(nums):
+            result.append(path)
+            return
+        backtrack(i + 1)
+        path.append(nums[i])
+        backtrack(i + 1)
+        path.pop()
+
+    backtrack(0)
+    return result
+
+print(subsets([1, 2]))   # expected [[], [2], [1], [1, 2]]</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[[], [], [], []]</pre>
+    <p><code>result</code> ends up holding four tags on the same <code>path</code> list, which is empty once backtracking has undone everything. Save a snapshot instead:</p>
+<pre><code class="language-python">def subsets(nums):
+    result, path = [], []
+
+    def backtrack(i):
+        if i == len(nums):
+            result.append(path[:])     # copy what path holds right now
+            return
+        backtrack(i + 1)
+        path.append(nums[i])
+        backtrack(i + 1)
+        path.pop()
+
+    backtrack(0)
+    return result
+
+print(subsets([1, 2]))</code></pre>
+<pre class="out">[[], [2], [1], [1, 2]]</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. Your own deep copy</h4>
+   <p>Write <code>deep_copy(obj)</code> for nested lists, dicts, tuples and plain values. If the same list appears twice in the input, the copy should also share one list in both places, like <code>copy.deepcopy</code> does.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">def deep_copy(obj, memo=None):
+    if memo is None:
+        memo = {}
+    if id(obj) in memo:                # seen this exact object already
+        return memo[id(obj)]
+    if isinstance(obj, list):
+        new = []
+        memo[id(obj)] = new
+        new.extend(deep_copy(x, memo) for x in obj)
+        return new
+    if isinstance(obj, dict):
+        new = {}
+        memo[id(obj)] = new
+        for k, v in obj.items():
+            new[deep_copy(k, memo)] = deep_copy(v, memo)
+        return new
+    if isinstance(obj, tuple):
+        return tuple(deep_copy(x, memo) for x in obj)
+    return obj                         # immutable: safe to share
+
+# tests
+shared = [1, 2]
+data = {"a": shared, "b": shared, "c": (shared, "x")}
+clone = deep_copy(data)
+clone["a"].append(3)
+print(data["a"], clone["b"])
+print(clone["a"] is clone["b"], clone["c"][0] is clone["a"], clone["a"] is shared)</code></pre>
+<pre class="out">[1, 2] [1, 2, 3]
+True True False</pre>
+    <p>The <code>memo</code> dict maps each original object's id to its copy, which keeps shared references shared and stops infinite loops on objects that contain themselves.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. An immutable Money value object</h4>
+   <p>Build a <code>Money</code> type that can't be changed after creation, can be used as a dict key, and returns a new object when you add two amounts. A classic LLD building block.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Money:
+    amount: int              # in paise, never floats for money
+    currency: str = "INR"
+
+    def __add__(self, other):
+        if self.currency != other.currency:
+            raise ValueError("currency mismatch")
+        return Money(self.amount + other.amount, self.currency)
+
+a = Money(500)
+b = a + Money(250)
+plans = {a: "basic", b: "pro"}
+print(a, b)
+print(plans[Money(750)])
+try:
+    a.amount = 1
+except Exception as e:
+    print(type(e).__name__)</code></pre>
+<pre class="out">Money(amount=500, currency='INR') Money(amount=750, currency='INR')
+pro
+FrozenInstanceError</pre>
+    <p><code>frozen=True</code> blocks assignment and generates <code>__hash__</code> from the fields, so two equal amounts are the same dict key.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>Is Python pass-by-value or pass-by-reference?</h4>
+   <div class="say"><b>Say this:</b> "Neither, exactly. It's call by sharing: the parameter becomes another name for the caller's object. If the function mutates that object, the caller sees it. If it rebinds the parameter to something new, the caller doesn't, because only the local name moved."</div></div>
+  <div class="qa"><h4>Why is a mutable default argument a bug?</h4>
+   <div class="say"><b>Say this:</b> "Default values are evaluated once, when the function is defined, not on each call. A list or dict default is one object shared by every call that uses it, so changes leak between calls. Use <code>None</code> as the default and create the object inside."</div></div>
+  <div class="qa"><h4>Shallow copy vs deep copy?</h4>
+   <div class="say"><b>Say this:</b> "A shallow copy makes a new container holding the same inner objects, so nested lists are still shared. A deep copy recursively copies everything. <code>list.copy()</code>, slicing and <code>dict(d)</code> are shallow; <code>copy.deepcopy</code> is deep."</div></div>
+  <div class="qa"><h4>Why can't a list be a dict key?</h4>
+   <div class="say"><b>Say this:</b> "Dicts find keys by their hash, so a key's hash must never change. A list can change, so it isn't hashable. Tuples of immutable values, strings, numbers and frozen dataclasses are fine."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

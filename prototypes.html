@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototypes and classes (JavaScript) · Study hub</title>
+<meta name="description" content="The prototype chain, what class turns into underneath, inheritance, own vs inherited properties, and Object.create.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/prototypes">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Prototypes and classes (JavaScript) · Study hub">
+<meta property="og:description" content="The prototype chain, what class turns into underneath, inheritance, own vs inherited properties, and Object.create.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/prototypes">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="prototypes">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready on" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="prototypes">
+ <div class="crumb">JavaScript core</div>
+ <h1>Prototypes and classes</h1>
+ <p class="hook"><code>class</code> looks like Java. Underneath, it's objects asking other objects for things they don't have.</p>
+ <div class="meta"><span>About 25 min to read, 50 min to practise</span><button class="donebtn" data-done="prototypes" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>Every JavaScript object has a hidden link to another object, its prototype. When you read a property the object doesn't have, the engine follows that link, then the next, until it finds it or hits <code>null</code>. <code>class</code> is a cleaner syntax over this: methods go on <code>ClassName.prototype</code>, <code>new</code> links each instance to it, and <code>extends</code> links one prototype to another. So methods are shared, not copied, and inheritance is a live lookup rather than a copy.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: ask the senior next to you</h2>
+  <div class="analogy">
+   <p>You're new in a team. Someone asks you how to deploy. If you know, you answer. If you don't, you <b>turn to your mentor</b> and ask. If the mentor doesn't know, they ask their lead. At the top, someone says "no idea", and that's the end of it.</p>
+   <p>Nobody copied the senior's knowledge into your head. You just know <b>who to ask</b>. If the lead learns something new today, you can "answer" it today too.</p>
+   <p>But if you write your own note about deploys, you now use yours. The mentor's version is still there, just hidden behind yours. That's an object, its prototype chain, and <b>shadowing</b>.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>Each object has an internal slot called <code>[[Prototype]]</code> that holds either another object or <code>null</code>. Read it with <code>Object.getPrototypeOf(obj)</code>. The objects linked this way form the <b>prototype chain</b>.</p>
+  <p>Two similar names cause most of the confusion:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Name</th><th>Who has it</th><th>What it is</th></tr></thead>
+   <tbody>
+    <tr><td><code>[[Prototype]]</code></td><td>every object</td><td>the object to ask next. <code>Object.getPrototypeOf(x)</code>, or the old accessor <code>x.__proto__</code></td></tr>
+    <tr><td><code>.prototype</code></td><td>classes and normal functions (not arrows)</td><td>the object that becomes the <code>[[Prototype]]</code> of instances made with <code>new</code></td></tr>
+   </tbody>
+  </table></div>
+  <p>So <code>Dog.prototype</code> is not the prototype of <code>Dog</code>. It's the prototype of every dog.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>JavaScript was built around objects, with no classes. Delegation gives reuse with one tiny rule: "not here? ask the next one". A thousand instances can share one copy of each method, and the language only needs a single mechanism for methods, inheritance and built-ins like <code>[].map</code>.</p>
+  <p><code>class</code> arrived in ES2015 to make the same mechanism readable. It did not add a second object model.</p>
+  <p>Why you should care: "explain the prototype chain" and "what does <code>class</code> do underneath" are standard JavaScript questions. In <a href="/lld-solid">machine coding rounds</a> you'll write classes, and you should be able to say where the methods actually live.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. A missing property is looked up the chain</h3>
+<pre><code class="language-js">const animal = { eats: true, walk() { return `${this.name} walks`; } };
+const dog = Object.create(animal);   // dog's prototype is animal
+dog.name = "Rex";
+
+console.log(dog.name);               // found on dog
+console.log(dog.eats);               // found on animal
+console.log(dog.walk());             // method from animal, this = dog
+console.log(dog.flies);              // nowhere in the chain
+console.log(Object.getPrototypeOf(dog) === animal);
+console.log(Object.getPrototypeOf(animal) === Object.prototype);
+console.log(Object.getPrototypeOf(Object.prototype));</code></pre>
+<pre class="out">Rex
+true
+Rex walks
+undefined
+true
+true
+null</pre>
+<pre class="diagram">dog                animal              Object.prototype
+┌────────────┐     ┌─────────────┐     ┌────────────────┐
+│ name: Rex  │ ──► │ eats: true  │ ──► │ toString()     │ ──► null
+└────────────┘     │ walk()      │     │ hasOwnProperty │
+                   └─────────────┘     └────────────────┘
+lookup goes left to right and stops at the first match</pre>
+  <p><code>this</code> is still decided by the call: <code>dog.walk()</code> has <code>dog</code> before the dot, so <code>this</code> is <code>dog</code>, even though the function was found on <code>animal</code>. See <a href="/this-keyword">The this keyword</a>.</p>
+
+  <h3>2. Writing creates an own property (shadowing)</h3>
+  <p>Reads walk the chain. A plain assignment normally doesn't: it creates or updates a property on the object you wrote to.</p>
+<pre><code class="language-js">const defaults = { theme: "light", tags: [] };
+const user = Object.create(defaults);
+
+user.theme = "dark";                 // new own property on user
+console.log(user.theme, defaults.theme);
+
+delete user.theme;                   // remove the shadow
+console.log(user.theme);
+
+user.tags.push("admin");             // a READ of tags, then a mutation
+console.log(defaults.tags);</code></pre>
+<pre class="out">dark light
+light
+[ 'admin' ]</pre>
+  <p>The last line is the trap. <code>user.tags.push()</code> never assigns to <code>user</code>. It finds the shared array and changes it. It's the same "two names, one object" problem as in <a href="/values-references">Values vs references</a>.</p>
+  <div class="note">Two exceptions to "writes stay local": if the chain has a <b>setter</b> for that name, the setter runs; and if it has a read-only property of that name, the assignment fails (a <code>TypeError</code> in strict mode).</div>
+
+  <h3>3. Object.create: choose the prototype yourself</h3>
+<pre><code class="language-js">const greeter = { hello() { return "hi"; } };
+
+const a = Object.create(greeter);
+const b = Object.create(null);       // no prototype at all
+
+console.log(a.hello());
+console.log(typeof a.toString, typeof b.toString);
+b.toString = "just data";
+console.log(b);</code></pre>
+<pre class="out">hi
+function undefined
+[Object: null prototype] { toString: 'just data' }</pre>
+  <p>An object with a <code>null</code> prototype inherits nothing, so it's a clean dictionary for keys that come from users. A <code>Map</code> is usually the better choice.</p>
+
+  <h3>4. Constructor functions and new</h3>
+  <p>Before <code>class</code>, you wrote a function and hung methods on its <code>.prototype</code>.</p>
+<pre><code class="language-js">function User(name) {
+  this.name = name;                  // own property, one per instance
+}
+User.prototype.greet = function () {
+  return `Hi ${this.name}`;          // one function, shared
+};
+
+const a = new User("Asha");
+const b = new User("Ravi");
+console.log(a.greet(), "|", b.greet());
+console.log(a.greet === b.greet);
+console.log(Object.getPrototypeOf(a) === User.prototype);
+console.log(a.constructor === User, Object.hasOwn(a, "constructor"));</code></pre>
+<pre class="out">Hi Asha | Hi Ravi
+true
+true
+true false</pre>
+  <p><code>new User("Asha")</code> creates an object, links it to <code>User.prototype</code>, runs <code>User</code> with <code>this</code> set to it, and returns it (unless the function returns its own object). <code>a.constructor</code> isn't on <code>a</code>: it's inherited from <code>User.prototype</code>.</p>
+
+  <h3>5. What class turns into</h3>
+<pre><code class="language-js">class User {
+  role = "member";                     // field: own, per instance
+  constructor(name) { this.name = name; }
+  greet() { return `Hi ${this.name}`; }          // on User.prototype
+  static guest() { return new User("guest"); }   // on User itself
+}
+
+console.log(typeof User);
+console.log(Object.getOwnPropertyNames(User.prototype));
+console.log(Object.keys(new User("Asha")));
+console.log(Object.hasOwn(User, "guest"), User.guest().greet());
+console.log(Object.keys(User.prototype));</code></pre>
+<pre class="out">function
+[ 'constructor', 'greet' ]
+[ 'role', 'name' ]
+true Hi guest
+[]</pre>
+<pre class="diagram">User (a function) ── .prototype ──►  User.prototype
+  guest()  (static)                   constructor, greet()
+                                            ▲
+new User("Asha") ───── [[Prototype]] ───────┘
+  role, name   (own)</pre>
+  <p>It's mostly sugar, but not only sugar. A class differs from the old function style in real ways:</p>
+  <ul>
+   <li>Calling it without <code>new</code> throws.</li>
+   <li>The class body is always in strict mode.</li>
+   <li>Class methods are <b>non-enumerable</b> (that's why <code>Object.keys(User.prototype)</code> is empty).</li>
+   <li>The name can't be used before the declaration (temporal dead zone, like <code>let</code>).</li>
+   <li><code>#private</code> fields are real privacy, not a naming habit, and are not found through the prototype chain.</li>
+  </ul>
+
+  <h3>6. extends and super</h3>
+<pre><code class="language-js">class Animal {
+  constructor(name) { this.name = name; }
+  speak() { return `${this.name} makes a sound`; }
+  static create(name) { return new this(name); }
+}
+class Dog extends Animal {
+  constructor(name) {
+    super(name);                        // must run before using this
+    this.tricks = [];
+  }
+  speak() { return `${super.speak()}: woof`; }
+}
+
+const d = Dog.create("Rex");            // static method is inherited
+console.log(d.speak());
+console.log(d instanceof Dog, d instanceof Animal);
+console.log(Object.getPrototypeOf(Dog.prototype) === Animal.prototype);
+console.log(Object.getPrototypeOf(Dog) === Animal);
+console.log(d);</code></pre>
+<pre class="out">Rex makes a sound: woof
+true true
+true
+true
+Dog { name: 'Rex', tricks: [] }</pre>
+<pre class="diagram">instance side:  d ──► Dog.prototype ──► Animal.prototype ──► Object.prototype
+                      speak()           speak()
+
+static side:    Dog ──► Animal ──► Function.prototype
+                        create()</pre>
+  <p><code>extends</code> makes <b>two</b> links: one for instance methods and one for statics. <code>super.speak()</code> starts the lookup one level above the class where the method is written, and keeps <code>this</code> as the current object. In a derived constructor, <code>this</code> doesn't exist until <code>super()</code> returns, because the parent creates the object.</p>
+  <p><code>a instanceof B</code> asks one thing: is <code>B.prototype</code> anywhere in <code>a</code>'s chain?</p>
+
+  <h3>7. Own vs inherited</h3>
+<pre><code class="language-js">const base = { kind: "base" };
+const obj = Object.create(base);
+obj.id = 1;
+
+console.log("kind" in obj);                  // own or inherited
+console.log(Object.hasOwn(obj, "kind"));     // own only
+console.log(Object.keys(obj));               // own, enumerable
+for (const key in obj) console.log("for...in:", key);
+console.log(JSON.stringify(obj));
+console.log({ ...obj });</code></pre>
+<pre class="out">true
+false
+[ 'id' ]
+for...in: id
+for...in: kind
+{"id":1}
+{ id: 1 }</pre>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Tool</th><th>Sees inherited?</th><th>Sees non-enumerable?</th></tr></thead>
+   <tbody>
+    <tr><td><code>"k" in obj</code></td><td>yes</td><td>yes</td></tr>
+    <tr><td><code>for...in</code></td><td>yes</td><td>no</td></tr>
+    <tr><td><code>Object.hasOwn(obj, "k")</code></td><td>no</td><td>yes</td></tr>
+    <tr><td><code>Object.keys</code>, spread, <code>JSON.stringify</code></td><td>no</td><td>no</td></tr>
+   </tbody>
+  </table></div>
+  <p>Prefer <code>Object.hasOwn</code> to <code>obj.hasOwnProperty(k)</code>: it also works on null-prototype objects and on objects that have their own key called <code>hasOwnProperty</code>.</p>
+
+  <h3>8. Why methods live on the prototype</h3>
+<pre><code class="language-js">class Button {
+  onProto() {}
+  onSelf = () =&gt; {};
+}
+const a = new Button();
+const b = new Button();
+console.log(a.onProto === b.onProto);   // one function for all
+console.log(a.onSelf === b.onSelf);     // one per instance
+
+// the lookup is live: add a method after the instances exist
+Button.prototype.label = function () { return "OK"; };
+console.log(a.label());</code></pre>
+<pre class="out">true
+false
+OK</pre>
+  <p>Prototype methods cost one function per class, can be overridden and reached with <code>super</code>, and can be spied on in tests by replacing them in one place. Arrow fields cost one function per instance, but keep <code>this</code> when passed around as callbacks. Use prototype methods by default, and an arrow field when the method is handed to someone else to call.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Mutable data on the prototype is shared</h4>
+    <p>An array or object put on <code>X.prototype</code> is one value for every instance. Create per-instance data in the constructor or as a class field.</p></div>
+   <div class="g"><h4>A detached method loses this</h4>
+    <p><code>setTimeout(user.greet, 0)</code> passes the bare function. Finding it on the prototype doesn't bind it. Wrap it in an arrow or use <code>bind</code>.</p></div>
+   <div class="g"><h4>for...in picks up inherited keys</h4>
+    <p>Methods added by assignment (<code>X.prototype.f = ...</code>) are enumerable and show up in the loop. Use <code>Object.keys</code> or <code>Object.entries</code>.</p></div>
+   <div class="g"><h4>Changing prototypes at runtime</h4>
+    <p><code>Object.setPrototypeOf</code> on a live object defeats engine optimisations. Set the prototype when you create the object. And don't patch built-ins like <code>Array.prototype</code>: every library sees your change.</p></div>
+   <div class="g"><h4>Prototype pollution</h4>
+    <p>A careless deep merge of user JSON with a key like <code>__proto__</code> can write onto <code>Object.prototype</code>, so every object suddenly has that property. Skip those keys, or use <code>Map</code> or null-prototype objects. See <a href="/sec-owasp">OWASP basics</a>.</p></div>
+   <div class="g"><h4>A parent constructor can't see child fields</h4>
+    <p>Child class fields are set only after <code>super()</code> returns. If the parent constructor calls an overridden method, that method sees them as <code>undefined</code>.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li><code>[1, 2].map</code> works because arrays delegate to <code>Array.prototype</code>. Strings, functions and promises do the same with their own prototypes.</li>
+    <li>Custom errors: <code>class NotFoundError extends Error</code> so that <code>instanceof</code> works in your <code>catch</code>.</li>
+    <li>Polyfills add a missing method to a built-in prototype.</li>
+    <li>Python does a similar walk for attributes, but along a class's MRO. See <a href="/py-classes">Classes, dunder methods and dataclasses</a>.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Node classes for linked lists, trees, heaps and tries.</li>
+    <li>Using <code>{}</code> as a frequency map breaks on words like <code>constructor</code>. Use <code>Map</code>.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Base class or interface-like parent with overridden methods: strategies, vehicle types, notification channels.</li>
+    <li>Prefer composition when the variation isn't a true "is a" relationship. See <a href="/lld-solid">SOLID and the patterns that matter</a>.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Barely shows up. The nearest idea is layered config: a tenant's settings fall back to the plan's, then to global defaults.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://javascript.info/prototype-inheritance">Prototypal inheritance</a><span>Short, visual, with exercises that catch the shadowing and shared-state traps.</span></li>
+   <li><span class="tag read">Read</span><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain">Inheritance and the prototype chain</a><span>The full reference from MDN, including constructors, performance and the old <code>__proto__</code> forms.</span></li>
+   <li><span class="tag read">Read</span><a href="https://javascript.info/class-inheritance">Class inheritance</a><span><code>extends</code>, <code>super</code> and how <code>super</code> finds the parent method.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Shadow and delete</h4>
+<pre><code class="language-js">const parent = { count: 1 };
+const child = Object.create(parent);
+
+child.count++;
+console.log(child.count, parent.count);
+delete child.count;
+console.log(child.count);
+delete child.count;
+console.log(child.count, "count" in child);</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">2 1
+1
+1 true</pre>
+    <p><code>child.count++</code> reads 1 from the parent, then writes 2 on the child. The first <code>delete</code> removes that own property. The second finds nothing own to delete: <code>delete</code> never touches the prototype.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Swap the prototype object</h4>
+<pre><code class="language-js">function Car() {}
+Car.prototype.wheels = 4;
+const a = new Car();
+
+Car.prototype = { wheels: 3 };
+const b = new Car();
+
+console.log(a.wheels, b.wheels);
+console.log(a instanceof Car, b instanceof Car);</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">4 3
+false true</pre>
+    <p><code>a</code> still links to the old object. Reassigning <code>Car.prototype</code> only affects instances made later. <code>instanceof</code> checks the current <code>Car.prototype</code>, which isn't in <code>a</code>'s chain.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Who runs first?</h4>
+<pre><code class="language-js">class Base {
+  name = "base";
+  constructor() { this.hello(); }
+  hello() { console.log("Base", this.name); }
+}
+class Child extends Base {
+  name = "child";
+  hello() { console.log("Child", this.name); }
+}
+new Child();</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">Child base</pre>
+    <p>The method is found on <code>Child.prototype</code> straight away, because the chain is already set. But the child's field isn't assigned until <code>super</code> finishes, so <code>name</code> is still <code>"base"</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Field vs method</h4>
+<pre><code class="language-js">class A {
+  run() { return "method"; }
+}
+class B extends A {
+  run = () =&gt; "field";
+}
+const b = new B();
+console.log(b.run());
+console.log(A.prototype.run.call(b));
+delete b.run;
+console.log(b.run());</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">field
+method
+method</pre>
+    <p>The field is an own property, so it shadows the inherited method. Once deleted, the lookup reaches <code>A.prototype.run</code> again.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. Everyone shares one cart</h4>
+<pre><code class="language-js">function Cart(owner) {
+  this.owner = owner;
+}
+Cart.prototype.items = [];
+Cart.prototype.add = function (item) { this.items.push(item); };
+
+const a = new Cart("Asha");
+const b = new Cart("Ravi");
+a.add("pen");
+console.log(b.items);        // expected []</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[ 'pen' ]</pre>
+    <p><code>this.items.push</code> reads <code>items</code> from the prototype and mutates the one shared array. Data goes on the instance, behaviour on the prototype.</p>
+<pre><code class="language-js">class Cart {
+  items = [];
+  constructor(owner) { this.owner = owner; }
+  add(item) { this.items.push(item); }
+}
+const a = new Cart("Asha");
+const b = new Cart("Ravi");
+a.add("pen");
+console.log(a.items, b.items);</code></pre>
+<pre class="out">[ 'pen' ] []</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. The word count that counts "constructor"</h4>
+<pre><code class="language-js">function countWords(words) {
+  const counts = {};
+  for (const w of words) counts[w] = (counts[w] || 0) + 1;
+  return counts;
+}
+const result = countWords(["map", "constructor"]);
+console.log(result.map);
+console.log(result.constructor.startsWith("function Object"));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">1
+true</pre>
+    <p><code>counts["constructor"]</code> isn't empty: it's inherited from <code>Object.prototype</code>. So the code appends <code>1</code> to a function and gets a long string. Use a <code>Map</code>.</p>
+<pre><code class="language-js">function countWords(words) {
+  const counts = new Map();
+  for (const w of words) counts.set(w, (counts.get(w) ?? 0) + 1);
+  return counts;
+}
+console.log(countWords(["map", "constructor"]));</code></pre>
+<pre class="out">Map(2) { 'map' =&gt; 1, 'constructor' =&gt; 1 }</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>7. Write your own new</h4>
+   <p>Write <code>myNew(Fn, ...args)</code> for constructor functions, including the "constructor returns its own object" rule.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">function myNew(Fn, ...args) {
+  const obj = Object.create(Fn.prototype);        // create and link
+  const result = Fn.apply(obj, args);             // run with this = obj
+  const isObject = result !== null &amp;&amp;
+    (typeof result === "object" || typeof result === "function");
+  return isObject ? result : obj;                 // an object wins
+}
+
+function User(name) { this.name = name; }
+User.prototype.greet = function () { return `Hi ${this.name}`; };
+function Odd() { this.a = 1; return { b: 2 }; }
+
+const u = myNew(User, "Asha");
+console.log(u.greet(), u instanceof User);
+console.log(myNew(Odd));</code></pre>
+<pre class="out">Hi Asha true
+{ b: 2 }</pre>
+    <p>This works for functions, not for <code>class</code> constructors, which refuse to be called with <code>apply</code>. <code>Reflect.construct</code> is the built-in that handles both.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>8. Write your own instanceof</h4>
+   <p>Write <code>isInstance(value, Ctor)</code> by walking the chain.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">function isInstance(value, Ctor) {
+  if (value === null) return false;
+  if (typeof value !== "object" &amp;&amp; typeof value !== "function") return false;
+  let proto = Object.getPrototypeOf(value);
+  while (proto !== null) {
+    if (proto === Ctor.prototype) return true;
+    proto = Object.getPrototypeOf(proto);
+  }
+  return false;
+}
+
+class A {}
+class B extends A {}
+console.log(isInstance(new B(), A), isInstance(new A(), B));
+console.log(isInstance([], Array), isInstance([], Object));
+console.log(isInstance("hi", String), isInstance(Object.create(null), Object));</code></pre>
+<pre class="out">true false
+true true
+false false</pre>
+    <p>Primitives are never instances. The real operator can also be customised with <code>Symbol.hasInstance</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. Inheritance without class</h4>
+   <p>Make <code>Dog</code> inherit from <code>Animal</code> using only functions, <code>call</code> and <code>Object.create</code>. This is what <code>extends</code> and <code>super</code> save you from.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">function Animal(name) { this.name = name; }
+Animal.prototype.speak = function () { return `${this.name} makes a sound`; };
+
+function Dog(name) {
+  Animal.call(this, name);                       // like super(name)
+}
+Dog.prototype = Object.create(Animal.prototype, {
+  constructor: { value: Dog, writable: true, configurable: true },
+});
+Dog.prototype.speak = function () {
+  return Animal.prototype.speak.call(this) + ": woof";   // super.speak()
+};
+
+const d = new Dog("Rex");
+console.log(d.speak());
+console.log(d instanceof Animal, d.constructor === Dog);</code></pre>
+<pre class="out">Rex makes a sound: woof
+true true</pre>
+    <p>Restore <code>constructor</code> because replacing <code>Dog.prototype</code> threw the original one away. Don't write <code>Dog.prototype = Animal.prototype</code>: then adding a dog method changes all animals.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What is the prototype chain?</h4>
+   <div class="say"><b>Say this:</b> "Every object has an internal link to another object or to null. When I read a property that isn't on the object, the engine follows those links until it finds it, otherwise I get undefined. It's how arrays get map and how class instances get their methods, without copying them."</div></div>
+  <div class="qa"><h4>Difference between <code>__proto__</code> and <code>prototype</code>?</h4>
+   <div class="say"><b>Say this:</b> "<code>__proto__</code> is an old accessor for an object's own prototype link. <code>prototype</code> is a normal property on functions and classes, and it becomes that link for objects created with <code>new</code>. In code I'd use <code>Object.getPrototypeOf</code> rather than <code>__proto__</code>."</div></div>
+  <div class="qa"><h4>Is <code>class</code> just syntactic sugar?</h4>
+   <div class="say"><b>Say this:</b> "Mostly. It builds the same function and prototype chain. But it also enforces <code>new</code>, runs in strict mode, makes methods non-enumerable, and adds things like real private fields and <code>super</code>."</div>
+   <p class="fu"><b>Follow-up:</b> "What does extends set up?" Two links: the child's prototype to the parent's prototype for instance methods, and the child class to the parent class for statics.</p></div>
+  <div class="qa"><h4><code>in</code> vs <code>Object.hasOwn</code> vs <code>Object.keys</code>?</h4>
+   <div class="say"><b>Say this:</b> "<code>in</code> checks the whole chain. <code>Object.hasOwn</code> checks only the object itself. <code>Object.keys</code> lists only own enumerable string keys, while <code>for...in</code> also lists inherited enumerable ones."</div></div>
+  <div class="qa"><h4>Classical vs prototypal inheritance?</h4>
+   <div class="say"><b>Say this:</b> "In classical languages a class is a blueprint and objects are built from it. In JavaScript objects delegate to other live objects, so a method added to a prototype later is visible to existing instances. <code>class</code> gives it the classical look, but the lookup is still delegation."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design: URL shortener (System design) · Study hub</title>
+<meta name="description" content="ID generation, storage, redirects, caching hot links and analytics.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/hld-url-shortener">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Design: URL shortener (System design) · Study hub">
+<meta property="og:description" content="ID generation, storage, redirects, caching hot links and analytics.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/hld-url-shortener">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="hld-url-shortener">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld" open><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready on" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="hld-url-shortener">
+ <div class="crumb">System design (HLD)</div>
+ <h1>Design: URL shortener</h1>
+ <p class="hook">You already built this in memory with two dicts. Now make it survive a billion links and thousands of clicks a second.</p>
+ <div class="meta"><span>About 35 min to read, 60 min to practise</span><button class="donebtn" data-done="hld-url-shortener" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>A URL shortener maps a short code to a long URL, and it is hugely read-heavy: maybe 100 redirects for every link created. So I'd keep the design simple: an API to create links, a redirect endpoint, a key-value style table keyed by code, and a cache in front of it for hot links. For the codes I'd use a counter converted to base62, handing each app server a range of IDs so there's no collision check and no hot spot, and scramble or randomise if guessability matters. I'd redirect with 302 so every click reaches me and I can count it, push click events onto a queue, and aggregate them off the hot path. Custom aliases are a unique-key insert, and expiry is a column checked on read.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: the coat-check ticket</h2>
+  <div class="analogy">
+   <p>At a theatre cloakroom you hand over a bulky coat and get a tiny numbered ticket. Later, the ticket gets the coat back. The ticket is short because the cloakroom keeps the real thing.</p>
+   <p>A URL shortener is the same: the short code is the ticket, the long URL is the coat. The hard parts at scale are the same as the cloakroom's on a busy night: making sure no two tickets have the same number, finding a coat fast when a thousand people queue at once, and keeping a count of who came back.</p>
+   <p>Most people only ever collect coats. Hardly anyone hands one in. That lopsidedness, reads far more than writes, shapes every decision below.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>You may already have done the <b>LLD version</b>: classes, two dictionaries and a random 6-character code, following the four steps from <a href="/lld-framework">the LLD framework</a> (requirements, entities, class design, implementation). That version's "out of scope" list was: HTTP, caching, custom codes, expiry, analytics, persistence and concurrency. The HLD round is those exact things. Same problem, different questions: not "what are the classes?" but "what happens at 4,000 requests a second, and when a server dies?"</p>
+  <p>Requirements to say out loud, in the same "The system should ..." style:</p>
+  <ul>
+   <li>The system should create a short URL for a long URL (optionally a custom alias, optionally with an expiry).</li>
+   <li>The system should redirect a short URL to its long URL quickly (low latency, high availability).</li>
+   <li>The system should count clicks per link (eventually consistent is fine).</li>
+   <li>Short codes must be unique, and a code should never silently change what it points to.</li>
+   <li>Out of scope: user accounts and billing, link editing, QR codes, full anti-malware scanning (mention it, don't build it).</li>
+  </ul>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Question</th><th>LLD answer (what you did)</th><th>HLD answer (what changes)</th></tr></thead>
+   <tbody>
+    <tr><td>Storage</td><td>Two in-memory dicts</td><td>A database keyed by code, replicated, plus a cache</td></tr>
+    <tr><td>Code generation</td><td>Random 6 chars, retry on collision</td><td>Counter ranges or hashing, so many servers never clash</td></tr>
+    <tr><td>Same URL twice</td><td>Return the existing short URL</td><td>Usually a new code per request (needs a reverse index to dedupe)</td></tr>
+    <tr><td>Not found</td><td>Raise an error</td><td>404, plus protection against scans for random codes</td></tr>
+    <tr><td>Concurrency</td><td>Out of scope</td><td>The central problem</td></tr>
+   </tbody>
+  </table></div>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Two facts drive the design. First, it is <b>read-heavy</b>: a link is created once and clicked many times, so you optimise the redirect path, and the write path can be slower. Second, the data is a <b>pure key-value lookup</b>: given a code, return a URL. There are no joins and no range queries on the hot path, so almost any store works, and caching is extremely effective.</p>
+  <p>The interesting decision is how to make a unique code. Everything else (cache, queue, replicas) is standard machinery you already know from <a href="/hld-caching">Caching strategies and invalidation</a>, <a href="/hld-data">choosing and scaling a data store</a> and <a href="/hld-queues">queues and async work</a>. Here they are put together for one small, well-understood problem, which is why it is the most common first HLD question.</p>
+  <p>Why you should care: if you can explain why you chose a counter over a hash, or 302 over 301, in one clear sentence each, you are showing the judgement interviewers are testing, not memorised boxes.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+
+  <h3>1. Estimate the load</h3>
+  <p>Do the arithmetic aloud. Assume 100 million new links a month, 100 reads per write, kept for 5 years, and about 500 bytes per row (code, long URL, dates, owner). These are assumptions: say so, and let the interviewer adjust them.</p>
+<pre><code class="language-python">new_per_month = 100_000_000
+read_write = 100
+years = 5
+bytes_per_row = 500          # code + long URL + dates + owner (assumption)
+
+writes_per_s = new_per_month / (30 * 24 * 3600)
+reads_per_s = writes_per_s * read_write
+total_rows = new_per_month * 12 * years
+storage_tb = total_rows * bytes_per_row / 1e12
+
+print(f"writes: {writes_per_s:.0f}/s average")
+print(f"reads:  {reads_per_s:,.0f}/s average, ~{reads_per_s * 5:,.0f}/s at a 5x peak")
+print(f"rows after {years} years: {total_rows / 1e9:.0f} billion")
+print(f"storage: {storage_tb:.1f} TB")
+for n in (6, 7, 8):
+    print(f"{n} chars of base62: {62 ** n:,}")</code></pre>
+<pre class="out">writes: 39/s average
+reads:  3,858/s average, ~19,290/s at a 5x peak
+rows after 5 years: 6 billion
+storage: 3.0 TB
+6 chars of base62: 56,800,235,584
+7 chars of base62: 3,521,614,606,208
+8 chars of base62: 218,340,105,584,896
+</pre>
+  <p>Writes are tiny (about 40 a second). Reads are a few thousand a second, easy for a cache and more work for a single database. 3 TB fits on one big machine but is a reason to plan for partitioning. And 7 characters of base62 gives 3.5 trillion codes, far more than the 6 billion needed. See <a href="/hld-basics">How to run a system design round</a> for how to present estimates.</p>
+
+  <h3>2. The API and the big picture</h3>
+<pre><code class="language-http">POST /links
+{"long_url": "https://example.com/a/very/long/path", "alias": null, "expires_at": null}
+
+201 Created
+{"code": "3kTMd9x", "short_url": "https://sho.rt/3kTMd9x"}
+
+GET /3kTMd9x
+
+302 Found
+Location: https://example.com/a/very/long/path</code></pre>
+<pre class="diagram">             ┌──────────┐     ┌───────────────┐
+ client ───► │ load     │───► │ app servers   │──► cache (Redis)
+             │ balancer │     │ (stateless)   │        │ miss
+             └──────────┘     └───┬───────┬───┘        ▼
+                                  │       │        database
+                     click events │       └──────► (code → URL)
+                                  ▼
+                               queue ──► worker ──► analytics store</pre>
+  <p>The app servers hold no state, so you add or remove them freely (<a href="/hld-scaling">Scaling: load balancers and stateless services</a>). Everything that must be remembered lives in the database, the cache or the queue.</p>
+
+  <h3>3. Base62: turning a number into a short code</h3>
+  <p><b>Base62</b> writes a number using <code>0-9</code>, <code>a-z</code> and <code>A-Z</code>. It's like decimal with 62 digits, so numbers get much shorter, and every character is safe in a URL.</p>
+<pre><code class="language-python">ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+def encode(n):
+    if n == 0:
+        return ALPHABET[0]
+    out = []
+    while n:
+        n, r = divmod(n, 62)          # peel off the last base62 digit
+        out.append(ALPHABET[r])
+    return "".join(reversed(out))
+
+def decode(s):
+    n = 0
+    for ch in s:
+        n = n * 62 + ALPHABET.index(ch)
+    return n
+
+print(encode(0), encode(61), encode(62), encode(125))
+print(encode(1_000_000_000), decode(encode(1_000_000_000)))
+print(len(encode(62**7 - 1)), len(encode(62**7)))</code></pre>
+<pre class="out">0 Z 10 21
+15FTGg 1000000000
+7 8</pre>
+  <p>So the problem "make a unique short code" becomes "make a unique number", or "make a random-looking string and check nobody has it". There are four common ways.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Approach</th><th>Good</th><th>Bad</th></tr></thead>
+   <tbody>
+    <tr><td><b>Random or hash + check</b></td><td>No coordination, hard to guess if random</td><td>Collisions: every write needs a uniqueness check</td></tr>
+    <tr><td><b>Counter + base62</b></td><td>Never collides, shortest codes</td><td>Needs a shared counter; codes are guessable</td></tr>
+    <tr><td><b>Key service</b> (pre-made keys or ranges)</td><td>Fast, no collisions, little coordination</td><td>One more thing to run; unused keys can be wasted</td></tr>
+    <tr><td><b>Snowflake-style ID</b></td><td>No coordination per ID, roughly time-ordered</td><td>64-bit numbers give codes of up to 11 characters</td></tr>
+   </tbody>
+  </table></div>
+
+  <h3>4. Hashing, and handling collisions</h3>
+  <p>Hash the URL and keep the first few base62 characters. Truncating throws information away, so two different URLs can get the same code. You must check, and retry with a <b>salt</b> (extra text mixed into the hash). The demo uses a tiny 2-character space to force collisions.</p>
+<pre><code class="language-python">import hashlib
+
+ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+def code_for(url, width, salt):
+    digest = hashlib.sha256(f"{url}|{salt}".encode()).digest()
+    n = int.from_bytes(digest[:8], "big")
+    out = []
+    for _ in range(width):
+        n, r = divmod(n, 62)
+        out.append(ALPHABET[r])
+    return "".join(out)
+
+store = {}                                   # code -&gt; long url
+
+def shorten(url, width=2):
+    for salt in range(10):                   # cap the retries
+        code = code_for(url, width, salt)
+        if code not in store:
+            store[code] = url
+            return code, salt
+        if store[code] == url:
+            return code, salt                # same URL again: reuse
+    raise RuntimeError("too many collisions")
+
+retries = 0
+for i in range(200):                         # only 62**2 = 3,844 codes
+    code, salt = shorten(f"https://example.com/page/{i}")
+    retries += salt &gt; 0
+print(len(store), "stored,", retries, "needed a retry")
+print(shorten("https://example.com/page/1") == shorten("https://example.com/page/1"))</code></pre>
+<pre class="out">200 stored, 6 needed a retry
+True</pre>
+  <p>Even with only about 5% of the space used, some writes collide. This is the <b>birthday problem</b>: clashes show up much earlier than intuition says. With 7 characters they stay rare, but the check is still required. In a real system the check and the insert must be one step (step 7), or two servers can claim the same code.</p>
+
+  <h3>5. Counters without a bottleneck: hand out ranges</h3>
+  <p>A single counter that every write increments is simple but becomes a dependency on every create. The fix: each app server <b>leases a range</b> (say 1,000 numbers) and serves from it in memory. The shared counter is touched once per thousand writes.</p>
+<pre><code class="language-python">class RangeAllocator:
+    """The shared counter (a database row, for example). Hands out ranges."""
+    def __init__(self):
+        self.next_start = 1
+
+    def lease(self, size):
+        start = self.next_start
+        self.next_start += size          # must be atomic in a real database
+        return start, start + size       # [start, end)
+
+class AppServer:
+    def __init__(self, allocator, size=1000):
+        self.alloc, self.size = allocator, size
+        self.cur = self.end = 0
+        self.leases = 0
+
+    def next_id(self):
+        if self.cur &gt;= self.end:         # range used up: one call to the counter
+            self.cur, self.end = self.alloc.lease(self.size)
+            self.leases += 1
+        n = self.cur
+        self.cur += 1
+        return n
+
+alloc = RangeAllocator()
+s1, s2 = AppServer(alloc), AppServer(alloc)
+ids = [(s1 if i % 2 == 0 else s2).next_id() for i in range(2500)]
+print(len(ids), len(set(ids)), "unique")
+print("counter calls:", s1.leases + s2.leases, "for", len(ids), "ids")
+print(ids[:4])</code></pre>
+<pre class="out">2500 2500 unique
+counter calls: 4 for 2500 ids
+[1, 1001, 2, 1002]</pre>
+  <p>If a server crashes, the rest of its range is lost. That's fine: with trillions of codes, gaps don't matter. A <b>key generation service</b> is the same idea as a separate component: it pre-makes unused random keys and hands them out in batches.</p>
+  <p>Plain counters give <code>0000001</code>, <code>0000002</code>, so anyone can walk through every link. You can scramble the number with a one-to-one mapping first:</p>
+<pre><code class="language-python">from math import gcd
+
+ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+SPACE = 62 ** 7
+MULT = 982_451_653                       # shares no factor with 62 (2 or 31)
+
+def encode7(n):
+    out = []
+    for _ in range(7):
+        n, r = divmod(n, 62)
+        out.append(ALPHABET[r])
+    return "".join(reversed(out))
+
+print("coprime:", gcd(MULT, SPACE) == 1)
+print([encode7(i) for i in range(1, 4)])
+print([encode7(i * MULT % SPACE) for i in range(1, 4)])
+codes = {encode7(i * MULT % SPACE) for i in range(1, 200_001)}
+print(len(codes), "unique codes from 200,000 counters")</code></pre>
+<pre class="out">coprime: True
+['0000001', '0000002', '0000003']
+['014ugyp', '028Yx6O', '03dsNFd']
+200000 unique codes from 200,000 counters</pre>
+  <p>Look closely and there is still a pattern (the first characters climb slowly). This is <b>obscurity, not security</b>. If a link must be unguessable, use a long enough random code and rate limit lookups.</p>
+
+  <h3>6. Snowflake-style IDs: no shared counter at all</h3>
+  <p>A <b>Snowflake ID</b> (the scheme Twitter popularised) packs a timestamp, a machine number and a per-millisecond sequence into 64 bits. Each machine makes IDs alone, and they sort roughly by time.</p>
+<pre class="diagram">┌───┬───────────────────────────┬──────────────┬──────────────┐
+│ 0 │ 41 bits: ms since epoch   │ 10 bits:     │ 12 bits:     │
+│   │ (about 69 years)          │ machine id   │ sequence     │
+└───┴───────────────────────────┴──────────────┴──────────────┘</pre>
+<pre><code class="language-python">EPOCH = 1_700_000_000_000              # any fixed past moment, in ms
+
+def make_id(ts_ms, machine, seq):
+    assert 0 &lt;= machine &lt; 2**10 and 0 &lt;= seq &lt; 2**12
+    return ((ts_ms - EPOCH) &lt;&lt; 22) | (machine &lt;&lt; 12) | seq
+
+def split_id(n):
+    return (n &gt;&gt; 22) + EPOCH, (n &gt;&gt; 12) &amp; 1023, n &amp; 4095
+
+a = make_id(EPOCH + 5_000, machine=3, seq=0)
+b = make_id(EPOCH + 5_000, machine=3, seq=1)
+c = make_id(EPOCH + 5_001, machine=7, seq=0)
+print(a, b, c)
+print(a &lt; b &lt; c, split_id(c) == (EPOCH + 5_001, 7, 0))
+print("per machine per ms:", 2**12)
+print("years of timestamp:", round(2**41 / 1000 / 3600 / 24 / 365.25, 1))</code></pre>
+<pre class="out">20971532288 20971532289 20975742976
+True True
+per machine per ms: 4096
+years of timestamp: 69.7</pre>
+  <p>Great for database keys, but years after the epoch the number needs about 11 base62 characters, too long for a "short" link. It also depends on each machine's clock not jumping backwards. For this problem, leased ranges are the better fit.</p>
+
+  <h3>7. Storage: one table, one unique key</h3>
+  <p>The hot path is "get the row for this code", so make <code>code</code> the primary key. The unique constraint is also your safety net: it makes claiming a code atomic, for generated codes and custom aliases alike.</p>
+<pre><code class="language-sql">CREATE TABLE urls (
+  code        text PRIMARY KEY,
+  long_url    text NOT NULL,
+  expires_at  date
+);
+
+INSERT INTO urls (code, long_url) VALUES ('docs', 'https://example.com/docs');
+
+-- someone else asks for the same alias: no row comes back, so it is taken
+INSERT INTO urls (code, long_url) VALUES ('docs', 'https://example.com/other')
+ON CONFLICT (code) DO NOTHING RETURNING code;
+
+INSERT INTO urls (code, long_url) VALUES ('news', 'https://example.com/news')
+ON CONFLICT (code) DO NOTHING RETURNING code;
+
+-- resolving ignores expired rows
+INSERT INTO urls VALUES ('old', 'https://example.com/old', DATE '2020-01-01');
+
+SELECT code, long_url FROM urls
+WHERE code IN ('docs', 'old')
+  AND (expires_at IS NULL OR expires_at &gt; DATE '2026-01-01')
+ORDER BY code;</code></pre>
+<pre class="out"> code 
+------
+(0 rows)
+
+ code 
+------
+ news
+(1 row)
+
+ code |         long_url         
+------+--------------------------
+ docs | https://example.com/docs
+(1 row)
+</pre>
+  <p>Which database? Postgres with read replicas is fine at this size. A key-value store (DynamoDB, Cassandra) fits naturally if you expect much more, because every query is by key; partition on <code>code</code>. See <a href="/db-scaling">Replication, sharding and connection pooling</a> and <a href="/hld-data">Databases at scale</a>.</p>
+
+  <h3>8. The redirect: 301 or 302?</h3>
+  <p>Both send the browser to the <code>Location</code> URL. The difference is who remembers. <code>301 Moved Permanently</code> may be cached by the browser even without cache headers, so later clicks can skip your server entirely. <code>302 Found</code> is temporary and isn't cached unless you say so, so each click comes back to you.</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.testclient import TestClient
+
+links = {"gh1": "https://github.com/"}
+app = FastAPI()
+
+@app.get("/{code}")
+def go(code: str):
+    url = links.get(code)
+    if url is None:
+        return JSONResponse({"error": "not found"}, status_code=404)
+    return RedirectResponse(url, status_code=302,
+                            headers={"Cache-Control": "private, max-age=0"})
+
+c = TestClient(app)
+for path in ("/gh1", "/zzz"):
+    r = c.get(path, follow_redirects=False)
+    print(path, r.status_code, r.headers.get("location"))</code></pre>
+<pre class="out">/gh1 302 https://github.com/
+/zzz 404 None</pre>
+  <p>Choose <b>302</b> when you want click analytics, expiry or the power to disable a bad link. Choose <b>301</b> when links never change and you would rather save server load than count. Say the trade-off; that's the point of the question. More in <a href="/web-http">HTTP, REST and status codes</a>.</p>
+
+  <h3>9. Caching the hot links</h3>
+  <p>Clicks are very uneven: a few links get most of the traffic. So a cache holding a small slice of all links serves a large share of reads. Use <b>cache-aside</b>: look in Redis; on a miss, read the database and put the result in Redis with a TTL, evicting the least recently used when full.</p>
+  <p>This simulation assumes a popularity curve where the link of rank n gets clicks in proportion to 1/n. Real traffic differs, so read the trend, not the exact numbers:</p>
+<pre><code class="language-python">import random
+from collections import OrderedDict
+
+class LRU:
+    def __init__(self, cap):
+        self.cap, self.d = cap, OrderedDict()
+
+    def lookup(self, k):                        # True on a hit
+        if k in self.d:
+            self.d.move_to_end(k)
+            return True
+        self.d[k] = True                        # miss: read the DB, then cache it
+        if len(self.d) &gt; self.cap:
+            self.d.popitem(last=False)          # evict the least recently used
+        return False
+
+N = 100_000                                     # distinct short links
+rng = random.Random(42)
+weights = [1 / (rank + 1) for rank in range(N)]
+clicks = rng.choices(range(N), weights=weights, k=200_000)
+
+for pct in (0.1, 1, 5):
+    cache = LRU(int(N * pct / 100))
+    hits = sum(cache.lookup(code) for code in clicks)
+    print(f"cache holds {pct}% of links -&gt; hit rate {hits / len(clicks):.0%}")</code></pre>
+<pre class="out">cache holds 0.1% of links -&gt; hit rate 29%
+cache holds 1% of links -&gt; hit rate 50%
+cache holds 5% of links -&gt; hit rate 66%</pre>
+  <p>Caching 1% of links absorbs half the reads here. Links are nearly immutable, which makes invalidation easy: delete the cache key when a link is disabled or expires, and keep the TTL no longer than the time left before expiry. Cache "not found" briefly too, or scans for random codes all reach the database. Details in <a href="/redis-caching">Redis: data structures and caching</a> and <a href="/hld-caching">Caching strategies and invalidation</a>.</p>
+
+  <h3>10. Count clicks through a queue</h3>
+  <p>Writing to an analytics table inside the redirect would make the fast path slow and make it fail when analytics fails. Instead, publish a small event and return. A worker consumes events in batches and updates counts.</p>
+<pre><code class="language-python">from collections import Counter, deque
+
+queue = deque()                    # stands in for Kafka, SQS or a Redis stream
+links = {"gh1": "https://github.com/", "docs": "https://example.com/docs"}
+
+def redirect(code, country):
+    """Hot path: look up, enqueue an event, return."""
+    url = links.get(code)
+    if url is None:
+        return 404
+    queue.append({"code": code, "country": country})
+    return 302
+
+by_code, by_country = Counter(), Counter()
+
+def consume(batch_size):
+    """A separate worker drains events in batches."""
+    n = 0
+    while queue and n &lt; batch_size:
+        e = queue.popleft()
+        by_code[e["code"]] += 1
+        by_country[e["code"], e["country"]] += 1
+        n += 1
+    return n
+
+print(redirect("gh1", "IN"), redirect("gh1", "US"), redirect("nope", "IN"))
+print(redirect("docs", "IN"), "queued:", len(queue))
+print("drained", consume(2), "left", len(queue))
+print("drained", consume(2), "left", len(queue))
+print(dict(by_code), by_country["gh1", "IN"])</code></pre>
+<pre class="out">302 302 404
+302 queued: 3
+drained 2 left 1
+drained 1 left 0
+{'gh1': 2, 'docs': 1} 1</pre>
+  <p>Counts lag by a few seconds, which is fine. A real queue can deliver an event twice, so either accept a slight overcount or give each click an ID and skip duplicates. See <a href="/hld-queues">Queues, Kafka and async processing</a> and <a href="/hld-consistency">Consistency, CAP and idempotency</a>.</p>
+
+  <h3>11. Aliases, expiry and abuse</h3>
+  <ul>
+   <li><b>Custom aliases:</b> the same table and unique key (step 7). Reserve words like <code>links</code>, <code>admin</code> and <code>api</code>, restrict the characters, and keep aliases from clashing with generated codes (for example, a different length or a check that skips taken codes, which the unique insert gives you).</li>
+   <li><b>Expiry:</b> store <code>expires_at</code> and check it on every read. Delete old rows later with a batch job. Think hard before reusing a code: old printed links would point somewhere new.</li>
+   <li><b>Abuse:</b> shorteners get used to hide phishing links. <a href="/hld-rate-limit">Rate limit</a> creation per user and IP, check new URLs against a blocklist or scanning service, allow only <code>http</code> and <code>https</code>, and keep a way to disable a link quickly (another reason for 302).</li>
+  </ul>
+  <p><b>What fails?</b> If the cache dies, reads fall on the database, so replicas must survive that or you shed load. If the queue is down, keep redirecting and drop or buffer click events: analytics is less important than the redirect. If the database primary dies, redirects still work from cache and replicas while creation waits for failover.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Check-then-insert</h4>
+    <p>"Does this code exist? No, so insert it" races when two servers do it together. Let the unique key decide: insert with <code>ON CONFLICT DO NOTHING</code> (or a conditional write) and retry if nothing was inserted.</p></div>
+   <div class="g"><h4>301 by default</h4>
+    <p>Once a browser has cached a 301 you can't count those clicks or reliably take the link back. Pick it only on purpose.</p></div>
+   <div class="g"><h4>Guessable codes leak private links</h4>
+    <p>Sequential codes let anyone enumerate everyone's links. Scrambling only slows a determined person down. Don't treat a short link as access control.</p></div>
+   <div class="g"><h4>Over-designing the write path</h4>
+    <p>About 40 writes a second doesn't need sharded counters, consensus and three queues. Spend your time on the read path, and say why.</p></div>
+   <div class="g"><h4>One viral link</h4>
+    <p>A single hot key can overload the cache node that holds it. Add a tiny in-process cache on each app server with a TTL of a few seconds, or replicate that key.</p></div>
+   <div class="g"><h4>Deduplicating long URLs by default</h4>
+    <p>Returning the existing code for a repeated URL needs an index on the long URL and mixes two users' click counts and expiry. In the LLD version it was a requirement; in the HLD version, ask.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>Link services like Bitly, and the short links in marketing emails and SMS.</li>
+    <li>Short ids for invites, share links and pastebin-style pages use the same generation choices.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Base conversion is repeated <code>divmod</code>, a common warm-up.</li>
+    <li>The hot-link cache is an <a href="/lld-lru">LRU cache</a>: hash map plus doubly linked list.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>The in-memory version: orchestrator, store and code generator, walked through with <a href="/lld-framework">the 4-step framework</a>.</li>
+    <li>Keeping the generator behind its own class lets you swap random for counter + base62 without touching the rest.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>The pattern "read-heavy key lookup with a cache, async side effects" repeats in profiles, feature flags and pastebins.</li>
+    <li>Snowflake-style IDs come back in <a href="/hld-chat">chat design</a> and anywhere many machines create records.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://www.hellointerview.com/learn/system-design/problem-breakdowns/bitly">Hello Interview: Design a URL Shortener Like Bitly</a><span>The interview walkthrough: code generation, 302 vs 301, caching.</span></li>
+   <li><span class="tag read">Read</span><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Redirections">MDN: Redirections in HTTP</a><span>How every redirect status behaves, from the source you'd quote.</span></li>
+   <li><span class="tag read">Read</span><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/301">MDN: 301 Moved Permanently</a><span>Short page on the permanent redirect and its effect on search engines.</span></li>
+   <li><span class="tag read">Read</span><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/302">MDN: 302 Found</a><span>The temporary redirect, and how it differs from 303 and 307.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Estimate it</h3>
+  <div class="ex"><h4>1. How big is the cache?</h4>
+   <p>You serve about 4,000 redirects a second. You want to cache the links that make up a day's "hot set": assume 20% of a day's requests are for distinct links, and each cache entry costs about 500 bytes. How much memory? Write the arithmetic as code.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">reads_per_s = 4_000
+distinct_fraction = 0.2          # assumption
+entry_bytes = 500                # assumption
+
+reads_per_day = reads_per_s * 86_400
+hot_links = reads_per_day * distinct_fraction
+print(f"reads per day: {reads_per_day / 1e6:.0f} million")
+print(f"hot links:     {hot_links / 1e6:.0f} million")
+print(f"cache memory:  {hot_links * entry_bytes / 1e9:.0f} GB")</code></pre>
+<pre class="out">reads per day: 346 million
+hot links:     69 million
+cache memory:  35 GB</pre>
+    <p>35 GB is a modest Redis deployment (a large node, or a few shards). This is an upper-end guess: with real skew you would start much smaller, watch the hit rate and grow.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. How long should the code be?</h4>
+   <p>With random codes and 6 billion links stored, what is the chance a freshly generated code is already taken, for 6 and for 7 characters?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">stored = 6_000_000_000
+for width in (6, 7, 8):
+    print(width, f"{stored / 62 ** width:.3%}")</code></pre>
+<pre class="out">6 10.563%
+7 0.170%
+8 0.003%</pre>
+    <p>At 6 characters about 1 write in 10 would need a retry by year five, and a guesser hits a real link 1 time in 10. 7 characters is the sensible choice; 8 if links must be hard to guess.</p>
+   </div></details></div>
+
+  <h3>Spot the flaw</h3>
+  <div class="ex"><h4>3. The duplicate code</h4>
+   <p>Two servers run this at the same moment with the same random code. What goes wrong?</p>
+<pre><code class="language-python" data-norun>code = random_code()
+if db.get(code) is None:      # server A and B both see "free"
+    db.put(code, long_url)    # the second write silently wins</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Check and write are two separate steps, so both pass the check and the second overwrites the first. The first user's short link now goes to a stranger's URL. Make it one step: a primary key with <code>INSERT ... ON CONFLICT DO NOTHING RETURNING code</code>, or a conditional put in a key-value store, and generate a new code if it fails.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. "Analytics are wrong"</h4>
+   <p>The redirect returns 301. Each click also runs <code>UPDATE urls SET clicks = clicks + 1</code> before responding. Name two problems.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>First, browsers may cache the 301, so repeat clicks never reach the server and are not counted. Second, a synchronous update puts a write on every read: it adds latency, a popular link's row becomes a lock hot spot, and if the database is struggling the redirect fails with it. Use 302, push a click event to a queue, and aggregate in a worker.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>5. The cache that outlives the link</h4>
+   <p>Links can expire. The redirect caches <code>code -> long_url</code> for 24 hours. A link with 10 minutes left is clicked now. What happens, and what is the fix?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">def ttl_for(now, expires_at, default=86_400):
+    """Seconds to cache a link for; 0 means do not cache."""
+    if expires_at is None:
+        return default
+    return max(0, min(default, expires_at - now))
+
+print(ttl_for(1000, None), ttl_for(1000, 1600), ttl_for(1000, 10**9), ttl_for(1000, 900))</code></pre>
+<pre class="out">86400 600 86400 0</pre>
+    <p>With a flat 24-hour TTL the expired link keeps working from cache for almost a day. Cap the TTL at the time left, as above, and delete the key when a link is disabled by hand.</p>
+   </div></details></div>
+
+  <h3>Design it</h3>
+  <div class="ex"><h4>6. The full design, out loud</h4>
+   <p>Give a 10-minute answer to "design a URL shortener": requirements, numbers, API, data model, diagram, one deep dive and trade-offs.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p><b>Requirements.</b> Create short links (optional alias and expiry), redirect fast and reliably, count clicks. Codes are unique. Out of scope: accounts, editing links, QR codes.</p>
+    <p><b>Numbers.</b> About 40 writes/s, 4,000 reads/s (20,000 at peak), 6 billion rows and 3 TB over 5 years. 7 base62 characters.</p>
+    <p><b>API.</b> <code>POST /links</code> returns a code; <code>GET /{code}</code> returns 302 or 404.</p>
+    <p><b>Data.</b> <code>urls(code PK, long_url, owner_id, created_at, expires_at, disabled)</code>. Click events go to a queue and are rolled up into <code>clicks(code, hour, country, count)</code>.</p>
+<pre class="diagram">create: app ──► take next id from leased range ──► base62 ──► insert
+read:   app ──► Redis ──miss──► replica ──► fill cache ──► 302
+clicks: app ──► queue ──► worker ──► hourly rollups</pre>
+    <p><b>Deep dive: code generation.</b> Ranges of 1,000 IDs from one atomic counter, scrambled, base62. No collision checks, the counter is touched once per 1,000 writes, and a crashed server only wastes its range. Rejected: hashing (collision checks) and Snowflake (codes too long).</p>
+    <p><b>Trade-offs.</b> 302 costs server load but gives analytics and control. Replicas may lag, so a brand-new link could 404 briefly: write it to the cache on create, or fall back to the primary on a miss. Protect creation with rate limits and URL scanning.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Add "top links this hour"</h4>
+   <p>Product wants a dashboard of the 10 most clicked links in the last hour. Where does it come from?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Not from the <code>urls</code> table or the redirect path. The click worker already sees every event, so it can keep a Redis sorted set per time bucket (<code>ZINCRBY top:2026122214 1 code</code>), with an expiry on the key. The dashboard reads the top 10 with <code>ZRANGE ... REV</code>. For a sliding hour, keep per-minute sets and union the last 60. Counts are a few seconds behind and can include duplicates, which is acceptable for a dashboard.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>How do you generate the short code?</h4>
+   <div class="say"><b>Say this:</b> "I'd use a counter and encode it in base62, with each app server leasing a block of a thousand IDs so there's no per-write bottleneck and no collision check. Seven characters gives about 3.5 trillion codes. The downside is that codes are guessable, so if that matters I'd scramble them, or use random codes with a unique-key insert and retry."</div>
+   <p class="fu"><b>Follow-up:</b> "Why not hash the URL?" Truncated hashes collide, so you still need a uniqueness check, and the same URL from two users gets one code, which mixes their analytics and expiry.</p></div>
+  <div class="qa"><h4>301 or 302?</h4>
+   <div class="say"><b>Say this:</b> "302 by default. A 301 can be cached by the browser, so I'd lose click counts and the ability to disable or expire a link. 301 saves load and suits links that never change and don't need tracking."</div></div>
+  <div class="qa"><h4>How do you keep redirects fast as traffic grows?</h4>
+   <div class="say"><b>Say this:</b> "Reads are far more than writes and very skewed, so I put Redis in front of the database with cache-aside and LRU eviction. App servers are stateless behind a load balancer. Behind the cache I add read replicas, and partition by code if the data outgrows one machine."</div>
+   <p class="fu"><b>Follow-up:</b> "One link goes viral." A short-lived in-process cache on each app server, or a CDN in front if you accept counting from CDN logs.</p></div>
+  <div class="qa"><h4>How do you count clicks without slowing redirects?</h4>
+   <div class="say"><b>Say this:</b> "The redirect only publishes an event to a queue and returns. A worker consumes in batches and writes aggregates, so analytics can lag or fail without affecting redirects. The queue can redeliver, so I either accept a small overcount or deduplicate by event ID."</div></div>
+  <div class="qa"><h4>You built this in LLD. What changes for HLD?</h4>
+   <div class="say"><b>Say this:</b> "The interfaces stay: shorten and resolve. The dicts become a database with a unique key plus a cache, the generator has to work across many servers, and I now care about read scale, failures, analytics, expiry and abuse, which were out of scope before."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

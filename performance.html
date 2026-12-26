@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profiling and performance (React) · Study hub</title>
+<meta name="description" content="The React DevTools Profiler, finding wasted renders, virtualised lists and bundle size.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/performance">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Profiling and performance (React) · Study hub">
+<meta property="og:description" content="The React DevTools Profiler, finding wasted renders, virtualised lists and bundle size.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/performance">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="performance">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react" open><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready on" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="performance">
+ <div class="crumb">React</div>
+ <h1>Profiling and performance</h1>
+ <p class="hook">Most React apps are fast enough. The skill is proving where they aren't, then fixing exactly that.</p>
+ <div class="meta"><span>About 30 min to read, 60 min to practise</span><button class="donebtn" data-done="performance" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>I measure first, with the React DevTools Profiler, the browser's Performance panel and Core Web Vitals, because guessing wastes time and memoising everything makes code worse. Slow React usually means one of three things: too much work per render, too many components re-rendering for no reason, or too much JavaScript shipped. For wasted renders I move state down, pass content as <code>children</code>, and only then reach for <code>memo</code> (or let the React Compiler do it). For long lists I virtualise, so only the visible rows exist in the DOM. For bundle size I split code by route and drop heavy dependencies. The user-facing numbers are LCP (loading), INP (responsiveness) and CLS (layout stability).</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: scan the car before you replace parts</h2>
+  <div class="analogy">
+   <p>Your car is slow. A bad mechanic swaps the spark plugs, the filter and the tyres, because those are the usual suspects. A good mechanic plugs in the <b>diagnostic scanner</b> first and finds that the fuel line is blocked. Maybe the car was never slow at all, and you just had the handbrake on.</p>
+   <p>React performance work is the same. Wrapping components in <code>memo</code> "just in case" is swapping parts. The Profiler is the scanner: it tells you which component rendered, how long it took, and <b>why</b>. Fix what the scan shows, then scan again to prove it helped.</p>
+   <p>And the three common faults map to car trouble too: an engine doing too much work per cycle (slow render), an engine firing when nothing needs moving (wasted renders), and a car loaded with luggage it never uses (bundle size).</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>"Performance" has two sides, and they need different tools.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Side</th><th>Question</th><th>Tools</th></tr></thead>
+   <tbody>
+    <tr><td><b>Load performance</b></td><td>How fast does the page appear and become usable?</td><td>Lighthouse, Network panel, bundle analyser, Core Web Vitals</td></tr>
+    <tr><td><b>Runtime performance</b></td><td>How fast does it respond when I click, type or scroll?</td><td>React DevTools Profiler, browser Performance panel, the <code>&lt;Profiler&gt;</code> component</td></tr>
+   </tbody>
+  </table></div>
+  <p>The numbers Google uses for the user experience are the <b>Core Web Vitals</b>. There are three, and they're judged at the 75th percentile of real page loads, so a fast office laptop doesn't count for much:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Metric</th><th>Measures</th><th>Good is</th></tr></thead>
+   <tbody>
+    <tr><td><b>LCP</b>, Largest Contentful Paint</td><td>When the biggest thing above the fold (hero image, headline) appears</td><td>2.5 s or less</td></tr>
+    <tr><td><b>INP</b>, Interaction to Next Paint</td><td>How long from a click, tap or key press until the next frame is painted, across the whole visit</td><td>200 ms or less</td></tr>
+    <tr><td><b>CLS</b>, Cumulative Layout Shift</td><td>How much content jumps around unexpectedly</td><td>0.1 or less</td></tr>
+   </tbody>
+  </table></div>
+  <p>INP replaced the older FID (First Input Delay) as a Core Web Vital in 2024, so an answer that still says FID sounds out of date. Rough React mapping: a big bundle and slow data hurt LCP, expensive renders and long tasks hurt INP, and images or banners without reserved space hurt CLS.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>The browser has <b>one main thread</b>. It runs your JavaScript, React's render, layout and paint, one task at a time. If a render takes 300 ms, the page can't respond to a click for 300 ms. That's what INP measures, and it's why "slow render" matters more than "number of renders": ten renders of 1 ms are invisible, one render of 300 ms is a frozen page.</p>
+  <p>React's default is also deliberately simple. As covered in <a href="/react-rendering">how React renders</a>, when state changes React re-renders that component and, by default, <b>all of its children</b>, then compares the output to decide what to change in the DOM. Re-rendering is cheap when components are small and quick, and the DOM update only touches what changed. So most re-renders cost nothing you'd notice, and "unnecessary re-render" is only a problem when the render itself is expensive.</p>
+  <p>Why you should care: performance is a standard senior-level interview topic, and the strongest signal is a <b>process</b> rather than a list of hooks: reproduce, measure, find the cause, change one thing, measure again. People who start with <code>useMemo</code> everywhere fail that test. See <a href="/memoization">memoization</a> for the tools, and <a href="/keys-reconciliation">keys and reconciliation</a> for how list updates are matched, since bad keys cause remounts that no amount of memo fixes.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. Measure first</h3>
+  <p>Three tools, in the order you'd use them:</p>
+  <ul>
+   <li><b>React DevTools, Profiler tab.</b> Press record, do the slow thing, stop. You get a flamegraph per commit: which components rendered, how long each took, and (if you turn on "Record why each component rendered") whether props, state, context or the parent caused it. Grey components didn't render in that commit. Run it on a <b>production-like</b> build: development mode adds checks and is much slower, and <code>StrictMode</code> renders twice on purpose.</li>
+   <li><b>Browser Performance panel.</b> Shows the whole main thread, including long tasks, layout and paint that React's profiler can't see. Use it when the slow part might not be React at all.</li>
+   <li><b>The <code>&lt;Profiler&gt;</code> component.</b> A wrapper that calls <code>onRender</code> after every commit of the subtree, with the render time. It's disabled in the normal production build because it adds overhead, so use it in development or in a special profiling build.</li>
+  </ul>
+<pre><code class="language-jsx">import { Profiler, useState } from "react";
+
+const commits = [];
+const durations = [];
+
+function onRender(id, phase, actualDuration) {
+  commits.push(id + ":" + phase);
+  durations.push(actualDuration);       // milliseconds spent rendering this commit
+}
+
+function Counter() {
+  const [n, setN] = useState(0);
+  return &lt;button onClick={() =&gt; setN(n + 1)}&gt;count {n}&lt;/button&gt;;
+}
+
+render(&lt;Profiler id="counter" onRender={onRender}&gt;&lt;Counter /&gt;&lt;/Profiler&gt;);
+click("count 0");
+click("count 1");
+
+console.log(commits.join(", "));
+console.log("durations are numbers:", durations.every((d) =&gt; typeof d === "number" &amp;&amp; d &gt;= 0));</code></pre>
+<pre class="out">counter:mount, counter:update, counter:update
+durations are numbers: true</pre>
+  <p>The first commit is the <code>mount</code>, later ones are <code>update</code>. The actual durations vary on every run, so this demo only prints the phases. In real work you'd log or send those numbers, and compare <code>actualDuration</code> (what this update cost) with <code>baseDuration</code> (what rendering the whole subtree without any optimisation would cost). A big gap means your memoisation is already helping.</p>
+  <p>Before you optimise, write down a number: "typing in the search box takes 180 ms per keystroke". Without a baseline you can't tell if you helped.</p>
+
+  <h3>2. Find the wasted renders</h3>
+  <p>A <b>wasted render</b> is a component that re-renders with exactly the same output as before. Here typing in the input re-renders the whole <code>App</code>, which re-renders the list even though the list doesn't use the query.</p>
+<pre><code class="language-jsx">import { useState } from "react";
+
+let listRenders = 0;
+
+function BigList({ items }) {
+  listRenders++;
+  return &lt;ul&gt;{items.map((i) =&gt; &lt;li key={i}&gt;{i}&lt;/li&gt;)}&lt;/ul&gt;;
+}
+
+const items = Array.from({ length: 5 }, (_, i) =&gt; "item " + i);
+
+function App() {
+  const [query, setQuery] = useState("");
+  return (
+    &lt;div&gt;
+      &lt;input aria-label="Query" value={query} onChange={(e) =&gt; setQuery(e.target.value)} /&gt;
+      &lt;BigList items={items} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+console.log("after mount:", listRenders);
+type("Query", "abc");
+console.log("after typing abc:", listRenders);</code></pre>
+<pre class="out">after mount: 1
+after typing abc: 4</pre>
+  <p>Four renders of the list for three keystrokes: one on mount plus one per keystroke. With 5 items nobody cares. With 5,000 rows and a heavy row component, each keystroke would freeze the input. That's the point where you act, and not before. The three fixes below go from cheapest and safest to most invasive.</p>
+
+  <h3>3. Fix 1: move state down</h3>
+  <p>The query state only matters to the input, so give the input its own component and its own state. <code>App</code> no longer re-renders when the user types, so neither does the list. No <code>memo</code> needed.</p>
+<pre><code class="language-jsx">import { useState } from "react";
+
+let listRenders = 0;
+
+function BigList({ items }) {
+  listRenders++;
+  return &lt;ul&gt;{items.map((i) =&gt; &lt;li key={i}&gt;{i}&lt;/li&gt;)}&lt;/ul&gt;;
+}
+
+function SearchBox() {
+  const [query, setQuery] = useState("");        // state lives where it's used
+  return &lt;input aria-label="Query" value={query} onChange={(e) =&gt; setQuery(e.target.value)} /&gt;;
+}
+
+const items = Array.from({ length: 5 }, (_, i) =&gt; "item " + i);
+
+function App() {
+  return (
+    &lt;div&gt;
+      &lt;SearchBox /&gt;
+      &lt;BigList items={items} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+type("Query", "abc");
+console.log("list renders:", listRenders);</code></pre>
+<pre class="out">list renders: 1</pre>
+
+  <h3>4. Fix 2: pass the slow part as children</h3>
+  <p>Sometimes the state really does wrap the slow part, such as a theme toggle around a whole page. Then lift the slow content up and pass it in as <code>children</code>. The element <code>&lt;BigList /&gt;</code> is created by <code>App</code>, which doesn't re-render, so the <code>children</code> prop is the <b>same object</b> as last time and React skips it.</p>
+<pre><code class="language-jsx">import { useState } from "react";
+
+let listRenders = 0;
+function BigList() {
+  listRenders++;
+  return &lt;ul&gt;&lt;li&gt;row&lt;/li&gt;&lt;/ul&gt;;
+}
+
+// State and content together: the list re-renders on every toggle
+function ThemeInside() {
+  const [dark, setDark] = useState(false);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setDark(!dark)}&gt;theme inside&lt;/button&gt;
+      &lt;BigList /&gt;
+    &lt;/div&gt;
+  );
+}
+
+// State in a wrapper that receives the content as children
+function ThemeWrapper({ children }) {
+  const [dark, setDark] = useState(false);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setDark(!dark)}&gt;theme wrapper&lt;/button&gt;
+      {children}
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;ThemeInside /&gt;);
+listRenders = 0;
+click("theme inside");
+click("theme inside");
+console.log("state beside the list:", listRenders);
+
+render(&lt;ThemeWrapper&gt;&lt;BigList /&gt;&lt;/ThemeWrapper&gt;);
+listRenders = 0;
+click("theme wrapper");
+click("theme wrapper");
+console.log("list passed as children:", listRenders);</code></pre>
+<pre class="out">state beside the list: 2
+list passed as children: 0</pre>
+<pre class="diagram">  Slow:  ThemeInside (state)            Fast:  App
+            ├── button                          └── ThemeWrapper (state)
+            └── BigList  ◄ re-renders                 ├── button
+                                                      └── children ◄ same
+                                                          element object,
+                                                          React bails out</pre>
+  <p>This is the same reason context providers are usually written as <code>&lt;Provider&gt;{children}&lt;/Provider&gt;</code>: the provider can re-render without dragging its children along.</p>
+
+  <h3>5. Fix 3: memo, with stable props</h3>
+  <p><code>memo(Component)</code> tells React: skip this component if its props are shallowly equal to last time. It only helps if props really are stable. A new array or object created in the parent on every render is a new reference, so <code>memo</code> sees "changed" and re-renders anyway. Here is the same list with three ways of passing <code>items</code>:</p>
+<pre><code class="language-jsx">import { memo, useMemo, useState } from "react";
+
+const counts = { stable: 0, unstable: 0, memoised: 0 };
+
+const List = memo(function List({ items, name }) {
+  counts[name]++;
+  return &lt;ul&gt;{items.map((i) =&gt; &lt;li key={i}&gt;{i}&lt;/li&gt;)}&lt;/ul&gt;;
+});
+
+const base = ["a", "b", "c"];
+
+function App() {
+  const [n, setN] = useState(0);
+  const filtered = useMemo(() =&gt; base.filter((x) =&gt; x !== "z"), []);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setN(n + 1)}&gt;tick&lt;/button&gt;
+      &lt;List name="stable" items={base} /&gt;
+      &lt;List name="unstable" items={base.filter((x) =&gt; x !== "z")} /&gt;
+      &lt;List name="memoised" items={filtered} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+click("tick");
+click("tick");
+click("tick");
+console.log(JSON.stringify(counts));</code></pre>
+<pre class="out">{"stable":1,"unstable":4,"memoised":1}</pre>
+  <p>Each list rendered once on mount. After three ticks, the one given a module-level array and the one given a <code>useMemo</code> result stayed at 1. The one given a fresh <code>.filter()</code> result re-rendered every time, so its <code>memo</code> did nothing. That's the most common reason "memo isn't working". The full toolkit (<code>memo</code>, <code>useMemo</code>, <code>useCallback</code>, and when each is worth it) is in <a href="/memoization">memoization</a>.</p>
+
+  <h3>6. The React Compiler</h3>
+  <p>The <b>React Compiler</b> is a build-time tool that adds this kind of memoisation automatically. It reached its stable 1.0 release in October 2025. It analyses your components and hooks and caches results that can't have changed, which removes much of the need to write <code>useMemo</code>, <code>useCallback</code> and <code>memo</code> by hand. It works with React 17 and up (older versions need a small runtime package), and it ships as a Babel plugin that Vite, Next.js and others can enable.</p>
+<pre><code class="language-js" data-norun>// vite.config.js (sketch): enable the compiler through the React plugin's Babel options
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+
+export default defineConfig({
+  plugins: [react({ babel: { plugins: ["babel-plugin-react-compiler"] } })],
+});</code></pre>
+  <p>What the React team advises: for existing code, leave your manual <code>useMemo</code> and <code>useCallback</code> in place, because removing them can change what the compiler produces. For new code, lean on the compiler and keep manual memoisation only where you need exact control, such as a value used as an effect dependency. The compiler also doesn't fix a slow render or a huge list. It only avoids repeating work. Everything else on this page still applies.</p>
+
+  <h3>7. Virtualised lists</h3>
+  <p>If a list has 10,000 rows, the real fix isn't memoising each row. It's <b>not rendering most of them</b>. <b>Windowing</b> (virtualisation) renders only the rows in or near the visible area, inside a tall empty container so the scrollbar still looks right. The core is simple arithmetic, so write it as a plain function first:</p>
+<pre><code class="language-js">function getWindow({ scrollTop, viewportHeight, itemHeight, total, overscan = 3 }) {
+  const first = Math.floor(scrollTop / itemHeight);
+  const last = Math.ceil((scrollTop + viewportHeight) / itemHeight);   // exclusive
+  const start = Math.max(0, first - overscan);
+  const end = Math.min(total, last + overscan);
+  return { start, end, offsetTop: start * itemHeight, totalHeight: total * itemHeight };
+}
+
+const base = { viewportHeight: 400, itemHeight: 40, total: 10000 };
+console.log(getWindow({ ...base, scrollTop: 0 }));
+console.log(getWindow({ ...base, scrollTop: 5020 }));
+console.log(getWindow({ ...base, scrollTop: 399960 }));</code></pre>
+<pre class="out">{ start: 0, end: 13, offsetTop: 0, totalHeight: 400000 }
+{ start: 122, end: 139, offsetTop: 4880, totalHeight: 400000 }
+{ start: 9996, end: 10000, offsetTop: 399840, totalHeight: 400000 }</pre>
+  <p>At the top we render rows 0 to 12 (the 10 visible plus 3 spare below). In the middle it's around 17 rows out of 10,000. At the very bottom the <code>Math.min</code> stops us going past the last row. The <b>overscan</b> rows above and below the visible area prevent blank flashes during quick scrolls.</p>
+<pre class="diagram">  ┌──────────────── scroll container (400px) ─────────────┐
+  │ ┌──────────────── total height 400,000px ───────────┐  │
+  │ │   (empty space above: offsetTop)                  │  │
+  │ │ ┌──────────────────────────────────────────────┐  │  │
+  │ │ │ rows start..end only: 3 spare + visible +    │  │  │
+  │ │ │ 3 spare, absolutely positioned at offsetTop  │  │  │
+  │ │ └──────────────────────────────────────────────┘  │  │
+  │ │   (empty space below)                             │  │
+  │ └───────────────────────────────────────────────────┘  │
+  └────────────────────────────────────────────────────────┘</pre>
+  <p>Now the component. The demo has a button that moves <code>scrollTop</code>, because the test environment can't scroll. In a browser you'd set it from the container's <code>onScroll</code> event, as the comment shows.</p>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function getWindow({ scrollTop, viewportHeight, itemHeight, total, overscan = 3 }) {
+  const first = Math.floor(scrollTop / itemHeight);
+  const last = Math.ceil((scrollTop + viewportHeight) / itemHeight);
+  const start = Math.max(0, first - overscan);
+  const end = Math.min(total, last + overscan);
+  return { start, end, offsetTop: start * itemHeight, totalHeight: total * itemHeight };
+}
+
+function VirtualList({ total, itemHeight, viewportHeight }) {
+  const [scrollTop, setScrollTop] = useState(0);
+  const { start, end, offsetTop, totalHeight } = getWindow({ scrollTop, viewportHeight, itemHeight, total });
+
+  const rows = [];
+  for (let i = start; i &lt; end; i++) {
+    rows.push(&lt;li key={i} style={{ height: itemHeight }}&gt;Row {i}&lt;/li&gt;);
+  }
+
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setScrollTop((s) =&gt; s + 200000)}&gt;jump&lt;/button&gt;
+      &lt;div
+        style={{ height: viewportHeight, overflow: "auto" }}
+        onScroll={(e) =&gt; setScrollTop(e.currentTarget.scrollTop)}   // the real scroll source
+      &gt;
+        &lt;div style={{ height: totalHeight, position: "relative" }}&gt;
+          &lt;ul style={{ position: "absolute", top: offsetTop, margin: 0 }}&gt;{rows}&lt;/ul&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+const countRows = () =&gt; html().split("&lt;li").length - 1;
+
+render(&lt;VirtualList total={10000} itemHeight={40} viewportHeight={400} /&gt;);
+console.log("rows in DOM:", countRows(), "| first:", text("li"));
+click("jump");
+console.log("rows in DOM:", countRows(), "| first:", text("li"));</code></pre>
+<pre class="out">rows in DOM: 13 | first: Row 0
+rows in DOM: 16 | first: Row 4997</pre>
+  <p>10,000 logical rows, but only 13 real ones at the top and 16 after the jump. The DOM stays small, so the first render, every update and the memory use all stay small. This is a fixed-height version. Variable-height rows need measured heights, which is why in practice you reach for a library such as <code>react-window</code> or TanStack Virtual, and keep this arithmetic as the thing you can explain. Also needed in real lists: stable keys (the row index is fine here because rows are positional), and accessibility care, since screen readers only see what's in the DOM.</p>
+
+  <h3>8. Bundle size and loading</h3>
+  <p>Runtime speed is useless if the page takes eight seconds to show up. The levers, in rough order of payoff:</p>
+  <ul>
+   <li><b>Look first.</b> A bundle analyser (a treemap of what's in each chunk, such as <code>webpack-bundle-analyzer</code> or <code>rollup-plugin-visualizer</code>) usually shows one or two surprising heavy dependencies.</li>
+   <li><b>Split by route</b> with <code>lazy</code> and <code>import()</code>, so users download the page they're on. See <a href="/error-suspense">error boundaries, Suspense and code splitting</a>.</li>
+   <li><b>Lazy-load heavy features</b> that aren't needed for first paint: rich-text editors, charts, maps, PDF viewers, modals.</li>
+   <li><b>Swap or trim big libraries.</b> Import only what you use, prefer small alternatives, and check that the library is tree-shakeable.</li>
+   <li><b>Images and fonts</b> are often the real LCP problem: right size and format, <code>width</code> and <code>height</code> set (this also prevents CLS), lazy-load below the fold but <b>not</b> the main hero image.</li>
+   <li><b>Cache well.</b> Hashed filenames with long cache lifetimes, delivered through a CDN; see <a href="/web-caching">HTTP caching and CDNs</a>.</li>
+  </ul>
+  <p>For responsiveness (INP), when an update is genuinely heavy, mark it as non-urgent with <code>useTransition</code> or <code>useDeferredValue</code> so typing and clicking stay responsive while React works on the big update. That keeps the page usable but doesn't make the work cheaper, so it complements the fixes above rather than replacing them.</p>
+  <p>Finally, lab tools (Lighthouse, the Profiler on your machine) are for finding causes. <b>Field data</b> (real users, collected with the <code>web-vitals</code> library or your monitoring tool) is what tells you if it's actually a problem; see <a href="/ops-observability">observability</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Profiling a development build</h4>
+    <p>Development mode adds extra checks, and <code>StrictMode</code> renders everything twice. Numbers from it are far worse than what users see, and they can send you after problems that don't exist. Profile a production build (with profiling enabled if you want React's own timings).</p></div>
+   <div class="g"><h4>memo with unstable props does nothing</h4>
+    <p>An inline object, array, or arrow function is a new reference on every render, so <code>memo</code> sees "changed". Pass stable values (constants, <code>useMemo</code>, <code>useCallback</code>), or let the compiler do it. Exercise 5.</p></div>
+   <div class="g"><h4>Memoising everything</h4>
+    <p>Every <code>memo</code>, <code>useMemo</code> and <code>useCallback</code> costs comparisons and memory, makes code harder to read, and often saves nothing. Add one when a profile shows a slow component re-rendering for no reason. Not before.</p></div>
+   <div class="g"><h4>Context changes re-render every consumer</h4>
+    <p>When a context value changes, every component that reads it re-renders, even if it uses a part that didn't change, and <code>memo</code> can't stop that. Split contexts by how often they change, and don't put a fast-changing value in a context read by half the app.</p></div>
+   <div class="g"><h4>Fixing the re-render when the render is the problem</h4>
+    <p>If one render does 200 ms of work (a big sort, a huge map), skipping some re-renders only hides it until the next change. Make the work cheaper, do it less often with <code>useMemo</code>, or move it off the main thread. Exercise 6.</p></div>
+   <div class="g"><h4>Index keys and changing keys</h4>
+    <p>A key that changes every render (<code>Math.random()</code>) throws away the whole row and remounts it each time, which is much slower than a re-render. Index keys are safe only for static lists. See <a href="/keys-reconciliation">keys and reconciliation</a>.</p></div>
+   <div class="g"><h4>Off-by-one in a window</h4>
+    <p>Using <code>floor</code> where you need <code>ceil</code> leaves the last, partly visible row missing, so users see a blank strip while scrolling. Round the end up, add overscan, and test with scroll positions that aren't multiples of the row height. Exercise 7.</p></div>
+   <div class="g"><h4>Lazy-loading the thing that's the LCP</h4>
+    <p><code>loading="lazy"</code> on the hero image, or a lazy component for above-the-fold content, delays your LCP. Lazy-load what's below the fold or behind a click.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In React apps</h4><ul>
+    <li>Big tables, feeds, chat logs, dropdowns with thousands of options: virtualise.</li>
+    <li>Search boxes and filters: state kept low in the tree, derived data memoised, requests debounced.</li>
+    <li>Route-level splitting, image optimisation and compiler setup are in most real project configs.</li>
+    <li>Dashboards with many charts: lazy-load each, and keep chart state out of shared parents.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Windowing is O(visible) instead of O(n), computed with simple arithmetic. A binary search is needed when row heights vary and you must find the first row at a given scroll offset (<a href="/dsa-complexity">complexity</a>).</li>
+    <li><code>memo</code> and <code>useMemo</code> are caching with a one-entry cache keyed by shallow equality (<a href="/dsa-hashing">hashing</a> is the multi-entry version).</li>
+    <li>Debounce and throttle trade a little latency for far fewer calls.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>"Build an infinite scroll / virtualised list / data table with 10,000 rows" is a classic. Expect to write the window calculation, handle overscan, and explain keys.</li>
+    <li>"Build a typeahead" expects debounce plus stale-response handling from <a href="/data-fetching">data fetching</a>.</li>
+    <li>Interviewers often ask "how would you know it's slow?" Answer with the Profiler and a measured before and after.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Front-end performance budgets: a maximum bundle size, LCP and INP targets checked in CI.</li>
+    <li>CDN, compression, HTTP caching, image resizing services and edge rendering all feed LCP.</li>
+    <li>Real-user monitoring collects Web Vitals from production; see <a href="/ops-observability">observability</a>. The same "measure before you optimise" rule applies to databases: read <a href="/db-indexes">indexes</a> and check the query plan first.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://kentcdodds.com/blog/fix-the-slow-render-before-you-fix-the-re-render">Fix the slow render before you fix the re-render</a><span>The right order of work, from someone who has profiled a lot of apps: find the expensive render first, then worry about extra ones.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.joshwcomeau.com/react/why-react-re-renders/">Why React Re-Renders</a><span>Clear explanation of what triggers a re-render and why children follow, with DevTools used to confirm it.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/reference/react/Profiler">&lt;Profiler&gt; – React</a><span>The official reference: the <code>onRender</code> arguments, and why it's off in normal production builds.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/blog/2025/10/07/react-compiler-1">React Compiler v1.0</a><span>What the compiler does, how to enable it, and the team's advice on existing <code>useMemo</code> and <code>useCallback</code>.</span></li>
+   <li><span class="tag read">Read</span><a href="https://web.dev/articles/vitals">Web Vitals</a><span>Defines LCP, INP and CLS and their thresholds, measured at the 75th percentile.</span></li>
+   <li><span class="tag read">Read</span><a href="https://web.dev/articles/inp">Interaction to Next Paint (INP)</a><span>Explains what INP measures and why long main-thread tasks hurt it, which is the React-relevant metric.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/learn/react-developer-tools">React Developer Tools</a><span>How to install the browser extension that gives you the Components and Profiler panels.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. memo and the arrow function</h4>
+<pre><code class="language-jsx">import { memo, useState, useCallback } from "react";
+
+const renders = { plain: 0, wrapped: 0, stable: 0 };
+
+const Plain = ({ onPing }) =&gt; { renders.plain++; return &lt;i&gt;a&lt;/i&gt;; };
+const Wrapped = memo(({ onPing }) =&gt; { renders.wrapped++; return &lt;i&gt;b&lt;/i&gt;; });
+const Stable = memo(({ onPing }) =&gt; { renders.stable++; return &lt;i&gt;c&lt;/i&gt;; });
+
+function App() {
+  const [n, setN] = useState(0);
+  const ping = () =&gt; {};
+  const stablePing = useCallback(() =&gt; {}, []);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setN(n + 1)}&gt;go&lt;/button&gt;
+      &lt;Plain onPing={stablePing} /&gt;
+      &lt;Wrapped onPing={ping} /&gt;
+      &lt;Stable onPing={stablePing} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+click("go");
+click("go");
+console.log(JSON.stringify(renders));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">{"plain":3,"wrapped":3,"stable":1}</pre>
+    <p><code>Plain</code> isn't memoised, so it re-renders with its parent: 3. <code>Wrapped</code> is memoised but gets a new <code>ping</code> function every render, so memo sees a changed prop: 3. Only <code>Stable</code>, with <code>memo</code> and a stable function from <code>useCallback</code>, skipped the re-renders: 1.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Who re-renders?</h4>
+<pre><code class="language-jsx">import { useState } from "react";
+
+const log = [];
+
+function Leaf({ name }) {
+  log.push(name);
+  return &lt;i&gt;{name}&lt;/i&gt;;
+}
+
+function Holder({ children }) {
+  const [n, setN] = useState(0);
+  log.push("Holder");
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setN(n + 1)}&gt;go&lt;/button&gt;
+      {children}
+      &lt;Leaf name="inside" /&gt;
+    &lt;/div&gt;
+  );
+}
+
+function App() {
+  log.push("App");
+  return &lt;Holder&gt;&lt;Leaf name="passed" /&gt;&lt;/Holder&gt;;
+}
+
+render(&lt;App /&gt;);
+console.log("mount:", log.join(", "));
+log.length = 0;
+click("go");
+console.log("click:", log.join(", "));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">mount: App, Holder, passed, inside
+click: Holder, inside</pre>
+    <p>Only <code>Holder</code> has the state, so only it and the elements it creates itself re-render. <code>Leaf name="inside"</code> is created inside <code>Holder</code>, so it renders again. <code>Leaf name="passed"</code> was created by <code>App</code>, which didn't re-render, so the same element object comes back as <code>children</code> and React skips it.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. The window</h4>
+<pre><code class="language-js">function getWindow({ scrollTop, viewportHeight, itemHeight, total, overscan = 3 }) {
+  const first = Math.floor(scrollTop / itemHeight);
+  const last = Math.ceil((scrollTop + viewportHeight) / itemHeight);
+  return {
+    start: Math.max(0, first - overscan),
+    end: Math.min(total, last + overscan),
+  };
+}
+
+console.log(getWindow({ scrollTop: 130, viewportHeight: 100, itemHeight: 20, total: 50, overscan: 1 }));
+console.log(getWindow({ scrollTop: 0, viewportHeight: 100, itemHeight: 20, total: 3, overscan: 5 }));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">{ start: 5, end: 13 }
+{ start: 0, end: 3 }</pre>
+    <p>First case: scrolled 130px at 20px per row, so row 6 is at the top. The bottom edge is at 230px, which falls inside row 11, so the exclusive end is 12. With one row of overscan each side that's <code>start 5</code>, <code>end 13</code>. Second case: only 3 rows exist, so <code>Math.min</code> clamps <code>end</code> to 3 instead of 10.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Which Core Web Vitals pass?</h4>
+   <p>Field data at the 75th percentile for a product page: LCP 3.1 s, INP 150 ms, CLS 0.05. Which metrics are "good", and where would you look first in a React app?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>INP (150 ms, needs 200 ms or less) and CLS (0.05, needs 0.1 or less) pass. LCP fails: 3.1 s is above the 2.5 s limit. LCP is about <b>loading</b>, so look at the network side first: what is the largest element (usually a hero image or headline), how big is it, is it lazy-loaded by mistake, how large is the JavaScript that must run before it renders, and is it cached on a CDN. The Profiler is the wrong first tool here.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. The memo that never skips</h4>
+<pre><code class="language-jsx">import { memo, useState } from "react";
+
+let renders = 0;
+
+const Chart = memo(function Chart({ options }) {
+  renders++;
+  return &lt;p&gt;chart dense={String(options.dense)}&lt;/p&gt;;
+});
+
+function App() {
+  const [n, setN] = useState(0);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setN(n + 1)}&gt;tick&lt;/button&gt;
+      &lt;Chart options={{ dense: true }} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+click("tick");
+click("tick");
+console.log("chart renders:", renders);   // expected 1</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">chart renders: 3</pre>
+    <p><code>{ dense: true }</code> is a new object on every render, so the prop changes by reference and <code>memo</code> never bails out. Hoist it out of the component, since it doesn't depend on anything. If it did depend on props or state, use <code>useMemo</code>.</p>
+<pre><code class="language-jsx">import { memo, useState } from "react";
+
+let renders = 0;
+
+const Chart = memo(function Chart({ options }) {
+  renders++;
+  return &lt;p&gt;chart dense={String(options.dense)}&lt;/p&gt;;
+});
+
+const chartOptions = { dense: true };    // created once
+
+function App() {
+  const [n, setN] = useState(0);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setN(n + 1)}&gt;tick&lt;/button&gt;
+      &lt;Chart options={chartOptions} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+click("tick");
+click("tick");
+console.log("chart renders:", renders);</code></pre>
+<pre class="out">chart renders: 1</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. The expensive sort on every toggle</h4>
+<pre><code class="language-jsx">import { useState } from "react";
+
+let sorts = 0;
+function expensiveSort(list) {
+  sorts++;
+  return [...list].sort((a, b) =&gt; a - b);
+}
+
+const data = [5, 3, 9, 1, 7];
+
+function App() {
+  const [dark, setDark] = useState(false);
+  const sorted = expensiveSort(data);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setDark(!dark)}&gt;theme&lt;/button&gt;
+      &lt;p&gt;{sorted.join(",")} {dark ? "dark" : "light"}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+click("theme");
+click("theme");
+console.log("sorts:", sorts);   // the theme has nothing to do with the sort</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">sorts: 3</pre>
+    <p>The sort runs on every render, including ones caused by the theme. Wrap it in <code>useMemo</code> keyed on its real input. Now it only reruns when <code>data</code> changes.</p>
+<pre><code class="language-jsx">import { useMemo, useState } from "react";
+
+let sorts = 0;
+function expensiveSort(list) {
+  sorts++;
+  return [...list].sort((a, b) =&gt; a - b);
+}
+
+const data = [5, 3, 9, 1, 7];
+
+function App() {
+  const [dark, setDark] = useState(false);
+  const sorted = useMemo(() =&gt; expensiveSort(data), []);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setDark(!dark)}&gt;theme&lt;/button&gt;
+      &lt;p&gt;{sorted.join(",")} {dark ? "dark" : "light"}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+click("theme");
+click("theme");
+console.log("sorts:", sorts);</code></pre>
+<pre class="out">sorts: 1</pre>
+    <p>In a real component the dependency would be the prop or state the sort reads, such as <code>[items]</code>. If the sort is genuinely expensive, also think about whether it needs to happen on the client at all.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. The missing last row</h4>
+   <p>The container is 100px high and rows are 40px. After scrolling 30px, the user sees rows 0 to 3 (row 3 is partly visible). Our window code leaves a gap at the bottom.</p>
+<pre><code class="language-js">function visibleRows({ scrollTop, viewportHeight, itemHeight, total }) {
+  const start = Math.floor(scrollTop / itemHeight);
+  const end = Math.min(total, Math.floor((scrollTop + viewportHeight) / itemHeight));
+  const rows = [];
+  for (let i = start; i &lt; end; i++) rows.push(i);
+  return rows;
+}
+
+console.log(visibleRows({ scrollTop: 30, viewportHeight: 100, itemHeight: 40, total: 100 }));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[ 0, 1, 2 ]</pre>
+    <p>The bottom edge is at 130px, which is 3.25 rows down. <code>Math.floor</code> gives 3 as the exclusive end, so row 3 (partly on screen) is never rendered. Use <code>Math.ceil</code> for the end, since a partly visible row still has to exist:</p>
+<pre><code class="language-js">function visibleRows({ scrollTop, viewportHeight, itemHeight, total }) {
+  const start = Math.floor(scrollTop / itemHeight);
+  const end = Math.min(total, Math.ceil((scrollTop + viewportHeight) / itemHeight));
+  const rows = [];
+  for (let i = start; i &lt; end; i++) rows.push(i);
+  return rows;
+}
+
+console.log(visibleRows({ scrollTop: 30, viewportHeight: 100, itemHeight: 40, total: 100 }));</code></pre>
+<pre class="out">[ 0, 1, 2, 3 ]</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. A render counter hook</h4>
+   <p>Write <code>useRenderCount()</code> that returns how many times the component has rendered, using <code>useRef</code>. Use it to compare a plain child and a memoised child. (It's a debugging aid: it writes to a ref during render, which you wouldn't ship.)</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-jsx">import { memo, useRef, useState } from "react";
+
+function useRenderCount() {
+  const count = useRef(0);
+  count.current += 1;        // debugging only: don't mutate refs in render in real code
+  return count.current;
+}
+
+function Plain() {
+  const n = useRenderCount();
+  return &lt;p className="plain"&gt;plain: {n}&lt;/p&gt;;
+}
+
+const Memoised = memo(function Memoised() {
+  const n = useRenderCount();
+  return &lt;p className="memo"&gt;memo: {n}&lt;/p&gt;;
+});
+
+function App() {
+  const [x, setX] = useState(0);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setX(x + 1)}&gt;bump&lt;/button&gt;
+      &lt;Plain /&gt;
+      &lt;Memoised /&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+click("bump");
+click("bump");
+console.log(text(".plain"), "|", text(".memo"));</code></pre>
+<pre class="out">plain: 3 | memo: 1</pre>
+    <p>Because the ref survives renders, the count keeps growing for the plain child and stays at 1 for the memoised one. This is a low-tech version of "highlight updates" in DevTools. In real projects you'd use the Profiler or a tool such as why-did-you-render, not code like this.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. A debounced value</h4>
+   <p>Write <code>useDebouncedValue(value, delay)</code> that returns the value only after it has stopped changing for <code>delay</code> ms. Use it so an expensive filter runs once after the user stops typing, not on every keystroke.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-jsx">import { useState, useEffect } from "react";
+
+function useDebouncedValue(value, delay) {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() =&gt; {
+    const id = setTimeout(() =&gt; setDebounced(value), delay);
+    return () =&gt; clearTimeout(id);          // a new keystroke cancels the pending update
+  }, [value, delay]);
+  return debounced;
+}
+
+function Search() {
+  const [query, setQuery] = useState("");
+  const debounced = useDebouncedValue(query, 100);
+  return (
+    &lt;div&gt;
+      &lt;input aria-label="Query" value={query} onChange={(e) =&gt; setQuery(e.target.value)} /&gt;
+      &lt;p&gt;typed: {query} | filtering by: {debounced}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Search /&gt;);
+type("Query", "abc");
+console.log(text("p"));
+await wait(300);
+console.log(text("p"));</code></pre>
+<pre class="out">typed: abc | filtering by:
+typed: abc | filtering by: abc</pre>
+    <p>Each keystroke resets the timer in the effect cleanup, so only the last value survives the delay. The input stays instant because it uses <code>query</code>, and the heavy work uses <code>debounced</code>. Debouncing reduces the number of requests or filters but doesn't remove the stale-response race, so combine it with the cleanup patterns in <a href="/data-fetching">data fetching</a>.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>A React page feels slow. How do you find out why?</h4>
+   <div class="say"><b>Say this:</b> "I reproduce it and write down a number first, like 200 ms per keystroke. Then I profile a production-like build. The React DevTools Profiler shows which components render, how long they take and why they rendered. The browser Performance panel shows long tasks, layout and anything outside React. I fix the biggest cost, measure again, and stop when it's good enough. I don't add memo before I've seen a profile."</div>
+   <p class="fu"><b>Follow-up:</b> "What does the Profiler's 'why did this render' show?" Whether props, state, hooks or context changed, or whether the parent re-rendered with nothing changed. That last case is the wasted render.</p></div>
+
+  <div class="qa"><h4>How do you stop unnecessary re-renders?</h4>
+   <div class="say"><b>Say this:</b> "In order of preference: move state down to the component that needs it, pass slow parts as children so their element identity doesn't change, then use memo on the expensive child with stable props from useMemo or useCallback. Many re-renders are harmless, so I only do this for components a profile shows to be slow. The React Compiler can do much of the memoisation automatically."</div>
+   <p class="fu"><b>Follow-up:</b> "Why did my memo not work?" Almost always an unstable prop, like an inline object or function, or a context value changing.</p></div>
+
+  <div class="qa"><h4>How would you render a list of 100,000 items?</h4>
+   <div class="say"><b>Say this:</b> "Virtualise it. Only the rows in the viewport plus a few spare rows (overscan) are in the DOM, inside a container with the full height so the scrollbar is right. From scrollTop and the row height, I compute the first and last index, render those rows positioned at the right offset, and update on scroll. For variable heights I'd use a library like react-window or TanStack Virtual. If users mostly search, I'd also paginate or filter on the server."</div>
+   <p class="fu"><b>Follow-up:</b> "What do you lose?" Browser find-in-page, some accessibility behaviour, and simplicity. Row heights and focus management need care.</p></div>
+
+  <div class="qa"><h4>What are the Core Web Vitals?</h4>
+   <div class="say"><b>Say this:</b> "Three metrics: LCP for loading, with a good value of 2.5 seconds or less. INP for responsiveness, 200 milliseconds or less, which replaced FID in 2024. CLS for visual stability, 0.1 or less. They're judged on real users at the 75th percentile. In React, bundle size and images drive LCP, long renders and heavy handlers drive INP, and unsized images or late-injected content drive CLS."</div></div>
+
+  <div class="qa"><h4>How do you reduce bundle size?</h4>
+   <div class="say"><b>Say this:</b> "First I look at a bundle analyser to see what's actually big. Then I split by route with lazy and dynamic import, lazy-load heavy features like editors and charts, replace or trim large libraries, and check tree shaking. I also compress and cache assets with hashed filenames on a CDN. And I keep a budget in CI so it doesn't grow back."</div></div>
+
+  <div class="qa"><h4>Does the React Compiler mean I can stop writing useMemo and useCallback?</h4>
+   <div class="say"><b>Say this:</b> "For new code, mostly yes: the compiler is stable, it's a build step that memoises components and hooks automatically. For existing code, the React team says to leave manual memoisation in place, because removing it can change the compiled output. I'd still keep useMemo or useCallback where I need exact control, like a value that's an effect dependency. And it doesn't fix an expensive render, a huge list or a big bundle."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

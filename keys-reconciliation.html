@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keys and reconciliation (React) · Study hub</title>
+<meta name="description" content="How React compares lists, why index keys break things, and resetting state with a key.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/keys-reconciliation">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Keys and reconciliation (React) · Study hub">
+<meta property="og:description" content="How React compares lists, why index keys break things, and resetting state with a key.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/keys-reconciliation">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="keys-reconciliation">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react" open><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready on" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="keys-reconciliation">
+ <div class="crumb">React</div>
+ <h1>Keys and reconciliation</h1>
+ <p class="hook">React doesn't know which item is which. A key is how you tell it, and a wrong key makes state jump to the wrong row.</p>
+ <div class="meta"><span>About 25 min to read, 50 min to practise</span><button class="donebtn" data-done="keys-reconciliation" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>Reconciliation is how React compares the new element tree with the old one to decide what to keep, update or throw away. It matches by type and position first: same type at the same spot means "same component, update it", a different type means "destroy it and build a new one". In lists, a <code>key</code> replaces position as the identity, so React can follow an item as it moves. State lives with that identity. With index keys, state sticks to the slot instead of the item, so after a reorder, insert or delete an input's text ends up on the wrong row. Use a stable id from the data, and use a changing key on purpose when you want to reset a component's state.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: name tags at a coat check</h2>
+  <div class="analogy">
+   <p>Picture a coat check. Each coat has a <b>ticket number</b>. People swap places in the queue, new people arrive, others leave, and you still hand every person the right coat because the ticket identifies the coat, not where its owner stands.</p>
+   <p>Now imagine the attendant hands out coats by <b>queue position</b> instead: "first in line gets the first coat". The moment two people swap places, each walks away with the other's coat.</p>
+   <p>An index key is position-based handing out. A real id is the ticket. The "coat" is the component's state: typed text, a toggled checkbox, a running timer.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p><b>Reconciliation</b> is React's process of comparing the element tree from this render with the one from the last render and deciding the minimum work for the DOM. The rules are simple and run on every level of the tree:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>New vs old element at this spot</th><th>React does</th></tr></thead>
+   <tbody>
+    <tr><td>Same type (and same key)</td><td>Keep the instance and its state, update props, then compare its children</td></tr>
+    <tr><td>Different type</td><td>Unmount the old subtree (state lost), mount a new one</td></tr>
+    <tr><td>In a list: key seen before</td><td>Match it to the old item with that key, wherever it was</td></tr>
+    <tr><td>In a list: new key / missing key</td><td>Mount a new item / unmount the old one</td></tr>
+   </tbody>
+  </table></div>
+  <p>A <b>key</b> is a special string or number prop that gives an element a stable identity among its siblings. It isn't passed to your component: <code>props.key</code> is undefined, and React warns if you read it. If you need the value inside, pass it again under another name, like <code>id</code>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Comparing two arbitrary trees optimally is an expensive problem (the general algorithms are around cubic in the number of nodes). React makes two assumptions to get a linear-time algorithm: elements of different types produce different trees, and the developer can mark stable children with a key. These match how real UIs behave, so the shortcut almost always gives the right answer, and the key is how you cover the cases it can't guess.</p>
+  <p>Without keys, the only thing React can compare in a list is position: the first old child with the first new child, and so on. That's fine for a list that only ever grows at the end. It's wrong when items are reordered, inserted at the front, or removed from the middle, because positions shift but the items didn't change. A key turns the list into a lookup: find the old child with this key, like a hash map lookup in <a href="/dsa-hashing">Hashing</a>.</p>
+  <p>Why you should care: wrong keys are a classic cause of "the input shows the wrong value", animations restarting, and lost focus. It's also a favourite interview probe because the symptom is subtle and the explanation is short.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+
+  <h3>1. Type and position decide identity</h3>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function Counter({ fancy }) {
+  const [n, setN] = useState(0);
+  return &lt;button onClick={() =&gt; setN(n + 1)}&gt;{fancy ? "★" : "-"} {n}&lt;/button&gt;;
+}
+
+function App() {
+  const [fancy, setFancy] = useState(false);
+  const [wrap, setWrap] = useState(false);
+  return (
+    &lt;div&gt;
+      &lt;label&gt;&lt;input type="checkbox" checked={fancy} onChange={(e) =&gt; setFancy(e.target.checked)} /&gt;fancy&lt;/label&gt;
+      &lt;label&gt;&lt;input type="checkbox" checked={wrap} onChange={(e) =&gt; setWrap(e.target.checked)} /&gt;wrap&lt;/label&gt;
+      {wrap ? &lt;section&gt;&lt;Counter fancy={fancy} /&gt;&lt;/section&gt; : &lt;div&gt;&lt;Counter fancy={fancy} /&gt;&lt;/div&gt;}
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+click("- 0"); click("- 1");
+console.log(text("button"));
+click("fancy");
+console.log(text("button"));
+click("wrap");
+console.log(text("button"));</code></pre>
+<pre class="out">- 2
+★ 2
+★ 0</pre>
+  <p>Changing a prop (<code>fancy</code>) keeps the same <code>Counter</code> at the same position, so the state survives. Changing the wrapper from <code>div</code> to <code>section</code> is a different type at that position, so everything below it is destroyed and rebuilt, and the count resets to 0.</p>
+<pre class="diagram">  old tree            new tree (wrap on)
+  div                 section      ◄── type changed: throw the subtree away
+   └─ Counter          └─ Counter      (new instance, state = 0)</pre>
+
+  <h3>2. A false slot still holds the position</h3>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function Counter({ label }) {
+  const [n, setN] = useState(0);
+  return &lt;button onClick={() =&gt; setN(n + 1)}&gt;{label} {n}&lt;/button&gt;;
+}
+
+function App() {
+  const [show, setShow] = useState(false);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setShow(!show)}&gt;toggle&lt;/button&gt;
+      {show &amp;&amp; &lt;Counter label="first" /&gt;}
+      &lt;Counter label="second" /&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+click("second 0"); click("second 1");
+click("toggle");
+console.log(text());</code></pre>
+<pre class="out">togglefirst 0second 2</pre>
+  <p>When <code>show</code> is false, React still keeps a slot for it (<code>false</code> renders nothing but occupies position 1). So <code>second</code> stays at position 2 and keeps its count of 2 when "first" appears. Positions are what React tracks, so the <code>&amp;&amp;</code> pattern is safe.</p>
+
+  <h3>3. Index keys glue state to the slot</h3>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function Row({ name }) {
+  const [note, setNote] = useState("");
+  return &lt;li&gt;&lt;b&gt;{name}&lt;/b&gt; &lt;input aria-label={"note " + name} value={note} onChange={(e) =&gt; setNote(e.target.value)} /&gt;&lt;/li&gt;;
+}
+
+function List({ useIndex }) {
+  const [names, setNames] = useState(["Asha", "Ravi", "Meera"]);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setNames([...names].reverse())}&gt;reverse&lt;/button&gt;
+      &lt;ul&gt;
+        {names.map((name, i) =&gt; &lt;Row key={useIndex ? i : name} name={name} /&gt;)}
+      &lt;/ul&gt;
+    &lt;/div&gt;
+  );
+}
+
+const dump = () =&gt; Array.from(document.querySelectorAll("li"))
+  .map((li) =&gt; li.querySelector("b").textContent + "=" + li.querySelector("input").value)
+  .join(" ");
+
+for (const useIndex of [true, false]) {
+  render(&lt;List useIndex={useIndex} /&gt;);
+  type("note Asha", "hi");           // type a note on Asha's row
+  click("reverse");
+  console.log(useIndex ? "index keys:" : "id keys:   ", dump());
+}</code></pre>
+<pre class="out">index keys: Meera=hi Ravi= Asha=
+id keys:    Meera= Ravi= Asha=hi
+</pre>
+  <p>The note "hi" was typed on Asha's row. With index keys, the row at slot 0 owns the input state, and after the reverse, slot 0 shows Meera, so Meera inherits Asha's note. React did exactly what it was told: same key, same type, keep the state, update the props. With ids as keys, the state moves with Asha.</p>
+<pre class="diagram">  index keys                          id keys
+  before   key 0 Asha [hi]            key Asha  [hi]
+           key 1 Ravi []              key Ravi  []
+           key 2 Meera []             key Meera []
+  reverse  key 0 Meera [hi]  ◄ wrong  key Meera []
+           key 1 Ravi []              key Ravi  []
+           key 2 Asha []              key Asha  [hi]  ◄ followed Asha</pre>
+
+  <h3>4. What React actually mounts and unmounts</h3>
+  <p>Here each item logs when it mounts and unmounts, and we drop the first item from <code>A, B, C</code>.</p>
+<pre><code class="language-jsx">import { useState, useEffect } from "react";
+
+const log = [];
+
+function Item({ name }) {
+  useState(() =&gt; { log.push("mount " + name); });
+  useEffect(() =&gt; () =&gt; { log.push("unmount " + name); }, []);
+  return &lt;li&gt;{name}&lt;/li&gt;;
+}
+
+function List({ useIndex }) {
+  const [items, setItems] = useState(["A", "B", "C"]);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setItems(items.slice(1))}&gt;drop first&lt;/button&gt;
+      &lt;ul&gt;{items.map((it, i) =&gt; &lt;Item key={useIndex ? i : it} name={it} /&gt;)}&lt;/ul&gt;
+    &lt;/div&gt;
+  );
+}
+
+for (const useIndex of [true, false]) {
+  render(&lt;List useIndex={useIndex} /&gt;);
+  log.length = 0;
+  click("drop first");
+  await wait(0);
+  console.log(useIndex ? "index keys:" : "id keys:   ", log.join(", "), "|", text("ul"));
+}</code></pre>
+<pre class="out">index keys: unmount C | BC
+id keys:    unmount A | BC
+</pre>
+  <p>Both end with the same visible text, but different things happened. With index keys, React kept instances 0 and 1 and just changed their <code>name</code> prop (A's instance now shows B, B's shows C), then destroyed the last one. Any state in those instances stayed behind in the wrong place. With id keys React destroyed exactly the instance that belonged to A. The extra work with index keys is also real: more props changed, more DOM updated.</p>
+
+  <h3>5. Resetting state with a key</h3>
+  <p>The same mechanism is a feature. Changing a component's key tells React "this is a different thing now", so it throws away the old instance and mounts a fresh one.</p>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function Draft({ user }) {
+  const [text, setText] = useState("");
+  return (
+    &lt;div&gt;
+      &lt;p&gt;To: {user}&lt;/p&gt;
+      &lt;input aria-label="msg" value={text} onChange={(e) =&gt; setText(e.target.value)} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+function Chat({ resetWithKey }) {
+  const [user, setUser] = useState("Asha");
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setUser("Ravi")}&gt;switch&lt;/button&gt;
+      {resetWithKey ? &lt;Draft key={user} user={user} /&gt; : &lt;Draft user={user} /&gt;}
+    &lt;/div&gt;
+  );
+}
+
+for (const resetWithKey of [false, true]) {
+  render(&lt;Chat resetWithKey={resetWithKey} /&gt;);
+  type("msg", "see you at 5");
+  click("switch");
+  console.log(resetWithKey ? "with key:   " : "without key:", text("p"), "| draft =", JSON.stringify(document.querySelector("input").value));
+}</code></pre>
+<pre class="out">without key: To: Ravi | draft = "see you at 5"
+with key:    To: Ravi | draft = ""
+</pre>
+  <p>Without the key, the draft for Asha leaks into the chat with Ravi. With <code>key={user}</code>, switching users remounts <code>Draft</code>. This is the idiomatic fix for "reset a form when the selected item changes", and it is simpler and safer than writing an effect that clears state. Keys aren't only for lists: any element can have one.</p>
+
+  <h3>6. Never make up a key during render</h3>
+<pre><code class="language-jsx">import { useState } from "react";
+
+let mounts = 0;
+
+function Field() {
+  useState(() =&gt; { mounts++; });
+  const [v, setV] = useState("");
+  return &lt;input aria-label="f" value={v} onChange={(e) =&gt; setV(e.target.value)} /&gt;;
+}
+
+function Form({ bad }) {
+  const [n, setN] = useState(0);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setN(n + 1)}&gt;tick {n}&lt;/button&gt;
+      &lt;Field key={bad ? Math.random() : "field"} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+for (const bad of [true, false]) {
+  mounts = 0;
+  render(&lt;Form bad={bad} /&gt;);
+  type("f", "abc");
+  click("tick 0");
+  console.log(bad ? "random key:" : "stable key:", "mounts =", mounts, "| input =", JSON.stringify(document.querySelector("input").value));
+}</code></pre>
+<pre class="out">random key: mounts = 2 | input = ""
+stable key: mounts = 1 | input = "abc"
+</pre>
+  <p>A key made with <code>Math.random()</code> (or <code>Date.now()</code>, or a fresh <code>crypto.randomUUID()</code> in the render body) is new on every render, so React remounts the component every time. Typed text, focus and animations are lost, and it's slow. Generate an id <b>once</b>, when the data is created, and store it with the item.</p>
+
+  <h3>7. A component defined inside a component is a new type every render</h3>
+<pre><code class="language-jsx">import { useState } from "react";
+
+let mounts = 0;
+
+function Form() {
+  const [name, setName] = useState("");
+  function NameField() {            // a brand-new function (so a new type) every render
+    useState(() =&gt; { mounts++; });
+    return &lt;input aria-label="name" value={name} onChange={(e) =&gt; setName(e.target.value)} /&gt;;
+  }
+  return &lt;NameField /&gt;;
+}
+
+render(&lt;Form /&gt;);
+type("name", "abc");
+console.log("mounts:", mounts, "| value:", JSON.stringify(document.querySelector("input").value));</code></pre>
+<pre class="out">mounts: 2 | value: "a"
+</pre>
+  <p>Each render makes a new <code>NameField</code> function, which is a new component <i>type</i>, so React unmounts the old input and mounts a new one. In the demo the first character went in, the input was replaced, and the rest of the typing hit the old, detached element. In a real browser you'd lose focus after every keystroke. Define components at the top level and pass what they need as props:</p>
+<pre><code class="language-jsx">import { useState } from "react";
+
+let mounts = 0;
+
+function NameField({ name, setName }) {
+  useState(() =&gt; { mounts++; });
+  return &lt;input aria-label="name" value={name} onChange={(e) =&gt; setName(e.target.value)} /&gt;;
+}
+
+function Form() {
+  const [name, setName] = useState("");
+  return &lt;NameField name={name} setName={setName} /&gt;;
+}
+
+render(&lt;Form /&gt;);
+type("name", "abc");
+console.log("mounts:", mounts, "| value:", JSON.stringify(document.querySelector("input").value));</code></pre>
+<pre class="out">mounts: 1 | value: "abc"</pre>
+
+  <h3>8. The algorithm in miniature</h3>
+  <p>For a keyed list, React in effect builds a lookup of the old children by key, then walks the new children and either reuses or creates each one. Anything left over in the old lookup is unmounted. Here is that idea as a function:</p>
+<pre><code class="language-js">function reconcile(oldKeys, newKeys) {
+  const oldSet = new Set(oldKeys);
+  const newSet = new Set(newKeys);
+  const ops = [];
+  for (const k of oldKeys) if (!newSet.has(k)) ops.push("unmount " + k);
+  for (const k of newKeys) ops.push((oldSet.has(k) ? "keep " : "mount ") + k);
+  return ops;
+}
+
+console.log(reconcile(["a", "b", "c"], ["c", "a", "b"]).join(", "));
+console.log(reconcile(["a", "b", "c"], ["b", "c"]).join(", "));
+console.log(reconcile(["a", "b", "c"], ["x", "a", "b", "c"]).join(", "));
+console.log(reconcile([0, 1, 2], [0, 1]).join(", "));   // index keys: 'the last slot goes'</code></pre>
+<pre class="out">keep c, keep a, keep b
+unmount a, keep b, keep c
+mount x, keep a, keep b, keep c
+unmount 2, keep 0, keep 1</pre>
+  <p>Reordering produces only "keep" results: instances are reused, and only DOM order is adjusted. Removing <code>a</code> unmounts exactly <code>a</code>. With position-style keys (the last line), the item at the end is always the one removed, no matter which was deleted. Real React also moves DOM nodes into the new order, which this model skips.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Index keys are fine only for static lists</h4>
+    <p>If the list never reorders, inserts or deletes anywhere but the end, and rows hold no state, an index is harmless. The moment any of those isn't true, use an id. If you pass no key at all, React uses the index and warns in the console.</p></div>
+   <div class="g"><h4>Keys must be unique among siblings, not globally</h4>
+    <p>Two different lists may both use key <code>1</code>. Two siblings in the same list with the same key give a warning and unpredictable updates. Don't use fields that can repeat, like a name.</p></div>
+   <div class="g"><h4>Keys must be stable</h4>
+    <p>Random or time-based keys created in render remount every time (step 6). Create the id when the item is created, and keep it with the data.</p></div>
+   <div class="g"><h4>The key goes on the outermost element in the <code>map</code></h4>
+    <p>Writing <code>items.map(i =&gt; &lt;div&gt;&lt;Row key={i.id} /&gt;&lt;/div&gt;)</code> puts the key on the wrong element, and the <code>div</code> has none. When returning several elements per item, use <code>&lt;Fragment key={...}&gt;</code>, because the short <code>&lt;&gt;</code> can't take a key.</p></div>
+   <div class="g"><h4>Key is not a prop</h4>
+    <p><code>props.key</code> is <code>undefined</code>. If the child needs the id, pass <code>id={item.id}</code> as well.</p></div>
+   <div class="g"><h4>Changing a wrapper's type resets everything below</h4>
+    <p>Swapping <code>div</code> for <code>section</code>, or defining a component inside another (step 7), destroys subtree state. Same type at the same place is what keeps it.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In React apps</h4><ul>
+    <li>Every <code>map</code> that renders a list: tables, feeds, chat messages, todo lists. Use the database id.</li>
+    <li>Resetting a form when you switch records: <code>&lt;EditForm key={record.id} record={record} /&gt;</code>.</li>
+    <li>Forcing a fresh instance of a widget or an animation by changing its key.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Keys turn a position-based comparison into a hash-map lookup, as in <a href="/dsa-hashing">Hashing</a>: build a map of old items by key, look up each new one.</li>
+    <li>Tree diffing is a recursive comparison of two trees. The naive general algorithm is far slower than React's heuristic, which trades optimality for speed.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Todo, kanban and sortable-list tasks always get "add, remove, reorder" tested. Index keys fail the reorder test immediately because the typed text jumps rows.</li>
+    <li>Give each created item an id at creation: a counter or <code>crypto.randomUUID()</code>.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Stable ids are the same idea as primary keys in a database or idempotency keys in an API: identity must not depend on position or arrival order.</li>
+    <li>Virtualised lists (see <a href="/performance">Profiling and performance</a>) reuse a few row instances, and keys keep their identity right while scrolling.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://react.dev/learn/preserving-and-resetting-state">Preserving and Resetting State</a><span>The official explanation of position, type and key, including the reset-with-a-key pattern.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/learn/rendering-lists">Rendering Lists</a><span>Where keys come from and the two rules for them.</span></li>
+   <li><span class="tag read">Read</span><a href="https://legacy.reactjs.org/docs/reconciliation.html">Reconciliation (legacy docs)</a><span>The classic description of the diffing heuristic and its two assumptions, with a clear walk through lists.</span></li>
+   <li><span class="tag read">Read</span><a href="https://robinpokorny.com/blog/index-as-a-key-is-an-anti-pattern/">Index as a key is an anti-pattern</a><span>A short, concrete demonstration of the bug from step 3, with the exceptions where it's safe.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Same component, two branches</h4>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function Counter({ who }) {
+  const [n, setN] = useState(0);
+  return &lt;button onClick={() =&gt; setN(n + 1)}&gt;{who} {n}&lt;/button&gt;;
+}
+
+function App() {
+  const [admin, setAdmin] = useState(false);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setAdmin(true)}&gt;become admin&lt;/button&gt;
+      {admin ? &lt;Counter who="admin" /&gt; : &lt;Counter who="guest" /&gt;}
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+click("guest 0"); click("guest 1");
+click("become admin");
+console.log(text("button:last-child"));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">admin 2</pre>
+    <p>Both branches put a <code>Counter</code> at the same position, so React sees one component whose <code>who</code> prop changed. The count of 2 carries over, which is often a surprise.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. The same, with keys</h4>
+   <p>Change exercise 1 so the two branches are <code>&lt;Counter who="admin" key="a" /&gt;</code> and <code>&lt;Counter who="guest" key="g" /&gt;</code>. What does the last line print now?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p><code>admin 0</code>. Different keys mean different identities, so React unmounts the guest counter and mounts a fresh admin counter. This is how you say "these two are not the same component" for branches at the same position.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Remove the first checked row</h4>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function Row({ name }) {
+  const [checked, setChecked] = useState(false);
+  return (
+    &lt;li&gt;
+      &lt;label&gt;&lt;input type="checkbox" checked={checked} onChange={(e) =&gt; setChecked(e.target.checked)} /&gt;{name}&lt;/label&gt;
+    &lt;/li&gt;
+  );
+}
+
+function List() {
+  const [names, setNames] = useState(["A", "B", "C"]);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setNames(names.slice(1))}&gt;remove first&lt;/button&gt;
+      &lt;ul&gt;{names.map((n, i) =&gt; &lt;Row key={i} name={n} /&gt;)}&lt;/ul&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;List /&gt;);
+click("A");                 // tick A's checkbox
+click("remove first");
+const state = () =&gt; Array.from(document.querySelectorAll("li"))
+  .map((li) =&gt; li.textContent + ":" + li.querySelector("input").checked).join(" ");
+console.log(state());</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">B:true C:false</pre>
+    <p>A was ticked and then removed, but the slot with key 0 survived and kept its checked state. Now B sits in that slot and shows ticked. Change <code>key={i}</code> to <code>key={n}</code> and the output becomes <code>B:false C:false</code>.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>4. Notes follow the wrong person</h4>
+   <p>Step 3 shows notes jumping rows after a reverse with <code>key={i}</code>. What's the fix, and how would you generate ids for items added later?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Give each item an id when it's created and use that as the key: <code>key={person.id}</code>. For data from a server use the database id. For items made on the client, use a counter or <code>crypto.randomUUID()</code> <b>at creation time</b>, and store it in the item:</p>
+<pre><code class="language-js">let nextId = 1;
+const makePerson = (name) =&gt; ({ id: nextId++, name });
+
+const people = [makePerson("Asha"), makePerson("Ravi")];
+const reversed = [...people].reverse();
+console.log(reversed.map((p) =&gt; p.id + ":" + p.name).join(" "));</code></pre>
+<pre class="out">2:Ravi 1:Asha</pre>
+    <p>The id travels with the item through reorders, filters and removals. An <code>items.length + 1</code> id doesn't: after a removal it can hand out an id that's already in use.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>5. The edit form shows the previous contact's edits</h4>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function EditForm({ contact }) {
+  const [name, setName] = useState(contact.name);
+  return &lt;input aria-label="name" value={name} onChange={(e) =&gt; setName(e.target.value)} /&gt;;
+}
+
+function Contacts() {
+  const contacts = [{ id: 1, name: "Asha" }, { id: 2, name: "Ravi" }];
+  const [selected, setSelected] = useState(contacts[0]);
+  return (
+    &lt;div&gt;
+      {contacts.map((c) =&gt; &lt;button key={c.id} onClick={() =&gt; setSelected(c)}&gt;{c.name}&lt;/button&gt;)}
+      &lt;EditForm contact={selected} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Contacts /&gt;);
+click("Ravi");
+console.log(document.querySelector("input").value);   // expected Ravi</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">Asha</pre>
+    <p><code>useState(contact.name)</code> only uses its argument on the first render. When another contact is selected, it's the same <code>EditForm</code> at the same position, so the old state stays. Don't copy props into state and then patch it with an effect. Give the form a key so it remounts for each contact:</p>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function EditForm({ contact }) {
+  const [name, setName] = useState(contact.name);
+  return &lt;input aria-label="name" value={name} onChange={(e) =&gt; setName(e.target.value)} /&gt;;
+}
+
+function Contacts() {
+  const contacts = [{ id: 1, name: "Asha" }, { id: 2, name: "Ravi" }];
+  const [selected, setSelected] = useState(contacts[0]);
+  return (
+    &lt;div&gt;
+      {contacts.map((c) =&gt; &lt;button key={c.id} onClick={() =&gt; setSelected(c)}&gt;{c.name}&lt;/button&gt;)}
+      &lt;EditForm key={selected.id} contact={selected} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Contacts /&gt;);
+type("name", "!");
+console.log(document.querySelector("input").value);
+click("Ravi");
+console.log(document.querySelector("input").value);
+click("Asha");
+console.log(document.querySelector("input").value);</code></pre>
+<pre class="out">Asha!
+Ravi
+Asha</pre>
+    <p>Each switch remounts the form, so unsaved edits are dropped. If you want to keep drafts per contact, the draft belongs in the parent's state, keyed by contact id.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>6. Checkboxes forget themselves</h4>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function Task({ title }) {
+  const [done, setDone] = useState(false);
+  return &lt;li&gt;&lt;label&gt;&lt;input type="checkbox" checked={done} onChange={(e) =&gt; setDone(e.target.checked)} /&gt;{title}&lt;/label&gt;&lt;/li&gt;;
+}
+
+function App() {
+  const [clicks, setClicks] = useState(0);
+  const tasks = ["write", "test", "ship"];
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setClicks(clicks + 1)}&gt;refresh&lt;/button&gt;
+      &lt;ul&gt;{tasks.map((t) =&gt; &lt;Task key={Math.random()} title={t} /&gt;)}&lt;/ul&gt;
+    &lt;/div&gt;
+  );
+}
+
+const checked = () =&gt; Array.from(document.querySelectorAll("input")).map((i) =&gt; i.checked).join();
+render(&lt;App /&gt;);
+click("write");
+click("refresh");
+console.log(checked());   // expected true,false,false</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">false,false,false</pre>
+    <p>Random keys change on every render, so every <code>Task</code> is remounted and its state is lost. Use a stable key, here the title (or an id if titles can repeat): <code>key={t}</code>. The result is then <code>true,false,false</code>.</p>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>7. A list that survives add, reorder and remove</h4>
+   <p>Build a board of rows. Each row has a title, its own note input (state inside the row) and a remove button. Add "add top" and "reverse" buttons. Prove that each note stays with its row through every operation.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-jsx">import { useState } from "react";
+
+let nextId = 3;
+
+function Row({ title, onRemove }) {
+  const [note, setNote] = useState("");
+  return (
+    &lt;li&gt;
+      &lt;b&gt;{title}&lt;/b&gt;
+      &lt;input aria-label={"note " + title} value={note} onChange={(e) =&gt; setNote(e.target.value)} /&gt;
+      &lt;button onClick={onRemove}&gt;x {title}&lt;/button&gt;
+    &lt;/li&gt;
+  );
+}
+
+function Board() {
+  const [rows, setRows] = useState([{ id: 1, title: "one" }, { id: 2, title: "two" }]);
+  const addTop = () =&gt; {
+    const id = nextId++;                       // id made once, when the item is created
+    setRows([{ id, title: "new" + id }, ...rows]);
+  };
+  return (
+    &lt;div&gt;
+      &lt;button onClick={addTop}&gt;add top&lt;/button&gt;
+      &lt;button onClick={() =&gt; setRows([...rows].reverse())}&gt;reverse&lt;/button&gt;
+      &lt;ul&gt;
+        {rows.map((r) =&gt; (
+          &lt;Row key={r.id} title={r.title} onRemove={() =&gt; setRows(rows.filter((x) =&gt; x.id !== r.id))} /&gt;
+        ))}
+      &lt;/ul&gt;
+    &lt;/div&gt;
+  );
+}
+
+const dump = () =&gt; Array.from(document.querySelectorAll("li"))
+  .map((li) =&gt; li.querySelector("b").textContent + "=" + li.querySelector("input").value)
+  .join(" ");
+
+render(&lt;Board /&gt;);
+type("note one", "A");
+type("note two", "B");
+click("add top");
+console.log(dump());
+click("reverse");
+console.log(dump());
+click("x two");
+console.log(dump());</code></pre>
+<pre class="out">new3= one=A two=B
+two=B one=A new3=
+one=A new3=</pre>
+    <p>Every operation (insert at the front, reverse, remove from the middle) leaves the notes attached to the right rows, because identity comes from <code>id</code>, never from position.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>8. A key-based list diff that reports moves</h4>
+   <p>Extend the idea from step 8: write <code>diffKeys(oldKeys, newKeys)</code> that returns <code>{ mount, unmount, moved }</code>. A key has "moved" when it exists in both lists and its index changed. Test it on a reorder, an insert and a removal.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">function diffKeys(oldKeys, newKeys) {
+  const oldIndex = new Map(oldKeys.map((k, i) =&gt; [k, i]));   // key -&gt; old position
+  const newSet = new Set(newKeys);
+  const mount = [];
+  const moved = [];
+  newKeys.forEach((k, i) =&gt; {
+    if (!oldIndex.has(k)) mount.push(k);
+    else if (oldIndex.get(k) !== i) moved.push(k);
+  });
+  const unmount = oldKeys.filter((k) =&gt; !newSet.has(k));
+  return { mount, unmount, moved };
+}
+
+console.log(JSON.stringify(diffKeys(["a", "b", "c"], ["c", "a", "b"])));
+console.log(JSON.stringify(diffKeys(["a", "b", "c"], ["x", "a", "b", "c"])));
+console.log(JSON.stringify(diffKeys(["a", "b", "c"], ["a", "c"])));</code></pre>
+<pre class="out">{"mount":[],"unmount":[],"moved":["c","a","b"]}
+{"mount":["x"],"unmount":[],"moved":["a","b","c"]}
+{"mount":[],"unmount":["b"],"moved":["c"]}</pre>
+    <p>The map from key to old index is the whole trick: one pass to build it, then O(1) lookups. In the insert case every item "moved" only because its index shifted by one, which real React avoids paying for by moving just the nodes that actually need it. The important result is that nothing was unmounted, so no state was lost.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>Why does React need keys?</h4>
+   <div class="say"><b>Say this:</b> "When React diffs a list, it needs to know which new item corresponds to which old item. Without keys it can only match by position, which is wrong when items are inserted, removed or reordered. A key gives each item a stable identity so React can reuse the right component instance and DOM node and keep its state attached to the right item."</div>
+   <p class="fu"><b>Follow-up:</b> "What happens with no key?" React warns and falls back to the index, which is the same as position-matching.</p></div>
+  <div class="qa"><h4>Why is using the index as a key a problem?</h4>
+   <div class="say"><b>Say this:</b> "The index identifies a slot, not an item. If the list is reordered or an item is inserted or deleted, the same index now points at a different item, so React keeps the old state, like input text or a checked box, in that slot and applies it to the wrong item. It's fine only for static lists that never change order and whose rows have no state."</div>
+   <p class="fu"><b>Follow-up:</b> "What should you use instead?" A stable unique id from the data, or one generated once at creation, never during render.</p></div>
+  <div class="qa"><h4>How does React decide whether to update or remount a component?</h4>
+   <div class="say"><b>Say this:</b> "It compares element type and key at each position. Same type and same key means update: keep the instance and its state and pass new props. A different type or a different key means unmount the old one and mount a new one, so its state is gone."</div></div>
+  <div class="qa"><h4>How would you reset a component's state when a prop changes?</h4>
+   <div class="say"><b>Say this:</b> "Give the component a key that depends on that prop, like <code>&lt;Form key={userId} /&gt;</code>. When the key changes React remounts it, so state starts fresh. It's cleaner than an effect that sets state back to defaults, which causes an extra render and can flash stale data."</div></div>
+  <div class="qa"><h4>Does a re-render with the same key re-create the DOM?</h4>
+   <div class="say"><b>Say this:</b> "No. With the same type and key, React reuses the same instance and the same DOM node, and only patches what changed. That's why typed text and focus survive normal re-renders. A remount only happens when the type or key changes, or the component is defined inside another component."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

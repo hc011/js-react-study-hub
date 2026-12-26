@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docker and Docker Compose (Dev tooling) · Study hub</title>
+<meta name="description" content="Images vs containers, writing a good Dockerfile, layers and caching, volumes, and Compose for local stacks.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/ops-docker">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Docker and Docker Compose (Dev tooling) · Study hub">
+<meta property="og:description" content="Images vs containers, writing a good Dockerfile, layers and caching, volumes, and Compose for local stacks.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/ops-docker">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="ops-docker">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops" open><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready on" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="ops-docker">
+ <div class="crumb">Delivery and tooling</div>
+ <h1>Docker and Docker Compose</h1>
+ <p class="hook">A container isn't a small virtual machine. It's an ordinary process that has been told a convincing story about what exists.</p>
+ <div class="meta"><span>About 30 min to read, 60 min to practise</span><button class="donebtn" data-done="ops-docker" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>An image is a read-only package of my app and everything it needs, built as a stack of layers from a Dockerfile. A container is a running process from that image, isolated with Linux namespaces and limited with cgroups, sharing the host kernel. I write Dockerfiles so dependencies are installed before the code is copied, use multi-stage builds to keep the final image small, run as non-root, and keep secrets and data out of the image. For local development, Compose starts the API, Postgres and Redis together on one network with healthchecks.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: recipe, sealed meal kit, cooking</h2>
+  <div class="analogy">
+   <p>The <b>Dockerfile</b> is a recipe. Building it gives an <b>image</b>: a sealed meal kit with every ingredient measured, the same in every kitchen.</p>
+   <p>A <b>container</b> is one meal being cooked from a kit. You can cook ten from the same kit, and whatever you spill in one pan doesn't touch the kit or the other pans. Throw the pan away and the spill goes with it.</p>
+   <p>Anything you want to keep goes in the <b>pantry</b>, outside the pan. That's a <b>volume</b>.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>An image is a set of read-only filesystem <b>layers</b> plus metadata (default command, env, user). A container adds a thin writable layer on top and starts a process. <b>Namespaces</b> give that process its own view of files, process ids and network; <b>cgroups</b> cap its CPU and memory.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th></th><th>Container</th><th>Virtual machine</th></tr></thead>
+   <tbody>
+    <tr><td>Kernel</td><td>shares the host's</td><td>runs its own</td></tr>
+    <tr><td>Starts in</td><td>about the time the app takes</td><td>the time an OS takes to boot, plus the app</td></tr>
+    <tr><td>Isolation</td><td>process level</td><td>stronger, hardware virtualised</td></tr>
+   </tbody>
+  </table></div>
+  <p>On macOS and Windows, Docker Desktop runs Linux containers inside a small Linux VM, because they need a Linux kernel.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>"Works on my machine" happens because the machine is part of the program: runtime version, system libraries, installed packages. An image freezes all of that into one artifact that runs the same on your laptop, in CI and in production. A <a href="/py-packaging">lock file</a> pins your packages; an image pins the rest around them.</p>
+  <p>Layers exist so that unchanged work is reused: builds are faster, and machines only download the layers they lack.</p>
+  <p>Why you should care: it's the standard way to ship, <a href="/ops-cicd">CI/CD</a> builds images, and interviewers ask "image vs container" and "how would you make this Dockerfile better?".</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. Layers and the build cache</h3>
+  <p><code>RUN</code>, <code>COPY</code> and <code>ADD</code> create layers. Docker reuses a cached step if the instruction and the files it copies are unchanged. <b>Once one step misses, every step after it runs again.</b> So order from "rarely changes" to "changes all the time".</p>
+<pre class="diagram">  you edit app/main.py
+
+  FROM python:3.14-slim           cached
+  COPY requirements.txt .         cached   (file unchanged)
+  RUN pip install ...             cached   ◄─ the slow step is skipped
+  COPY ./app ./app                rebuilt  ◄─ first miss
+  USER appuser                    rebuilt</pre>
+
+  <h3>2. A good FastAPI Dockerfile</h3>
+<pre><code class="language-docker"># build stage: install dependencies into a virtualenv
+FROM python:3.14-slim AS build
+WORKDIR /app
+RUN python -m venv /opt/venv
+COPY requirements.txt .
+RUN /opt/venv/bin/pip install --no-cache-dir -r requirements.txt
+
+# runtime stage: only what's needed to run
+FROM python:3.14-slim
+WORKDIR /app
+RUN useradd --create-home --uid 10001 appuser
+COPY --from=build /opt/venv /opt/venv
+COPY ./app ./app
+ENV PATH="/opt/venv/bin:$PATH" PYTHONUNBUFFERED=1
+USER appuser
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=3s --retries=3 \
+  CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+CMD ["fastapi", "run", "app/main.py", "--port", "8000"]</code></pre>
+  <p class="cap">Assumes <code>fastapi[standard]</code> in requirements.txt and a <code>/health</code> route in the app.</p>
+  <ul>
+   <li><b>Multi-stage:</b> compilers and build leftovers stay in the first stage. Only the last stage ships.</li>
+   <li><b>slim base:</b> smaller than the full image. Alpine is smaller still, but its different C library can force Python packages to compile from source.</li>
+   <li><b>Non-root:</b> if the app is broken into, the attacker isn't root inside the container.</li>
+   <li><b>Exec form CMD</b> (the JSON array): your app is PID 1 and receives SIGTERM. With the string form, a shell sits in between and may not pass it on.</li>
+  </ul>
+
+  <h3>3. A React app: build with Node, serve with nginx</h3>
+<pre><code class="language-docker">FROM node:26-alpine AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM nginx/nginx-unprivileged:stable-alpine
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/dist /usr/share/nginx/html
+EXPOSE 8080
+HEALTHCHECK CMD wget -q --spider http://127.0.0.1:8080/ || exit 1</code></pre>
+<pre><code class="language-text"># nginx.conf: unknown paths return index.html, so client routing works
+server {
+  listen 8080;
+  root /usr/share/nginx/html;
+  location / { try_files $uri /index.html; }
+}</code></pre>
+  <p>The final image has no Node and no source, only static files and a web server that runs as a non-root user. (<code>dist</code> is Vite's output folder.)</p>
+
+  <h3>4. .dockerignore</h3>
+  <p><code>docker build .</code> sends the folder (the <b>build context</b>) to the builder, and <code>COPY . .</code> copies whatever is in it.</p>
+<pre><code class="language-text">.git
+**/node_modules
+**/dist
+**/.venv
+**/__pycache__
+**/.env
+**/.env.*</code></pre>
+  <p class="cap">Unlike <code>.gitignore</code>, a bare name here only matches at the top of the context, hence the <code>**/</code>.</p>
+  <p>This keeps builds fast, keeps your laptop's <code>node_modules</code> from overwriting the image's, and keeps secrets out of layers.</p>
+
+  <h3>5. Volumes, bind mounts and networking</h3>
+  <p>The writable layer dies with the container. A <b>named volume</b> is storage Docker manages, the right home for database files. A <b>bind mount</b> maps a folder from your machine into the container, the right tool for live-reloading code in development.</p>
+<pre><code class="language-bash">docker run -v pgdata:/var/lib/postgresql ...        # named volume
+docker run -v "$PWD/app:/app/app" ...               # bind mount
+docker run -p 127.0.0.1:8000:8000 ...               # host port : container port</code></pre>
+  <p>Containers on the same user-defined network reach each other <b>by name</b>. Inside a container, <code>localhost</code> means that container itself. <code>-p</code> is only needed for traffic from outside; <code>EXPOSE</code> just documents the port.</p>
+
+  <h3>6. Env and secrets</h3>
+  <p>Pass config at run time (<code>-e</code>, <code>--env-file</code>), so one image serves every environment. Never put secrets in <code>ENV</code>, <code>ARG</code> or a copied file: anyone with the image can read them back. For a secret needed during the build, use a build secret, which isn't saved in a layer:</p>
+<pre><code class="language-docker">RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci</code></pre>
+  <p>React is different: variables such as <code>VITE_API_URL</code> are baked into the JavaScript at build time and are visible to every user, so they're never secret.</p>
+
+  <h3>7. Compose: the local stack</h3>
+<pre><code class="language-yaml">services:
+  api:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD}@db:5432/app
+      REDIS_URL: redis://cache:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: app
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 5s
+      retries: 10
+
+  cache:
+    image: redis:8
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:</code></pre>
+  <p><code>${POSTGRES_PASSWORD}</code> comes from your shell or an untracked <code>.env</code> file next to it. There's no <code>version:</code> key: it's obsolete. Plain <code>depends_on</code> only waits for a container to start; <code>service_healthy</code> waits for the healthcheck to pass.</p>
+<pre><code class="language-bash">docker compose up --build -d     # build and start in the background
+docker compose logs -f api       # follow one service
+docker compose down              # remove containers, keep volumes
+docker compose down -v           # also delete volumes (your data)</code></pre>
+
+  <h3>8. Debugging</h3>
+  <div class="flow">
+   <div class="fs"><div class="q"><b>Is it running?</b></div><div class="a"><code>docker ps -a</code> shows exit codes: 137 is SIGKILL (often out of memory), 1 is usually your app crashing.</div></div>
+   <div class="fs"><div class="q"><b>What did it say?</b></div><div class="a"><code>docker logs -f NAME</code></div></div>
+   <div class="fs"><div class="q"><b>What does it see inside?</b></div><div class="a"><code>docker exec -it NAME sh</code>, then check files, env and whether <code>db</code> resolves.</div></div>
+   <div class="fs"><div class="q"><b>How is it configured?</b></div><div class="a"><code>docker inspect NAME</code> for mounts, ports, env, health and the <code>OOMKilled</code> flag.</div></div>
+  </div>
+  <p>If it dies at once, you can't exec into it. Start a shell from the image instead: <code>docker run -it --entrypoint sh IMAGE</code>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>localhost inside a container</h4><p>An API connecting to <code>localhost:5432</code> is looking inside its own container. Use the service name, <code>db</code>. Your server must also listen on <code>0.0.0.0</code>, not <code>127.0.0.1</code>, to be reachable from outside.</p></div>
+   <div class="g"><h4>Deleting a file doesn't shrink the image</h4><p>A later layer only hides it. A secret copied then removed is still in the earlier layer. Use a build secret or a multi-stage build.</p></div>
+   <div class="g"><h4>Postgres 18 moved the data folder</h4><p>For the official image, mount the volume at <code>/var/lib/postgresql</code>. Version 17 and older used <code>/var/lib/postgresql/data</code>, so old Compose files need a second look.</p></div>
+   <div class="g"><h4>Mounts hide what was there</h4><p>A bind mount covers the image's folder. Mount your whole project over <code>/app</code> and the installed <code>node_modules</code> vanish from view.</p></div>
+   <div class="g"><h4>Unhealthy isn't restarted by itself</h4><p>Plain Docker only marks a container unhealthy. Restart policies react to the process exiting. Orchestrators such as Kubernetes use their own probes.</p></div>
+   <div class="g"><h4>:latest isn't a version</h4><p>It's just a tag that moves. Pin at least the major version, and a digest if builds must be identical.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Local development</h4><ul>
+    <li>One <code>docker compose up</code> gives a new teammate Postgres and Redis at the right versions.</li>
+   </ul></div>
+   <div class="w"><h4>FastAPI deploys</h4><ul>
+    <li>Settings come from env vars and the server runs in a container. See <a href="/fa-deploy">Settings, middleware, CORS and deployment</a>.</li>
+   </ul></div>
+   <div class="w"><h4>CI/CD</h4><ul>
+    <li>Build once, tag with the commit id, promote the same image through environments.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Identical stateless containers behind a load balancer is how services <a href="/hld-scaling">scale horizontally</a>.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/">What is a container?</a><span>Start of Docker's own concept series, short and hands-on.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.docker.com/build/building/best-practices/">Building best practices</a><span>The official checklist for Dockerfiles.</span></li>
+   <li><span class="tag read">Read</span><a href="https://fastapi.tiangolo.com/deployment/docker/">FastAPI in Containers - Docker</a><span>Cache order and CMD form, explained for FastAPI.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.docker.com/compose/how-tos/startup-order/">Control startup and shutdown order in Compose</a><span>depends_on and healthchecks done properly.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.docker.com/engine/storage/volumes/">Volumes</a><span>How persistence works and how it differs from bind mounts.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict what happens</h3>
+  <div class="ex"><h4>1. Where did the file go?</h4>
+<pre><code class="language-bash">docker run --name a alpine sh -c 'echo hi &gt; /note'
+docker run --rm alpine cat /note</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>The second command fails: no such file. Each <code>run</code> makes a new container with its own writable layer. <code>/note</code> exists only in container <code>a</code> until you remove it.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. One line changed</h4>
+<pre><code class="language-docker">FROM node:26-alpine
+WORKDIR /app
+COPY . .
+RUN npm ci
+RUN npm run build</code></pre>
+   <p>You fix a typo in one component and rebuild. What gets reused?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Only the base and <code>WORKDIR</code>. <code>COPY . .</code> misses, so <code>npm ci</code> reinstalls everything. Copy <code>package.json</code> and the lock file first, install, then copy the rest.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Slow to stop</h4>
+   <p>An image ends with <code>CMD npm start</code>. <code>docker stop</code> takes 10 seconds every time. Why?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p><code>docker stop</code> sends SIGTERM, waits 10 seconds by default on Linux, then sends SIGKILL. Here a shell and then npm sit in front of your app, so the signal may never reach it. Use exec form and start the server directly, for example <code>CMD ["node", "server.js"]</code>, with a SIGTERM handler.</p>
+   </div></details></div>
+
+  <h3>Fix it</h3>
+  <div class="ex"><h4>4. Connection refused</h4>
+<pre><code class="language-yaml">services:
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://app:pw@localhost:5432/app
+    depends_on: [db]
+  db:
+    image: postgres:18
+    environment: { POSTGRES_USER: app, POSTGRES_PASSWORD: pw }</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Two bugs. The host must be <code>db</code>, not <code>localhost</code>. And <code>depends_on: [db]</code> doesn't wait for Postgres to accept connections: add a <code>pg_isready</code> healthcheck and <code>condition: service_healthy</code>. The app should still retry, since a database can restart later.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>5. Review this Dockerfile</h4>
+<pre><code class="language-docker">FROM python:latest
+COPY . /app
+WORKDIR /app
+ENV SECRET_KEY=abc123
+RUN pip install -r requirements.txt
+CMD uvicorn app.main:app</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Unpinned, large base; code copied before dependencies, so no useful cache; a secret baked into the image; runs as root; shell form CMD; uvicorn listens on 127.0.0.1 by default, so it can't be reached from outside. Fix: pinned <code>slim</code> tag, requirements first, secret at run time, <code>USER</code>, and <code>CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>6. Data gone after restart</h4>
+   <p>A Compose file has <code>db</code> with no <code>volumes:</code>, or mounts one at <code>/var/lib/postgres</code>. Data disappears when the container is recreated. Why, and what's the fix?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>The data isn't in a volume you can find again: with no entry, the image creates an anonymous one that a new container after <code>down</code> won't reuse, and the misspelt path holds nothing. Mount a named volume at <code>/var/lib/postgresql</code> (Postgres 18) and declare it under top-level <code>volumes:</code>.</p>
+   </div></details></div>
+
+  <h3>Build it</h3>
+  <div class="ex"><h4>7. Model the layer cache</h4>
+   <p>Write a function that takes build steps (name, inputs) and the previous build, and says which steps are reused.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">def build(steps, cache):
+    parent = ""
+    for name, content in steps:
+        key = (parent, name, content)      # depends on everything before it
+        print("CACHED " if key in cache else "RUN    ", name)
+        cache.add(key)
+        parent = str(key)
+
+def steps(code):
+    return [("COPY requirements.txt", "fastapi"),
+            ("RUN pip install", ""),
+            ("COPY app", code)]
+
+cache = set()
+build(steps("v1"), cache)
+print("-- edit code --")
+build(steps("v2"), cache)</code></pre>
+<pre class="out">RUN     COPY requirements.txt
+RUN     RUN pip install
+RUN     COPY app
+-- edit code --
+CACHED  COPY requirements.txt
+CACHED  RUN pip install
+RUN     COPY app</pre>
+    <p>The key includes the parent's key, so a change anywhere gives every later step a new key. That's the whole "one miss, all after it miss" rule.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>8. A dev override</h4>
+   <p>Extend the Compose stack so code changes reload the API without rebuilding, leaving the production image unchanged.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-yaml"># compose.override.yaml, picked up automatically by docker compose
+services:
+  api:
+    volumes:
+      - ./app:/app/app
+    command: ["fastapi", "dev", "app/main.py", "--host", "0.0.0.0", "--port", "8000"]</code></pre>
+    <p>The bind mount shows your files inside the container and the dev server reloads on change. <code>--host 0.0.0.0</code> is needed because dev mode listens on localhost only. Deploy with <code>docker compose -f compose.yaml up</code> to skip the override.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>Image vs container?</h4>
+   <div class="say"><b>Say this:</b> "An image is the read-only template, made of layers. A container is a running instance of it: a process with its own view of the filesystem and network, plus a thin writable layer. Many containers can share one image."</div></div>
+  <div class="qa"><h4>Container vs virtual machine?</h4>
+   <div class="say"><b>Say this:</b> "A VM brings its own kernel on virtual hardware. A container shares the host kernel and is isolated with namespaces and cgroups. So containers are lighter and start fast, while VMs isolate more strongly."</div></div>
+  <div class="qa"><h4>How do you make an image smaller and builds faster?</h4>
+   <div class="say"><b>Say this:</b> "Multi-stage builds so build tools don't ship, a slim base, a .dockerignore, and dependencies installed before the source is copied so that layer stays cached. In CI I also keep the build cache between runs."</div></div>
+  <div class="qa"><h4>How do you handle secrets?</h4>
+   <div class="say"><b>Say this:</b> "Nothing secret goes into the image. Runtime secrets come from the platform as env vars or mounted files, ideally from a secret manager. Build-time ones use build secrets, which aren't stored in layers."</div>
+   <p class="fu"><b>Follow-up:</b> env vars show up in <code>docker inspect</code> and can leak into logs, which is why mounted secret files are often preferred.</p></div>
+  <div class="qa"><h4>A container keeps restarting. What do you do?</h4>
+   <div class="say"><b>Say this:</b> "I check the exit code with docker ps and read the logs. Then inspect for OOMKilled, env and mounts. If it dies too fast to exec into, I run the image with a shell as the entrypoint and start the app by hand."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

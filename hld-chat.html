@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design: chat and notifications (System design) · Study hub</title>
+<meta name="description" content="WebSocket gateways, message storage, fan-out, presence, delivery receipts and push notifications.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/hld-chat">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Design: chat and notifications (System design) · Study hub">
+<meta property="og:description" content="WebSocket gateways, message storage, fan-out, presence, delivery receipts and push notifications.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/hld-chat">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="hld-chat">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld" open><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready on" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="hld-chat">
+ <div class="crumb">System design (HLD)</div>
+ <h1>Design: chat and notifications</h1>
+ <p class="hook">Sending "hi" is easy. Getting it there once, in order, to a phone that is in a tunnel, is the whole interview.</p>
+ <div class="meta"><span>About 40 min to read, 70 min to practise</span><button class="donebtn" data-done="hld-chat" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>Clients hold a WebSocket to one of many stateless-as-possible gateway servers, and a shared registry records which gateway each user is on. A message goes to the chat service, which saves it with a per-conversation sequence number and only then acknowledges the sender. It is then routed to the recipients' gateways over pub/sub, and anyone offline gets a push notification. Pub/sub can lose messages, so the database is the source of truth: on reconnect the client asks for everything after the last sequence number it has. Retries carry a client message ID so nothing is stored twice.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: a post room with numbered ledgers</h2>
+  <div class="analogy">
+   <p>Picture a large office. Each floor has a <b>reception desk</b> (a gateway) that knows the people sitting on that floor. A board in the lobby (the registry) says who is on which floor.</p>
+   <p>Every conversation has its own <b>ledger</b> in the post room. A new note is written into the ledger and given the next line number before anyone is told about it. Then a runner takes a copy to the recipient's floor.</p>
+   <p>If the runner trips, or the person has gone home, nothing is lost: the note is in the ledger. When they come back they say "I've read up to line 41", and get everything after it. The runner is for speed. The ledger is for truth.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>A chat system delivers messages between users in near real time and keeps history. A <b>notification system</b> is the part that reaches people who aren't connected, through phone push, email or SMS. Requirements to state:</p>
+  <ul>
+   <li>The system should deliver one-to-one and group messages (say up to 500 members) to online users within about a second.</li>
+   <li>The system should store history and deliver missed messages when a user reconnects, on any device.</li>
+   <li>The system should show messages in the same order to everyone in a conversation, without duplicates.</li>
+   <li>The system should show sent, delivered and read receipts, and online presence.</li>
+   <li>The system should send a push notification to offline users.</li>
+   <li>Out of scope: voice and video calls, end-to-end encryption, search, message editing. Mention attachments go to object storage.</li>
+  </ul>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Part</th><th>Job</th><th>State it holds</th></tr></thead>
+   <tbody>
+    <tr><td><b>Gateway</b> (WebSocket server)</td><td>Holds connections, passes messages in and out</td><td>Live sockets, in memory only</td></tr>
+    <tr><td><b>Session registry</b> (Redis)</td><td>Says which gateway each user's devices are on</td><td><code>user → gateways</code>, with TTL</td></tr>
+    <tr><td><b>Chat service</b></td><td>Checks membership, assigns order, saves, routes</td><td>None of its own</td></tr>
+    <tr><td><b>Message store</b></td><td>The source of truth</td><td>Messages, members, read positions</td></tr>
+    <tr><td><b>Notification worker</b></td><td>Sends push for offline users, from a queue</td><td>Device tokens, preferences</td></tr>
+   </tbody>
+  </table></div>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>HTTP request and response can't push: the server needs an open connection to speak first. WebSockets give that in both directions (<a href="/web-realtime">WebSockets vs SSE vs polling</a>). But an open connection lives on <b>one particular server</b>, so unlike a normal API the gateways are not interchangeable. To reach a user you must know where they are. That single fact creates the registry and the routing layer.</p>
+  <p>The second fact: networks drop, phones sleep and servers restart. So live delivery is only <b>best effort</b>, and correctness comes from durable storage plus a way for the client to ask "what did I miss?". If you say only one thing in the interview, say that.</p>
+  <p>Why you should care: it combines almost every HLD idea: stateful scaling, pub/sub, ordering, <a href="/hld-consistency">idempotency</a>, <a href="/hld-queues">queues</a> and storage modelling. If you have built a WebSocket endpoint in <a href="/fa-realtime">FastAPI</a>, this is what happens when one process is no longer enough.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+
+  <h3>1. Size it</h3>
+  <p>Assume 10 million daily users, each sending 40 messages a day, 2 million connected at peak, and about 300 bytes per stored message.</p>
+<pre><code class="language-python">dau, per_user = 10_000_000, 40
+msg_bytes, peak_factor = 300, 3
+online_at_peak, conns_per_gateway = 2_000_000, 50_000    # assumptions
+
+per_day = dau * per_user
+avg = per_day / 86_400
+print(f"messages/s: {avg:,.0f} average, {avg * peak_factor:,.0f} peak")
+print(f"storage: {per_day * msg_bytes / 1e9:.0f} GB/day, {per_day * msg_bytes * 365 / 1e12:.1f} TB/year")
+print("gateways:", online_at_peak // conns_per_gateway, "plus spare")</code></pre>
+<pre class="out">messages/s: 4,630 average, 13,889 peak
+storage: 120 GB/day, 43.8 TB/year
+gateways: 40 plus spare</pre>
+  <p>Writes are heavy and history grows for ever, which points to a store that partitions well. The number of connections per server depends on memory, traffic and tuning, so 50,000 is a planning figure to state as an assumption.</p>
+
+  <h3>2. The architecture</h3>
+<pre class="diagram">  Asha's phone                                      Ravi's phone
+       │ WebSocket                                 WebSocket ▲
+       ▼                                                     │
+  ┌───────────┐      ┌──────────────┐      pub/sub     ┌───────────┐
+  │ gateway 1 │─────►│ chat service │─────────────────►│ gateway 2 │
+  └───────────┘      └──┬────────┬──┘                  └───────────┘
+                        │        │ who is where?
+                        ▼        ▼
+                  message     session registry
+                  store          (Redis)
+                        │
+                        └──► queue ──► push worker ──► APNs / FCM</pre>
+  <p>Gateways stay thin: authenticate the connection, keep it alive, forward. Business rules live in the chat service, so you can deploy it without dropping millions of sockets.</p>
+
+  <h3>3. Routing: find the recipient's gateway</h3>
+  <p>When a device connects, its gateway writes an entry in the registry. To deliver, look up the recipient's gateways and publish to each gateway's channel. Each gateway subscribes to its own channel. This simulation uses plain objects in place of Redis:</p>
+<pre><code class="language-python">from collections import defaultdict
+
+registry = defaultdict(dict)           # user -&gt; {device: gateway name}
+gateways = {}                          # name -&gt; Gateway (its pub/sub channel)
+push_queue = []
+
+class Gateway:
+    def __init__(self, name):
+        self.name, self.sockets = name, {}
+        gateways[name] = self
+
+    def connect(self, user, device):
+        self.sockets[user, device] = []            # stands for the WebSocket
+        registry[user][device] = self.name
+
+    def disconnect(self, user, device):
+        del self.sockets[user, device]
+        del registry[user][device]
+
+    def on_publish(self, user, device, msg):
+        self.sockets[user, device].append(msg)
+
+def route(user, msg):
+    devices = registry.get(user)
+    if not devices:
+        push_queue.append((user, msg))             # offline: push notification
+        return "push"
+    for device, name in devices.items():
+        gateways[name].on_publish(user, device, msg)
+    return "socket"
+
+g1, g2 = Gateway("g1"), Gateway("g2")
+g1.connect("ravi", "phone")
+g2.connect("ravi", "laptop")
+print(route("ravi", "hi"), g1.sockets["ravi", "phone"], g2.sockets["ravi", "laptop"])
+g1.disconnect("ravi", "phone")
+g2.disconnect("ravi", "laptop")
+print(route("ravi", "you there?"), push_queue)</code></pre>
+<pre class="out">socket ['hi'] ['hi']
+push [('ravi', 'you there?')]</pre>
+  <p>Note the multi-device case: one user, two sockets, two gateways. In production, give registry entries a TTL that the gateway refreshes, so a crashed gateway's entries expire on their own. Redis pub/sub is <b>at-most-once</b>: a message published while a gateway is disconnected is gone. That is acceptable here only because step 4 stores it first.</p>
+  <p>The other design is to subscribe each gateway to a channel per user (or per conversation) it currently serves, and publish there without a registry lookup. Both work. Name one and its cost: the registry needs a lookup per recipient; per-channel subscribe churns as users connect and leave.</p>
+
+  <h3>4. Save first, then acknowledge: order and duplicates</h3>
+  <p>Don't order messages by client clocks: phones are wrong. Let the server give each conversation its own <b>sequence number</b>: 1, 2, 3. It only needs to be ordered <em>within</em> a conversation, so there is no global counter.</p>
+  <p>The sender also attaches a <b>client message ID</b> (a random ID made on the device). If the acknowledgement is lost and the app retries, the server recognises the ID and returns the same sequence number.</p>
+<pre class="diagram">Asha              chat service           store           Ravi
+ │── send (cid=a1) ──►│                    │               │
+ │                    │── save, seq=7 ────►│               │
+ │◄── ack seq=7 ──────│  (now "sent")      │               │
+ │                    │── deliver seq=7 ──────────────────►│
+ │◄── "delivered" ────│◄─────────────────── ack seq=7 ─────│</pre>
+<pre><code class="language-python">log = {}                  # conversation -&gt; list of (seq, sender, text)
+seen = {}                 # (sender, client_msg_id) -&gt; seq
+
+def send(conv, sender, cid, text):
+    if (sender, cid) in seen:                  # a retry: don't store again
+        return seen[sender, cid], "duplicate"
+    msgs = log.setdefault(conv, [])
+    seq = len(msgs) + 1                        # next number in THIS conversation
+    msgs.append((seq, sender, text))
+    seen[sender, cid] = seq
+    return seq, "stored"
+
+def sync(conv, after):
+    return [m for m in log.get(conv, []) if m[0] &gt; after]
+
+print(send("c1", "asha", "a1", "lunch?"))
+print(send("c1", "asha", "a1", "lunch?"))      # ack was lost, app retried
+print(send("c1", "ravi", "r1", "yes"))
+print(send("c2", "asha", "a2", "report sent"))
+print(sync("c1", after=1))</code></pre>
+<pre class="out">(1, 'stored')
+(1, 'duplicate')
+(2, 'stored')
+(1, 'stored')
+[(2, 'ravi', 'yes')]</pre>
+  <p>Sequence numbers also expose gaps. If a client holds 5 and receives 8, it knows 6 and 7 are missing and calls sync instead of showing a hole.</p>
+
+  <h3>5. Storage</h3>
+  <p>The main queries are "latest 50 messages of this conversation" and "everything after seq N". Both want rows clustered by <code>(conversation_id, seq)</code>. Here the counter lives on the conversation row, so the update locks it and two senders can't get the same number.</p>
+<pre><code class="language-sql">CREATE TABLE conversations (id int PRIMARY KEY, last_seq int NOT NULL DEFAULT 0);
+CREATE TABLE messages (
+  conversation_id int, seq int,
+  sender_id int NOT NULL, client_msg_id text NOT NULL, body text NOT NULL,
+  PRIMARY KEY (conversation_id, seq),
+  UNIQUE (sender_id, client_msg_id)
+);
+INSERT INTO conversations (id) VALUES (1);
+
+-- one statement = one transaction: take the next number and store the message
+WITH next AS (
+  UPDATE conversations SET last_seq = last_seq + 1
+  WHERE id = 1 AND NOT EXISTS (
+    SELECT 1 FROM messages WHERE sender_id = 7 AND client_msg_id = 'a1')
+  RETURNING last_seq)
+INSERT INTO messages SELECT 1, last_seq, 7, 'a1', 'lunch?' FROM next;
+
+-- the retry of the same message inserts nothing
+WITH next AS (
+  UPDATE conversations SET last_seq = last_seq + 1
+  WHERE id = 1 AND NOT EXISTS (
+    SELECT 1 FROM messages WHERE sender_id = 7 AND client_msg_id = 'a1')
+  RETURNING last_seq)
+INSERT INTO messages SELECT 1, last_seq, 7, 'a1', 'lunch?' FROM next;
+
+WITH next AS (
+  UPDATE conversations SET last_seq = last_seq + 1 WHERE id = 1 RETURNING last_seq)
+INSERT INTO messages SELECT 1, last_seq, 8, 'r1', 'yes' FROM next;
+
+SELECT seq, sender_id, body FROM messages
+WHERE conversation_id = 1 AND seq &gt; 0 ORDER BY seq;</code></pre>
+<pre class="out"> seq | sender_id |  body  
+-----+-----------+--------
+   1 |         7 | lunch?
+   2 |         8 | yes
+(2 rows)
+</pre>
+  <p>If two copies of a retry run at exactly the same moment, the unique constraint rejects one and its whole statement rolls back, counter included. At very large scale teams move messages to a wide-column store partitioned by conversation plus a time bucket, which stops one busy partition growing for ever. Discord's write-up describes that layout. See <a href="/hld-data">Databases at scale</a> and <a href="/db-locks">Locks, deadlocks and optimistic concurrency</a>.</p>
+
+  <h3>6. Receipts: store positions, not flags</h3>
+  <p><b>Sent</b> means the server saved it. <b>Delivered</b> means a recipient's device acknowledged it. <b>Read</b> means the user opened it. Don't store a flag per message per member. Because messages are numbered, store one number per member: "delivered up to" and "read up to".</p>
+<pre><code class="language-python">members = {"ravi": {"delivered": 0, "read": 0},
+           "meera": {"delivered": 0, "read": 0}}
+
+def ack(user, kind, seq):
+    m = members[user]
+    m[kind] = max(m[kind], seq)              # positions only move forward
+    if kind == "read":
+        m["delivered"] = max(m["delivered"], seq)
+
+def status(seq):
+    if all(m["read"] &gt;= seq for m in members.values()):
+        return "read"
+    if all(m["delivered"] &gt;= seq for m in members.values()):
+        return "delivered"
+    return "sent"
+
+ack("ravi", "read", 3)
+ack("meera", "delivered", 2)
+print([status(s) for s in (1, 2, 3)])
+ack("meera", "read", 2)
+ack("meera", "read", 1)                      # an old ack arriving late
+print([status(s) for s in (1, 2, 3)], members["meera"]["read"])</code></pre>
+<pre class="out">['delivered', 'delivered', 'sent']
+['read', 'read', 'sent'] 2</pre>
+  <p>Unread count comes free: <code>last_seq - read</code>. Acks can be sent in batches and can safely arrive twice or out of order, because of the <code>max</code>.</p>
+
+  <h3>7. Offline users: push plus sync</h3>
+  <p>A push goes through the platform's service: <b>APNs</b> for Apple devices, <b>FCM</b> for Android (and others). Your server sends the device token and a small payload; the service delivers when it can. Treat push as a <b>doorbell, not a delivery</b>: it may be delayed, merged or dropped. When the app opens, it connects and syncs from its last sequence number for each conversation.</p>
+  <p>Send pushes from a queue worker, not inside the send request. The worker applies mute settings, merges bursts ("12 new messages"), retries with backoff, sends failures that keep recurring to a dead-letter queue, and deletes tokens the service reports as invalid.</p>
+
+  <h3>8. Presence: heartbeats with an expiry</h3>
+  <p>You can't rely on a "disconnected" event: a phone that enters a lift says nothing. So the client sends a <b>heartbeat</b> every so often, and you treat the user as online until the last one is too old. In Redis this is a key with a TTL.</p>
+<pre><code class="language-python">TTL = 60                       # seconds; clients beat every 25
+last_beat = {}
+
+def heartbeat(user, now):
+    last_beat[user] = now
+
+def online(user, now):
+    return now - last_beat.get(user, -TTL) &lt; TTL
+
+heartbeat("ravi", 0)
+heartbeat("ravi", 25)
+for t in (30, 80, 84, 85):
+    print(t, online("ravi", t))</code></pre>
+<pre class="out">30 True
+80 True
+84 True
+85 False</pre>
+  <p>Presence is expensive to broadcast: one person flapping in a tunnel could notify hundreds of contacts again and again. Only send updates to people currently looking at a chat or contact list, and wait a short while before announcing "offline".</p>
+
+  <h3>9. Groups: fan-out on write or on read</h3>
+  <p><b>Fan-out on write</b> copies each message (or a pointer) into every member's inbox. Reading is one cheap query per user. <b>Fan-out on read</b> stores it once per conversation, and each member reads from the conversations they belong to.</p>
+<pre><code class="language-python">def rows_written(messages, members):
+    return {"on write": messages * members, "on read": messages}
+
+for members in (2, 50, 100_000):
+    r = rows_written(1_000, members)
+    print(f"{members:&gt;7} members: on write {r['on write']:&gt;11,}  on read {r['on read']:,}")</code></pre>
+<pre class="out">      2 members: on write       2,000  on read 1,000
+     50 members: on write      50,000  on read 1,000
+ 100000 members: on write 100,000,000  on read 1,000</pre>
+  <p>A good answer is a hybrid: <b>store each message once</b> per conversation (with read positions per member), and push it live to whoever is online. Use per-user inboxes only if you need a fast merged feed, and never for huge channels. Don't confuse the two fan-outs: copying rows is a storage choice; sending over open sockets happens either way.</p>
+
+  <h3>10. Scaling connections and surviving failure</h3>
+  <ul>
+   <li><b>Balancing:</b> the load balancer must support WebSocket upgrades and long timeouts. Balance new connections by least connections. Adding a gateway doesn't move existing sockets.</li>
+   <li><b>Gateway crash or deploy:</b> its clients reconnect. Add random <b>jitter</b> and backoff, or all 50,000 return in the same second. Drain gateways gradually during deploys.</li>
+   <li><b>Pub/sub or routing failure:</b> messages are still saved. Clients sync on reconnect, and can also sync periodically as a safety net.</li>
+   <li><b>Database write fails:</b> don't send an ack. The client shows "not sent" and retries with the same client message ID.</li>
+   <li><b>Crash after save, before routing:</b> publish from a durable queue or outbox so another worker finishes the job; sync covers the rest.</li>
+  </ul>
+  <p>See <a href="/hld-scaling">Scaling: load balancers and stateless services</a> for draining and balancing.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Treating the socket as delivery</h4>
+    <p>A successful write to a socket only means the bytes were queued. "Delivered" needs an acknowledgement from the device.</p></div>
+   <div class="g"><h4>Ordering by timestamps</h4>
+    <p>Client clocks lie, and server clocks differ by a little. Use a per-conversation sequence assigned in one place.</p></div>
+   <div class="g"><h4>One process's connection list</h4>
+    <p>A dict of sockets works on one server. With two, users on different servers silently never hear each other. You need pub/sub between them.</p></div>
+   <div class="g"><h4>Acking before saving</h4>
+    <p>If the server says "sent" and then crashes, the message is gone and the sender believes it arrived.</p></div>
+   <div class="g"><h4>Reconnect stampede</h4>
+    <p>When a gateway dies, every client retries at once. Without jitter they can knock over the next one.</p></div>
+   <div class="g"><h4>Trusting the sender field</h4>
+    <p>Take the user from the authenticated connection, never from the message body, and check membership on every send and sync.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>Team chat, customer support widgets, ride and delivery tracking, collaborative editors.</li>
+    <li>Slack's engineering write-up describes gateway servers holding sockets and separate servers that own channels.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Merging several ordered conversation streams into one inbox is a k-way merge with a heap.</li>
+    <li>Dropping duplicates is a hash set lookup.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>A notification service with email, SMS and push channels is a classic use of the strategy and observer patterns.</li>
+    <li>A connection manager: connect, disconnect, send to user, broadcast to room.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Feeds reuse the fan-out on write or read trade-off.</li>
+    <li>Any "tell the user when the job is done" feature reuses the gateway and push path.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://www.hellointerview.com/learn/system-design/problem-breakdowns/whatsapp">Hello Interview: WhatsApp</a><span>The interview version: chat servers, pub/sub routing, offline delivery.</span></li>
+   <li><span class="tag read">Read</span><a href="https://slack.engineering/real-time-messaging/">Slack Engineering: Real-time Messaging</a><span>How a real product splits gateways, channel servers and presence.</span></li>
+   <li><span class="tag read">Read</span><a href="https://discord.com/blog/how-discord-stores-trillions-of-messages">Discord: How Discord Stores Trillions of Messages</a><span>Message storage at scale: partitioning by channel and time bucket, hot partitions.</span></li>
+   <li><span class="tag read">Read</span><a href="https://redis.io/docs/latest/develop/pubsub/">Redis docs: Pub/sub</a><span>Read the delivery semantics section before you rely on it.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Estimate it</h3>
+  <div class="ex"><h4>1. Heartbeat load</h4>
+   <p>2 million clients are connected and each sends a heartbeat every 30 seconds. How many writes a second reach the presence store? What if you refresh it only every second beat?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">online = 2_000_000
+for every in (30, 60):
+    print(f"refresh every {every}s: {online / every:,.0f} writes/s")</code></pre>
+<pre class="out">refresh every 30s: 66,667 writes/s
+refresh every 60s: 33,333 writes/s</pre>
+    <p>Presence alone can be busier than messaging (about 14,000 a second at peak in our estimate). That is why gateways batch refreshes, the TTL is generous, and presence lives in memory, sharded by user. The TTL must then be longer than the refresh interval, with room for a missed beat.</p>
+   </div></details></div>
+
+  <h3>Spot the flaw</h3>
+  <div class="ex"><h4>2. "Publish, then save"</h4>
+   <p>The send handler publishes to Redis pub/sub first so delivery is fast, then writes to the database, then acks. What can go wrong?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>If the write fails, the recipient has seen a message that doesn't exist in history, and it vanishes on their next reload. It also has no sequence number yet, so clients can't order it or detect gaps. Save first (which assigns the number), then ack and publish. The added latency is one database write.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Messages show out of order</h4>
+   <p>A client appends each message as it arrives. Sometimes message 3 shows before 2, and a retried 2 appears twice. Fix the client logic.</p>
+<pre><code class="language-python">screen = []
+for seq, text in [(1, "a"), (3, "c"), (2, "b"), (2, "b")]:
+    screen.append(text)
+print(screen)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">['a', 'c', 'b', 'b']</pre>
+    <p>Arrival order isn't message order. Show only the unbroken run, hold anything that is ahead, and ignore numbers already shown:</p>
+<pre><code class="language-python">screen, pending, shown = [], {}, 0
+for seq, text in [(1, "a"), (3, "c"), (2, "b"), (2, "b")]:
+    if seq &lt;= shown:
+        continue                        # already on screen
+    pending[seq] = text
+    if seq &gt; shown + 1:
+        print("gap before", seq, "-&gt; ask to sync after", shown)
+    while shown + 1 in pending:
+        shown += 1
+        screen.append(pending.pop(shown))
+print(screen)</code></pre>
+<pre class="out">gap before 3 -&gt; ask to sync after 1
+['a', 'b', 'c']</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Deploy day</h4>
+   <p>All 40 gateways are restarted at once for a release, and the auth service and database then fall over. Why, and what would you change?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Two million clients reconnect at the same moment, and each one authenticates and syncs. Roll gateways a few at a time, tell clients to reconnect before closing (spread over a window), use exponential backoff with jitter on the client, rate limit new connections per gateway, and make sync cheap (skip conversations whose last sequence number the client already has).</p>
+   </div></details></div>
+
+  <h3>Design it</h3>
+  <div class="ex"><h4>5. One-to-one chat, end to end</h4>
+   <p>Walk through a message from Asha to Ravi, with Ravi online, then with Ravi offline.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="diagram">online:   Asha ─► gw1 ─► chat ─► save(seq) ─► ack Asha
+                                  └─► registry ─► gw2 ─► Ravi ─► ack
+offline:  ... save(seq) ─► ack Asha ─► no registry entry
+                                  └─► queue ─► push worker ─► phone
+later:    Ravi connects ─► "I have up to 41" ─► gets 42, 43 ─► ack</pre>
+    <p>Say the guarantees: at-least-once delivery to the device, made to look exactly-once by sequence numbers; order within a conversation; nothing acknowledged before it is durable.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>6. A channel with 100,000 members</h4>
+   <p>A company announcement channel has 100,000 members. What changes?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Store the message once; no inbox copies. Don't look up 100,000 registry entries per message: let each gateway subscribe to the channel if any of its connected users are members, so one publish reaches at most 40 gateways, and each fans out locally. Push notifications go through a queue in batches, honouring mutes. Drop per-member delivered receipts and typing indicators, or show only counts.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. A notification service</h4>
+   <p>Design the part that sends email, SMS and push for many product teams, without spamming users or losing an OTP.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p><b>API:</b> <code>POST /notifications</code> with user, template, data, priority and an idempotency key. <b>Flow:</b> validate, save, enqueue, return 202. Workers per channel check preferences and quiet hours, render, call the provider with timeouts, retry with backoff, then dead-letter.</p>
+    <p><b>Protect the urgent:</b> separate queues per priority, so a marketing blast can't delay an OTP. Rate limit per user and per calling team (<a href="/hld-rate-limit">rate limiter</a>). Keep a delivery log with status from provider callbacks. Trade-off: retries can send twice when a provider accepted but the reply was lost, so use the provider's deduplication if it has one and accept a rare duplicate.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>How does a message reach a user connected to another server?</h4>
+   <div class="say"><b>Say this:</b> "Each gateway records its connected users in a shared registry in Redis, with a TTL. The chat service saves the message, looks up the recipient's gateways and publishes to them over pub/sub, and each gateway writes to the socket. If there's no entry, it queues a push notification instead."</div>
+   <p class="fu"><b>Follow-up:</b> "Pub/sub drops one." It's at-most-once, so the store is the truth: the client spots the gap in sequence numbers or syncs on reconnect.</p></div>
+  <div class="qa"><h4>How do you keep messages in order without duplicates?</h4>
+   <div class="say"><b>Say this:</b> "The server assigns a sequence number per conversation when it saves. The client also sends its own message ID, with a unique constraint, so a retry returns the original number instead of inserting again. Receivers sort by sequence and ignore ones they have."</div></div>
+  <div class="qa"><h4>WebSockets, SSE or polling?</h4>
+   <div class="say"><b>Say this:</b> "WebSockets, because chat is frequent in both directions. SSE would work for receive-only feeds with normal HTTP for sending. Long polling is a fallback where WebSockets are blocked."</div></div>
+  <div class="qa"><h4>How would you show online presence?</h4>
+   <div class="say"><b>Say this:</b> "Clients send heartbeats, and the gateway refreshes a Redis key with a TTL. If it expires, the user is offline. I only notify people who are currently looking, and delay the offline update a little so a flaky network doesn't flap."</div></div>
+  <div class="qa"><h4>Fan-out on write or on read?</h4>
+   <div class="say"><b>Say this:</b> "For chat I store each message once per conversation and keep a read position per member, so writes stay cheap even for big groups. Fan-out on write makes reading a merged inbox fast, but multiplies writes by group size, so I'd only use it for small groups if the read path needs it."</div></div>
+  <div class="qa"><h4>Which database for messages?</h4>
+   <div class="say"><b>Say this:</b> "I'd start with Postgres, keyed on conversation and sequence, which handles a lot. At very high write volume I'd move messages to a wide-column store partitioned by conversation and time bucket, and keep users and memberships relational."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

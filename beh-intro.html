@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tell me about yourself and your projects (Behavioural) · Study hub</title>
+<meta name="description" content="A 90-second intro, walking through a project like a design, and handling deep follow-ups honestly.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/beh-intro">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Tell me about yourself and your projects (Behavioural) · Study hub">
+<meta property="og:description" content="A 90-second intro, walking through a project like a design, and handling deep follow-ups honestly.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/beh-intro">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="beh-intro">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh" open><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready on" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="beh-intro">
+ <div class="crumb">Interviews and behavioural</div>
+ <h1>Tell me about yourself and your projects</h1>
+ <p class="hook">The one question you know is coming, and the one most people still improvise.</p>
+ <div class="meta"><span>About 20 min to read, 60 min to practise</span><button class="donebtn" data-done="beh-intro" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>My introduction is about 90 seconds in three moves: what I do now, the past that's relevant, and why this role. I end on something the interviewer can pick up. For a project I go like a system design: the problem and users, the shape of the system, my part, one or two hard decisions with trade-offs, and the outcome. When a follow-up goes past what I know, I say so and explain how I'd find out, and I'm straight about where AI tools helped.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: a README, not a commit log</h2>
+  <div class="analogy">
+   <p>A commit log lists everything that happened, in order. A good <b>README</b> says what the thing is, why it matters and where to look next. It lets the reader choose what to open.</p>
+   <p>Your introduction is the README of you. It isn't your CV read aloud from college onwards. It's a short overview with two or three "links" the interviewer can click by asking about them. A project walkthrough is one of those pages opened up.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>"Tell me about yourself" is an open invitation, usually first, to give your <b>professional pitch</b>. It isn't a request for your life story. The project walkthrough ("Tell me about something you've built") is the longer follow-on, and interviewers drill into it.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Part of the intro</th><th>Answers</th><th>Roughly</th></tr></thead>
+   <tbody>
+    <tr><td><b>Present</b></td><td>Your role, your stack, one thing you're doing that matters</td><td>30 seconds</td></tr>
+    <tr><td><b>Past</b></td><td>One or two things that explain how you got good at it</td><td>40 seconds</td></tr>
+    <tr><td><b>Why this role</b></td><td>What you want next and why it's this job</td><td>20 seconds</td></tr>
+   </tbody>
+  </table></div>
+  <p class="cap">Present, past, why. 90 seconds is about 200 to 230 spoken words.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Starting with the present puts your most relevant and freshest work first, while attention is highest. The past then supports it instead of delaying it. Ending on "why here" hands the conversation back with a reason to hire you still in the air.</p>
+  <p>Why you should care: the introduction often decides what gets asked next. If you mention that you cut a slow page's load time, expect "how?". That's good: you chose the topic. Mention something you can't defend and you chose that too.</p>
+  <p>The project discussion is where interviewers check that your CV is real and how deep you go. Anyone can list technologies. Explaining why you picked one, and what broke, is much harder to fake.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. Write the 90-second intro</h3>
+  <p>Here's an example for an imaginary developer. Note that every claim invites a question they can answer.</p>
+  <div class="note"><p><b>Present:</b> "I'm a full-stack developer, mostly React with TypeScript on the front and FastAPI with Postgres behind it. Right now I work on the order management side of a B2B product, and I recently led the rebuild of the order search page, which people used all day and complained about a lot."</p>
+   <p><b>Past:</b> "I started mainly on the frontend, building forms and dashboards. When our API became the slow part, I moved into the backend, learnt to read query plans and ended up owning a few services. So I'm comfortable taking a feature from the database to the button."</p>
+   <p><b>Why this role:</b> "I'd like to work closer to the product, in a smaller team where I own features end to end. Your posting describes exactly that, and the real-time tracking you're building is something I want to get good at."</p></div>
+  <h3>2. Tune the ending, not the whole thing</h3>
+  <p>Keep the present and past mostly fixed. Change which project you highlight and the last part for each company: a backend role should hear about your API work first. "Why this role" needs one specific thing from their product or job description. "Great culture" could be said to anyone.</p>
+  <h3>3. Pick two projects and prepare them</h3>
+  <p>Choose projects where you made real decisions. Recent, a bit hard and yours beats big and impressive where you changed one button. Have a second one ready for "another example?". A running <b>brag document</b>, notes on what you shipped and why it mattered, makes this much easier.</p>
+  <h3>4. Walk through a project like a design</h3>
+  <p>Use the same order as <a href="/hld-basics">How to run a system design round</a>, shrunk to three minutes:</p>
+<pre class="diagram">1. Problem      who had it, why it mattered        ~20 s
+      │
+2. Shape        the boxes and arrows, in words     ~30 s
+      │
+3. My part      which boxes were mine              ~15 s
+      │
+4. Hard bit     options ► choice ► trade-off       ~80 s
+      │
+5. Outcome      what changed                       ~15 s
+      │
+6. Hindsight    what I'd do differently            ~20 s</pre>
+  <p>For the shape, one sentence is enough: "A React app calls a FastAPI service, which reads from Postgres, and a background worker sends the emails." Offer to draw it. Then stop at a natural point and ask which part they'd like to go into.</p>
+  <h3>5. Prepare the drill-down</h3>
+  <p>For each project, write answers to these. Interviewers tend to keep asking "why?" until they find the edge of what you know.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Question</th><th>What to have ready</th></tr></thead>
+   <tbody>
+    <tr><td>Why that database, library or pattern?</td><td>The alternative and the deciding reason. "It was already there" is honest; add whether it fit.</td></tr>
+    <tr><td>What was the hardest bug?</td><td>Symptom, how you narrowed it down, cause, fix.</td></tr>
+    <tr><td>What happens at 10 times the traffic?</td><td>The first thing that breaks and your first two moves.</td></tr>
+    <tr><td>How did you test and deploy it?</td><td>What the tests covered, what they missed, how you'd roll back.</td></tr>
+    <tr><td>What did others build?</td><td>Clear borders, with credit.</td></tr>
+   </tbody>
+  </table></div>
+  <h3>6. Say "I don't know" properly</h3>
+  <p>Guessing confidently is the worst option, because the next question exposes it. Use three moves: admit the gap, say what you do know, say how you'd find out.</p>
+  <div class="note"><p>"I don't know how Postgres decides between those two join types in detail. I know it estimates costs from table statistics, so I'd run <code>EXPLAIN ANALYZE</code>, compare the estimated and actual row counts, and read the planner section of the docs."</p></div>
+  <h3>7. Talk about AI-assisted work honestly</h3>
+  <p>Many developers build with AI assistants, and interviewers know it. Don't hide it and don't oversell it. The point to make is that you're responsible for what you merged: you gave it the context, checked the output, tested it and can explain it.</p>
+  <div class="note"><p>"I used an assistant to draft the first version of the CSV import and its tests. I rewrote the validation, because it loaded the whole file into memory, and added cases for duplicate rows. The design choice to process it in a background job was mine, and here's why."</p></div>
+  <p>Before the interview, open each project's code and make sure you can explain any part you claim (see <a href="/ai-coding">Working with AI coding tools</a>). Using AI <i>during</i> an interview is a different thing: follow the company's stated rules, and ask if they're unclear.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>The CV recital</h4><p>Starting at school and walking year by year uses the whole slot before the good part. Start with now.</p></div>
+   <div class="g"><h4>The technology list</h4><p>"React, Redux, Node, Python, Docker, AWS…" says nothing about what you can do. Name two or three tools inside something you built.</p></div>
+   <div class="g"><h4>Claiming what you can't defend</h4><p>"I designed the architecture" invites an hour of architecture. If you designed one module, say that.</p></div>
+   <div class="g"><h4>Complaining as your "why"</h4><p>Bad manager, boring work, low pay: even if true, it becomes the story they remember. Say what you're moving towards.</p></div>
+   <div class="g"><h4>Sharing confidential detail</h4><p>Real customer names, internal numbers and unreleased features are not yours to give away. Generalise: "a few thousand orders a day, roughly" only if you're allowed to say it.</p></div>
+   <div class="g"><h4>Sounding recited</h4><p>Memorise the three beats and your first sentence, not a paragraph. Record yourself once or twice and listen.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Recruiter screen</h4><ul>
+    <li>Use the plain version: fewer internals, clear stack, years, and what you want next.</li>
+   </ul></div>
+   <div class="w"><h4>Technical and design rounds</h4><ul>
+    <li>A shorter intro, then a project drill-down that can turn into a mini design round.</li>
+   </ul></div>
+   <div class="w"><h4>Hiring manager round</h4><ul>
+    <li>The longest version. Expect ownership and conflict questions out of your own project: answer those with <a href="/beh-star">Behavioural answers with STAR</a>.</li>
+   </ul></div>
+   <div class="w"><h4>Outside interviews</h4><ul>
+    <li>Referral messages, joining a new team and demos all start with the same short pitch.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://www.techinterviewhandbook.org/self-introduction/">Software Engineer interviews: Crafting the perfect self introduction</a><span>Short, written for developers, with two example introductions broken down line by line.</span></li>
+   <li><span class="tag read">Read</span><a href="https://jvns.ca/blog/brag-documents/">Get your work recognized: write a brag document</a><span>Julia Evans on keeping a record of your work, which is the raw material for every project answer.</span></li>
+   <li><span class="tag read">Read</span><a href="https://aboutamazon.com/news/workplace/amazon-job-interview-tips">I'm a recruiting manager at Amazon: here are 7 things I'd do differently</a><span>Why numbers and a clear statement of your own part matter.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Spot the problem</h3>
+  <div class="ex"><h4>1. The life story</h4>
+   <p>"So I was born in a small town, I always liked computers, in school I took science, then I did engineering, where in first year we learnt C…"</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>A minute in and nothing about work. The order is backwards and none of it helps the hiring decision. Start with your current role and one concrete thing you did. Education gets a sentence at most once you have a few years of experience.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. The inventory</h4>
+   <p>"I know React, Next, Redux, Python, FastAPI, Django, Postgres, Mongo, Redis, Docker, Kubernetes and Kafka. I'm a quick learner and a team player."</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>A list with no evidence. It invites a question on the weakest item, and the two adjectives are claims anyone can make. Say what you built with three of them and what happened.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. The bluff</h4>
+   <p>Interviewer: "How does your refresh token rotation detect a stolen token?" Candidate, who only integrated a library: "Yes, so, the tokens are encrypted, and the system automatically handles that with security checks."</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Vague words hiding a gap, and an experienced interviewer will push once more. Better: "I integrated the library and didn't configure that part. My understanding is that each refresh token is used once, so seeing an old one again signals theft and you revoke the whole chain. I'd check our library's docs to see whether that was switched on."</p>
+   </div></details></div>
+
+  <h3>Fix the answer</h3>
+  <div class="ex"><h4>4. Why this role</h4>
+   <p>Rewrite: "I want to join because you're a great company with a good culture and I want to grow."</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>"Your job description says the team owns the booking flow from the UI to the database, and that's how I like to work. I've done the React and API side of a checkout, and I want to go deeper on the parts you have and I haven't, like handling payments that fail halfway." It names something real about them, something you bring and something you want.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>5. The passive project</h4>
+   <p>Rewrite: "There was a notification system. It was built with a queue. Emails were being sent by it."</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>"Our app sent emails inside the API request, so a slow email provider made checkout slow or fail. I moved sending to a background queue with retries. The catch was that a retry could send twice, so I stored an id for each notification and skipped ones already sent. Checkout stopped depending on the provider. If I did it again I'd add monitoring for stuck jobs from the start." Problem, your action, trade-off, outcome, hindsight.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>6. "Did AI write this?"</h4>
+   <p>Rewrite the defensive reply: "No, no, I wrote everything myself." (You didn't.)</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>"I used an assistant for a fair amount of the boilerplate and for test ideas. I decided the data model and the error handling, reviewed every change, and I can walk you through any file." Then be able to. A claim that falls apart in one follow-up costs far more than the honest answer.</p>
+   </div></details></div>
+
+  <h3>Write your own</h3>
+  <div class="ex"><h4>7. Your 90 seconds</h4>
+<pre class="diagram">Present:  I'm a ___ working mostly with ___.
+          Right now I ___, and recently I ___ so that ___.
+Past:     I started with ___. Then ___, which taught me ___.
+Why:      I'm looking for ___. I liked that you ___,
+          and I want to ___.</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>A model for a backend-leaning role: "I'm a full-stack developer, mostly Python and FastAPI with React. Right now I work on a subscriptions product, and recently I fixed our invoice job, which sometimes billed late, by making it safe to re-run. I started on the UI, then picked up the API and database because that's where the interesting problems were. I'm looking for more backend ownership. I liked that your team runs its own services in production, and I want to get better at exactly that."</p>
+    <p>Check: under 90 seconds, at least two things you'd welcome questions on, one specific line about them.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>8. One project on one page</h4>
+   <p>Write the six steps from the diagram for one project, then add three "why?" questions under the hard bit and answer them.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p><b>Problem:</b> support staff waited too long for order search. <b>Shape:</b> React table, FastAPI endpoint, Postgres. <b>My part:</b> endpoint and query. <b>Hard bit:</b> offset pagination got slower on later pages, so I switched to keyset pagination, giving up jumping to page 50. <b>Outcome:</b> later pages loaded about as fast as the first. <b>Hindsight:</b> I'd ask how people search before building filters.</p>
+    <p><b>Why was offset slow?</b> The database still reads and throws away the skipped rows. <b>Why keyset?</b> An index can jump straight to the last seen value. <b>Why was losing page jumps fine?</b> Staff filtered to find orders; they didn't browse to page 50 (check that with the users before claiming it). See <a href="/db-n-plus-one">N+1 queries and pagination</a>.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>Tell me about yourself.</h4>
+   <div class="say"><b>Say this:</b> "I'm a full-stack developer working mainly in React and FastAPI. These days I own the reporting part of a SaaS product, and I recently made its slowest screen usable by fixing how we query the data. Before that I was mostly on the frontend and moved backwards into the API. I'm looking for a role with more end-to-end ownership, which is what drew me to this one."</div>
+   <p class="fu"><b>Follow-up:</b> "How did you fix it?" It should be your best-prepared story. You set it up.</p></div>
+  <div class="qa"><h4>Walk me through a project you're proud of.</h4>
+   <div class="say"><b>Say this:</b> "I'll take the file upload rework. Large uploads went through our API and timed out on slow connections. I changed it so the browser uploads straight to object storage with a short-lived signed URL, and the API only records the result. The tricky part was uploads that never finished, which I handled with a clean-up job. Shall I go into the upload flow or the clean-up?"</div>
+   <p class="fu"><b>Follow-up:</b> "Why not just raise the timeout?" Explain what it fixes and what it doesn't: the API would still carry every byte.</p></div>
+  <div class="qa"><h4>What would you change if you rebuilt it?</h4>
+   <div class="say"><b>Say this:</b> "I'd add metrics before changing anything, because I had to argue from anecdotes about how bad it was. I'd also design the failure states first: the happy path took two days and the half-finished cases took a week."</div>
+   <p class="fu"><b>Follow-up:</b> "Why didn't you do that then?" Give the real constraint, like time or not knowing yet, without blaming anyone.</p></div>
+  <div class="qa"><h4>Why are you looking for a change?</h4>
+   <div class="say"><b>Say this:</b> "I've learnt a lot where I am, especially taking features from design to production. I want to do more of that with a product team that ships often and owns its services, and this role is built that way."</div>
+   <p class="fu"><b>Follow-up:</b> "Can't you do that where you are?" Say briefly what you tried or why the role doesn't offer it. Stay positive.</p></div>
+  <div class="qa"><h4>How do you use AI tools in your work?</h4>
+   <div class="say"><b>Say this:</b> "I use them for first drafts, unfamiliar APIs, test ideas and a second look at a diff. I don't merge what I can't explain, and I check claims against the docs or by running it. For design decisions I might ask for options, but I choose and I own the result."</div>
+   <p class="fu"><b>Follow-up:</b> "Has it ever been wrong?" Give one real example and how you caught it.</p></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

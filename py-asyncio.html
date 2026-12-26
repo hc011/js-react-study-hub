@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>asyncio and the event loop (Python) · Study hub</title>
+<meta name="description" content="Coroutines, tasks and the loop, gather and TaskGroup, blocking the loop, semaphores, queues, and how it maps to JavaScript.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/py-asyncio">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="asyncio and the event loop (Python) · Study hub">
+<meta property="og:description" content="Coroutines, tasks and the loop, gather and TaskGroup, blocking the loop, semaphores, queues, and how it maps to JavaScript.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/py-asyncio">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="py-asyncio">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready on" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="py-asyncio">
+ <div class="crumb">Python</div>
+ <h1>asyncio and the event loop</h1>
+ <p class="hook">One thread, thousands of waiting tasks: the same trick as JavaScript, with every pause point marked by <code>await</code>.</p>
+ <div class="meta"><span>About 35 min to read, 60 min to practise</span><button class="donebtn" data-done="py-asyncio" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>asyncio runs coroutines on a single-threaded event loop. Calling an <code>async def</code> function returns a coroutine object and runs nothing; it only runs when it's awaited or wrapped in a Task. <code>await</code> hands control back to the loop until the thing you're waiting on is ready, so many I/O-bound jobs overlap on one thread. Use <code>gather</code> or a <code>TaskGroup</code> to run work concurrently, and never call blocking code like <code>time.sleep</code> or <code>requests</code> inside a coroutine: use <code>asyncio.sleep</code>, async clients, or <code>asyncio.to_thread</code>.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: the chef who only switches at "wait here"</h2>
+  <div class="analogy">
+   <p>It's the same restaurant as in the JavaScript event loop topic: <b>one chef</b>, many orders. The difference is that this chef follows recipe cards, and only puts a dish down where the card says <b>"wait here"</b>: that's <code>await</code>.</p>
+   <p>A coroutine is a <b>recipe card that can be paused</b>. Writing the card (calling the function) doesn't cook anything. The chef has to pick it up: you <code>await</code> it, or hand it to the loop as a Task.</p>
+   <p>If a recipe says "stand at the oven for 10 minutes" with no "wait here" (that's <code>time.sleep</code>), the chef just stands there and every other order stops. This is called cooperative multitasking: it only works if every recipe cooperates.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What the pieces are</h2>
+  <ul>
+   <li><b>Coroutine:</b> what calling an <code>async def</code> function gives you. A paused computation that hasn't started.</li>
+   <li><b>Event loop:</b> the scheduler. <code>asyncio.run(main())</code> starts one, runs <code>main</code> to completion, and closes it.</li>
+   <li><b>Task:</b> a coroutine the loop is actively running in the background. Made with <code>asyncio.create_task</code> or inside a <code>TaskGroup</code>.</li>
+   <li><b>await:</b> pause this coroutine until the awaitable finishes, and let the loop run something else meanwhile.</li>
+  </ul>
+  <h3>JavaScript vs Python, side by side</h3>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Idea</th><th>JavaScript</th><th>Python asyncio</th></tr></thead>
+   <tbody>
+    <tr><td>Calling an async function</td><td>Starts running right away, until the first <code>await</code></td><td>Runs <b>nothing</b> until awaited or made a Task</td></tr>
+    <tr><td>The loop</td><td>Always running, built in</td><td>You start it: <code>asyncio.run(main())</code></td></tr>
+    <tr><td>A pending result</td><td>Promise</td><td>Future, or a Task</td></tr>
+    <tr><td>Run several at once</td><td><code>Promise.all</code></td><td><code>asyncio.gather</code> or <code>TaskGroup</code></td></tr>
+    <tr><td>Wait without blocking</td><td><code>setTimeout</code> in a promise</td><td><code>await asyncio.sleep(s)</code></td></tr>
+    <tr><td>Cancel</td><td><code>AbortController</code></td><td><code>task.cancel()</code>, <code>asyncio.timeout()</code></td></tr>
+   </tbody>
+  </table></div>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it exists</h2>
+  <p>Most backend time is spent waiting: for the database, another service, the network. Threads can overlap that waiting too, but each one costs memory and brings locking problems. A single event loop can keep thousands of waiting connections going cheaply, which is why async web servers, and FastAPI's <code>async def</code> endpoints, can handle so many slow requests at once.</p>
+  <p>It doesn't make CPU-heavy work faster. Crunching numbers never hits an <code>await</code>, so it just blocks the loop. That work belongs in processes or a job queue, which is the threads and processes topic.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. Calling a coroutine function doesn't run it</h3>
+<pre><code class="language-python">import asyncio
+
+async def greet():
+    print("hello")
+    return "done"
+
+coro = greet()                 # nothing printed yet
+print(type(coro).__name__)
+print(asyncio.run(coro))</code></pre>
+<pre class="out">coroutine
+hello
+done</pre>
+  <p>This is the biggest difference from JavaScript, where calling an async function runs it straight away up to its first <code>await</code>.</p>
+
+  <h3>2. Sequential vs concurrent</h3>
+<pre><code class="language-python">import asyncio, time
+
+async def fetch(name, delay):
+    await asyncio.sleep(delay)        # pretend network call
+    return f"{name} done"
+
+async def main():
+    t = time.perf_counter()
+    a = await fetch("a", 0.2)
+    b = await fetch("b", 0.2)
+    print(a, b, "sequential:", round(time.perf_counter() - t, 1))
+
+    t = time.perf_counter()
+    a, b = await asyncio.gather(fetch("a", 0.2), fetch("b", 0.2))
+    print(a, b, "concurrent:", round(time.perf_counter() - t, 1))
+
+asyncio.run(main())</code></pre>
+<pre class="out">a done b done sequential: 0.4
+a done b done concurrent: 0.2</pre>
+<pre class="diagram">sequential   a ████████
+             b         ████████          0.4 s
+
+gather       a ████████
+             b ████████                  0.2 s   both wait at the same time</pre>
+
+  <h3>3. Who runs when</h3>
+<pre><code class="language-python">import asyncio
+
+async def worker(name):
+    print(name, "start")
+    await asyncio.sleep(0)        # hand control back to the loop
+    print(name, "end")
+
+async def main():
+    t1 = asyncio.create_task(worker("A"))
+    t2 = asyncio.create_task(worker("B"))
+    print("tasks created")        # tasks haven't started yet
+    await t1
+    await t2
+
+asyncio.run(main())</code></pre>
+<pre class="out">tasks created
+A start
+B start
+A end
+B end</pre>
+  <p><code>create_task</code> schedules the task, but it only starts when <code>main</code> gives the loop a turn, here at <code>await t1</code>. Each <code>await asyncio.sleep(0)</code> lets the other task run.</p>
+
+  <h3>4. Blocking the loop</h3>
+<pre><code class="language-python">import asyncio, time
+
+def busy(seconds):                # CPU work: never reaches an await
+    end = time.perf_counter() + seconds
+    while time.perf_counter() &lt; end:
+        pass
+
+async def bad():
+    busy(0.3)                     # blocks the whole thread, like time.sleep or requests.get
+async def good():
+    await asyncio.sleep(0.3)      # yields to the loop
+
+async def main():
+    t = time.perf_counter()
+    await asyncio.gather(bad(), bad())
+    print("blocking:", round(time.perf_counter() - t, 1))
+
+    t = time.perf_counter()
+    await asyncio.gather(good(), good())
+    print("non-blocking:", round(time.perf_counter() - t, 1))
+
+asyncio.run(main())</code></pre>
+<pre class="out">blocking: 0.6
+non-blocking: 0.3</pre>
+  <div class="note">In a FastAPI <code>async def</code> endpoint, a blocking call does the same thing to <b>every request on that worker</b>. If you must call blocking code, use a plain <code>def</code> endpoint (FastAPI runs those in a thread pool) or <code>await asyncio.to_thread(blocking_fn)</code>.</div>
+
+  <h3>5. Structured concurrency and timeouts (Python 3.11+)</h3>
+<pre><code class="language-python">async def main():
+    async with asyncio.timeout(2):            # cancel everything after 2 s
+        async with asyncio.TaskGroup() as tg:
+            user = tg.create_task(get_user())
+            orders = tg.create_task(get_orders())
+    # here both are finished; if one failed, the other was cancelled
+    print(user.result(), orders.result())</code></pre>
+  <p><code>TaskGroup</code> is the modern replacement for <code>gather</code>: if any task fails, it cancels the rest and raises the errors together.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Forgetting await</h4>
+    <p><code>save()</code> without <code>await</code> creates a coroutine and throws it away. Nothing runs, and you only get a <code>RuntimeWarning: coroutine was never awaited</code>. Exercise 2.</p></div>
+   <div class="g"><h4>Blocking calls inside async code</h4>
+    <p><code>time.sleep</code>, <code>requests.get</code>, a sync database driver, or heavy CPU work. Use <code>asyncio.sleep</code>, <code>httpx.AsyncClient</code>, an async driver like asyncpg, or <code>asyncio.to_thread</code>.</p></div>
+   <div class="g"><h4>Losing a task</h4>
+    <p>The loop keeps only a weak reference to tasks. A <code>create_task(...)</code> whose result you don't store can be garbage-collected mid-run. Keep a reference, or use a <code>TaskGroup</code>.</p></div>
+   <div class="g"><h4>gather and errors</h4>
+    <p>By default the first exception propagates and the other tasks keep running in the background. Pass <code>return_exceptions=True</code> to collect errors, or use <code>TaskGroup</code>, which cancels the rest.</p></div>
+   <div class="g"><h4>asyncio.run inside a running loop</h4>
+    <p>It raises an error in Jupyter or inside FastAPI, where a loop is already running. There you just <code>await</code>.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>FastAPI and Starlette run <code>async def</code> endpoints on the event loop, with async database drivers and <code>httpx.AsyncClient</code> for calls to other services.</li>
+    <li>WebSocket servers, background consumers, and scripts that call an API thousands of times.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Not used in algorithm rounds, but "run these N requests with at most K at once" is a common Python machine-coding question (exercise 7).</li>
+    <li><code>asyncio.Queue</code> is a FIFO queue like the one in BFS, just with waiting built in.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Async rate limiters, worker pools and schedulers. Saying where the <code>await</code> points are and what can interleave there is how you discuss concurrency in an LLD round.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Event-driven servers hold many idle connections cheaply, which matters for chat and notifications.</li>
+    <li>The asyncio producer and consumer pattern is Kafka consumer groups in miniature.</li>
+    <li>Know when to pick each: async for lots of I/O, threads for blocking libraries, processes or a job queue for CPU work.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://realpython.com/async-io-python/">Real Python: Async IO in Python, a complete walkthrough</a><span>The most thorough free guide: coroutines, tasks, queues, and how it compares with threads.</span></li>
+   <li><span class="tag read">Read</span><a href="https://fastapi.tiangolo.com/async/">FastAPI docs: Concurrency and async / await</a><span>The famous burgers analogy, and exactly when to use <code>async def</code> vs <code>def</code> in endpoints.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.python.org/3/library/asyncio-task.html">Python docs: Coroutines and Tasks</a><span>The reference for <code>create_task</code>, <code>gather</code>, <code>TaskGroup</code>, timeouts and cancellation.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.python.org/3/library/asyncio-dev.html">Python docs: Developing with asyncio</a><span>The official list of common mistakes: blocking calls, unawaited coroutines, debug mode.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Task vs await</h4>
+<pre><code class="language-python">import asyncio
+
+async def say(msg, delay):
+    await asyncio.sleep(delay)
+    print(msg)
+
+async def main():
+    task = asyncio.create_task(say("A", 0.2))
+    await say("B", 0.1)
+    print("C")
+    await task
+
+asyncio.run(main())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">B
+C
+A</pre>
+    <p>The task starts waiting 0.2 s in the background. <code>main</code> waits only 0.1 s for B, prints C, then waits for the task to finish.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. The missing await</h4>
+<pre><code class="language-python">import asyncio
+
+async def save():
+    print("saved")
+
+async def main():
+    save()            # no await
+    print("after")
+
+asyncio.run(main())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">after</pre>
+    <p>"saved" never prints: the coroutine was created and dropped. Python also writes <code>RuntimeWarning: coroutine 'save' was never awaited</code> to stderr, which you'll see in red in the editor.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Finish order vs result order</h4>
+<pre><code class="language-python">import asyncio
+
+async def job(name, delay):
+    await asyncio.sleep(delay)
+    print("finished", name)
+    return name
+
+async def main():
+    results = await asyncio.gather(job("slow", 0.2), job("fast", 0.1))
+    print(results)
+
+asyncio.run(main())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">finished fast
+finished slow
+['slow', 'fast']</pre>
+    <p>Jobs finish in time order, but <code>gather</code> returns results in the order you passed them in, just like <code>Promise.all</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Taking turns</h4>
+<pre><code class="language-python">import asyncio
+
+async def count(name):
+    for i in range(2):
+        print(name, i)
+        await asyncio.sleep(0)
+
+async def main():
+    await asyncio.gather(count("x"), count("y"))
+
+asyncio.run(main())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">x 0
+y 0
+x 1
+y 1</pre>
+    <p>Each <code>await asyncio.sleep(0)</code> gives the other coroutine a turn. Without it, x would print both lines before y started.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. Prices one at a time</h4>
+<pre><code class="language-python">import asyncio, time
+
+async def get_price(item):
+    await asyncio.sleep(0.2)          # pretend API call
+    return len(item) * 100
+
+async def main():
+    t = time.perf_counter()
+    prices = []
+    for item in ["pen", "book", "bag"]:
+        prices.append(await get_price(item))
+    print(prices, "slow" if time.perf_counter() - t &gt; 0.4 else "fast")
+
+asyncio.run(main())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[300, 400, 300] slow</pre>
+    <p>Awaiting inside the loop makes each call wait for the previous one: about 0.6 s. Start them all, then wait once:</p>
+<pre><code class="language-python">import asyncio, time
+
+async def get_price(item):
+    await asyncio.sleep(0.2)
+    return len(item) * 100
+
+async def main():
+    t = time.perf_counter()
+    prices = await asyncio.gather(*(get_price(i) for i in ["pen", "book", "bag"]))
+    print(prices, "slow" if time.perf_counter() - t &gt; 0.4 else "fast")
+
+asyncio.run(main())</code></pre>
+<pre class="out">[300, 400, 300] fast</pre>
+    <p>Same bug and same fix as the JavaScript event loop topic's "slow page load", with <code>gather</code> in place of <code>Promise.all</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>6. The endpoint that freezes the server</h4>
+   <p>This FastAPI endpoint makes every other request wait while it runs. Why, and what are two fixes?</p>
+<pre><code class="language-python">import requests
+
+@app.get("/weather")
+async def weather(city: str):
+    r = requests.get(f"https://api.example.com/weather?q={city}")   # blocking
+    return r.json()</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p><code>requests</code> is synchronous. Inside an <code>async def</code> endpoint it runs on the event loop thread, so the loop can't serve anyone else until the HTTP call returns.</p>
+<pre><code class="language-python">import httpx
+
+client = httpx.AsyncClient(timeout=5)
+
+@app.get("/weather")
+async def weather(city: str):              # fix 1: an async client
+    r = await client.get("https://api.example.com/weather", params={"q": city})
+    return r.json()
+
+@app.get("/weather-sync")
+def weather_sync(city: str):               # fix 2: plain def runs in a thread pool
+    return requests.get("https://api.example.com/weather", params={"q": city}).json()</code></pre>
+    <p>Passing <code>params</code> instead of building the URL by hand also handles escaping for you.</p>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>7. At most K at a time</h4>
+   <p>Write <code>run_with_limit(factories, limit)</code>: run async jobs with at most <code>limit</code> running at once, and return results in the original order. It's the Python version of the promise pool in the JavaScript event loop topic.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">import asyncio
+
+async def run_with_limit(factories, limit):
+    sem = asyncio.Semaphore(limit)
+    async def guarded(make):
+        async with sem:                  # wait for a free slot
+            return await make()
+    return await asyncio.gather(*(guarded(m) for m in factories))
+
+# tests: track how many run at once
+running = peak = 0
+
+def job(delay, value):
+    async def run():
+        global running, peak
+        running += 1
+        peak = max(peak, running)
+        await asyncio.sleep(delay)
+        running -= 1
+        return value
+    return run
+
+async def main():
+    jobs = [job(0.05, "a"), job(0.01, "b"), job(0.03, "c"), job(0.02, "d"), job(0.01, "e")]
+    print(await run_with_limit(jobs, 2), "peak:", peak)
+
+asyncio.run(main())</code></pre>
+<pre class="out">['a', 'b', 'c', 'd', 'e'] peak: 2</pre>
+    <p>Like the JavaScript version, <code>running += 1</code> needs no lock: only one coroutine runs at a time, and it can only be interrupted at an <code>await</code>. With threads, the same line would be a race condition.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>8. Producer and consumers</h4>
+   <p>One producer puts jobs 1 to 5 on an <code>asyncio.Queue</code>. Two workers take jobs and record the job number squared. Wait until every job is processed, stop the workers, and print the sorted results.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">import asyncio
+
+async def producer(q, n):
+    for i in range(1, n + 1):
+        await q.put(i)
+
+async def worker(q, done):
+    while True:
+        job = await q.get()
+        await asyncio.sleep(0.01 * job)    # pretend work
+        done.append(job * job)
+        q.task_done()
+
+async def main():
+    q, done = asyncio.Queue(), []
+    workers = [asyncio.create_task(worker(q, done)) for _ in range(2)]
+    await producer(q, 5)
+    await q.join()                         # until every job is task_done()
+    for w in workers:
+        w.cancel()
+    print(sorted(done))
+
+asyncio.run(main())</code></pre>
+<pre class="out">[1, 4, 9, 16, 25]</pre>
+    <p>This is Kafka consumer groups in miniature: a queue between the part that makes work and the parts that do it, so each side runs at its own pace.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>How does asyncio work?</h4>
+   <div class="say"><b>Say this:</b> "A single-threaded event loop runs coroutines. A coroutine runs until it hits an <code>await</code> on something that isn't ready, like a network response, and then hands control back so the loop can run another one. That lets many I/O-bound tasks overlap on one thread. It's cooperative: code that never awaits, or blocks, stalls everything."</div></div>
+  <div class="qa"><h4>asyncio vs threads vs processes: when do you use each?</h4>
+   <div class="say"><b>Say this:</b> "asyncio for lots of concurrent I/O with async libraries. Threads for I/O when the libraries are blocking. Processes for CPU-heavy work, because the GIL lets only one thread run Python bytecode at a time. Python 3.14 has an officially supported free-threaded build without the GIL, but it's opt-in, so for now processes are still the default answer for CPU work."</div></div>
+  <div class="qa"><h4>What happens if you call a blocking function in an async FastAPI endpoint?</h4>
+   <div class="say"><b>Say this:</b> "It blocks the event loop, so every other request on that worker waits until it returns. Either use an async library, declare the endpoint with plain <code>def</code> so FastAPI runs it in a thread pool, or wrap the call in <code>asyncio.to_thread</code>."</div></div>
+  <div class="qa"><h4>How are Python coroutines different from JavaScript async functions?</h4>
+   <div class="say"><b>Say this:</b> "Calling a JavaScript async function starts it right away and gives you a promise. Calling a Python coroutine function gives you a coroutine that does nothing until you await it or schedule it as a task. Also, JavaScript's loop is always running, while in Python you start one with <code>asyncio.run</code>."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

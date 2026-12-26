@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classes, dunder methods and dataclasses (Python) · Study hub</title>
+<meta name="description" content="self, class vs instance attributes, special methods, inheritance and the MRO, properties, dataclasses and slots.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/py-classes">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Classes, dunder methods and dataclasses (Python) · Study hub">
+<meta property="og:description" content="self, class vs instance attributes, special methods, inheritance and the MRO, properties, dataclasses and slots.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/py-classes">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="py-classes">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready on" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="py-classes">
+ <div class="crumb">Python</div>
+ <h1>Classes, dunder methods and dataclasses</h1>
+ <p class="hook">In Python, <code>obj.method()</code> is just <code>Class.method(obj)</code> with the first argument filled in for you.</p>
+ <div class="meta"><span>About 35 min to read, 70 min to practise</span><button class="donebtn" data-done="py-classes" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>A class is a blueprint, and calling it makes an instance. Methods are plain functions stored on the class; <code>obj.method()</code> passes <code>obj</code> as the first argument, which by convention is called <code>self</code>. Attributes set on <code>self</code> belong to one instance, while attributes set in the class body are shared by all, which is where the shared-mutable-attribute bug comes from. Dunder methods like <code>__repr__</code>, <code>__eq__</code> and <code>__len__</code> let your objects plug into built-in syntax. Inheritance is resolved by the MRO, a linear order computed with C3 that <code>super()</code> follows. <code>@property</code> gives validated attributes, and <code>@dataclass</code> generates the boilerplate for classes that mostly hold data.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: a cookie cutter and a form</h2>
+  <div class="analogy">
+   <p>A class is a <b>cookie cutter</b> with a printed instruction sheet taped to it. Each cookie (instance) has its own dough, which is its own data. The instruction sheet, the methods, is stored once on the cutter and every cookie uses the same one.</p>
+   <p>When you say <code>cookie.bake()</code>, Python finds <code>bake</code> on the cutter and hands it <b>this particular cookie</b> as the first argument. That argument is <code>self</code>. It isn't magic or a keyword. It's the cookie, passed in explicitly.</p>
+   <p>Attributes set on the cutter itself, like "shape: star", are painted on the cutter and every cookie can see them. A cookie can write its own value on top for itself, but that never changes the cutter.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>A class statement creates a <b>class object</b>. Calling it creates an <b>instance</b>: Python runs <code>__new__</code> to make the object, then <code>__init__</code> to fill it in. Each instance has its own <code>__dict__</code> of attributes.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Where it's defined</th><th>Who sees it</th><th>Example</th></tr></thead>
+   <tbody>
+    <tr><td>Inside <code>__init__</code> on <code>self</code></td><td>That one instance</td><td><code>self.balance = 0</code></td></tr>
+    <tr><td>In the class body</td><td>The class and every instance</td><td><code>rate = 0.05</code></td></tr>
+    <tr><td>Method in the class body</td><td>Shared; called with <code>self</code> filled in</td><td><code>def deposit(self, x)</code></td></tr>
+   </tbody>
+  </table></div>
+  <p>Three kinds of method:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Kind</th><th>First argument</th><th>Use it for</th></tr></thead>
+   <tbody>
+    <tr><td>Instance method</td><td><code>self</code>, the instance</td><td>Behaviour that uses or changes the object's data</td></tr>
+    <tr><td><code>@classmethod</code></td><td><code>cls</code>, the class</td><td>Alternative constructors, like <code>from_json</code></td></tr>
+    <tr><td><code>@staticmethod</code></td><td>nothing extra</td><td>A helper that lives in the class for organisation only</td></tr>
+   </tbody>
+  </table></div>
+  <p><b>Dunder</b> (double underscore) methods are hooks Python calls for you. <code>len(x)</code> calls <code>x.__len__()</code>, <code>a == b</code> calls <code>a.__eq__(b)</code>, <code>print(x)</code> calls <code>__str__</code>. You rarely call them directly.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Python keeps the object model small. Methods aren't a special thing: they're functions stored in the class, and attribute lookup turns them into <b>bound methods</b> on the way out. Making <code>self</code> explicit means there's no hidden state, no separate rule for "what does this refer to", and a method can be passed around as a plain callable. Contrast that with JavaScript's <a href="/this-keyword"><code>this</code></a>, which is decided by how you call the function.</p>
+  <p>Dunder methods exist so that user classes get the same syntax as built-ins. A <code>Money</code> class can support <code>+</code>, <code>==</code>, <code>sorted()</code> and <code>in</code> without Python needing special cases for it.</p>
+  <p>Why you should care: <a href="/lld-solid">machine coding rounds</a> are mostly classes, so you need to write them fast and correctly. Questions on the MRO, <code>super()</code>, class-vs-instance attributes and dataclasses come up constantly. Compare with JavaScript's <a href="/prototypes">prototypes and classes</a>: JS <code>class</code> is sugar over prototype chains, while Python's attribute lookup walks the class and its bases directly.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+
+  <h3>1. <code>self</code> and method binding</h3>
+<pre><code class="language-python">class Counter:
+    def __init__(self):
+        self.n = 0
+
+    def inc(self):
+        self.n += 1
+        return self.n
+
+c = Counter()
+print(c.inc())
+print(Counter.inc(c))        # same call, spelled out
+f = c.inc                    # a bound method: remembers c
+print(f(), f())
+print(type(Counter.inc).__name__, type(c.inc).__name__)</code></pre>
+<pre class="out">1
+2
+3 4
+function method</pre>
+  <p>Inside the class, <code>inc</code> is an ordinary function. Looked up on an instance, it becomes a bound method that carries <code>c</code> with it, so <code>f()</code> works later with no argument. This is the difference from JavaScript: a bound method keeps its object automatically, so passing <code>c.inc</code> as a callback just works.</p>
+
+  <h3>2. Class attributes vs instance attributes</h3>
+<pre><code class="language-python">class Account:
+    rate = 0.05                  # class attribute: shared
+
+    def __init__(self, owner):
+        self.owner = owner       # instance attribute: per object
+
+a = Account("asha")
+b = Account("ravi")
+print(a.rate, b.rate)
+
+Account.rate = 0.07              # change the class: everyone sees it
+print(a.rate, b.rate)
+
+a.rate = 0.10                    # creates an instance attribute on a only
+print(a.rate, b.rate, Account.rate)
+print(a.__dict__)</code></pre>
+<pre class="out">0.05 0.05
+0.07 0.07
+0.1 0.07 0.07
+{'owner': 'asha', 'rate': 0.1}</pre>
+  <p>Reading <code>obj.x</code> looks in the instance first, then the class, then the bases. Writing <code>obj.x = ...</code> always writes to the instance. That asymmetry causes the next bug.</p>
+
+  <h3>3. The shared mutable class attribute</h3>
+<pre><code class="language-python">class Team:
+    members = []                 # one list, owned by the class
+
+    def add(self, name):
+        self.members.append(name)    # mutates that shared list
+
+a, b = Team(), Team()
+a.add("asha")
+b.add("ravi")
+print(a.members, b.members, a.members is b.members)
+
+class GoodTeam:
+    def __init__(self):
+        self.members = []        # a new list per instance
+
+    def add(self, name):
+        self.members.append(name)
+
+c, d = GoodTeam(), GoodTeam()
+c.add("asha")
+print(c.members, d.members)</code></pre>
+<pre class="out">['asha', 'ravi'] ['asha', 'ravi'] True
+['asha'] []</pre>
+  <p>It's the <a href="/py-references">mutable default argument</a> bug in a different costume: one object, many names.</p>
+
+  <h3>4. Dunder methods: make objects behave like built-ins</h3>
+<pre><code class="language-python">from functools import total_ordering
+
+@total_ordering
+class Version:
+    def __init__(self, major, minor):
+        self.major, self.minor = major, minor
+
+    def __repr__(self):                      # for developers; used in lists
+        return f"Version({self.major}, {self.minor})"
+
+    def __str__(self):                       # for users; used by print
+        return f"v{self.major}.{self.minor}"
+
+    def __eq__(self, other):
+        if not isinstance(other, Version):
+            return NotImplemented
+        return (self.major, self.minor) == (other.major, other.minor)
+
+    def __lt__(self, other):
+        if not isinstance(other, Version):
+            return NotImplemented
+        return (self.major, self.minor) &lt; (other.major, other.minor)
+
+    def __hash__(self):                      # equal objects must hash equal
+        return hash((self.major, self.minor))
+
+vs = [Version(1, 10), Version(1, 2), Version(2, 0)]
+print(sorted(vs))
+print(vs[0] &gt; vs[1], vs[0] &lt;= vs[0], max(vs))
+print(len({Version(1, 2), Version(1, 2)}))
+print(f"{vs[2]}")</code></pre>
+<pre class="out">[Version(1, 2), Version(1, 10), Version(2, 0)]
+True True v2.0
+1
+v2.0</pre>
+  <p>You write <code>__eq__</code> and <code>__lt__</code>, and <code>@total_ordering</code> fills in <code>&gt;</code>, <code>&lt;=</code> and <code>&gt;=</code>. Returning <code>NotImplemented</code> (not raising) for unknown types lets Python try the other side. Define <code>__eq__</code> without <code>__hash__</code> and the class becomes unhashable, so it can't go in sets or be a dict key. <code>__repr__</code> should be unambiguous; <code>print</code> falls back to it if there's no <code>__str__</code>.</p>
+
+<pre><code class="language-python">class Playlist:
+    def __init__(self, *songs):
+        self._songs = list(songs)
+
+    def __len__(self):
+        return len(self._songs)
+
+    def __iter__(self):
+        return iter(self._songs)
+
+    def __getitem__(self, i):
+        return self._songs[i]
+
+    def __call__(self, extra):
+        return Playlist(*self._songs, extra)
+
+    def __bool__(self):
+        return bool(self._songs)
+
+p = Playlist("a", "b")
+print(len(p), list(p), p[1], "b" in p)
+print(len(p("c")), bool(Playlist()))</code></pre>
+<pre class="out">2 ['a', 'b'] b True
+3 False</pre>
+  <p><code>__call__</code> makes instances callable like functions, handy for objects that carry config or state (a rate limiter, a decorator class).</p>
+
+  <h3>5. Inheritance, <code>super()</code> and the MRO</h3>
+<pre><code class="language-python">class Animal:
+    def __init__(self, name):
+        self.name = name
+
+    def speak(self):
+        return "..."
+
+class Dog(Animal):
+    def __init__(self, name, tricks):
+        super().__init__(name)          # run the parent's setup
+        self.tricks = tricks
+
+    def speak(self):
+        return "woof " + super().speak()
+
+d = Dog("rex", ["sit"])
+print(d.name, d.tricks, d.speak())
+print(isinstance(d, Animal), issubclass(Dog, Animal))</code></pre>
+<pre class="out">rex ['sit'] woof ...
+True True</pre>
+
+<pre><code class="language-python">class A:
+    def hello(self):
+        return ["A"]
+
+class B(A):
+    def hello(self):
+        return ["B"] + super().hello()
+
+class C(A):
+    def hello(self):
+        return ["C"] + super().hello()
+
+class D(B, C):                       # the diamond
+    def hello(self):
+        return ["D"] + super().hello()
+
+print(D().hello())
+print([k.__name__ for k in D.__mro__])</code></pre>
+<pre class="out">['D', 'B', 'C', 'A']
+['D', 'B', 'C', 'A', 'object']</pre>
+<pre class="diagram">      A
+     ╱ ╲
+    B   C        D(B, C)
+     ╲ ╱
+      D          MRO: D ► B ► C ► A ► object
+
+super() means "the next class after me in the MRO",
+not "my parent". A is called once, after both B and C.</pre>
+  <p>The MRO (method resolution order) is computed with the C3 rule: children before parents, and the order you listed bases in is kept. Attribute lookup walks this list and takes the first match. Because <code>B</code>'s <code>super()</code> goes to <code>C</code> here, every class in the diamond cooperates and <code>A</code> runs only once.</p>
+
+  <h3>6. <code>@property</code>: validated attributes without getters</h3>
+<pre><code class="language-python">class Temperature:
+    def __init__(self, celsius):
+        self.celsius = celsius           # goes through the setter
+
+    @property
+    def celsius(self):
+        return self._celsius
+
+    @celsius.setter
+    def celsius(self, value):
+        if value &lt; -273.15:
+            raise ValueError("below absolute zero")
+        self._celsius = value
+
+    @property
+    def fahrenheit(self):                # read-only, computed on access
+        return self._celsius * 9 / 5 + 32
+
+t = Temperature(100)
+print(t.celsius, t.fahrenheit)
+t.celsius = 0
+print(t.fahrenheit)
+try:
+    t.celsius = -300
+except ValueError as e:
+    print("ValueError:", e)
+try:
+    t.fahrenheit = 5
+except AttributeError:
+    print("read-only")</code></pre>
+<pre class="out">100 212.0
+32.0
+ValueError: below absolute zero
+read-only</pre>
+  <p>Start with a plain attribute. If you later need validation or a computed value, turn it into a property and no calling code changes. That's why Python code doesn't write <code>get_x()</code> and <code>set_x()</code> up front.</p>
+
+  <h3>7. <code>classmethod</code> vs <code>staticmethod</code></h3>
+<pre><code class="language-python">class User:
+    def __init__(self, name, email):
+        self.name, self.email = name, email
+
+    @classmethod
+    def from_string(cls, s):             # alternative constructor
+        name, email = s.split(",")
+        return cls(name.strip(), email.strip())
+
+    @staticmethod
+    def is_valid_email(s):               # no self or cls needed
+        return "@" in s
+
+class Admin(User):
+    pass
+
+u = Admin.from_string("asha, a@x.com")
+print(type(u).__name__, u.name, u.email)
+print(User.is_valid_email("nope"))</code></pre>
+<pre class="out">Admin asha a@x.com
+False</pre>
+  <p>Because the classmethod gets <code>cls</code>, a subclass calling it builds a subclass instance. Use <code>@staticmethod</code> sparingly: if a function doesn't touch the class at all, a plain module-level function is often cleaner.</p>
+
+  <h3>8. Dataclasses: boilerplate on demand</h3>
+<pre><code class="language-python">from dataclasses import dataclass, field
+
+@dataclass(order=True)
+class Task:
+    priority: int
+    title: str = field(compare=False)
+    tags: list = field(default_factory=list, compare=False)
+    done: bool = field(default=False, compare=False)
+
+a = Task(2, "write")
+b = Task(1, "read", ["x"])
+print(a)
+print(a == Task(2, "other"), a &gt; b)
+print(sorted([a, b])[0].title)
+a.tags.append("new")
+print(b.tags, a.tags)</code></pre>
+<pre class="out">Task(priority=2, title='write', tags=[], done=False)
+True True
+read
+['x'] ['new']</pre>
+  <p><code>@dataclass</code> writes <code>__init__</code>, <code>__repr__</code> and <code>__eq__</code> from the annotated fields. <code>order=True</code> adds the comparisons (fields are compared in order, and <code>compare=False</code> leaves one out). <code>frozen=True</code> makes instances immutable and hashable. Mutable defaults like <code>[]</code> are refused, so you write <code>field(default_factory=list)</code>, which creates a fresh list per instance.</p>
+
+<pre><code class="language-python">from dataclasses import dataclass
+
+try:
+    @dataclass
+    class Bad:
+        items: list = []
+except ValueError as e:
+    print("ValueError:", e)
+
+@dataclass(frozen=True)
+class Point:
+    x: int
+    y: int
+
+p = Point(1, 2)
+print({p: "a"}[Point(1, 2)])
+try:
+    p.x = 5
+except Exception as e:
+    print(type(e).__name__)</code></pre>
+<pre class="out">ValueError: mutable default &lt;class 'list'&gt; for field items is not allowed: use default_factory
+a
+FrozenInstanceError</pre>
+
+  <h3>9. <code>__slots__</code>: fixed attributes, smaller objects</h3>
+<pre><code class="language-python">class Plain:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+
+class Slim:
+    __slots__ = ("x", "y")
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+
+p, s = Plain(1, 2), Slim(1, 2)
+p.extra = "ok"
+print(hasattr(p, "__dict__"), hasattr(s, "__dict__"))
+try:
+    s.extra = "boom"
+except AttributeError as e:
+    print("AttributeError")</code></pre>
+<pre class="out">True False
+AttributeError</pre>
+  <p>With <code>__slots__</code>, instances have no per-object <code>__dict__</code>, so they use less memory and can't gain surprise attributes. It matters when you create millions of small objects. For everyday classes, skip it. Dataclasses can do it for you with <code>@dataclass(slots=True)</code>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Shared mutable class attribute</h4>
+    <p>A list or dict written in the class body is one object for every instance. Create it in <code>__init__</code>, or with <code>default_factory</code> in a dataclass. Exercise 5.</p></div>
+   <div class="g"><h4><code>self.x += 1</code> on a class attribute</h4>
+    <p>For an int, <code>self.count += 1</code> reads the class value, adds one, and writes a new instance attribute. The class counter never moves. To count instances, write <code>Class.count += 1</code>. Exercise 2.</p></div>
+   <div class="g"><h4><code>__eq__</code> without <code>__hash__</code></h4>
+    <p>Defining <code>__eq__</code> sets <code>__hash__</code> to <code>None</code>, so instances can't go in sets or be dict keys. Define <code>__hash__</code> from the same fields, or use a frozen dataclass. Exercise 6.</p></div>
+   <div class="g"><h4>Forgetting <code>super().__init__()</code></h4>
+    <p>A subclass <code>__init__</code> replaces the parent's. If you don't call <code>super().__init__(...)</code>, the parent's attributes never get set and you get <code>AttributeError</code> later, far from the cause.</p></div>
+   <div class="g"><h4>Writing <code>__repr__</code> that hides the type</h4>
+    <p>A good <code>__repr__</code> looks like the call that would rebuild the object, such as <code>Money(amount=5, currency='INR')</code>. It's what shows up in logs, debuggers and test failures, so a missing one costs time.</p></div>
+   <div class="g"><h4>Dataclass inheritance and defaults</h4>
+    <p>Fields with defaults can't come before fields without them, and that applies across the inheritance chain. A parent with a defaulted field makes a child's required field an error. Use <code>kw_only=True</code> on the dataclass to avoid the ordering rule.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>Pydantic models and SQLAlchemy models are classes with annotated attributes, the same idea as dataclasses. FastAPI reads those annotations.</li>
+    <li>Exceptions are classes, so custom errors are inheritance. See <a href="/py-errors">exceptions</a>.</li>
+    <li><code>@property</code> and <code>__repr__</code> are everywhere: Django, SQLAlchemy and the standard library lean on both.</li>
+    <li>Context managers and iterators are just classes with the right dunders. See <a href="/py-context-managers">context managers</a> and <a href="/py-iterators">iterators</a>.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li><code>Node</code> and <code>ListNode</code> classes for linked lists, trees and graphs. Add <code>__slots__</code> if memory matters.</li>
+    <li><code>__lt__</code> on an item class lets it sit directly in a <code>heapq</code>, or define it on a tuple wrapper for tie-breaking.</li>
+    <li>Make a class hashable (<code>__eq__</code> plus <code>__hash__</code>) so it can go in sets and dicts for visited tracking.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Entities and value objects: <code>@dataclass</code> for data, <code>@dataclass(frozen=True)</code> for values like <code>Money</code>.</li>
+    <li>Abstract base classes and subclasses for strategy and factory patterns. A <code>classmethod</code> is a natural factory. See <a href="/lld-solid">SOLID and OOP</a>.</li>
+    <li>Prefer composition (hold another object) over a deep inheritance tree, and use <code>@property</code> to keep invariants.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Little direct overlap. The useful link: <code>__slots__</code> and dataclasses decide memory per object, which matters when a service holds millions of them in a cache.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://docs.python.org/3/tutorial/classes.html">Python tutorial: Classes</a><span>The official tour of scopes, instances, class attributes, inheritance and iterators. Short and exact.</span></li>
+   <li><span class="tag read">Read</span><a href="https://rhettinger.wordpress.com/2011/05/26/super-considered-super/">Raymond Hettinger: Python's super() considered super!</a><span>Why <code>super()</code> follows the MRO, and how to write classes that cooperate in a diamond.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.python.org/3/howto/mro.html">The Python 2.3 method resolution order</a><span>The C3 rule explained with worked examples, straight from the docs.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.python.org/3/library/dataclasses.html">dataclasses: Data Classes</a><span>The reference for <code>field</code>, <code>frozen</code>, <code>order</code>, <code>slots</code> and <code>kw_only</code>.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.python.org/3/reference/datamodel.html">Python language reference: Data model</a><span>The full list of dunder methods and when Python calls each. Use it as a lookup, not a read-through.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Who owns <code>x</code>?</h4>
+<pre><code class="language-python">class A:
+    x = 1
+
+a, b = A(), A()
+a.x = 2
+A.x = 3
+print(a.x, b.x)
+del a.x
+print(a.x)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">2 3
+3</pre>
+    <p><code>a.x = 2</code> made an instance attribute that hides the class one. <code>b</code> has none, so it sees the class value 3. After <code>del a.x</code>, <code>a</code> falls back to the class value too.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. The counter that doesn't count</h4>
+<pre><code class="language-python">class Widget:
+    count = 0
+
+    def __init__(self):
+        self.count += 1
+
+a, b = Widget(), Widget()
+print(Widget.count, a.count, b.count)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">0 1 1</pre>
+    <p><code>self.count += 1</code> means <code>self.count = self.count + 1</code>. It reads the class value 0, then writes 1 as a new <b>instance</b> attribute. The class attribute never changes. Use <code>Widget.count += 1</code> to count instances.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Order of the diamond</h4>
+<pre><code class="language-python">class A:
+    def __init__(self):
+        print("A")
+
+class B(A):
+    def __init__(self):
+        print("B start")
+        super().__init__()
+        print("B end")
+
+class C(A):
+    def __init__(self):
+        print("C start")
+        super().__init__()
+        print("C end")
+
+class D(B, C):
+    def __init__(self):
+        print("D start")
+        super().__init__()
+        print("D end")
+
+D()</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">D start
+B start
+C start
+A
+C end
+B end
+D end</pre>
+    <p>The MRO is D, B, C, A. Each <code>super()</code> call moves to the next class in that list, so <code>B</code> calls <code>C</code> (not <code>A</code>), and <code>A</code> runs once, last. The "end" lines unwind in reverse.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Dataclass equality and ordering</h4>
+<pre><code class="language-python">from dataclasses import dataclass
+
+@dataclass
+class P:
+    x: int
+    y: int = 0
+
+p, q = P(1), P(1, 0)
+print(p, p == q, p is q)
+try:
+    print(P(1) &lt; P(2))
+except TypeError as e:
+    print("TypeError:", e)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">P(x=1, y=0) True False
+TypeError: '&lt;' not supported between instances of 'P' and 'P'</pre>
+    <p>The generated <code>__eq__</code> compares fields, so equal values are <code>==</code> but not <code>is</code>. Ordering isn't generated unless you pass <code>order=True</code>.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. Every cart has every item</h4>
+<pre><code class="language-python">class Cart:
+    items = []
+
+    def add(self, item):
+        self.items.append(item)
+
+mine, yours = Cart(), Cart()
+mine.add("pen")
+print(yours.items)      # expected []</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">['pen']</pre>
+    <p><code>items</code> is a class attribute, so both carts share one list. Create it per instance:</p>
+<pre><code class="language-python">class Cart:
+    def __init__(self):
+        self.items = []
+
+    def add(self, item):
+        self.items.append(item)
+
+mine, yours = Cart(), Cart()
+mine.add("pen")
+print(yours.items)</code></pre>
+<pre class="out">[]</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. Points that can't go in a set</h4>
+<pre><code class="language-python">class Point:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+
+    def __eq__(self, other):
+        return (self.x, self.y) == (other.x, other.y)
+
+visited = set()
+try:
+    visited.add(Point(1, 2))
+except TypeError as e:
+    print("TypeError:", e)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">TypeError: unhashable type: 'Point'</pre>
+    <p>Writing <code>__eq__</code> removes the default hash. Add a matching <code>__hash__</code> (same fields), or make it a frozen dataclass:</p>
+<pre><code class="language-python">from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Point:
+    x: int
+    y: int
+
+visited = {Point(1, 2)}
+print(Point(1, 2) in visited, len(visited))</code></pre>
+<pre class="out">True 1</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>7. The dog with no name</h4>
+<pre><code class="language-python">class Animal:
+    def __init__(self, name):
+        self.name = name
+
+class Dog(Animal):
+    def __init__(self, name, breed):
+        self.breed = breed
+
+d = Dog("rex", "lab")
+try:
+    print(d.name)
+except AttributeError as e:
+    print("AttributeError:", e)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">AttributeError: 'Dog' object has no attribute 'name'</pre>
+    <p><code>Dog.__init__</code> replaced the parent's, so <code>name</code> was never set. Call the parent:</p>
+<pre><code class="language-python">class Animal:
+    def __init__(self, name):
+        self.name = name
+
+class Dog(Animal):
+    def __init__(self, name, breed):
+        super().__init__(name)
+        self.breed = breed
+
+d = Dog("rex", "lab")
+print(d.name, d.breed)</code></pre>
+<pre class="out">rex lab</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. A Stack that feels built in</h4>
+   <p>Write a <code>Stack</code> class with <code>push</code>, <code>pop</code>, a read-only <code>peek</code> property, and dunders so that <code>len</code>, <code>bool</code>, <code>in</code>, looping (top first) and <code>print</code> all work.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">class Stack:
+    def __init__(self, items=()):
+        self._items = list(items)
+
+    def push(self, x):
+        self._items.append(x)
+
+    def pop(self):
+        if not self._items:
+            raise IndexError("pop from empty stack")
+        return self._items.pop()
+
+    @property
+    def peek(self):
+        return self._items[-1]
+
+    def __len__(self):
+        return len(self._items)
+
+    def __iter__(self):                  # top first
+        return reversed(self._items)
+
+    def __repr__(self):
+        return f"Stack({self._items})"
+
+s = Stack([1, 2])
+s.push(3)
+print(s, len(s), bool(s), 2 in s)
+print(list(s), s.peek)
+print(s.pop(), s.pop(), s.pop(), bool(s))
+try:
+    s.pop()
+except IndexError as e:
+    print("IndexError:", e)</code></pre>
+<pre class="out">Stack([1, 2, 3]) 3 True True
+[3, 2, 1] 3
+3 2 1 False
+IndexError: pop from empty stack</pre>
+    <p><code>bool(s)</code> works with no <code>__bool__</code> because Python falls back to <code>__len__</code>. The underscore on <code>_items</code> signals "internal"; Python doesn't enforce it.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. An immutable Vector</h4>
+   <p>Build a 2D <code>Vector</code> that supports <code>+</code>, scalar <code>*</code> on either side, equality, hashing, and a clear <code>repr</code>, with a classmethod constructor <code>from_tuple</code>.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">class Vector:
+    __slots__ = ("x", "y")
+
+    def __init__(self, x, y):
+        object.__setattr__(self, "x", x)
+        object.__setattr__(self, "y", y)
+
+    def __setattr__(self, name, value):
+        raise AttributeError("Vector is immutable")
+
+    @classmethod
+    def from_tuple(cls, t):
+        return cls(*t)
+
+    def __add__(self, other):
+        if not isinstance(other, Vector):
+            return NotImplemented
+        return Vector(self.x + other.x, self.y + other.y)
+
+    def __mul__(self, k):
+        if not isinstance(k, (int, float)):
+            return NotImplemented
+        return Vector(self.x * k, self.y * k)
+
+    __rmul__ = __mul__                   # makes 3 * v work
+
+    def __eq__(self, other):
+        return isinstance(other, Vector) and (self.x, self.y) == (other.x, other.y)
+
+    def __hash__(self):
+        return hash((self.x, self.y))
+
+    def __repr__(self):
+        return f"Vector({self.x}, {self.y})"
+
+v = Vector(1, 2) + Vector.from_tuple((3, 4))
+print(v, v * 2, 3 * v)
+print(v == Vector(4, 6), len({v, Vector(4, 6)}))
+try:
+    v.x = 9
+except AttributeError as e:
+    print("AttributeError:", e)</code></pre>
+<pre class="out">Vector(4, 6) Vector(8, 12) Vector(12, 18)
+True 1
+AttributeError: Vector is immutable</pre>
+    <p>For <code>3 * v</code>, <code>int.__mul__</code> returns <code>NotImplemented</code>, so Python tries <code>v.__rmul__(3)</code>. In real code, <code>@dataclass(frozen=True)</code> gives you most of this for free, and you'd only add the operators.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>10. Shapes with a factory classmethod</h4>
+   <p>Create an abstract <code>Shape</code> with an <code>area()</code> method, two subclasses, and a <code>Shape.from_dict</code> classmethod that picks the right subclass from <code>{"kind": ..., ...}</code>. Adding a new shape shouldn't need edits to <code>from_dict</code>.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">from abc import ABC, abstractmethod
+import math
+
+class Shape(ABC):
+    registry = {}
+
+    def __init_subclass__(cls, kind=None, **kw):
+        super().__init_subclass__(**kw)
+        if kind:
+            Shape.registry[kind] = cls      # self-registering subclasses
+
+    @abstractmethod
+    def area(self): ...
+
+    @classmethod
+    def from_dict(cls, d):
+        d = dict(d)
+        return cls.registry[d.pop("kind")](**d)
+
+class Circle(Shape, kind="circle"):
+    def __init__(self, r):
+        self.r = r
+    def area(self):
+        return round(math.pi * self.r ** 2, 2)
+
+class Rect(Shape, kind="rect"):
+    def __init__(self, w, h):
+        self.w, self.h = w, h
+    def area(self):
+        return self.w * self.h
+
+shapes = [Shape.from_dict({"kind": "circle", "r": 1}),
+          Shape.from_dict({"kind": "rect", "w": 2, "h": 3})]
+print([s.area() for s in shapes])
+try:
+    Shape()
+except TypeError as e:
+    print("TypeError:", e)</code></pre>
+<pre class="out">[3.14, 6]
+TypeError: Can't instantiate abstract class Shape without an implementation for abstract method 'area'</pre>
+    <p>The abstract base class refuses to be instantiated until subclasses implement <code>area</code>. <code>__init_subclass__</code> runs whenever a subclass is defined, so a new shape registers itself. That's the open/closed principle from <a href="/lld-solid">SOLID</a>.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What is <code>self</code>, and is it a keyword?</h4>
+   <div class="say"><b>Say this:</b> "It's not a keyword, just the conventional name of the first parameter. When you call <code>obj.method()</code>, Python looks the function up on the class and passes <code>obj</code> as that first argument. So <code>obj.method()</code> and <code>Class.method(obj)</code> are the same call. Unlike JavaScript's <code>this</code>, it's explicit and doesn't change based on how you call the function."</div></div>
+  <div class="qa"><h4>Class attributes vs instance attributes?</h4>
+   <div class="say"><b>Say this:</b> "Instance attributes live on each object, usually set in <code>__init__</code>. Class attributes live on the class and are shared. Reading checks the instance first and then the class. Writing through the instance always creates an instance attribute. So a mutable class attribute like a list is shared by every instance, and that's a common bug."</div>
+   <p class="fu"><b>Follow-up:</b> "How would you count instances?" Increment <code>Class.count</code>, not <code>self.count</code>.</p></div>
+  <div class="qa"><h4>Explain the MRO and what <code>super()</code> does.</h4>
+   <div class="say"><b>Say this:</b> "The method resolution order is the linear list of classes Python searches for an attribute, computed by C3 so children come before parents and base order is respected. You can see it in <code>Class.__mro__</code>. <code>super()</code> doesn't mean 'my parent', it means 'the next class after me in the MRO'. That's what makes multiple inheritance in a diamond call each class once."</div>
+   <p class="fu"><b>Follow-up:</b> "Is multiple inheritance a good idea?" Mostly for small mixins. For anything else I prefer composition, because MRO behaviour is hard to read.</p></div>
+  <div class="qa"><h4><code>@classmethod</code> vs <code>@staticmethod</code> vs a normal method?</h4>
+   <div class="say"><b>Say this:</b> "A normal method gets the instance, a classmethod gets the class, and a staticmethod gets neither. I use classmethods for alternative constructors like <code>from_json</code>, because they work with subclasses. A staticmethod is just a function namespaced inside the class, and I'd often make it a module function instead."</div></div>
+  <div class="qa"><h4>What does <code>@dataclass</code> give you, and when would you not use it?</h4>
+   <div class="say"><b>Say this:</b> "It generates <code>__init__</code>, <code>__repr__</code> and <code>__eq__</code> from annotated fields, and optionally ordering, hashing with <code>frozen=True</code>, and <code>slots</code>. It's great for plain data holders and value objects. For mutable defaults you use <code>field(default_factory=...)</code>. I wouldn't use it for classes that are mostly behaviour with a few private fields, or when I need Pydantic's validation and parsing."</div></div>
+  <div class="qa"><h4>Why does defining <code>__eq__</code> make my object unhashable?</h4>
+   <div class="say"><b>Say this:</b> "Objects that are equal must have the same hash. If you change what equality means, the default identity-based hash would break that rule, so Python sets <code>__hash__</code> to <code>None</code>. I define <code>__hash__</code> from the same fields, but only if the object is effectively immutable. Otherwise a frozen dataclass is simpler."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

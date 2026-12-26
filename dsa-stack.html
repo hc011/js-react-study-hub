@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stacks and monotonic stacks (DSA in Python) · Study hub</title>
+<meta name="description" content="Matching brackets, next greater element, monotonic stacks and evaluating expressions.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/dsa-stack">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Stacks and monotonic stacks (DSA in Python) · Study hub">
+<meta property="og:description" content="Matching brackets, next greater element, monotonic stacks and evaluating expressions.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/dsa-stack">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="dsa-stack">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa" open><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready on" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="dsa-stack">
+ <div class="crumb">DSA patterns (in Python)</div>
+ <h1>Stacks and monotonic stacks</h1>
+ <p class="hook">A stack remembers "what is still waiting for an answer", and a monotonic stack turns a nested loop into one pass.</p>
+ <div class="meta"><span>About 30 min to read, 60 min to practise</span><button class="donebtn" data-done="dsa-stack" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>A <b>stack</b> is last in, first out. In Python it's a list: <code>append</code> to push, <code>pop()</code> to pop, <code>[-1]</code> to peek, all O(1). Reach for it when the most recent unfinished thing must be dealt with first: matching brackets, undo, nested structures, evaluating expressions. A <b>monotonic stack</b> keeps its contents sorted (always decreasing, or always increasing) by popping anything that breaks the order. When an element is popped, you've just found its answer, so "next greater element", daily temperatures and largest rectangle in a histogram all run in O(n): every element is pushed once and popped at most once. A min stack stores the running minimum next to each value so <code>get_min</code> is O(1). The call stack is the same idea, which is why recursion can always be rewritten with an explicit stack.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: a pile of plates, and a queue of people waiting for someone taller</h2>
+  <div class="analogy">
+   <p>A stack of plates in a canteen: you only touch the top. You put a plate on, you take a plate off, and the last one you put on is the first one you take. That's the whole data structure. Nesting works the same way. When you open a bracket you've started something that has to be finished before anything underneath it, so the innermost open bracket is always the one on top.</p>
+   <p>Now the monotonic version. Imagine people standing in a line facing right, and each person wants to know who is the first taller person to their right. Walk along the line holding a list of people who are still "waiting" for someone taller. When a new person arrives, every waiting person who is shorter than them has just found their answer, so they leave the list. The new person then joins the back and waits. The waiting list is always ordered from tallest to shortest, because anyone shorter than a newcomer would have left. Each person joins once and leaves once, so the whole walk is O(n).</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>A <b>stack</b> is a collection with two main operations, both at the same end: <b>push</b> (add on top) and <b>pop</b> (remove from top). Last in, first out (<b>LIFO</b>). You can also <b>peek</b> at the top without removing it, and ask if it's empty.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Operation</th><th>Python list</th><th>Cost</th></tr></thead>
+   <tbody>
+    <tr><td>Push</td><td><code>st.append(x)</code></td><td>O(1) amortised</td></tr>
+    <tr><td>Pop</td><td><code>st.pop()</code> (raises <code>IndexError</code> if empty)</td><td>O(1)</td></tr>
+    <tr><td>Peek</td><td><code>st[-1]</code> (raises if empty)</td><td>O(1)</td></tr>
+    <tr><td>Is empty</td><td><code>not st</code></td><td>O(1)</td></tr>
+   </tbody>
+  </table></div>
+  <p>"Amortised" means an occasional append has to grow the list's memory (O(n) once), but spread over many appends the average is O(1). See <a href="/dsa-complexity">Big-O and analysing your code</a>. A <code>list</code> is fine as a stack. You need <code>collections.deque</code> only when you also remove from the <i>front</i> (a queue), as in <a href="/py-stdlib-dsa">collections, heapq, bisect and itertools</a>.</p>
+  <p>Problems that use a stack come in four families:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Family</th><th>What the stack holds</th><th>Examples</th></tr></thead>
+   <tbody>
+    <tr><td><b>Matching and nesting</b></td><td>Open things not yet closed</td><td>Valid parentheses, decode string, simplify a path</td></tr>
+    <tr><td><b>Remember extra info</b></td><td>Values plus something derived (a running min)</td><td>Min stack, max stack</td></tr>
+    <tr><td><b>Monotonic stack</b></td><td>Candidates still waiting for an answer, in sorted order</td><td>Next greater element, daily temperatures, largest rectangle</td></tr>
+    <tr><td><b>Evaluation</b></td><td>Operands, or partial results</td><td>Reverse Polish notation, basic calculator</td></tr>
+   </tbody>
+  </table></div>
+  <div class="note"><b>How to recognise it:</b> you scan left to right, and what you do with the current item depends on the <i>most recent unresolved</i> earlier item. Or the input has nesting. Or the question is "for each element, find the nearest element to the left or right that is bigger or smaller".</div>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Nesting is naturally last in, first out. In <code>( [ { } ] )</code> the first thing to close is the last thing opened. Any problem with that shape wants a stack, because the stack's top is exactly "the thing that must be finished next".</p>
+  <p>The monotonic stack works because of a <b>dominance</b> argument. Suppose you're looking for the next greater element to the right, and the waiting list has a 3 and then a 7 on top (so 7 arrived later). If a 5 arrives, the 3 is answered by 5, but the 7 is not. And any element that would answer the 7 has to be bigger than 7, so it also answers 5 and 3. A smaller waiting element is never "more interesting" than a larger one that arrived after it for the purposes of future answers. Throwing away dominated candidates is what keeps the stack small and the algorithm linear.</p>
+  <p>The O(n) claim is the same amortised argument as in <a href="/dsa-sliding-window">sliding windows</a>: the inner <code>while</code> loop looks like it could make this O(n²), but each element is pushed exactly once and popped at most once, so all the <code>while</code> iterations across the whole run total at most n.</p>
+  <p>Why you should care: bracket matching and "next greater" are among the most common easy and medium questions, largest rectangle in a histogram is a favourite hard one, and "convert this recursion to iteration" is really "use a stack". Prerequisite: <a href="/dsa-complexity">Big-O and analysing your code</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. A stack in Python, and what an empty one does</h3>
+<pre><code class="language-python">st = []
+st.append(10)
+st.append(20)
+st.append(30)
+print(st, "top is", st[-1])
+print(st.pop(), st.pop(), st)
+print("empty?", not st)
+st.pop()
+try:
+    st.pop()
+except IndexError as e:
+    print("IndexError:", e)
+try:
+    st[-1]
+except IndexError as e:
+    print("IndexError:", e)</code></pre>
+<pre class="out">[10, 20, 30] top is 30
+30 20 [10]
+empty? False
+IndexError: pop from empty list
+IndexError: list index out of range</pre>
+  <p>Always guard <code>pop()</code> and <code>[-1]</code> with an emptiness check when the input can make the stack empty. Most stack bugs are exactly this.</p>
+
+  <h3>2. Matching brackets: valid parentheses</h3>
+<pre><code class="language-python">def is_valid(s):
+    pairs = {")": "(", "]": "[", "}": "{"}      # closer -&gt; its opener
+    st = []
+    for ch in s:
+        if ch in pairs:                          # a closer
+            if not st or st.pop() != pairs[ch]:
+                return False                     # nothing open, or the wrong kind
+        else:                                    # an opener
+            st.append(ch)
+    return not st                                # anything left open is invalid
+
+for s in ["()[]{}", "([{}])", "(]", "((", "]", ""]:
+    print(repr(s), is_valid(s))</code></pre>
+<pre class="out">'()[]{}' True
+'([{}])' True
+'(]' False
+'((' False
+']' False
+'' True</pre>
+<pre class="diagram">s = "([{}])"
+
+ char  action                     stack (bottom → top)
+ (     push                       (
+ [     push                       ( [
+ {     push                       ( [ {
+ }     top is {, matches, pop     ( [
+ ]     top is [, matches, pop     (
+ )     top is (, matches, pop     (empty)  → valid</pre>
+  <p>Three failure modes, and the code handles each: a closer with nothing open (<code>"]"</code>), a closer of the wrong kind (<code>"(]"</code>), and openers never closed (<code>"(("</code>, caught by the final <code>return not st</code>). O(n) time, O(n) space. A shortcut for one bracket type is a counter, but with several types you need the stack to remember <i>which</i> one is open.</p>
+
+  <h3>3. Remembering extra info: the min stack</h3>
+  <p>Design a stack with <code>push</code>, <code>pop</code>, <code>top</code> and <code>get_min</code>, all O(1). Storing one global minimum breaks the moment you pop it, because you've lost the previous minimum. So store the minimum <i>as of each level</i>.</p>
+<pre><code class="language-python">class MinStack:
+    def __init__(self):
+        self._st = []                       # (value, min of everything at or below)
+
+    def push(self, x):
+        cur_min = min(x, self._st[-1][1]) if self._st else x
+        self._st.append((x, cur_min))
+
+    def pop(self):
+        return self._st.pop()[0]
+
+    def top(self):
+        return self._st[-1][0]
+
+    def get_min(self):
+        return self._st[-1][1]
+
+m = MinStack()
+for x in [5, 3, 7, 3, 8]:
+    m.push(x)
+    print("push", x, "-&gt; min", m.get_min())
+print("pop", m.pop(), "-&gt; min", m.get_min())
+print("pop", m.pop(), "-&gt; min", m.get_min())
+print("pop", m.pop(), "-&gt; min", m.get_min())
+print("pop", m.pop(), "-&gt; min", m.get_min())</code></pre>
+<pre class="out">push 5 -&gt; min 5
+push 3 -&gt; min 3
+push 7 -&gt; min 3
+push 3 -&gt; min 3
+push 8 -&gt; min 3
+pop 8 -&gt; min 3
+pop 3 -&gt; min 3
+pop 7 -&gt; min 3
+pop 3 -&gt; min 5
+</pre>
+  <p>The min is stored at <i>each level</i>, so popping a value restores the previous minimum for free. Watch the two 3s: after the second one is popped the minimum is still 3, because the first 3 is still there, and only popping that one brings it back to 5. (A leaner version keeps a second stack of minimums and pushes onto it on ties as well as new lows, or the second 3 would break this.) Space is O(n), every operation O(1).</p>
+
+  <h3>4. Monotonic stack: next greater element</h3>
+  <p>For each element, find the first element to its right that is strictly bigger, or -1. The stack holds <b>indexes</b> of elements still waiting, and their values are always decreasing from bottom to top.</p>
+<pre><code class="language-python">def next_greater(nums):
+    ans = [-1] * len(nums)
+    st = []                                  # indexes of elements still waiting
+    for i, x in enumerate(nums):
+        while st and nums[st[-1]] &lt; x:       # x answers everything smaller on top
+            ans[st.pop()] = x
+        st.append(i)
+    return ans                               # leftovers in st keep their -1
+
+print(next_greater([2, 1, 2, 4, 3]))
+print(next_greater([5, 4, 3, 2, 1]))
+print(next_greater([1, 2, 3, 4, 5]))
+print(next_greater([]))</code></pre>
+<pre class="out">[4, 2, 4, -1, -1]
+[-1, -1, -1, -1, -1]
+[2, 3, 4, 5, -1]
+[]</pre>
+<pre class="diagram">nums = [2, 1, 2, 4, 3]
+
+ i  x   pops (answered)        stack of indexes (values)
+ 0  2   nothing                [0]          (2)
+ 1  1   nothing                [0, 1]       (2, 1)
+ 2  2   idx1 (1) gets 2        [0, 2]       (2, 2)
+ 3  4   idx2, idx0 get 4       [3]          (4)
+ 4  3   nothing                [3, 4]       (4, 3)
+ end     idx3, idx4 never answered → -1</pre>
+  <p>Why indexes and not values? You need to know <i>where</i> to write the answer, and for distance problems you need the index anyway. You can always get the value back with <code>nums[i]</code>. The stack stays decreasing (<code>2, 1</code> then <code>4</code> replaces both), which is where the name "monotonic" comes from.</p>
+  <p>The four variants differ only in the comparison and in which end you read the answer from:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>You want</th><th>Stack is</th><th>Pop while</th></tr></thead>
+   <tbody>
+    <tr><td>Next greater to the right</td><td>decreasing</td><td><code>nums[top] &lt; x</code>, answer is <code>x</code></td></tr>
+    <tr><td>Next smaller to the right</td><td>increasing</td><td><code>nums[top] &gt; x</code>, answer is <code>x</code></td></tr>
+    <tr><td>Previous greater to the left</td><td>decreasing</td><td><code>nums[top] &lt;= x</code>, answer is what's left on top</td></tr>
+    <tr><td>Previous smaller to the left</td><td>increasing</td><td><code>nums[top] &gt;= x</code>, answer is what's left on top</td></tr>
+   </tbody>
+  </table></div>
+
+  <h3>5. Daily temperatures: the same pattern, answering with distance</h3>
+<pre><code class="language-python">def daily_temperatures(temps):
+    wait = [0] * len(temps)                  # 0 means "never warmer"
+    st = []                                  # indexes, temperatures decreasing
+    for i, t in enumerate(temps):
+        while st and temps[st[-1]] &lt; t:
+            j = st.pop()
+            wait[j] = i - j                  # days until a warmer one
+        st.append(i)
+    return wait
+
+print(daily_temperatures([73, 74, 75, 71, 69, 72, 76, 73]))
+print(daily_temperatures([30, 40, 50, 60]))
+print(daily_temperatures([30, 60, 90]))
+print(daily_temperatures([90, 80, 70]))</code></pre>
+<pre class="out">[1, 1, 4, 2, 1, 1, 0, 0]
+[1, 1, 1, 0]
+[1, 1, 0]
+[0, 0, 0]</pre>
+  <p>Same loop, but the answer is a distance, <code>i - j</code>, which is why you store indexes. Anything still on the stack at the end never found a warmer day, and keeps its 0.</p>
+
+  <h3>6. Largest rectangle in a histogram</h3>
+  <p>Bars have height <code>heights[i]</code> and width 1. Find the biggest rectangle that fits inside. The key idea: the best rectangle has some bar as its limiting (shortest) height, and it extends left and right until it hits a shorter bar. So for each bar you want the <b>previous smaller</b> and <b>next smaller</b> bar. The stack holds bars in increasing height. When a shorter bar arrives, every taller bar on top has just found its right edge, and the bar below it on the stack is its left edge.</p>
+<pre><code class="language-python">def largest_rectangle(heights):
+    best = 0
+    st = []                                      # (start index, height), heights increasing
+    for i, h in enumerate(heights + [0]):        # a 0-height bar at the end flushes the stack
+        start = i
+        while st and st[-1][1] &gt; h:
+            idx, height = st.pop()
+            best = max(best, height * (i - idx)) # this bar spans idx .. i-1
+            start = idx                          # the new bar can extend back this far
+        st.append((start, h))
+    return best
+
+def brute(heights):
+    n = len(heights)
+    return max((min(heights[i:j + 1]) * (j - i + 1) for i in range(n) for j in range(i, n)), default=0)
+
+for case in ([2, 1, 5, 6, 2, 3], [2, 4], [2, 1, 2], [1, 1, 1, 1], [5], []):
+    print(case, largest_rectangle(case), brute(case))</code></pre>
+<pre class="out">[2, 1, 5, 6, 2, 3] 10 10
+[2, 4] 4 4
+[2, 1, 2] 3 3
+[1, 1, 1, 1] 4 4
+[5] 5 5
+[] 0 0</pre>
+<pre class="diagram">heights = [2, 1, 5, 6, 2, 3]
+
+        6│          ██      
+        5│       ██ ██      
+        4│       ██ ██      
+        3│       ██ ██    ██
+        2│ ██    ██ ██ ██ ██
+        1│ ██ ██ ██ ██ ██ ██
+         └──────────────────
+   index    0  1  2  3  4  5
+
+ best rectangle: heights 5 and 6 at indexes 2..3, limited by 5
+ width 2 × height 5 = 10</pre>
+  <p>Trace on the same input: 2 is pushed; 1 arrives, so 2 is popped (area 2 × 1 = 2) and the 1 is pushed starting at index 0 (it can extend back over the 2's column). 5 and 6 are pushed. 2 arrives: 6 is popped (area 6), then 5 is popped (area 5 × 2 = 10), and the 2 is pushed starting at index 2. Then 3 is pushed, and the final 0 pops everything left: 3 × 1, then 2 × 4 = 8, then 1 × 6 = 6. The best is 10. It's O(n) time and O(n) space, and the brute force next to it is O(n²) to O(n³). Always test against a brute force like this when you practise.</p>
+
+  <h3>7. Evaluating expressions: RPN and a calculator</h3>
+  <p><b>Reverse Polish notation</b> (RPN) writes the operator after its operands, so <code>3 4 +</code> means 3 + 4 and no brackets are ever needed. Evaluate it with one stack: numbers get pushed, and an operator pops two numbers, applies itself and pushes the result.</p>
+<pre><code class="language-python">def eval_rpn(tokens):
+    st = []
+    for tok in tokens:
+        if tok in "+-*/" and len(tok) == 1:
+            b = st.pop()                          # right operand comes off first
+            a = st.pop()
+            if tok == "+":
+                st.append(a + b)
+            elif tok == "-":
+                st.append(a - b)
+            elif tok == "*":
+                st.append(a * b)
+            else:
+                st.append(int(a / b))             # truncate toward zero, like C and Java
+        else:
+            st.append(int(tok))                   # also handles "-11"
+    return st[0]
+
+print(eval_rpn(["2", "1", "+", "3", "*"]))        # (2 + 1) * 3
+print(eval_rpn(["4", "13", "5", "/", "+"]))       # 4 + 13 / 5
+print(eval_rpn(["7", "-2", "/"]))                 # truncates toward zero
+print(7 // -2, int(7 / -2))                       # floor vs truncate</code></pre>
+<pre class="out">9
+6
+-3
+-4 -3</pre>
+  <p>Two details: the <i>first</i> pop is the right-hand operand (it matters for <code>-</code> and <code>/</code>), and division. Python's <code>//</code> floors (-3.5 becomes -4), but most RPN problems want truncation towards zero (-3), so use <code>int(a / b)</code>.</p>
+  <p>Ordinary maths with brackets uses the same idea. Here is a calculator for digits, <code>+</code>, <code>-</code> and brackets. The trick: keep a running result and the sign of the next number, and when you meet <code>(</code>, <b>push the outer result and sign onto the stack</b> and start fresh inside the bracket.</p>
+<pre><code class="language-python">def calculate(s):
+    res, sign, num = 0, 1, 0
+    st = []                                  # saved (result, sign) from outside brackets
+    for ch in s:
+        if ch.isdigit():
+            num = num * 10 + int(ch)
+        elif ch in "+-":
+            res += sign * num
+            num = 0
+            sign = 1 if ch == "+" else -1
+        elif ch == "(":
+            st.append(res)
+            st.append(sign)
+            res, sign = 0, 1
+        elif ch == ")":
+            res += sign * num
+            num = 0
+            res *= st.pop()                  # the sign in front of the bracket
+            res += st.pop()                  # the result before the bracket
+    return res + sign * num
+
+for e in ["1 + 1", " 2-1 + 2 ", "(1+(4+5+2)-3)+(6+8)", "-(2+3)", "2-(5-6)", "100"]:
+    print(repr(e), calculate(e))</code></pre>
+<pre class="out">'1 + 1' 2
+' 2-1 + 2 ' 3
+'(1+(4+5+2)-3)+(6+8)' 23
+'-(2+3)' -5
+'2-(5-6)' 3
+'100' 100</pre>
+  <p>The same idea extends to <code>*</code> and <code>/</code>: instead of a running result, keep a stack of <i>terms</i>. A <code>+</code> or <code>-</code> pushes a signed number, a <code>*</code> or <code>/</code> pops the top term and pushes the combined one, and the answer is the sum of the stack. Multiplication binds tighter because it merges terms before they're summed. Exercise 9 is the full version. For general precedence with brackets, the classic <b>shunting-yard</b> algorithm uses an operator stack and an output list to convert normal notation to RPN. You don't need to code it in an interview, but you should be able to say what it does.</p>
+
+  <h3>8. The call stack, and turning recursion into a loop</h3>
+  <p>Every function call pushes a <b>frame</b> (its arguments, local variables and where to return to) onto the <b>call stack</b>, and returning pops it. Recursion is a stack of frames that the language manages for you. That's why deep recursion fails: the stack has a fixed size. Python raises <code>RecursionError</code> after a set depth (1000 by default) so the interpreter itself doesn't crash. JavaScript throws <code>RangeError: Maximum call stack size exceeded</code>. See <a href="/event-loop">The event loop</a>, where the call stack is what the event loop waits to see empty before it runs the next task.</p>
+<pre><code class="language-python">graph = {"A": ["B", "C"], "B": ["D"], "C": ["E"], "D": [], "E": []}
+
+def dfs_recursive(node, seen):
+    seen.append(node)
+    for nxt in graph[node]:
+        dfs_recursive(nxt, seen)           # the call stack remembers where we were
+    return seen
+
+def dfs_iterative(start):
+    seen, st = [], [start]                 # our own stack replaces the call stack
+    while st:
+        node = st.pop()
+        seen.append(node)
+        for nxt in reversed(graph[node]):  # reversed, so the first child is popped first
+            st.append(nxt)
+    return seen
+
+print(dfs_recursive("A", []))
+print(dfs_iterative("A"))
+
+def depth(n):
+    return 0 if n == 0 else 1 + depth(n - 1)
+
+print(depth(50))
+try:
+    depth(100_000)
+except RecursionError:
+    print("RecursionError")</code></pre>
+<pre class="out">['A', 'B', 'D', 'C', 'E']
+['A', 'B', 'D', 'C', 'E']
+50
+RecursionError</pre>
+  <p>Any recursion can be rewritten with an explicit stack, and then depth is limited by memory, not by the interpreter's recursion limit. Interviewers ask for this on tree traversals and DFS ("do it iteratively") because it checks you understand what the call stack was doing. Trees get a whole topic: <a href="/dsa-trees">Trees: DFS and BFS</a>. Swap the stack for a queue (<code>collections.deque</code>) and the same loop becomes BFS.</p>
+
+  <h3>9. Which tool, and problems to practise</h3>
+  <div class="flow">
+   <div class="fs"><div class="q"><b>Is there nesting or matching (brackets, tags, decode string)?</b></div><div class="a">Plain stack of open items.</div></div>
+   <div class="fs"><div class="q"><b>Do I need an aggregate (min, max) of the stack so far in O(1)?</b></div><div class="a">Store the aggregate beside each value.</div></div>
+   <div class="fs"><div class="q"><b>"Nearest bigger or smaller to the left or right" for every element?</b></div><div class="a">Monotonic stack of indexes. Pick the direction from the table in step 4.</div></div>
+   <div class="fs"><div class="q"><b>A window's max or min while it slides?</b></div><div class="a">That's a monotonic <i>deque</i>, see <a href="/dsa-sliding-window">sliding window</a>.</div></div>
+   <div class="fs"><div class="q"><b>Is it recursion that might go too deep?</b></div><div class="a">Rewrite it with an explicit stack.</div></div>
+  </div>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Problem</th><th>Shape</th><th>Complexity</th></tr></thead>
+   <tbody>
+    <tr><td><a href="https://leetcode.com/problems/valid-parentheses/">Valid Parentheses</a></td><td>Plain stack, match on close</td><td>O(n) time, O(n) space</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/min-stack/">Min Stack</a></td><td>Value plus running min</td><td>O(1) per operation</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/daily-temperatures/">Daily Temperatures</a></td><td>Monotonic decreasing, store indexes</td><td>O(n) time, O(n) space</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/evaluate-reverse-polish-notation/">Evaluate Reverse Polish Notation</a></td><td>Operand stack</td><td>O(n) time, O(n) space</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/largest-rectangle-in-histogram/">Largest Rectangle in Histogram</a></td><td>Monotonic increasing, flush with a 0</td><td>O(n) time, O(n) space</td></tr>
+   </tbody>
+  </table></div>
+  <p><b>Edge cases to say out loud:</b> empty input; a closer first (pop on an empty stack); leftovers at the end (unclosed openers, or elements that never got an answer); equal elements (strict or non-strict comparison); negative numbers and truncating division; multi-digit numbers in an expression; deep recursion.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Popping or peeking an empty stack</h4>
+    <p><code>st.pop()</code> and <code>st[-1]</code> raise <code>IndexError</code> on an empty list. Write <code>while st and ...</code> so the emptiness check comes first, and check before popping in bracket problems. Exercise 5.</p></div>
+   <div class="g"><h4>Forgetting what is left at the end</h4>
+    <p>A valid-parentheses solution that never checks <code>not st</code> says <code>"(("</code> is valid. In monotonic problems the leftovers are the elements with no answer (-1, or 0): decide on purpose what they get. Exercise 6.</p></div>
+   <div class="g"><h4>Storing values when you need indexes</h4>
+    <p>Distances (daily temperatures), widths (histograms) and "where do I write the answer" all need the index. Store indexes and read <code>nums[i]</code>. Duplicate values also make a value-only stack ambiguous.</p></div>
+   <div class="g"><h4><code>&lt;</code> or <code>&lt;=</code> with equal values</h4>
+    <p>Whether a tie pops the top changes the answer: "next <i>strictly</i> greater" pops on <code>&lt;</code>, "greater or equal" pops on <code>&lt;=</code>. Read the problem, then test <code>[2, 2]</code>. Exercise 7.</p></div>
+   <div class="g"><h4>Division and the order of operands</h4>
+    <p>Python's <code>//</code> floors, so <code>7 // -2</code> is -4, but most evaluator problems want -3 (truncate). Use <code>int(a / b)</code>. Also the first pop is the <i>right</i> operand, so <code>b = st.pop()</code> comes before <code>a = st.pop()</code>.</p></div>
+   <div class="g"><h4>Thinking the nested loop is O(n²)</h4>
+    <p>The <code>while</code> inside the <code>for</code> is still O(n) overall, because each element is popped at most once. Say "amortised O(n)" and give that reason, not "it's two loops so it's quadratic".</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>Parsers and linters: matching brackets and tags in code, JSON, HTML and Markdown.</li>
+    <li>Undo and redo: two stacks of actions. The browser's back button is a stack of pages.</li>
+    <li>The call stack, and the stack trace you read when something throws, which is a printout of that stack.</li>
+    <li>Calculators and spreadsheet formula engines, and compilers that turn expressions into stack-machine bytecode (Python's own bytecode is stack based).</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Iterative DFS, and tree traversals without recursion: <a href="/dsa-trees">Trees: DFS and BFS</a>.</li>
+    <li>"Next greater", stock span, trapping rain water (stack version), largest rectangle, maximal rectangle.</li>
+    <li>Decode string (<code>3[a2[c]]</code>), simplify a file path, remove adjacent duplicates, asteroid collision.</li>
+    <li>Backtracking is a stack of choices, with the recursion doing the pushing and popping.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Undo and redo in an editor or drawing app (Command pattern with two stacks), and browser history with back and forward.</li>
+    <li>A min stack or max stack as a small design question, with "add <code>get_max</code>" as the follow-up.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Stack overflow is a real production failure: unbounded recursion on untrusted input can crash a worker, so parsers cap nesting depth.</li>
+    <li>Not much else: system-scale designs use queues (FIFO), not stacks. If an interviewer says "stack" in a design, they usually mean the tech stack.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://www.hellointerview.com/learn/code/stack/overview">Stack Overview | Hello Interview</a><span>A short lesson on LIFO and how to use it for nested problems like valid parentheses, with a practice list.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-stacks">Using Lists as Stacks (Python tutorial)</a><span>The official note on <code>append</code> and <code>pop</code> as stack operations, in a few lines.</span></li>
+   <li><span class="tag play">Practice</span><a href="https://leetcode.com/problems/daily-temperatures/">Daily Temperatures</a><span>The cleanest first monotonic stack problem. Do it before the harder ones.</span></li>
+   <li><span class="tag play">Practice</span><a href="https://leetcode.com/problems/largest-rectangle-in-histogram/">Largest Rectangle in Histogram</a><span>The classic hard problem. If you can derive this one, the pattern is yours.</span></li>
+  </ul>
+ </section>
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. What survives?</h4>
+<pre><code class="language-python">st = []
+for x in [5, 2, 4, 1, 3]:
+    while st and st[-1] &lt; x:
+        st.pop()
+    st.append(x)
+print(st)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[5, 4, 3]</pre>
+    <p>This is a decreasing monotonic stack. 4 pops 2, 3 pops 1, and nothing pops 5 or 4. What's left is the "staircase" of values that are bigger than everything after them (reading from the right, these are the running maxima).</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Min after each step</h4>
+<pre><code class="language-python">st = []                      # pairs (value, min so far)
+def push(x):
+    st.append((x, min(x, st[-1][1]) if st else x))
+
+out = []
+for op in [("push", 4), ("push", 2), ("push", 2), ("pop",), ("pop",), ("push", 9)]:
+    if op[0] == "push":
+        push(op[1])
+    else:
+        st.pop()
+    out.append(st[-1][1])
+print(out)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[4, 2, 2, 2, 4, 4]</pre>
+    <p>After pushing 4, 2, 2 the stack's mins are 4, 2, 2. Popping one 2 leaves min 2 (the other 2 is still there). Popping the second 2 leaves just 4. Pushing 9 keeps the min at 4.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. A counter instead of a stack</h4>
+<pre><code class="language-python">def balanced(s):
+    depth = 0
+    for ch in s:
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+            if depth &lt; 0:
+                return False
+    return depth == 0
+
+print(balanced("([)]"), balanced("(()"), balanced(")("))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">True False False</pre>
+    <p><code>"([)]"</code> comes out <code>True</code>, which is wrong: the counts balance but the brackets cross. A counter only works with a single bracket type. With several types you must remember <i>which</i> one is open, and that needs the stack.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Floor or truncate?</h4>
+<pre><code class="language-python">print(-7 // 2, int(-7 / 2))
+print(7 // -2, int(7 / -2))
+print(-6 // 2, int(-6 / 2))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">-4 -3
+-4 -3
+-3 -3</pre>
+    <p><code>//</code> rounds towards negative infinity, <code>int()</code> of the float rounds towards zero. They agree when the division is exact or the result is positive. RPN problems say "truncate toward zero", so use <code>int(a / b)</code>. (For huge integers the float division loses precision, but interview inputs are small.)</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. A closer arrives first</h4>
+<pre><code class="language-python">def is_valid(s):
+    pairs = {")": "(", "]": "[", "}": "{"}
+    st = []
+    for ch in s:
+        if ch in pairs:
+            if st.pop() != pairs[ch]:
+                return False
+        else:
+            st.append(ch)
+    return not st
+
+try:
+    print(is_valid("]"))
+except IndexError as e:
+    print("IndexError:", e)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">IndexError: pop from empty list</pre>
+    <p>A closing bracket with nothing open means the string is invalid, so it should return <code>False</code>, not crash. Check emptiness first. The <code>or</code> short-circuits, so <code>pop</code> only runs when the stack isn't empty:</p>
+<pre><code class="language-python">def is_valid(s):
+    pairs = {")": "(", "]": "[", "}": "{"}
+    st = []
+    for ch in s:
+        if ch in pairs:
+            if not st or st.pop() != pairs[ch]:
+                return False
+        else:
+            st.append(ch)
+    return not st
+
+print(is_valid("]"), is_valid("()"), is_valid("(]"))</code></pre>
+<pre class="out">False True False</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. Unclosed openers</h4>
+<pre><code class="language-python">def is_valid(s):
+    pairs = {")": "(", "]": "[", "}": "{"}
+    st = []
+    for ch in s:
+        if ch in pairs:
+            if not st or st.pop() != pairs[ch]:
+                return False
+        else:
+            st.append(ch)
+    return True
+
+print(is_valid("(("), is_valid("([]"))    # expected False False</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">True True</pre>
+    <p>Every closer matched, but openers are still on the stack at the end and the function never looks. The last line must be <code>return not st</code>. The fixed version is the one in step 2.</p>
+<pre><code class="language-python">def is_valid(s):
+    pairs = {")": "(", "]": "[", "}": "{"}
+    st = []
+    for ch in s:
+        if ch in pairs:
+            if not st or st.pop() != pairs[ch]:
+                return False
+        else:
+            st.append(ch)
+    return not st
+
+print(is_valid("(("), is_valid("([]"), is_valid("([])"))</code></pre>
+<pre class="out">False False True</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Greater, or greater or equal?</h4>
+   <p>This should give, for each element, the next element that is <i>greater than or equal</i>.</p>
+<pre><code class="language-python">def next_ge(nums):
+    ans = [-1] * len(nums)
+    st = []
+    for i, x in enumerate(nums):
+        while st and nums[st[-1]] &lt; x:
+            ans[st.pop()] = x
+        st.append(i)
+    return ans
+
+print(next_ge([2, 2, 3]))    # expected [2, 3, -1]</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[3, 3, -1]</pre>
+    <p>With <code>&lt;</code>, an equal value doesn't pop the top, so the first 2 is only answered by the 3. For "greater or equal" the tie must pop: change the comparison to <code>&lt;=</code>. Ties are where strict-versus-non-strict bugs live, so always test with duplicates.</p>
+<pre><code class="language-python">def next_ge(nums):
+    ans = [-1] * len(nums)
+    st = []
+    for i, x in enumerate(nums):
+        while st and nums[st[-1]] &lt;= x:
+            ans[st.pop()] = x
+        st.append(i)
+    return ans
+
+print(next_ge([2, 2, 3]))
+print(next_ge([3, 3, 3]))</code></pre>
+<pre class="out">[2, 3, -1]
+[3, 3, -1]</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. Queue from two stacks</h4>
+   <p>Build a FIFO queue using only two lists used as stacks. <code>push</code> and <code>pop</code> should be O(1) amortised.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">class QueueFromStacks:
+    def __init__(self):
+        self._in, self._out = [], []
+
+    def push(self, x):
+        self._in.append(x)
+
+    def pop(self):
+        if not self._out:                    # refill only when the out stack is empty
+            while self._in:
+                self._out.append(self._in.pop())   # reverses the order
+        return self._out.pop()
+
+    def __len__(self):
+        return len(self._in) + len(self._out)
+
+q = QueueFromStacks()
+for x in [1, 2, 3]:
+    q.push(x)
+print(q.pop(), q.pop())
+q.push(4)
+print(q.pop(), q.pop(), len(q))</code></pre>
+<pre class="out">1 2
+3 4 0</pre>
+    <p>Moving items from the in-stack to the out-stack reverses them, so the oldest ends on top. Each item is moved at most once in its life, so the cost per operation averages O(1) even though one <code>pop</code> can move many items. Refilling only when the out-stack is empty is what keeps the order right.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. Calculator with * and /</h4>
+   <p>Evaluate a string of non-negative integers with <code>+ - * /</code> (no brackets, integer division truncating towards zero, spaces allowed). Use a stack of terms.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">def calc(s):
+    st = []                                  # signed terms, to be summed
+    num, op = 0, "+"                         # op is the operator BEFORE num
+    for i, ch in enumerate(s):
+        if ch.isdigit():
+            num = num * 10 + int(ch)
+        if ch in "+-*/" or i == len(s) - 1:
+            if op == "+":
+                st.append(num)
+            elif op == "-":
+                st.append(-num)
+            elif op == "*":
+                st.append(st.pop() * num)
+            elif op == "/":
+                st.append(int(st.pop() / num))
+            op, num = ch, 0
+    return sum(st)
+
+for e in ["3+2*2", " 3/2 ", " 3+5 / 2 ", "14-3/2", "2*3*4", "7"]:
+    print(repr(e), calc(e))</code></pre>
+<pre class="out">'3+2*2' 7
+' 3/2 ' 1
+' 3+5 / 2 ' 5
+'14-3/2' 13
+'2*3*4' 24
+'7' 7</pre>
+    <p>A <code>*</code> or <code>/</code> merges with the previous term, so by the end the stack only holds terms that get added. Spaces never trigger anything, and the <code>i == len(s) - 1</code> check flushes the last number. O(n) time and space.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>10. Next greater in a circular array</h4>
+   <p>The array wraps around: after the last element comes the first. For each element, find the next strictly greater value going round, or -1.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">def next_greater_circular(nums):
+    n = len(nums)
+    ans = [-1] * n
+    st = []                                  # indexes, values decreasing
+    for i in range(2 * n):                   # walk the array twice
+        x = nums[i % n]
+        while st and nums[st[-1]] &lt; x:
+            ans[st.pop()] = x
+        if i &lt; n:                            # only push during the first lap
+            st.append(i)
+    return ans
+
+print(next_greater_circular([1, 2, 1]))
+print(next_greater_circular([5, 4, 3]))
+print(next_greater_circular([3, 3, 3]))
+print(next_greater_circular([1, 2, 3, 4, 3]))</code></pre>
+<pre class="out">[2, -1, 2]
+[-1, 5, 5]
+[-1, -1, -1]
+[2, 3, 4, -1, 4]</pre>
+    <p>Walking twice lets the elements near the end see the ones at the start. You only push on the first lap, so each index is pushed once and the O(n) bound holds (2n steps, n pushes). Anything still on the stack after two laps is the maximum or tied for it, so -1 is right.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>How do you check if a string of brackets is valid?</h4>
+   <div class="say"><b>Say this:</b> "I use a stack. On an opener I push it. On a closer I check that the stack isn't empty and that the top is the matching opener, then pop. If either check fails I return false. At the end the string is valid only if the stack is empty, which catches unclosed openers. It's O(n) time and O(n) space. A single counter would work for one bracket type, but with three types I have to remember which one is open, so I need the stack."</div>
+   <p class="fu"><b>Follow-up:</b> "Can you do it in O(1) space?" For one bracket type, yes, with a counter. For several types you can't in general, since the nesting pattern itself needs O(depth) memory.</p></div>
+  <div class="qa"><h4>Design a stack that returns the minimum in O(1).</h4>
+   <div class="say"><b>Say this:</b> "Every push stores the value together with the minimum of everything at or below it. The minimum is then the second part of the top pair, so <code>get_min</code> is O(1), and popping automatically exposes the previous minimum. Everything is O(1) time, with O(n) extra space for the stored minimums. I could save space with a second stack that only gets a value when it ties or beats the current minimum."</div>
+   <p class="fu"><b>Follow-up:</b> "What about get_max, or a stack that returns the median?" Max is identical. Median isn't O(1) with this trick, and you'd need something like two heaps or a sorted structure.</p></div>
+  <div class="qa"><h4>What is a monotonic stack and when do you use it?</h4>
+   <div class="say"><b>Say this:</b> "It's a stack whose contents stay sorted, say decreasing, because before pushing a new element I pop everything that would break the order. Each pop means that element just found its answer, usually the next greater or next smaller element. I use it for any 'nearest bigger or smaller on the left or right' question: next greater element, daily temperatures, largest rectangle in a histogram. It's O(n), because each element is pushed once and popped at most once, even though there's a while loop inside the for loop."</div>
+   <p class="fu"><b>Follow-up:</b> "Why store indexes?" I often need distances or widths, and with duplicates a value alone can't tell me where to write the answer.</p></div>
+  <div class="qa"><h4>Explain how you'd solve largest rectangle in a histogram.</h4>
+   <div class="say"><b>Say this:</b> "The best rectangle is limited by some bar's height and stretches left and right until it meets a shorter bar. So for each bar I need the nearest shorter bar on each side. I keep a stack of bars with increasing heights. When a shorter bar arrives, I pop the taller bars: each popped bar's right edge is the current index and its left edge is the new top of the stack, so I can compute its area. I add a zero-height bar at the end to flush the stack. It's O(n) time and space, against O(n²) for checking every pair of edges."</div></div>
+  <div class="qa"><h4>How does the call stack relate to recursion, and what happens with deep recursion?</h4>
+   <div class="say"><b>Say this:</b> "Each call pushes a frame with its arguments, locals and return address, and returning pops it. Recursion is just a stack of frames the runtime manages for me. The stack has a fixed size, so very deep recursion fails: Python raises RecursionError at about a thousand frames by default, and JavaScript throws a RangeError for exceeding the call stack. I can avoid it by rewriting the recursion with my own stack on the heap, which is limited only by memory. Tree and graph DFS are the usual examples."</div>
+   <p class="fu"><b>Follow-up:</b> "Should you raise the recursion limit?" It's a stopgap for moderate depths. For genuinely deep inputs, go iterative, because a huge limit can crash the interpreter with a real stack overflow.</p></div>
+  <div class="qa"><h4>How would you evaluate an arithmetic expression?</h4>
+   <div class="say"><b>Say this:</b> "If it's in reverse Polish notation I use one stack: push numbers, and on an operator pop two operands (the right one first), apply it and push the result. For normal infix with plus, minus and brackets, I keep a running result and a sign, and on an opening bracket I push the outer result and sign and start fresh. With multiplication and division I keep a stack of terms, merge on star and slash, and sum at the end. For fully general precedence I'd mention shunting-yard, which converts infix to RPN using an operator stack."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

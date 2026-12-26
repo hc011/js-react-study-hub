@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Promises and async/await (JavaScript) · Study hub</title>
+<meta name="description" content="Promise states, chaining, error handling, Promise.all, allSettled, race and any, writing your own Promise.all, and async/await error patterns.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/promises-async">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Promises and async/await (JavaScript) · Study hub">
+<meta property="og:description" content="Promise states, chaining, error handling, Promise.all, allSettled, race and any, writing your own Promise.all, and async/await error patterns.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/promises-async">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="promises-async">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready on" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="promises-async">
+ <div class="crumb">JavaScript core</div>
+ <h1>Promises and async/await</h1>
+ <p class="hook">A promise is a receipt for a result that isn't ready yet. Most async bugs come from not knowing what that receipt does when things go wrong.</p>
+ <div class="meta"><span>About 35 min to read, 70 min to practise</span><button class="donebtn" data-done="promises-async" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>A promise is an object for a value that will arrive later. It starts pending, then settles exactly once: fulfilled with a value or rejected with a reason. <code>.then</code> always returns a new promise, so you can chain, and whatever a handler returns (or throws) decides how the next link settles. A rejection skips ahead to the nearest <code>.catch</code>. <code>Promise.all</code> waits for everything and fails fast, <code>allSettled</code> never fails, <code>race</code> takes the first to settle, and <code>any</code> takes the first success. <code>async/await</code> is the same machinery with nicer syntax: the code after an <code>await</code> runs as a microtask, errors become <code>try/catch</code>, and independent work should be started together, not awaited one by one.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: the order buzzer</h2>
+  <div class="analogy">
+   <p>You order at a food counter and get a <b>buzzer</b>. The buzzer isn't your food. It's a promise that either the food or an apology will arrive. Until then it's silent: <b>pending</b>.</p>
+   <p>Eventually it goes off once. Either "your food is ready" (<b>fulfilled</b>) or "sorry, we ran out" (<b>rejected</b>). It never goes off twice, and it never changes its mind.</p>
+   <p>You can hand your instructions to the counter in advance: "when it's ready, add sauce, then wrap it". Each instruction produces another buzzer for the next step. If the kitchen runs out of food, every step in that line is skipped until someone has a "what to do if it fails" instruction.</p>
+   <p>Fifty people can wait on the same buzzer. And <code>await</code> is you standing aside, doing something else, until your buzzer goes off.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>A <b>Promise</b> is an object that represents the eventual result of an operation. It has a state and, once settled, a result:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>State</th><th>Meaning</th><th>Can change?</th></tr></thead>
+   <tbody>
+    <tr><td><b>pending</b></td><td>Work still going on</td><td>Yes, once</td></tr>
+    <tr><td><b>fulfilled</b></td><td>Finished, has a value</td><td>No</td></tr>
+    <tr><td><b>rejected</b></td><td>Failed, has a reason (usually an <code>Error</code>)</td><td>No</td></tr>
+   </tbody>
+  </table></div>
+  <p>Fulfilled and rejected together are called <b>settled</b>. A promise <b>resolved</b> to another promise is still pending until that other one settles, which is why "resolved" and "fulfilled" aren't quite the same word.</p>
+  <p>You consume a promise with <code>.then(onFulfilled, onRejected)</code>, <code>.catch(onRejected)</code> and <code>.finally(onDone)</code>. Each returns a <b>new promise</b>. Callbacks passed to them always run as <b>microtasks</b>, never synchronously, even if the promise is already settled. That's the link to the <a href="/event-loop">event loop</a>.</p>
+  <p>The combinators, in one table:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Method</th><th>Fulfils when</th><th>Rejects when</th></tr></thead>
+   <tbody>
+    <tr><td><code>Promise.all</code></td><td>all fulfil (array of values, in input order)</td><td>the first one rejects</td></tr>
+    <tr><td><code>Promise.allSettled</code></td><td>all settle (array of <code>{status, value/reason}</code>)</td><td>never</td></tr>
+    <tr><td><code>Promise.race</code></td><td>the first to settle fulfils</td><td>the first to settle rejects</td></tr>
+    <tr><td><code>Promise.any</code></td><td>the first to fulfil</td><td>all reject (<code>AggregateError</code>)</td></tr>
+   </tbody>
+  </table></div>
+  <p>Python's <a href="/py-asyncio">asyncio</a> has the same ideas under different names: <code>gather</code> is <code>Promise.all</code>, and <code>gather(..., return_exceptions=True)</code> is close to <code>allSettled</code>. One big difference: a JavaScript promise is <b>eager</b>. Creating it starts the work. A Python coroutine is <b>lazy</b> until you await it or wrap it in a task.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Before promises, async code used callbacks: <code>doThing(args, (err, result) =&gt; ...)</code>. Nesting them gave the "pyramid of doom", error handling had to be repeated at every level, and you couldn't hand a pending result to someone else. A promise turns the future result into a <b>value you can pass around</b>, combine and return.</p>
+  <p>The design choices all serve that goal. Settling once means any number of readers see the same answer. Always-async callbacks mean you never get "sometimes sync, sometimes async" behaviour. Returning a new promise from <code>.then</code> is what makes chaining and error flow work.</p>
+  <p>Why you should care: almost every JavaScript interview has a "what does this print" async puzzle, a "write <code>Promise.all</code>" question, and a question about forgetting <code>await</code>. In real code, every <code>fetch</code>, database call and file read is a promise.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. A promise settles once, and callbacks run later</h3>
+<pre><code class="language-js">const p = new Promise((resolve, reject) =&gt; {
+  resolve("first");
+  resolve("second");           // ignored
+  reject(new Error("late"));   // ignored
+});
+
+p.then(v =&gt; console.log("then:", v));
+console.log(p);
+console.log("end of script");</code></pre>
+<pre class="out">Promise { 'first' }
+end of script
+then: first</pre>
+  <p>The executor runs immediately and synchronously. <code>resolve</code> and <code>reject</code> only work the first time. The <code>.then</code> callback waits for the microtask queue, so "end of script" prints first.</p>
+<pre class="diagram">pending ──resolve(v)──► fulfilled(v)    final
+   │
+   └─────reject(e)───► rejected(e)      final
+
+.then(f) on a settled promise:  f is queued as a microtask, not called now</pre>
+
+  <h3>2. Every .then returns a new promise</h3>
+<pre><code class="language-js">Promise.resolve(1)
+  .then(x =&gt; x + 1)                      // returns a plain value
+  .then(x =&gt; Promise.resolve(x * 10))    // returns a promise: the chain waits for it
+  .then(x =&gt; { console.log("got", x); }) // returns nothing
+  .then(x =&gt; console.log("then got", x));</code></pre>
+<pre class="out">got 20
+then got undefined</pre>
+  <p>The rule: what a handler <b>returns</b> becomes the next link's value. A plain value fulfils it directly. A promise (or any object with a <code>.then</code>) is adopted: the next link waits and takes its result. Returning nothing gives <code>undefined</code>. <b>Throwing</b> rejects the next link.</p>
+<pre class="diagram">p0 ──.then(f)──► p1 ──.then(g)──► p2 ──.catch(h)──► p3
+                  ▲                 ▲                   ▲
+          settles with f's    settles with g's    settles with h's
+          return or throw     return or throw     return or throw</pre>
+
+  <h3>3. Errors skip ahead to the nearest handler</h3>
+<pre><code class="language-js">Promise.resolve("start")
+  .then(v =&gt; {
+    console.log("a:", v);
+    throw new Error("boom");
+  })
+  .then(() =&gt; console.log("skipped"))
+  .catch(e =&gt; {
+    console.log("caught:", e.message);
+    return "recovered";
+  })
+  .then(v =&gt; console.log("b:", v));</code></pre>
+<pre class="out">a: start
+caught: boom
+b: recovered
+</pre>
+  <p>After <code>.catch</code> returns a value, the chain is healthy again. A <code>.catch</code> that doesn't rethrow <b>swallows</b> the error. That's sometimes what you want (a fallback) and sometimes a bug (silent failure).</p>
+
+  <h3>4. Forgetting <code>return</code> breaks the chain</h3>
+<pre><code class="language-js">const wait = (ms, v) =&gt; new Promise(r =&gt; setTimeout(() =&gt; r(v), ms));
+
+wait(10, "A")
+  .then(v =&gt; { wait(10, v + "B"); })        // started, but not returned
+  .then(v =&gt; console.log("no return:", v));
+
+wait(50, "C")
+  .then(v =&gt; wait(10, v + "D"))             // returned: chain waits
+  .then(v =&gt; console.log("with return:", v));</code></pre>
+<pre class="out">no return: undefined
+with return: CD
+</pre>
+  <p>The first chain's second link got <code>undefined</code> straight away because the callback returned nothing. The inner promise ran off on its own and nobody waits for it, and if it fails, nobody hears about it.</p>
+
+  <h3>5. <code>.then(a, b)</code> is not <code>.then(a).catch(b)</code></h3>
+<pre><code class="language-js">Promise.resolve("ok")
+  .then(
+    v =&gt; { throw new Error("thrown in success handler"); },
+    e =&gt; console.log("two-arg handler sees:", e.message)   // never runs
+  )
+  .catch(e =&gt; console.log("outer catch sees:", e.message));</code></pre>
+<pre class="out">outer catch sees: thrown in success handler</pre>
+  <p>The second argument of <code>.then</code> only handles rejections of the promise <b>before</b> it, not errors thrown by the first argument. A trailing <code>.catch</code> covers both. Prefer <code>.then(a).catch(b)</code> unless you really mean the two-argument form.</p>
+
+  <h3>6. <code>.finally</code> for cleanup</h3>
+<pre><code class="language-js">Promise.resolve("value")
+  .finally(() =&gt; console.log("cleanup runs either way"))
+  .then(v =&gt; console.log("still got:", v));
+
+Promise.reject(new Error("bad"))
+  .finally(() =&gt; console.log("cleanup again"))
+  .catch(e =&gt; console.log("still rejected:", e.message));</code></pre>
+<pre class="out">cleanup runs either way
+cleanup again
+still got: value
+still rejected: bad
+</pre>
+  <p><code>.finally</code> gets no arguments and passes the original value or error through. It only changes the outcome if it throws or returns a rejected promise.</p>
+
+  <h3>7. The four combinators</h3>
+<pre><code class="language-js">const ok = (v, ms) =&gt; new Promise(r =&gt; setTimeout(() =&gt; r(v), ms));
+const fail = (msg, ms) =&gt; new Promise((_, rej) =&gt; setTimeout(() =&gt; rej(msg), ms));
+
+async function main() {
+  console.log(await Promise.all([ok("a", 30), ok("b", 10), 42]));
+  console.log(await Promise.allSettled([ok("a", 10), fail("x", 20)]));
+  console.log(await Promise.race([ok("slow", 30), ok("fast", 10)]));
+  console.log(await Promise.any([fail("x", 10), ok("y", 20)]));
+
+  try {
+    await Promise.all([ok("a", 30), fail("nope", 10)]);
+  } catch (e) {
+    console.log("all rejected with:", e);
+  }
+  try {
+    await Promise.any([fail("x", 10), fail("y", 20)]);
+  } catch (e) {
+    console.log(e.constructor.name, e.errors);
+  }
+}
+main();</code></pre>
+<pre class="out">[ 'a', 'b', 42 ]
+[
+  { status: 'fulfilled', value: 'a' },
+  { status: 'rejected', reason: 'x' }
+]
+fast
+y
+all rejected with: nope
+AggregateError [ 'x', 'y' ]</pre>
+  <p>Notes: <code>all</code> keeps <b>input order</b>, not finishing order, and accepts plain values. <code>race</code> settles with the first outcome, success or failure, so a quick failure wins. <code>any</code> ignores failures until everything has failed. None of them cancel the losers: the other work keeps running, you just stop listening.</p>
+  <div class="flow">
+   <div class="fs"><div class="q"><b>Need every result, and one failure means give up?</b></div><div class="a"><code>Promise.all</code></div></div>
+   <div class="fs"><div class="q"><b>Need every outcome, whatever happened?</b></div><div class="a"><code>Promise.allSettled</code></div></div>
+   <div class="fs"><div class="q"><b>Want whichever finishes first, even if it's an error (timeouts)?</b></div><div class="a"><code>Promise.race</code></div></div>
+   <div class="fs"><div class="q"><b>Want the first success from several mirrors or sources?</b></div><div class="a"><code>Promise.any</code></div></div>
+  </div>
+
+  <h3>8. async/await is promises with nicer syntax</h3>
+<pre><code class="language-js">async function load() {
+  console.log("1 inside, before await");
+  const v = await Promise.resolve("data");
+  console.log("3 after await:", v);
+  return v.toUpperCase();
+}
+
+const result = load();
+console.log("2 caller continues, result is", result);
+result.then(v =&gt; console.log("4 final:", v));</code></pre>
+<pre class="out">1 inside, before await
+2 caller continues, result is Promise { &lt;pending&gt; }
+3 after await: data
+4 final: DATA</pre>
+  <p>An <code>async</code> function <b>always returns a promise</b>. Returning a value fulfils it; throwing rejects it. Code before the first <code>await</code> runs synchronously. Code after an <code>await</code> is a microtask continuation, exactly like a <code>.then</code> callback.</p>
+
+  <h3>9. Errors with try/catch</h3>
+<pre><code class="language-js">async function getUser(id) {
+  if (id &lt; 0) throw new Error("bad id");
+  return { id };
+}
+
+async function main() {
+  try {
+    const u = await getUser(1);
+    console.log("user", u);
+    await getUser(-1);
+    console.log("not reached");
+  } catch (e) {
+    console.log("caught:", e.message);
+  } finally {
+    console.log("finally");
+  }
+}
+main();</code></pre>
+<pre class="out">user { id: 1 }
+caught: bad id
+finally
+</pre>
+  <p>An awaited rejection turns into a thrown exception at the <code>await</code> line, so ordinary <code>try/catch/finally</code> works. Catch where you can do something useful (show a message, retry, fall back), not on every line.</p>
+
+  <h3>10. Sequential vs parallel</h3>
+<pre><code class="language-js">const job = (name, ms) =&gt; new Promise(r =&gt; {
+  console.log("start", name);
+  setTimeout(() =&gt; { console.log("end", name); r(name); }, ms);
+});
+
+async function sequential() {
+  console.log("-- sequential");
+  const a = await job("A", 20);
+  const b = await job("B", 20);
+  return [a, b];
+}
+
+async function parallel() {
+  console.log("-- parallel");
+  const pa = job("A", 20);          // starts now
+  const pb = job("B", 20);          // starts now too
+  return [await pa, await pb];
+}
+
+sequential().then(parallel);</code></pre>
+<pre class="out">-- sequential
+start A
+end A
+start B
+end B
+-- parallel
+start A
+start B
+end A
+end B</pre>
+  <p>Promises start working the moment they're created, so the trick for parallelism is to <b>create them first and await later</b>. The shortcut is <code>await Promise.all([job("A"), job("B")])</code>. Total time: the slower job, not the sum. Only do this when the calls don't depend on each other.</p>
+
+  <h3>11. Loops, map and forEach</h3>
+<pre><code class="language-js">const save = (x) =&gt; new Promise(r =&gt; setTimeout(() =&gt; { console.log("saved", x); r(x); }, 10 * (4 - x)));
+
+async function main() {
+  console.log("-- for...of: one at a time, in order");
+  for (const x of [1, 2, 3]) await save(x);
+
+  console.log("-- map + all: all at once, results in input order");
+  const results = await Promise.all([1, 2, 3].map(save));
+  console.log(results);
+
+  console.log("-- forEach: nobody waits");
+  [1, 2, 3].forEach(async x =&gt; { await save(x); });
+  console.log("forEach returned");
+}
+main();</code></pre>
+<pre class="out">-- for...of: one at a time, in order
+saved 1
+saved 2
+saved 3
+-- map + all: all at once, results in input order
+saved 3
+saved 2
+saved 1
+[ 1, 2, 3 ]
+-- forEach: nobody waits
+forEach returned
+saved 3
+saved 2
+saved 1
+</pre>
+  <p><code>for...of</code> with <code>await</code> is sequential, which is right when order matters or each step needs the last. <code>map</code> plus <code>Promise.all</code> starts everything at once. <code>forEach</code> ignores the promises its callback returns, so nothing waits and errors have nowhere to go. Never use <code>forEach</code> with <code>await</code> inside.</p>
+
+  <h3>12. Forgetting <code>await</code></h3>
+<pre><code class="language-js">const getCount = async () =&gt; 5;
+
+async function main() {
+  const wrong = getCount();            // no await: this is a promise
+  console.log(wrong, wrong + 1);
+  const right = await getCount();
+  console.log(right, right + 1);
+  if (getCount()) console.log("a promise is always truthy");
+}
+main();</code></pre>
+<pre class="out">Promise { 5 } [object Promise]1
+5 6
+a promise is always truthy</pre>
+  <p>Without <code>await</code> you hold the receipt, not the food. Arithmetic, <code>if</code> checks and property access all quietly use the promise object. A missing <code>await</code> before a call that fails is worse: the rejection has no handler (next step). TypeScript's <code>no-floating-promises</code> lint rule catches this.</p>
+
+  <h3>13. Unhandled rejections</h3>
+<pre><code class="language-js" data-norun>process.on("unhandledRejection", (reason) =&gt; {
+  console.log("unhandled:", reason.message);
+});
+
+Promise.reject(new Error("nobody listens"));   // no .catch anywhere
+console.log("script continues");</code></pre>
+<pre class="out">script continues
+unhandled: nobody listens</pre>
+  <p>A rejected promise with no handler by the time the microtask queue drains is an <b>unhandled rejection</b>. By default, modern Node treats it as an uncaught exception and exits with an error, so one forgotten <code>.catch</code> can crash a server. Browsers log "Uncaught (in promise)" and fire an <code>unhandledrejection</code> event. The cure is boring: every promise chain ends in a <code>.catch</code> or sits inside a <code>try/catch</code> that is awaited.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>A <code>.catch</code> that returns normally swallows the error</h4>
+    <p>After <code>.catch(e =&gt; console.log(e))</code> the chain is fulfilled with <code>undefined</code>, and everything downstream thinks it worked. Rethrow (<code>throw e</code>) if you only meant to log.</p></div>
+   <div class="g"><h4><code>Promise.all</code> doesn't cancel the others</h4>
+    <p>When one input rejects, <code>all</code> rejects immediately, but the other operations keep running and their results are dropped. Same for <code>race</code> and timeouts. Real cancellation needs an <code>AbortSignal</code> (see <a href="/abort-fetch">Fetch, AbortController and race conditions</a>).</p></div>
+   <div class="g"><h4>Awaiting in a loop when the calls are independent</h4>
+    <p>Ten calls of 100 ms each take a second when awaited one by one, and about 100 ms with <code>Promise.all</code>. But firing a thousand at once can overwhelm an API, so sometimes you want a concurrency limit, not unlimited parallelism.</p></div>
+   <div class="g"><h4><code>return promise</code> vs <code>return await promise</code> inside <code>try</code></h4>
+    <p>Without <code>await</code>, a rejection leaves the function and your <code>catch</code> never sees it. Exercise 4 shows it.</p></div>
+   <div class="g"><h4>Throwing inside a <code>setTimeout</code> or event callback isn't caught</h4>
+    <p>A <code>throw</code> in a plain callback doesn't reach any promise. Wrap callback APIs in <code>new Promise</code> and call <code>reject</code>. Throws inside the executor itself are caught automatically.</p></div>
+   <div class="g"><h4>Promises are eager and not restartable</h4>
+    <p><code>const p = fetchData()</code> has already started, and awaiting <code>p</code> twice doesn't run it twice. To retry you need a function that creates a fresh promise, not the promise itself.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li><code>fetch</code>, <code>response.json()</code>, database drivers, <code>fs/promises</code> and almost every modern API return promises.</li>
+    <li>Page-load code often does <code>Promise.all([getUser(), getOrders()])</code> to cut waiting time, and <code>allSettled</code> when a failed widget shouldn't blank the whole page.</li>
+    <li>Timeouts are usually <code>Promise.race([request, timeoutPromise])</code>, ideally paired with an abort.</li>
+   </ul></div>
+   <div class="w"><h4>In React apps</h4><ul>
+    <li>Effects can't be <code>async</code> directly: define an async function inside and call it. See <a href="/data-fetching">Data fetching and TanStack Query</a> for loading and error states and the stale-response problem.</li>
+    <li>Event handlers can be <code>async</code>, but React won't catch their rejections for you: use <code>try/catch</code>.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>"Write <code>Promise.all</code>", "write <code>promisify</code>", "retry with backoff", "run N tasks with a concurrency limit" and "cache an in-flight request" are standard rounds. Exercises 8 and 9.</li>
+    <li>Caching the <i>promise</i> rather than the value dedupes concurrent calls for free.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Fan-out calls with a deadline, partial results when one downstream is slow, and hedged requests (first reply wins) are the system-level versions of <code>all</code>, <code>allSettled</code> and <code>any</code>. Python's <a href="/py-asyncio">asyncio</a> has the same toolbox.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises">Using promises (MDN)</a><span>The most accurate walkthrough of chaining, error flow and composition, with the common mistakes called out.</span></li>
+   <li><span class="tag read">Read</span><a href="https://javascript.info/promise-basics">javascript.info: Promise</a><span>Start of a friendly chapter series: chaining, error handling, the Promise API, then <a href="https://javascript.info/async-await">Async/await</a>.</span></li>
+   <li><span class="tag read">Read</span><a href="https://javascript.info/promise-api">javascript.info: Promise API</a><span>All the combinators with small examples.</span></li>
+   <li><span class="tag read">Read</span><a href="https://web.dev/articles/promises">JavaScript promises: An introduction (web.dev)</a><span>Jake Archibald's classic: the parallel and sequential patterns and the mistakes everyone makes first.</span></li>
+   <li><span class="tag read">Read</span><a href="https://javascript.info/async-await">javascript.info: Async/await</a><span>The syntax chapter, short, with error handling and the top-level await rules.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Ordering puzzle</h4>
+<pre><code class="language-js">console.log("1");
+setTimeout(() =&gt; console.log("2"), 0);
+Promise.resolve().then(() =&gt; console.log("3")).then(() =&gt; console.log("4"));
+(async () =&gt; {
+  console.log("5");
+  await null;
+  console.log("6");
+})();
+console.log("7");</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">1
+5
+7
+3
+6
+4
+2</pre>
+    <p>Synchronous code first: 1, then the async function runs up to its <code>await</code> (5), then 7. Now the microtask queue: the <code>.then</code> (3) was queued first, then the <code>await</code> continuation (6); running 3 queues 4 behind 6. The timeout is a task, so 2 comes after all microtasks. See <a href="/event-loop">The event loop</a>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Where does the chain recover?</h4>
+<pre><code class="language-js">Promise.reject(new Error("a"))
+  .catch(e =&gt; { console.log("c1", e.message); })
+  .then(v =&gt; { console.log("t", v); throw new Error("b"); })
+  .catch(e =&gt; console.log("c2", e.message))
+  .then(() =&gt; console.log("end"));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">c1 a
+t undefined
+c2 b
+end</pre>
+    <p>The first <code>.catch</code> returns nothing, so the chain continues as fulfilled with <code>undefined</code>. The <code>.then</code> then throws, which skips to the next <code>.catch</code>, which recovers again.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Not a function</h4>
+<pre><code class="language-js">Promise.resolve(1).then(2).then(v =&gt; console.log("A", v));
+Promise.resolve(1).finally(() =&gt; 99).then(v =&gt; console.log("B", v));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">A 1
+B 1</pre>
+    <p>If you pass something that isn't a function to <code>.then</code>, it's ignored and the value passes straight through. <code>.finally</code> ignores its callback's return value, so <code>99</code> never replaces the <code>1</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. <code>return</code> vs <code>return await</code></h4>
+<pre><code class="language-js">const bad = () =&gt; Promise.reject(new Error("x"));
+
+async function a() {
+  try { return bad(); } catch { return "caught in a"; }
+}
+async function b() {
+  try { return await bad(); } catch { return "caught in b"; }
+}
+
+async function main() {
+  console.log(await a().catch(e =&gt; "a rejected: " + e.message));
+  console.log(await b());
+}
+main();</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">a rejected: x
+caught in b</pre>
+    <p>In <code>a</code>, the rejected promise is returned out of the function without being awaited, so the <code>try</code> block has already finished and its <code>catch</code> never runs. In <code>b</code>, <code>await</code> turns the rejection into a throw inside the <code>try</code>. Inside a <code>try</code>, <code>return await</code> is the right form.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. The empty result</h4>
+<pre><code class="language-js">const fetchUser = id =&gt; new Promise(r =&gt; setTimeout(() =&gt; r({ id }), 10));
+
+async function loadAll(ids) {
+  const out = [];
+  ids.forEach(async id =&gt; {
+    out.push(await fetchUser(id));
+  });
+  return out;
+}
+
+loadAll([1, 2, 3]).then(users =&gt; console.log(users));   // expected 3 users</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[]</pre>
+    <p><code>forEach</code> doesn't wait for the async callbacks, so <code>loadAll</code> returns the empty array before any user arrives. Map to promises and wait for all of them:</p>
+<pre><code class="language-js">const fetchUser = id =&gt; new Promise(r =&gt; setTimeout(() =&gt; r({ id }), 10));
+
+async function loadAll(ids) {
+  return Promise.all(ids.map(fetchUser));
+}
+
+loadAll([1, 2, 3]).then(users =&gt; console.log(users));</code></pre>
+<pre class="out">[ { id: 1 }, { id: 2 }, { id: 3 } ]</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. One bad widget blanks the dashboard</h4>
+<pre><code class="language-js">const widget = (name, ok) =&gt; new Promise((res, rej) =&gt;
+  setTimeout(() =&gt; ok ? res(name) : rej(new Error(name + " failed")), 10));
+
+async function dashboard() {
+  try {
+    const parts = await Promise.all([widget("news", true), widget("stocks", false), widget("weather", true)]);
+    console.log("showing", parts);
+  } catch (e) {
+    console.log("dashboard failed:", e.message);
+  }
+}
+dashboard();   // expected: show news and weather, skip stocks</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">dashboard failed: stocks failed</pre>
+    <p><code>Promise.all</code> fails fast, so one rejection throws away the good results. When partial results are fine, use <code>allSettled</code> and keep the fulfilled ones:</p>
+<pre><code class="language-js">const widget = (name, ok) =&gt; new Promise((res, rej) =&gt;
+  setTimeout(() =&gt; ok ? res(name) : rej(new Error(name + " failed")), 10));
+
+async function dashboard() {
+  const results = await Promise.allSettled([widget("news", true), widget("stocks", false), widget("weather", true)]);
+  const good = results.filter(r =&gt; r.status === "fulfilled").map(r =&gt; r.value);
+  const bad = results.filter(r =&gt; r.status === "rejected").map(r =&gt; r.reason.message);
+  console.log("showing", good, "| problems:", bad);
+}
+dashboard();</code></pre>
+<pre class="out">showing [ 'news', 'weather' ] | problems: [ 'stocks failed' ]</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Everyone is an admin</h4>
+<pre><code class="language-js">const isAdmin = async id =&gt; id === 1;
+
+async function guard(id) {
+  if (isAdmin(id)) return "welcome";
+  return "denied";
+}
+
+guard(2).then(console.log);   // expected: denied</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">welcome</pre>
+    <p>A promise object is always truthy, even one that will resolve to <code>false</code>. A security bug caused by one missing word:</p>
+<pre><code class="language-js">const isAdmin = async id =&gt; id === 1;
+
+async function guard(id) {
+  if (await isAdmin(id)) return "welcome";
+  return "denied";
+}
+
+guard(2).then(console.log);</code></pre>
+<pre class="out">denied</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. Write your own <code>Promise.all</code></h4>
+   <p>It should take an iterable of values or promises, keep results in input order, reject on the first rejection, and resolve to <code>[]</code> for empty input.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">function promiseAll(items) {
+  return new Promise((resolve, reject) =&gt; {
+    const results = [];
+    let remaining = 0;
+    let index = 0;
+    for (const item of items) {
+      const i = index++;                    // remember this item's slot
+      remaining++;
+      Promise.resolve(item).then(value =&gt; {   // wraps plain values too
+        results[i] = value;                 // slot, not push: keeps input order
+        if (--remaining === 0) resolve(results);
+      }, reject);                           // first rejection wins; later calls are ignored
+    }
+    if (remaining === 0) resolve(results);  // empty input
+  });
+}
+
+const delay = (v, ms) =&gt; new Promise(r =&gt; setTimeout(() =&gt; r(v), ms));
+
+async function main() {
+  console.log(await promiseAll([delay("slow", 30), "plain", delay("fast", 10)]));
+  console.log(await promiseAll([]));
+  try {
+    await promiseAll([delay("a", 20), Promise.reject(new Error("boom"))]);
+  } catch (e) {
+    console.log("rejected:", e.message);
+  }
+}
+main();</code></pre>
+<pre class="out">[ 'slow', 'plain', 'fast' ]
+[]
+rejected: boom</pre>
+    <p>Three details interviewers look for: store by index not by arrival order, wrap items in <code>Promise.resolve</code>, and handle the empty array (otherwise it never settles). The counter is safe because every <code>.then</code> callback runs later, after the loop has finished counting.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. <code>promisify</code> and a timeout wrapper</h4>
+   <p>Write <code>promisify(fn)</code> that turns a Node-style callback function <code>fn(...args, (err, result) =&gt; ...)</code> into one that returns a promise. Then write <code>withTimeout(promise, ms)</code>.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">function promisify(fn) {
+  return function (...args) {
+    return new Promise((resolve, reject) =&gt; {
+      fn.call(this, ...args, (err, result) =&gt; {
+        if (err) reject(err);
+        else resolve(result);
+      });
+    });
+  };
+}
+
+function withTimeout(promise, ms) {
+  let timer;
+  const timeout = new Promise((_, reject) =&gt; {
+    timer = setTimeout(() =&gt; reject(new Error("timed out after " + ms + "ms")), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() =&gt; clearTimeout(timer));
+}
+
+// a callback-style function to test with
+function readLater(name, cb) {
+  setTimeout(() =&gt; name === "missing" ? cb(new Error("no such file")) : cb(null, "contents of " + name), 20);
+}
+const read = promisify(readLater);
+
+async function main() {
+  console.log(await read("a.txt"));
+  try { await read("missing"); } catch (e) { console.log("error:", e.message); }
+  console.log(await withTimeout(read("b.txt"), 100));
+  try { await withTimeout(read("c.txt"), 5); } catch (e) { console.log(e.message); }
+}
+main();</code></pre>
+<pre class="out">contents of a.txt
+error: no such file
+contents of b.txt
+timed out after 5ms</pre>
+    <p>The wrapper only adapts the calling style: resolve on success, reject on the error argument. <code>withTimeout</code> clears its timer so a fast result doesn't leave a timer holding the process open. The slow request itself isn't cancelled, which is the point of <code>AbortController</code> in <a href="/abort-fetch">Fetch, AbortController and race conditions</a>.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What is a promise, and what states can it be in?</h4>
+   <div class="say"><b>Say this:</b> "A promise is an object representing a value that isn't available yet. It starts pending and settles exactly once, either fulfilled with a value or rejected with a reason. After that it never changes, and any number of handlers can read the same result. Handlers always run asynchronously, as microtasks."</div>
+   <p class="fu"><b>Follow-up:</b> "What's the difference between resolved and fulfilled?" A promise resolved to another promise is locked in to it but still pending until that one settles.</p></div>
+  <div class="qa"><h4>What does <code>.then</code> return, and how does error propagation work?</h4>
+   <div class="say"><b>Say this:</b> "It returns a new promise. If the handler returns a value, the new promise fulfils with it; if it returns a promise, it follows that promise; if it throws, it rejects. A rejection skips every <code>.then</code> without an error handler until it reaches a <code>.catch</code>, and if that <code>.catch</code> returns normally the chain is healthy again."</div>
+   <p class="fu"><b>Follow-up:</b> "Where should the <code>.catch</code> go?" At the end of the chain to cover everything, or earlier if you want a per-step fallback.</p></div>
+  <div class="qa"><h4>When would you use <code>all</code>, <code>allSettled</code>, <code>race</code> and <code>any</code>?</h4>
+   <div class="say"><b>Say this:</b> "<code>all</code> when I need every result and one failure should fail the whole thing, like loading data a page can't render without. <code>allSettled</code> when I want every outcome, like a dashboard of independent widgets. <code>race</code> for timeouts, because it takes whichever settles first. <code>any</code> for the first success among redundant sources. None of them cancel the losers."</div>
+   <p class="fu"><b>Follow-up:</b> "How would you implement <code>all</code>?" Exercise 8: results by index, a counter, reject on the first failure, empty input resolves.</p></div>
+  <div class="qa"><h4>How do you run async calls in parallel with async/await?</h4>
+   <div class="say"><b>Say this:</b> "Awaiting each call in turn makes them sequential. For independent calls I start them all first and then await together with <code>Promise.all</code>, so the total time is the slowest one rather than the sum. If one call needs another's result, sequential is correct. Inside a loop I'd use <code>map</code> with <code>Promise.all</code>, never <code>forEach</code> with <code>await</code>."</div>
+   <p class="fu"><b>Follow-up:</b> "What if there are 10,000 items?" Don't fire them all at once: process in batches or use a small concurrency limiter.</p></div>
+  <div class="qa"><h4>What happens when you forget <code>await</code>, or never handle a rejection?</h4>
+   <div class="say"><b>Say this:</b> "Without <code>await</code> I get a pending promise instead of the value, and it's truthy, so checks quietly pass. If that promise rejects and nobody handles it, it becomes an unhandled rejection: Node crashes the process by default and browsers log an error. I always await or return promises, and a lint rule for floating promises catches the rest."</div></div>
+  <div class="qa"><h4>How does async/await relate to the event loop, and to Python's asyncio?</h4>
+   <div class="say"><b>Say this:</b> "An async function runs synchronously until its first <code>await</code>. After that, the rest runs as a microtask once the awaited promise settles, so it goes ahead of timers. Python's asyncio is the same idea with coroutines and an explicit loop, except a coroutine doesn't start until you await it or schedule it, while a JavaScript promise starts as soon as it's created."</div>
+   <p class="fu"><b>Follow-up:</b> compare <code>gather</code> with <code>Promise.all</code>; see <a href="/py-asyncio">asyncio and the event loop</a>.</p></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

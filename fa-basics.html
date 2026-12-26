@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Routes, parameters and Pydantic models (FastAPI) · Study hub</title>
+<meta name="description" content="Path and query parameters, request bodies, response models, validation errors, and the auto-generated docs.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/fa-basics">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Routes, parameters and Pydantic models (FastAPI) · Study hub">
+<meta property="og:description" content="Path and query parameters, request bodies, response models, validation errors, and the auto-generated docs.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/fa-basics">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="fa-basics">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa" open><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready on" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="fa-basics">
+ <div class="crumb">FastAPI</div>
+ <h1>Routes, parameters and Pydantic models</h1>
+ <p class="hook">FastAPI reads your type hints and turns them into validation, parsing, docs and filtering. Write the types once and the framework does the rest.</p>
+ <div class="meta"><span>About 30 min to read, 60 min to practise</span><button class="donebtn" data-done="fa-basics" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>A FastAPI route is a Python function with a decorator that says which HTTP method and path it handles. Parameters are sorted by their type hints: names in the path template are path parameters, simple types left over are query parameters, and a Pydantic model is the JSON request body. Pydantic validates and converts everything before your code runs, and if anything is wrong FastAPI replies with a 422 and a JSON list that says exactly where and why. A <code>response_model</code> (or the return type) filters what goes out, so you never leak fields like passwords. The OpenAPI schema and the <code>/docs</code> page come for free from the same hints.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: a border checkpoint with a form</h2>
+  <div class="analogy">
+   <p>Think of an API as a country with a <b>border checkpoint</b>. Every request is a traveller with a form. The officer (FastAPI) doesn't trust the form. They check each field against the rules printed on the wall: "age must be a whole number", "name can't be empty". Bad form, and the traveller is turned back at the gate with a note saying exactly which box is wrong. That's the 422.</p>
+   <p>Only travellers who pass reach your office (the route function), and by then every field is the right type. Going out, there's a second checkpoint: a <b>customs list</b> that says which items may leave the country. Anything not on the list, like the password, stays behind. That's the response model.</p>
+   <p>The rules on the wall are your type hints. You write them once, and the same rules also produce the printed guide for visitors, which is the <code>/docs</code> page.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>FastAPI is a web framework built on <b>Starlette</b> (routing, requests, responses) and <b>Pydantic</b> (validation and serialisation). Starlette handles the web part. Pydantic handles the data part. FastAPI's own job is the glue: reading your function signature and deciding where each argument comes from.</p>
+  <p>The rule for where a parameter comes from:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Declared as</th><th>FastAPI treats it as</th></tr></thead>
+   <tbody>
+    <tr><td>Name appears in the path, like <code>/users/{user_id}</code></td><td><b>Path parameter</b> (always required)</td></tr>
+    <tr><td>Simple type (<code>int</code>, <code>str</code>, <code>bool</code>) not in the path; lists need <code>Query()</code></td><td><b>Query parameter</b> (<code>?limit=10</code>)</td></tr>
+    <tr><td>A Pydantic model</td><td><b>JSON body</b></td></tr>
+    <tr><td><code>Header()</code>, <code>Cookie()</code>, <code>Form()</code>, <code>File()</code></td><td>That part of the request, when you say so explicitly</td></tr>
+   </tbody>
+  </table></div>
+  <p>A <b>default value</b> makes a parameter optional. No default means required. A <b>Pydantic model</b> is a class whose fields have types; creating one validates the data and converts it, so <code>"2.5"</code> becomes the float <code>2.5</code>. The same models describe request bodies, response bodies and (since FastAPI 0.115) even groups of query parameters.</p>
+  <p>This is the same idea as the validation you do in the browser in <a href="/forms">Forms: controlled vs uncontrolled</a>, except the server can never trust the browser's checks. Models also play the role that <a href="/ts-utility">utility types</a> play in TypeScript: one definition of a shape, reused in several places. The hints themselves are plain <a href="/py-typing">Python type hints</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Before type-hint frameworks, you wrote the same facts three times: a validation block at the top of the handler, a hand-written docs page, and a serialiser. They drifted apart. FastAPI's design is "<b>one declaration, many uses</b>". The hint <code>limit: int</code> means: parse the string from the URL, reject it if it isn't an int, pass an int to my code, and list it in the docs as an integer.</p>
+  <p>Validation sits at the <b>edge</b> on purpose. Your handler gets clean data and doesn't need defensive code. The response model sits at the other edge: it's a safety net that stops accidental leaks, because you list what is allowed out instead of trying to remember what to hide.</p>
+  <p>Why you should care: this is where every FastAPI interview starts, and it's the part of the job you'll do daily. Knowing the 422 shape also makes you faster on the React side, since it's the JSON your form code has to read. See <a href="/web-http">HTTP methods and status codes</a> for the codes involved.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+
+  <h3>1. A route, a path parameter and a query parameter</h3>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/users/{user_id}")
+def get_user(user_id: int, verbose: bool = False):
+    return {"user_id": user_id, "verbose": verbose}
+
+client = TestClient(app)
+print(client.get("/users/7?verbose=yes").json())
+print(client.get("/users/7").json())</code></pre>
+<pre class="out">{'user_id': 7, 'verbose': True}
+{'user_id': 7, 'verbose': False}</pre>
+  <p><code>user_id</code> is in the path template, so it's a path parameter. <code>verbose</code> isn't, and has a default, so it's an optional query parameter. <code>user_id</code> arrived as the integer <code>7</code>, not the string <code>"7"</code>, and <code>yes</code> became <code>True</code>. Pydantic accepts <code>1</code>, <code>true</code>, <code>on</code>, <code>yes</code> and similar for booleans.</p>
+  <p class="cap">TestClient runs your app in-process, with no server and no network, so every example here is a real request and a real response.</p>
+
+  <h3>2. What a validation failure really looks like</h3>
+<pre><code class="language-python" data-norun>import json
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/users/{user_id}")
+def get_user(user_id: int):
+    return {"user_id": user_id}
+
+client = TestClient(app)
+r = client.get("/users/abc")
+print(r.status_code)
+print(json.dumps(r.json(), indent=2))</code></pre>
+<pre class="out">422
+{
+  "detail": [
+    {
+      "type": "int_parsing",
+      "loc": [
+        "path",
+        "user_id"
+      ],
+      "msg": "Input should be a valid integer, unable to parse string as an integer",
+      "input": "abc"
+    }
+  ]
+}</pre>
+  <p>Each error has a <code>type</code> (stable and machine-readable), a <code>loc</code> (where: <code>path</code>, <code>query</code>, <code>header</code> or <code>body</code>, then the field name), a human <code>msg</code> and the offending <code>input</code>. Your handler never ran. The status is <b>422</b>: the request was well-formed HTTP, but its content failed validation. FastAPI uses 422 for everything of this kind.</p>
+
+  <h3>3. Extra rules with Query</h3>
+<pre><code class="language-python" data-norun>from typing import Annotated
+from fastapi import FastAPI, Query
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/items")
+def items(
+    q: Annotated[str | None, Query(max_length=5)] = None,
+    limit: Annotated[int, Query(ge=1, le=50)] = 10,
+    tag: Annotated[list[str], Query()] = [],
+):
+    return {"q": q, "limit": limit, "tag": tag}
+
+client = TestClient(app)
+print(client.get("/items?tag=a&amp;tag=b&amp;limit=3").json())
+for err in client.get("/items?limit=100&amp;q=toolongvalue").json()["detail"]:
+    print(err["loc"], err["type"], err["msg"])</code></pre>
+<pre class="out">{'q': None, 'limit': 3, 'tag': ['a', 'b']}
+['query', 'q'] string_too_long String should have at most 5 characters
+['query', 'limit'] less_than_equal Input should be less than or equal to 50</pre>
+  <p><code>Annotated[type, Query(...)]</code> is the current style: the type stays a normal type and the extra rules ride along as metadata. <code>ge</code> means greater or equal, <code>le</code> less or equal, <code>gt</code> and <code>lt</code> are strict. A <code>list</code> query parameter needs <code>Query()</code> and is sent as a repeated key: <code>?tag=a&amp;tag=b</code>. Both errors came back together: Pydantic reports <b>every</b> problem, not just the first. <code>Path()</code>, <code>Header()</code> and <code>Cookie()</code> work the same way.</p>
+
+  <h3>4. Request bodies with Pydantic</h3>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from pydantic import BaseModel, Field
+
+app = FastAPI()
+
+class ItemIn(BaseModel):
+    name: str = Field(min_length=1)
+    price: float = Field(gt=0)
+    tags: list[str] = []
+
+@app.post("/items", status_code=201)
+def create(item: ItemIn):
+    return item
+
+client = TestClient(app)
+r = client.post("/items", json={"name": "pen", "price": "2.5"})
+print(r.status_code, r.json())
+
+r = client.post("/items", json={"name": "", "price": -1})
+for err in r.json()["detail"]:
+    print(err["loc"], err["msg"])
+
+r = client.post("/items", json={})
+print([e["loc"][1] for e in r.json()["detail"]], r.json()["detail"][0]["type"])</code></pre>
+<pre class="out">201 {'name': 'pen', 'price': 2.5, 'tags': []}
+['body', 'name'] String should have at least 1 character
+['body', 'price'] Input should be greater than 0
+['name', 'price'] missing</pre>
+  <p>A single parameter whose type is a model becomes the request body. The string <code>"2.5"</code> was converted to <code>2.5</code> (this is Pydantic's default "lax" mode; strict mode would refuse). The error locations now start with <code>body</code>. Fields without a default, like <code>name</code> and <code>price</code>, are required: an empty object reports <code>missing</code> for both. If you declare two model parameters, FastAPI expects a JSON object with one key per parameter name. For one model, the JSON is the model itself.</p>
+  <div class="note"><b>Mutable defaults are fine here.</b> <code>tags: list[str] = []</code> looks like the classic Python bug from <a href="/py-references">Names, references and mutability</a>, but Pydantic copies defaults for each instance. Plain functions and dataclasses are not so kind.</div>
+
+  <h3>5. Response models filter what goes out</h3>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI, HTTPException
+from fastapi.testclient import TestClient
+from pydantic import BaseModel
+
+class UserIn(BaseModel):
+    name: str
+    email: str
+    password: str
+
+class UserOut(BaseModel):
+    id: int
+    name: str
+    email: str
+
+app = FastAPI()
+DB: dict[int, dict] = {}
+
+@app.post("/users", response_model=UserOut, status_code=201)
+def create_user(u: UserIn):
+    uid = len(DB) + 1
+    DB[uid] = {"id": uid, **u.model_dump()}
+    return DB[uid]          # contains the password...
+
+@app.get("/users/{uid}", response_model=UserOut)
+def get_user(uid: int):
+    if uid not in DB:
+        raise HTTPException(status_code=404, detail="User not found")
+    return DB[uid]
+
+client = TestClient(app)
+r = client.post("/users", json={"name": "Asha", "email": "a@x.com", "password": "hunter2"})
+print(r.status_code, r.json())
+print("stored:", sorted(DB[1]))
+r = client.get("/users/9")
+print(r.status_code, r.json())</code></pre>
+<pre class="out">201 {'id': 1, 'name': 'Asha', 'email': 'a@x.com'}
+stored: ['email', 'id', 'name', 'password']
+404 {'detail': 'User not found'}</pre>
+  <p>The handler returned a dict with the password in it. The response model validated it against <code>UserOut</code> and dropped everything that isn't a declared field. A return type annotation does the same job: <code>def get_user(uid: int) -> UserOut</code>. If you set both, <code>response_model</code> wins. Use <code>response_model=</code> when the function really returns something else, like a dict or an ORM object, and a return annotation when it returns the model itself.</p>
+  <p>The response model also validates on the way out. If the handler returns data that doesn't fit, FastAPI raises a server-side <code>ResponseValidationError</code> and the client gets a 500. That's a bug in your code, not in the client's request, so it's the right status.</p>
+  <p>Two handy switches: <code>response_model_exclude_unset=True</code> leaves out fields nobody explicitly set (useful for PATCH-style output), and <code>response_model=None</code> turns the whole mechanism off. Prefer separate input and output models over <code>response_model_exclude</code>, because the docs then show the true shape.</p>
+
+  <h3>6. Status codes and errors you raise</h3>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI, HTTPException, status
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+ITEMS = {1: "pen"}
+
+@app.delete("/items/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_item(item_id: int):
+    if item_id not in ITEMS:
+        raise HTTPException(status_code=404, detail="No such item")
+    del ITEMS[item_id]
+
+client = TestClient(app)
+r = client.delete("/items/1")
+print(r.status_code, repr(r.content))
+r = client.delete("/items/1")
+print(r.status_code, r.json())</code></pre>
+<pre class="out">204 b''
+404 {'detail': 'No such item'}</pre>
+  <p>The default success code is 200. Set <code>status_code=</code> on the decorator for the others: 201 for create, 204 for "done, nothing to send back". Use <code>HTTPException</code> for expected failures: <code>raise</code> it from anywhere (even deep inside a helper) and FastAPI turns it into a JSON response. See <a href="/web-http">HTTP methods and status codes</a> for which code means what. In <a href="/fa-deploy">Settings, middleware, CORS and deployment</a> you'll see how to customise these error responses.</p>
+
+  <h3>7. Query parameter models and routers</h3>
+<pre><code class="language-python" data-norun>from typing import Annotated, Literal
+from fastapi import APIRouter, FastAPI, Query
+from fastapi.testclient import TestClient
+from pydantic import BaseModel, Field
+
+class Page(BaseModel):
+    model_config = {"extra": "forbid"}
+    limit: int = Field(10, gt=0, le=100)
+    order: Literal["new", "old"] = "new"
+
+router = APIRouter(prefix="/v1/books", tags=["books"])
+
+@router.get("/")
+def list_books(page: Annotated[Page, Query()]):
+    return page
+
+@router.get("/{book_id}")
+def get_book(book_id: int):
+    return {"book": book_id}
+
+app = FastAPI()
+app.include_router(router)
+
+client = TestClient(app)
+print(client.get("/v1/books/?limit=5&amp;order=old").json())
+print(client.get("/v1/books/3").json())
+print(client.get("/v1/books/?limit=5&amp;colour=red").json()["detail"][0]["type"])</code></pre>
+<pre class="out">{'limit': 5, 'order': 'old'}
+{'book': 3}
+extra_forbidden</pre>
+  <p>An <b>APIRouter</b> is a mini app: you declare routes on it, then <code>include_router</code> mounts it on the real app with a shared prefix and tags. One router per feature (users, books, orders) keeps <code>main.py</code> small. Grouping query parameters in a model lets you reuse pagination and filters across routes, and <code>extra: forbid</code> turns typos like <code>?colour=red</code> into a clear error instead of a silently ignored parameter.</p>
+
+  <h3>8. The docs come for free</h3>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from pydantic import BaseModel
+
+class Todo(BaseModel):
+    title: str
+    done: bool = False
+
+app = FastAPI(title="Todo API", version="1.0")
+
+@app.post("/todos", response_model=Todo, status_code=201, tags=["todos"])
+def add(todo: Todo):
+    return todo
+
+client = TestClient(app)
+spec = client.get("/openapi.json").json()
+print(spec["info"])
+print(sorted(spec["paths"]["/todos"]["post"]["responses"]))
+print(list(spec["components"]["schemas"]))
+print(spec["components"]["schemas"]["Todo"]["required"])
+print(client.get("/docs").status_code, client.get("/redoc").status_code)</code></pre>
+<pre class="out">{'title': 'Todo API', 'version': '1.0'}
+['201', '422']
+['HTTPValidationError', 'Todo', 'ValidationError']
+['title']
+200 200</pre>
+  <p>FastAPI builds an <b>OpenAPI</b> document (a JSON description of every route, parameter and model) from your hints. <code>/docs</code> is Swagger UI and <code>/redoc</code> is ReDoc, both generated from <code>/openapi.json</code>. The 422 response is listed automatically. Front-end teams use that JSON to generate typed clients, and the docs page is a free way to try your API by hand. Add <code>tags</code>, <code>summary</code> and docstrings to make it nicer.</p>
+<pre class="diagram">  request ──► ┌───────────────────────┐
+              │ route match           │  /users/{id}, method
+              ├───────────────────────┤
+              │ read hints, collect:  │  path, query, header, body
+              │ validate + convert    │──► 422 + error list if any fail
+              ├───────────────────────┤
+              │ YOUR FUNCTION         │  gets clean typed values
+              ├───────────────────────┤
+              │ response_model:       │  validate + drop extra fields
+              │ filter + serialise    │──► 500 if your data doesn't fit
+              └──────────┬────────────┘
+                         ▼
+                      JSON + status</pre>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Route order matters</h4>
+    <p>FastAPI tries routes in the order you declare them. If <code>/users/{uid}</code> comes before <code>/users/me</code>, then <code>/users/me</code> matches the first one and fails to parse <code>"me"</code> as an int. Declare fixed paths first. Exercise 6.</p></div>
+   <div class="g"><h4>A list parameter without Query() is a body</h4>
+    <p><code>tag: list[str] = []</code> is not a query parameter. FastAPI reads it from the JSON body, so <code>?tag=a</code> is silently ignored. Write <code>Annotated[list[str], Query()]</code>. Exercise 7.</p></div>
+   <div class="g"><h4>No default means required, even if nullable</h4>
+    <p><code>q: str | None</code> says "may be null", not "may be missing". Without <code>= None</code> the parameter is still required. Exercise 4.</p></div>
+   <div class="g"><h4>Returning the input model leaks fields</h4>
+    <p>If you return the same model you accepted, the password goes straight back out. Always set a response model or a return type that excludes secrets. Exercise 5.</p></div>
+   <div class="g"><h4>Pydantic converts, it doesn't just check</h4>
+    <p><code>"2.5"</code> becomes a float and <code>"1"</code> becomes <code>True</code>. That's helpful for query strings, but surprising for JSON. If you need exact types, use strict mode on the field or model.</p></div>
+   <div class="g"><h4>Response validation failures are 500s</h4>
+    <p>When your own data doesn't fit the response model, the client gets a 500 and the real error is in your logs. It means your code or database has a bug, not that the client did anything wrong.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In FastAPI apps</h4><ul>
+    <li>Every route you'll ever write: path and query parameters for lookups and filters, a model for create and update bodies, a response model for output.</li>
+    <li>Separate <code>UserCreate</code>, <code>UserUpdate</code> and <code>UserRead</code> models is the standard layout. The create model has the password, the read model never does.</li>
+    <li>Settings, SQLAlchemy rows and background job payloads often use Pydantic models too, so one skill covers a lot.</li>
+   </ul></div>
+   <div class="w"><h4>With the front end</h4><ul>
+    <li>The 422 <code>loc</code> array maps straight onto form fields. Take the last item of <code>loc</code> as the field name and show <code>msg</code> under that input.</li>
+    <li><code>/openapi.json</code> can generate a typed TypeScript client, so the shapes in <a href="/ts-utility">TypeScript utility types</a> come from the server instead of being retyped by hand.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>A small in-memory REST API (todos, parking lot, URL shortener) is a common machine-coding task. Models for input and output, a router per resource, and clear 404 and 409 errors score well.</li>
+    <li>Keep the route functions thin and put the logic in a service class that doesn't know about HTTP.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Validation at the edge is your first line of defence: size limits, enums and ranges stop bad data before it reaches the database.</li>
+    <li>The OpenAPI document is the contract between teams. Versioned prefixes like <code>/v1</code> are how you change an API without breaking old clients.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://fastapi.tiangolo.com/tutorial/">Tutorial - User Guide - FastAPI</a><span>The official tutorial. Read the path, query, body, response model and error pages in order.</span></li>
+   <li><span class="tag read">Read</span><a href="https://fastapi.tiangolo.com/tutorial/response-model/">Response Model - Return Type - FastAPI</a><span>Exactly how output filtering works, with the input/output model pattern.</span></li>
+   <li><span class="tag read">Read</span><a href="https://pydantic.dev/docs/validation/latest/concepts/models/">Pydantic Docs: Models</a><span>What happens when you build a model, and how to dump it back out.</span></li>
+   <li><span class="tag read">Read</span><a href="https://fastapi.tiangolo.com/tutorial/bigger-applications/">Bigger Applications - Multiple Files - FastAPI</a><span>How to split an app into routers once one file gets too big.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Where do the booleans go?</h4>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/b")
+def b(skip: int = 0, flag: bool = False):
+    return [skip, flag]
+
+client = TestClient(app)
+print(client.get("/b?flag=no").json())
+print(client.get("/b?flag=on&amp;skip=3").json())
+r = client.get("/b?flag=maybe")
+print(r.status_code, r.json()["detail"][0]["msg"])</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[0, False]
+[3, True]
+422 Input should be a valid boolean, unable to interpret input</pre>
+    <p>Query strings are text, so Pydantic's bool parser accepts the usual spellings (<code>no</code>, <code>off</code>, <code>false</code>, <code>0</code> and their opposites) and rejects anything else with a 422.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Empty string, not missing</h4>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/b")
+def b(skip: int = 0):
+    return skip
+
+client = TestClient(app)
+print(client.get("/b").json())
+r = client.get("/b?skip=")
+print(r.status_code, r.json()["detail"][0]["type"])</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">0
+422 int_parsing</pre>
+    <p><code>?skip=</code> sends an empty string, which is a value, not an absent one, so the default doesn't apply and the int parse fails. Front ends that build query strings from empty inputs hit this often: leave out empty keys.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. What does the client see?</h4>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from pydantic import BaseModel
+
+class Out(BaseModel):
+    id: int
+    name: str
+
+app = FastAPI()
+
+@app.get("/o")
+def o() -&gt; Out:
+    return {"id": "3", "name": "x", "secret": 1}
+
+client = TestClient(app)
+print(client.get("/o").json())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">{'id': 3, 'name': 'x'}</pre>
+    <p>The return type acts as the response model. The dict is validated against it, <code>"3"</code> is converted to <code>3</code> and the unknown <code>secret</code> key is dropped.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Nullable is not optional</h4>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/a")
+def a(q: str | None):
+    return {"q": q}
+
+client = TestClient(app)
+r = client.get("/a")
+print(r.status_code, r.json()["detail"][0]["type"])
+print(client.get("/a?q=x").json())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">422 missing
+{'q': 'x'}</pre>
+    <p>The type allows <code>None</code> but there's no default, so the parameter is required. Write <code>q: str | None = None</code> to make it optional.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. The password comes back</h4>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from pydantic import BaseModel
+
+class User(BaseModel):
+    name: str
+    password: str
+
+app = FastAPI()
+
+@app.post("/users")
+def create(u: User):
+    return u
+
+client = TestClient(app)
+print(client.post("/users", json={"name": "Asha", "password": "hunter2"}).json())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">{'name': 'Asha', 'password': 'hunter2'}</pre>
+    <p>The handler returns the model it was given, secret included. Split input and output models:</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from pydantic import BaseModel
+
+class UserRead(BaseModel):
+    name: str
+
+class UserCreate(UserRead):
+    password: str
+
+app = FastAPI()
+
+@app.post("/users")
+def create(u: UserCreate) -&gt; UserRead:
+    return u
+
+client = TestClient(app)
+print(client.post("/users", json={"name": "Asha", "password": "hunter2"}).json())</code></pre>
+<pre class="out">{'name': 'Asha'}</pre>
+    <p>Here <code>UserCreate</code> extends <code>UserRead</code>, so the type checker is happy that a <code>UserCreate</code> is a valid <code>UserRead</code>, and FastAPI still filters the output down to <code>UserRead</code>'s fields.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>6. /users/me never works</h4>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/users/{uid}")
+def by_id(uid: int):
+    return {"uid": uid}
+
+@app.get("/users/me")
+def me():
+    return {"me": True}
+
+client = TestClient(app)
+r = client.get("/users/me")
+print(r.status_code, r.json()["detail"][0]["loc"])</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">422 ['path', 'uid']</pre>
+    <p>Routes match in declaration order, and <code>{uid}</code> matches any text, including <code>me</code>. Put the fixed path first:</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/users/me")
+def me():
+    return {"me": True}
+
+@app.get("/users/{uid}")
+def by_id(uid: int):
+    return {"uid": uid}
+
+client = TestClient(app)
+print(client.get("/users/me").json())
+print(client.get("/users/4").json())</code></pre>
+<pre class="out">{'me': True}
+{'uid': 4}</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>7. The filter is ignored</h4>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/search")
+def search(tag: list[str] = []):
+    return tag
+
+client = TestClient(app)
+print(client.get("/search?tag=a&amp;tag=b").json())   # expected ['a', 'b']</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[]</pre>
+    <p>A bare <code>list[str]</code> is read from the JSON body, not the query string, so the URL is ignored and the default is used. Tell FastAPI it's a query parameter:</p>
+<pre><code class="language-python" data-norun>from typing import Annotated
+from fastapi import FastAPI, Query
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/search")
+def search(tag: Annotated[list[str], Query()] = []):
+    return tag
+
+client = TestClient(app)
+print(client.get("/search?tag=a&amp;tag=b").json())</code></pre>
+<pre class="out">['a', 'b']</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. A paginated list with validated filters</h4>
+   <p>Build <code>GET /products</code> over a small in-memory list. Accept <code>limit</code> (1 to 5, default 2), <code>offset</code> (0 or more) and an optional <code>max_price</code>, all in one query model that rejects unknown parameters. Return <code>{"total": ..., "items": [...]}</code>, where <code>total</code> counts matches before paging.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python" data-norun>from typing import Annotated
+from fastapi import FastAPI, Query
+from fastapi.testclient import TestClient
+from pydantic import BaseModel, Field
+
+PRODUCTS = [
+    {"id": 1, "name": "pen", "price": 10},
+    {"id": 2, "name": "book", "price": 250},
+    {"id": 3, "name": "bag", "price": 900},
+    {"id": 4, "name": "cap", "price": 120},
+]
+
+class ProductQuery(BaseModel):
+    model_config = {"extra": "forbid"}
+    limit: int = Field(2, ge=1, le=5)
+    offset: int = Field(0, ge=0)
+    max_price: int | None = Field(None, gt=0)
+
+class Product(BaseModel):
+    id: int
+    name: str
+    price: int
+
+class ProductPage(BaseModel):
+    total: int
+    items: list[Product]
+
+app = FastAPI()
+
+@app.get("/products")
+def list_products(q: Annotated[ProductQuery, Query()]) -&gt; ProductPage:
+    rows = [p for p in PRODUCTS if q.max_price is None or p["price"] &lt;= q.max_price]
+    return {"total": len(rows), "items": rows[q.offset : q.offset + q.limit]}
+
+client = TestClient(app)
+print(client.get("/products").json())
+print(client.get("/products?max_price=300&amp;limit=1&amp;offset=1").json())
+print(client.get("/products?limit=9").json()["detail"][0]["type"])
+print(client.get("/products?sort=asc").json()["detail"][0]["type"])</code></pre>
+<pre class="out">{'total': 4, 'items': [{'id': 1, 'name': 'pen', 'price': 10}, {'id': 2, 'name': 'book', 'price': 250}]}
+{'total': 3, 'items': [{'id': 2, 'name': 'book', 'price': 250}]}
+less_than_equal
+extra_forbidden</pre>
+    <p>Filter first, count, then slice. Counting after the slice is the usual mistake. For big tables, offset paging gets slow and cursor paging is better; see <a href="/web-api-design">API design</a>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. A notes CRUD router with PATCH</h4>
+   <p>Build a router at <code>/notes</code> with create (201), read (404 when missing) and a PATCH that updates only the fields the client actually sent. An empty title must be rejected.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python" data-norun>from fastapi import APIRouter, FastAPI, HTTPException
+from fastapi.testclient import TestClient
+from pydantic import BaseModel, Field
+
+class NoteIn(BaseModel):
+    title: str = Field(min_length=1)
+    body: str = ""
+
+class NotePatch(BaseModel):
+    title: str | None = Field(default=None, min_length=1)
+    body: str | None = None
+
+class Note(NoteIn):
+    id: int
+
+NOTES: dict[int, Note] = {}
+router = APIRouter(prefix="/notes", tags=["notes"])
+
+@router.post("", status_code=201)
+def create(n: NoteIn) -&gt; Note:
+    note = Note(id=len(NOTES) + 1, **n.model_dump())
+    NOTES[note.id] = note
+    return note
+
+@router.get("/{note_id}")
+def read(note_id: int) -&gt; Note:
+    if note_id not in NOTES:
+        raise HTTPException(status_code=404, detail="Note not found")
+    return NOTES[note_id]
+
+@router.patch("/{note_id}")
+def patch(note_id: int, p: NotePatch) -&gt; Note:
+    note = read(note_id)
+    NOTES[note_id] = note.model_copy(update=p.model_dump(exclude_unset=True))
+    return NOTES[note_id]
+
+app = FastAPI()
+app.include_router(router)
+
+client = TestClient(app)
+print(client.post("/notes", json={"title": "milk", "body": "2 litres"}).json())
+print(client.patch("/notes/1", json={"body": "3 litres"}).json())
+print(client.patch("/notes/1", json={"title": ""}).status_code)
+print(client.get("/notes/5").json())</code></pre>
+<pre class="out">{'title': 'milk', 'body': '2 litres', 'id': 1}
+{'title': 'milk', 'body': '3 litres', 'id': 1}
+422
+{'detail': 'Note not found'}</pre>
+    <p>The key is <code>exclude_unset=True</code>: it tells "the client didn't send this" apart from "the client sent null", so a PATCH with only <code>body</code> leaves <code>title</code> alone. Note that <code>model_copy(update=...)</code> doesn't re-validate; here the patch model already did.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>How does FastAPI decide if a parameter is a path, query or body parameter?</h4>
+   <div class="say"><b>Say this:</b> "From the signature. If the name is in the path template, it's a path parameter. If it's a simple type like int or str, it's a query parameter. If it's a Pydantic model, it's the JSON body. For headers, cookies and forms you say so explicitly with Header, Cookie or Form, and a list in the query needs Query()."</div>
+   <p class="fu"><b>Follow-up:</b> "What if you have two body models?" FastAPI then expects a JSON object with one key per parameter name. You can force that for a single model with <code>Body(embed=True)</code>.</p></div>
+  <div class="qa"><h4>What happens when validation fails?</h4>
+   <div class="say"><b>Say this:</b> "Your function never runs. FastAPI returns 422 with a detail list, and each entry has a type, a loc saying where the problem is (path, query or body, plus the field), a message and the input. Pydantic collects all errors, not only the first. You can customise the response with an exception handler for RequestValidationError."</div>
+   <p class="fu"><b>Follow-up:</b> "Why 422 and not 400?" The request is valid HTTP and valid JSON, but its content breaks the rules. 400 is for malformed requests. FastAPI picks one code for all validation problems, which keeps clients simple.</p></div>
+  <div class="qa"><h4>Why use a response model?</h4>
+   <div class="say"><b>Say this:</b> "It filters and validates the output. I list the fields that may leave, so things like password hashes can't leak by accident, even if the handler returns a full database row. It also drives the docs and converts types. I usually have separate Create, Update and Read models."</div>
+   <p class="fu"><b>Follow-up:</b> "return type or response_model?" Same effect. The return annotation is tidier and type-checker friendly; <code>response_model=</code> wins if both are set, and is for cases where you return a dict or ORM object.</p></div>
+  <div class="qa"><h4>How do you handle a PATCH where fields are optional?</h4>
+   <div class="say"><b>Say this:</b> "I make a patch model where every field is optional, and I use <code>model_dump(exclude_unset=True)</code> so I only apply what the client sent. That separates 'not provided' from 'explicitly null', which matters if null is a legal value."</div></div>
+  <div class="qa"><h4>Where do the docs come from?</h4>
+   <div class="say"><b>Say this:</b> "FastAPI generates an OpenAPI schema from the route signatures and Pydantic models. Swagger UI at /docs and ReDoc at /redoc render it, and the raw JSON is at /openapi.json. Because it's generated from the same hints that do validation, the docs can't drift from the code."</div>
+   <p class="fu"><b>Follow-up:</b> "How would you use it?" Generate a typed client for the front end, run contract tests, or hide the docs in production by passing <code>docs_url=None</code>.</p></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

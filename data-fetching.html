@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data fetching and TanStack Query (React) · Study hub</title>
+<meta name="description" content="Loading and error states, race conditions, caching, and TanStack Query basics.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/data-fetching">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Data fetching and TanStack Query (React) · Study hub">
+<meta property="og:description" content="Loading and error states, race conditions, caching, and TanStack Query basics.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/data-fetching">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="data-fetching">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react" open><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready on" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="data-fetching">
+ <div class="crumb">React</div>
+ <h1>Data fetching and TanStack Query</h1>
+ <p class="hook">Fetching data in React is easy. Fetching it correctly, with loading, errors, races and a cache, is a small distributed system.</p>
+ <div class="meta"><span>About 30 min to read, 60 min to practise</span><button class="donebtn" data-done="data-fetching" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>A fetch has at least four outcomes the UI must show: loading, error, empty and success. If you fetch in an effect, responses can arrive out of order, so you need an ignore flag or an <code>AbortController</code> in the cleanup. On top of that you usually want caching, de-duplication, retries and background refetching, and writing those by hand is a lot of code. That's why server-state libraries like TanStack Query exist: they keep a cache keyed by a query key, mark data stale after <code>staleTime</code>, drop unused data after <code>gcTime</code>, and refetch when you invalidate. Use the library for server data and plain <code>useState</code> for UI state.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: ordering food by post</h2>
+  <div class="analogy">
+   <p>Imagine you order food by post. Between sending the letter and getting the parcel, you're in a <b>waiting</b> state, and your kitchen shouldn't pretend the food is there. The parcel can also arrive as <b>"sorry, we're closed"</b> (an error) or as an <b>empty box</b> (nothing matched).</p>
+   <p>Now you change your mind and send a second letter for a different dish. The first parcel is still on its way. If it turns up after the second one, you'd serve the wrong dish unless you <b>ignore it</b> or <b>cancel the first order</b>. That's a race condition.</p>
+   <p>Finally, a smart kitchen keeps a <b>fridge</b>. If you ask for the same dish twice, it serves the one in the fridge, and it knows when the leftovers are too old and need re-ordering. That fridge is a query cache.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>"Data fetching" in React means getting data from outside the component (an API) and showing it, while keeping the screen honest about what's happening. The data has a lifecycle that your component can't control: it takes time, it can fail, it can be empty, and it can go out of date.</p>
+  <p>The key idea is that <b>server state</b> is a different kind of thing from <b>client state</b>. Client state (is the modal open, what's typed in the box) is yours: it lives in the browser, and nobody else changes it. Server state is a <b>borrowed copy</b> of data that lives elsewhere, that other people can change, and that is stale the moment you receive it.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Approach</th><th>You write</th><th>You get</th></tr></thead>
+   <tbody>
+    <tr><td><code>useEffect</code> + <code>useState</code></td><td>loading, error, ignore flag, everything</td><td>Full control, no dependencies, easy to get subtly wrong</td></tr>
+    <tr><td>Custom <code>useFetch</code> hook</td><td>The above, once, reused</td><td>Less repetition, still no shared cache</td></tr>
+    <tr><td>TanStack Query (or SWR, RTK Query)</td><td>A query key and a function that returns a promise</td><td>Cache, de-duplication, retries, refetching, mutations</td></tr>
+    <tr><td>Framework loaders or Server Components</td><td>Fetch on the server, before render</td><td>No client waterfall; see <a href="/react-19">React 19</a></td></tr>
+   </tbody>
+  </table></div>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>React renders components as pure functions of props and state. A network call is a side effect, so it can't happen during render. It has to start in an <b>effect</b> (or an event handler), and the answer comes back later through <code>setState</code>. That gap between "asked" and "answered" is why you must model loading and error explicitly: the first render has no data.</p>
+  <p>It also explains the races. An effect re-runs when its inputs change, but the old request doesn't know that. Each request is a promise that will call <code>setState</code> whenever it finishes, whether or not anyone still cares. The cleanup function from the <a href="/use-effect">effect</a> is your only hook to say "I no longer care about this one".</p>
+  <p>Why you should care: "fetch in an effect" is the first thing every React interviewer asks about. A good answer lists the bugs the naive version has (loading flash, stale responses, no error handling, no cache) and says why a library solves them better than ten more lines of hand-written code. In real work, most of the code in a typical dashboard is server state.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <p>All the examples fake the network with <code>setTimeout</code> promises, so they run anywhere. Swap in <code>fetch</code> in real code. The <a href="/promises-async">promises</a> topic covers the rejection mechanics, and <a href="/abort-fetch">fetch and AbortController</a> covers the browser side.</p>
+
+  <h3>1. The four states: loading, error, empty, success</h3>
+<pre><code class="language-jsx">import { useState, useEffect } from "react";
+
+function fetchItems(mode) {
+  return new Promise((resolve, reject) =&gt;
+    setTimeout(() =&gt; {
+      if (mode === "fail") reject(new Error("Server said no"));
+      else resolve(mode === "empty" ? [] : ["pen", "book"]);
+    }, 30)
+  );
+}
+
+function ItemList({ mode }) {
+  const [state, setState] = useState({ status: "loading" });
+
+  useEffect(() =&gt; {
+    let ignore = false;
+    setState({ status: "loading" });
+    fetchItems(mode).then(
+      (items) =&gt; { if (!ignore) setState({ status: "success", items }); },
+      (err) =&gt; { if (!ignore) setState({ status: "error", message: err.message }); }
+    );
+    return () =&gt; { ignore = true; };
+  }, [mode]);
+
+  if (state.status === "loading") return &lt;p&gt;Loading...&lt;/p&gt;;
+  if (state.status === "error") return &lt;p&gt;Error: {state.message}&lt;/p&gt;;
+  if (state.items.length === 0) return &lt;p&gt;Nothing here yet&lt;/p&gt;;
+  return &lt;ul&gt;{state.items.map((i) =&gt; &lt;li key={i}&gt;{i}&lt;/li&gt;)}&lt;/ul&gt;;
+}
+
+for (const mode of ["ok", "empty", "fail"]) {
+  render(&lt;ItemList mode={mode} /&gt;);
+  const before = text();
+  await wait(60);
+  console.log(mode, "|", before, "|", text());
+}</code></pre>
+<pre class="out">ok | Loading... | penbook
+empty | Loading... | Nothing here yet
+fail | Loading... | Error: Server said no</pre>
+  <p>One <code>status</code> field instead of three separate booleans means the UI can never be "loading and error" at the same time. Notice the empty case: an empty array is a <b>successful</b> answer, and it needs its own message, otherwise users stare at a blank screen and wonder if it's broken.</p>
+<pre class="diagram">       mount / input changes
+              │
+              ▼
+        ┌───────────┐   resolve, 0 items   ┌───────────┐
+        │  loading  │─────────────────────►│   empty   │
+        └───────────┘                      └───────────┘
+          │       │
+ resolve  │       │ reject
+          ▼       ▼
+   ┌─────────┐  ┌─────────┐
+   │ success │  │  error  │
+   └─────────┘  └─────────┘</pre>
+
+  <h3>2. The race condition</h3>
+  <p>A search box fires a request per keystroke. Requests don't promise to finish in the order they started. Here the first one (for <code>"a"</code>) is slow and the second (<code>"ab"</code>) is fast, so the old answer lands last and overwrites the new one.</p>
+<pre><code class="language-jsx">import { useState, useEffect } from "react";
+
+function search(q) {
+  const delay = q.length === 1 ? 100 : 20;   // short queries are slower
+  return new Promise((r) =&gt; setTimeout(() =&gt; r("results for " + q), delay));
+}
+
+function Search() {
+  const [q, setQ] = useState("");
+  const [result, setResult] = useState("");
+
+  useEffect(() =&gt; {
+    if (!q) return;
+    search(q).then((r) =&gt; setResult(r));       // no ignore flag
+  }, [q]);
+
+  return (
+    &lt;div&gt;
+      &lt;input aria-label="Search" value={q} onChange={(e) =&gt; setQ(e.target.value)} /&gt;
+      &lt;p&gt;{result}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Search /&gt;);
+type("Search", "a");
+type("Search", "b");
+await wait(150);
+console.log("shown:", text("p"));</code></pre>
+<pre class="out">shown: results for a</pre>
+  <p>The box says <code>ab</code>, the list says <code>a</code>. No error, no warning, just wrong data. It's rare on fast local networks and common on real phones, which is why it survives code review.</p>
+<pre class="diagram">time ─────────────────────────────────────────────────►
+
+request "a"   ├────────────────────────────────┤ lands last, wins
+request "ab"        ├─────────┤ lands first
+                                              ▲
+                              screen ends up showing "a"</pre>
+
+  <h3>3. Fix 1: ignore stale responses</h3>
+  <p>Each effect run gets its own <code>ignore</code> variable. The cleanup of the previous run flips it to <code>true</code> before the next run starts, so a late answer from an old run is dropped. It's a <a href="/closures">closure</a> over one run, the same idea as in <a href="/use-effect">useEffect</a>.</p>
+<pre><code class="language-jsx">import { useState, useEffect } from "react";
+
+function search(q) {
+  const delay = q.length === 1 ? 100 : 20;
+  return new Promise((r) =&gt; setTimeout(() =&gt; r("results for " + q), delay));
+}
+
+function Search() {
+  const [q, setQ] = useState("");
+  const [result, setResult] = useState("");
+
+  useEffect(() =&gt; {
+    if (!q) return;
+    let ignore = false;
+    search(q).then((r) =&gt; { if (!ignore) setResult(r); });
+    return () =&gt; { ignore = true; };
+  }, [q]);
+
+  return (
+    &lt;div&gt;
+      &lt;input aria-label="Search" value={q} onChange={(e) =&gt; setQ(e.target.value)} /&gt;
+      &lt;p&gt;{result}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Search /&gt;);
+type("Search", "a");
+type("Search", "b");
+await wait(150);
+console.log("shown:", text("p"));</code></pre>
+<pre class="out">shown: results for ab</pre>
+
+  <h3>4. Fix 2: cancel the request with AbortController</h3>
+  <p>Ignoring only hides the stale answer. The request still runs and costs bandwidth and server time. <code>AbortController</code> actually cancels it. Real <code>fetch(url, { signal })</code> rejects with an error named <code>AbortError</code> when aborted, so you must tell that apart from real failures. The fake below behaves the same way.</p>
+<pre><code class="language-jsx">import { useState, useEffect } from "react";
+
+const log = [];
+
+function fakeFetch(q, { signal }) {
+  return new Promise((resolve, reject) =&gt; {
+    const id = setTimeout(() =&gt; { log.push("done " + q); resolve("results for " + q); }, 50);
+    signal.addEventListener("abort", () =&gt; {
+      clearTimeout(id);
+      reject(new DOMException("Aborted", "AbortError"));
+    });
+  });
+}
+
+function Search() {
+  const [q, setQ] = useState("");
+  const [result, setResult] = useState("");
+  const [error, setError] = useState(null);
+
+  useEffect(() =&gt; {
+    if (!q) return;
+    const controller = new AbortController();
+    fakeFetch(q, { signal: controller.signal })
+      .then((r) =&gt; { setResult(r); setError(null); })
+      .catch((e) =&gt; {
+        if (e.name === "AbortError") { log.push("aborted " + q); return; }
+        setError(e.message);
+      });
+    return () =&gt; controller.abort();
+  }, [q]);
+
+  return (
+    &lt;div&gt;
+      &lt;input aria-label="Search" value={q} onChange={(e) =&gt; setQ(e.target.value)} /&gt;
+      &lt;p&gt;{error ? "Error: " + error : result}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Search /&gt;);
+type("Search", "a");
+type("Search", "b");
+type("Search", "c");
+await wait(100);
+console.log(log.join(", "));
+console.log("shown:", text("p"));</code></pre>
+<pre class="out">aborted a, aborted ab, done abc
+shown: results for abc</pre>
+  <p>Only the last request finishes. The earlier two are cancelled, and the <code>AbortError</code> is treated as "not an error" instead of flashing an error message. Ignore flag or abort? Aborting is better when requests are expensive. The flag is simpler and also works for things you can't cancel, such as a promise from a library. Many people use both.</p>
+
+  <h3>5. What a cache adds, built in 50 lines</h3>
+  <p>Open the same profile in two components, or leave the page and come back, and a hand-written effect fetches again every time. A <b>query cache</b> fixes that with three ideas: store results under a <b>key</b>, share one <b>in-flight promise</b> so two components asking at once cause one request (<b>de-duplication</b>), and remember when data arrived so you can decide if it's still <b>fresh</b>. This is a toy version of what TanStack Query does. It uses <code>useSyncExternalStore</code>, React's hook for subscribing to a store that lives outside React.</p>
+<pre><code class="language-jsx">import { useSyncExternalStore, useEffect, useCallback } from "react";
+
+const entries = new Map();
+let fetchCount = 0;
+let clock = 0;                       // fake clock, so the output is deterministic
+
+function getEntry(key) {
+  if (!entries.has(key)) {
+    entries.set(key, {
+      state: { status: "pending", data: undefined, error: null, updatedAt: -Infinity },
+      listeners: new Set(), promise: null, queryFn: null,
+    });
+  }
+  return entries.get(key);
+}
+
+function setState(entry, patch) {
+  entry.state = { ...entry.state, ...patch };   // new object, so React sees a change
+  entry.listeners.forEach((l) =&gt; l());
+}
+
+function fetchEntry(entry) {
+  if (entry.promise) return entry.promise;       // de-duplicate in-flight requests
+  entry.promise = entry.queryFn()
+    .then(
+      (data) =&gt; setState(entry, { status: "success", data, error: null, updatedAt: clock }),
+      (error) =&gt; setState(entry, { status: "error", error })
+    )
+    .finally(() =&gt; { entry.promise = null; });
+  return entry.promise;
+}
+
+function useQuery(queryKey, queryFn, { staleTime = 0 } = {}) {
+  const key = JSON.stringify(queryKey);
+  const entry = getEntry(key);
+  const subscribe = useCallback((cb) =&gt; {
+    entry.listeners.add(cb);
+    return () =&gt; entry.listeners.delete(cb);
+  }, [entry]);
+  const state = useSyncExternalStore(subscribe, () =&gt; entry.state);
+
+  useEffect(() =&gt; {
+    entry.queryFn = queryFn;
+    const stale = clock - entry.state.updatedAt &gt;= staleTime;
+    if (stale) fetchEntry(entry);                // pending data counts as stale
+  }, [key]);
+  return state;
+}
+
+function invalidate(queryKey) {
+  const entry = entries.get(JSON.stringify(queryKey));
+  if (!entry) return;
+  setState(entry, { updatedAt: -Infinity });     // mark stale
+  if (entry.listeners.size &gt; 0) fetchEntry(entry); // refetch if someone is watching
+}
+
+const loadUser = () =&gt; {
+  fetchCount++;
+  return new Promise((r) =&gt; setTimeout(() =&gt; r({ name: "Asha v" + fetchCount }), 30));
+};
+
+function Name() {
+  const q = useQuery(["user", 1], loadUser, { staleTime: 1000 });
+  return &lt;span&gt;{q.status === "success" ? q.data.name : "..."}&lt;/span&gt;;
+}
+const App = () =&gt; &lt;div&gt;&lt;Name /&gt;&lt;Name /&gt;&lt;/div&gt;;
+
+render(&lt;App /&gt;);
+console.log("two components:", fetchCount, "request");
+await wait(60);
+console.log("after load:", text());
+
+unmount(); clock = 500;                           // within staleTime
+render(&lt;App /&gt;);
+console.log("remount at 500ms:", text(), "| requests:", fetchCount);
+
+unmount(); clock = 2000;                          // past staleTime
+render(&lt;App /&gt;);
+console.log("remount at 2000ms:", text(), "| requests:", fetchCount);
+await wait(60);
+console.log("after background refetch:", text());
+
+invalidate(["user", 1]);
+await wait(60);
+console.log("after invalidate:", text(), "| requests:", fetchCount);</code></pre>
+<pre class="out">two components: 1 request
+after load: Asha v1Asha v1
+remount at 500ms: Asha v1Asha v1 | requests: 1
+remount at 2000ms: Asha v1Asha v1 | requests: 2
+after background refetch: Asha v2Asha v2
+after invalidate: Asha v3Asha v3 | requests: 3
+</pre>
+  <p>Look at the 2000ms remount: it shows the old data <b>instantly</b> and refetches quietly. That's the <b>stale-while-revalidate</b> idea, the same one behind the HTTP header of that name (see <a href="/web-caching">HTTP caching</a>). Users see content immediately, and it fixes itself a moment later.</p>
+<pre class="diagram">  useQuery(["user", 1])  ┐
+  useQuery(["user", 1])  ┴──► ┌─────────────────────────────┐
+                              │ cache["[\"user\",1]"]         │
+                              │  state: success, data, time │
+                              │  promise: one in-flight req │
+                              └──────────────┬──────────────┘
+                                             │ fresh? serve it
+                                             │ stale? serve it + refetch
+                                             ▼
+                                       queryFn() ──► API</pre>
+  <p>What this toy is missing, and the real library has: <code>gcTime</code> (deleting unused entries), retries with backoff, refetch on window focus and reconnect, cancellation, structural sharing so unchanged data keeps the same reference, mutations, pagination helpers, devtools and SSR support. Don't build this in a real project. Do be able to explain it.</p>
+
+  <h3>6. TanStack Query v5 basics</h3>
+  <p>TanStack Query is the most widely used server-state library for React. v5 is the current major version, and it needs React 18 or later. Every hook takes one options object. These blocks need the package, so they can't run here.</p>
+<pre><code class="language-jsx" data-norun>import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
+
+const queryClient = new QueryClient();   // owns the cache
+
+function App() {
+  return (
+    &lt;QueryClientProvider client={queryClient}&gt;
+      &lt;Todos /&gt;
+    &lt;/QueryClientProvider&gt;
+  );
+}
+
+function Todos() {
+  const { data, isPending, isError, error, isFetching } = useQuery({
+    queryKey: ["todos", { done: false }],          // the cache key
+    queryFn: () =&gt; fetch("/api/todos?done=false").then((r) =&gt; {
+      if (!r.ok) throw new Error("HTTP " + r.status);   // fetch doesn't reject on 404/500
+      return r.json();
+    }),
+    staleTime: 30_000,                              // fresh for 30 s
+  });
+
+  if (isPending) return &lt;p&gt;Loading...&lt;/p&gt;;          // no data yet
+  if (isError) return &lt;p&gt;Error: {error.message}&lt;/p&gt;;
+  return &lt;ul&gt;{data.map((t) =&gt; &lt;li key={t.id}&gt;{t.title}&lt;/li&gt;)}{isFetching &amp;&amp; &lt;li&gt;refreshing...&lt;/li&gt;}&lt;/ul&gt;;
+}</code></pre>
+  <p>The vocabulary you need:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+   <tbody>
+    <tr><td><b>query key</b></td><td>An array that identifies the data, like <code>["todos", { done: false }]</code>. Same key, same cache entry. Anything the query function depends on belongs in the key, the same way effect inputs belong in a dependency array.</td></tr>
+    <tr><td><b>staleTime</b></td><td>How long fetched data counts as fresh. Default is 0, so data is stale immediately and gets refetched when a new component mounts, the window regains focus or the network reconnects. Raise it for data that rarely changes.</td></tr>
+    <tr><td><b>gcTime</b></td><td>How long data with no active users stays in memory before it's garbage collected. Default is 5 minutes. It was called <code>cacheTime</code> before v5. It does not decide when to refetch.</td></tr>
+    <tr><td><code>isPending</code> / <code>isFetching</code></td><td><code>isPending</code> means there's no data yet. <code>isFetching</code> means a request is in flight, including quiet background refetches. <code>isLoading</code> means both at once.</td></tr>
+    <tr><td><b>invalidation</b></td><td>Marks matching queries stale. The ones currently on screen refetch right away. Matching is by key prefix, so <code>["todos"]</code> hits <code>["todos", { done: false }]</code> too.</td></tr>
+   </tbody>
+  </table></div>
+  <p><b>staleTime vs gcTime</b> is the favourite interview question. <code>staleTime</code> answers "can I trust this data without asking again?". <code>gcTime</code> answers "how long do I keep it around when nobody is looking?". Stale data is still shown from the cache and refetched. Garbage-collected data is gone, so the next user sees a loading state.</p>
+  <p>Writes are <b>mutations</b>. You run the change, then invalidate the queries it affects so they refetch:</p>
+<pre><code class="language-jsx" data-norun>import { useMutation, useQueryClient } from "@tanstack/react-query";
+
+function AddTodo() {
+  const queryClient = useQueryClient();
+  const mutation = useMutation({
+    mutationFn: (title) =&gt;
+      fetch("/api/todos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title }),
+      }).then((r) =&gt; r.json()),
+    onSuccess: () =&gt; queryClient.invalidateQueries({ queryKey: ["todos"] }),
+  });
+
+  return (
+    &lt;button disabled={mutation.isPending} onClick={() =&gt; mutation.mutate("Buy milk")}&gt;
+      Add
+    &lt;/button&gt;
+  );
+}</code></pre>
+  <p>Optimistic updates (showing the result before the server confirms) are possible with mutation callbacks, and React 19 adds <code>useOptimistic</code> for the same job; see <a href="/react-19">React 19</a>. For paginated lists, <code>placeholderData: keepPreviousData</code> keeps the old page on screen while the next one loads. The <code>enabled</code> option holds a query back until its inputs exist, such as a user id that's still <code>undefined</code>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>fetch doesn't reject on HTTP errors</h4>
+    <p>A 404 or 500 is a successful <i>request</i> as far as <code>fetch</code> is concerned. You must check <code>response.ok</code> and throw yourself. TanStack Query only shows an error state if your <code>queryFn</code> throws, so forgetting this means error pages render as "data".</p></div>
+   <div class="g"><h4>Aborted requests aren't errors</h4>
+    <p>When you abort in an effect cleanup, the promise rejects with <code>AbortError</code>. If your <code>catch</code> sets an error message, users see a flash of "Aborted" on every keystroke. Check <code>e.name</code> first.</p></div>
+   <div class="g"><h4>StrictMode runs your effect twice in development</h4>
+    <p>React mounts, cleans up and mounts again to expose missing cleanup. Your fetch will fire twice in dev. That's by design, not a bug, and the ignore flag or abort makes it harmless. Don't "fix" it by removing StrictMode or adding a ref guard.</p></div>
+   <div class="g"><h4>Fetch waterfalls</h4>
+    <p>A parent that fetches, renders a child, which fetches, renders a grandchild, which fetches, makes the user wait for three round trips in a row. Fetch in parallel where the requests don't depend on each other, or move the fetching up to the route.</p></div>
+   <div class="g"><h4>Forgetting variables in the query key</h4>
+    <p><code>queryKey: ["todos"]</code> with a <code>queryFn</code> that reads <code>page</code> from the outside means every page shares one cache entry. The key must contain everything the function uses.</p></div>
+   <div class="g"><h4>Copying query data into useState</h4>
+    <p><code>const [todos, setTodos] = useState(data)</code> takes a snapshot that never updates when the cache refetches. Use <code>data</code> directly, or derive from it during render.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In React apps</h4><ul>
+    <li>Dashboards, feeds, search boxes, admin tables: all server state with filters in the query key.</li>
+    <li>Search-as-you-type is the textbook race condition. Debounce the input and cancel or ignore the old request.</li>
+    <li>Mutation then invalidate is the standard "save and refresh the list" flow, and it's how you keep several components in sync without passing props.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>The cache is a hash map keyed by a serialised key (<a href="/dsa-hashing">hashing</a>), and stale checks are timestamps. Garbage collection by "unused for N minutes" is the same idea as an LRU or TTL cache.</li>
+    <li>De-duplicating in-flight requests is memoising a promise instead of a value.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>"Build a typeahead / autocomplete" and "build a data table with pagination" both expect loading, error, empty, race handling and a small cache. Exercise 8 is the cache.</li>
+    <li>Write the status as one union (<code>"idle" | "loading" | "success" | "error"</code>) rather than several booleans.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Client caching sits in front of the CDN and the server cache. The same freshness rules apply, as in <a href="/web-caching">HTTP caching</a>.</li>
+    <li>Pagination design affects the client: cursor pages map cleanly to infinite queries, see <a href="/web-api-design">API design</a> and <a href="/db-n-plus-one">N+1 and pagination</a>.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://tanstack.com/query/latest/docs/framework/react/overview">Overview | TanStack Query React Docs</a><span>The official docs. Read Overview, Important Defaults and Query Invalidation in that order.</span></li>
+   <li><span class="tag read">Read</span><a href="https://tkdodo.eu/blog/why-you-want-react-query">Why You Want React Query</a><span>A maintainer explains the bugs hiding in a hand-written fetching effect, and why a library is less code.</span></li>
+   <li><span class="tag read">Read</span><a href="https://tkdodo.eu/blog/practical-react-query">Practical React Query</a><span>Tips beyond the docs: staleTime vs gcTime, query keys, the enabled option, and keeping server and client state apart.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/learn/you-might-not-need-an-effect">You Might Not Need an Effect</a><span>Has the official race-condition example with the ignore flag, in the section on fetching data.</span></li>
+   <li><span class="tag read">Read</span><a href="https://tanstack.com/query/latest/docs/framework/react/guides/migrating-to-v5">Migrating to TanStack Query v5</a><span>Skim it for the renames (cacheTime to gcTime, loading to pending) so old tutorials don't confuse you.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Start, cleanup, arrive</h4>
+<pre><code class="language-jsx">import { useState, useEffect } from "react";
+
+const log = [];
+function load(id) {
+  return new Promise((r) =&gt; setTimeout(() =&gt; r("data" + id), id === 1 ? 60 : 20));
+}
+
+function Page({ id }) {
+  const [data, setData] = useState("none");
+  useEffect(() =&gt; {
+    log.push("start " + id);
+    let ignore = false;
+    load(id).then((d) =&gt; {
+      log.push("arrived " + d + (ignore ? " (ignored)" : ""));
+      if (!ignore) setData(d);
+    });
+    return () =&gt; { log.push("cleanup " + id); ignore = true; };
+  }, [id]);
+  return &lt;p&gt;{data}&lt;/p&gt;;
+}
+
+function App() {
+  const [id, setId] = useState(1);
+  return &lt;div&gt;&lt;button onClick={() =&gt; setId(2)}&gt;next&lt;/button&gt;&lt;Page id={id} /&gt;&lt;/div&gt;;
+}
+
+render(&lt;App /&gt;);
+click("next");
+await wait(100);
+console.log(log.join("\n"));
+console.log(text("p"));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">start 1
+cleanup 1
+start 2
+arrived data2
+arrived data1 (ignored)
+data2</pre>
+    <p>Changing <code>id</code> runs the cleanup of run 1 (setting its <code>ignore</code> to <code>true</code>) before starting run 2. Request 2 is faster, so it arrives first and is applied. Request 1 arrives later, sees its own flag set, and is dropped. The screen ends on <code>data2</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. A 404 that looks like success</h4>
+<pre><code class="language-jsx">import { useState, useEffect } from "react";
+
+const fakeFetch = () =&gt;
+  Promise.resolve({ ok: false, status: 404, json: () =&gt; Promise.resolve({ message: "Not found" }) });
+
+function User() {
+  const [status, setStatus] = useState("loading");
+  const [data, setData] = useState(null);
+  useEffect(() =&gt; {
+    fakeFetch()
+      .then((r) =&gt; r.json())
+      .then((d) =&gt; { setData(d); setStatus("success"); })
+      .catch(() =&gt; setStatus("error"));
+  }, []);
+  return &lt;p&gt;{status}: {data &amp;&amp; data.message}&lt;/p&gt;;
+}
+
+render(&lt;User /&gt;);
+await wait(10);
+console.log(text("p"));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">success: Not found</pre>
+    <p>Like the real <code>fetch</code>, the promise <b>resolves</b> even for a 404, with <code>ok: false</code>. Nothing throws, so <code>.catch</code> never runs and the error body is shown as if it were data. The fix is <code>if (!r.ok) throw new Error("HTTP " + r.status)</code> before calling <code>r.json()</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. The copied prop</h4>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function Child({ user }) {
+  const [name] = useState(user.name);
+  return &lt;p&gt;{name} / {user.name}&lt;/p&gt;;
+}
+
+function Parent() {
+  const [user, setUser] = useState({ name: "Asha" });
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setUser({ name: "Bina" })}&gt;reload&lt;/button&gt;
+      &lt;Child user={user} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Parent /&gt;);
+click("reload");
+console.log(text("p"));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">Asha / Bina</pre>
+    <p><code>useState(user.name)</code> only uses its argument on the first render. After that the state is its own thing and ignores new props. This is exactly what happens when you copy query data into state: you get a frozen snapshot of server data. Use the prop directly, or derive from it during render.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Which queries get refetched?</h4>
+   <p>Components for A, B, C and D are mounted, using these query keys. Then the code calls <code>queryClient.invalidateQueries({ queryKey: ["todos"] })</code>. Which queries are marked stale, and which refetch right now?</p>
+<pre><code class="language-text">A: ["todos"]
+B: ["todos", { done: true }]
+C: ["todos", 7]
+D: ["users", 7]           (mounted)
+E: ["todos", { done: false }]   (its component was unmounted a minute ago)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>A, B, C and E are marked stale, because matching is by key <b>prefix</b>. D doesn't match. A, B and C are on screen, so they refetch immediately. E has no active component, so it's only marked stale: it will refetch next time something mounts with that key (unless it's garbage collected first, since <code>gcTime</code> defaults to five minutes). To touch exactly one key you'd pass <code>exact: true</code>.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. "Aborted" flashes on screen</h4>
+<pre><code class="language-jsx">import { useState, useEffect } from "react";
+
+function fakeFetch(q, { signal }) {
+  return new Promise((resolve, reject) =&gt; {
+    const id = setTimeout(() =&gt; resolve("results for " + q), 50);
+    signal.addEventListener("abort", () =&gt; {
+      clearTimeout(id);
+      reject(new DOMException("Aborted", "AbortError"));
+    });
+  });
+}
+
+function Search() {
+  const [q, setQ] = useState("");
+  const [result, setResult] = useState("");
+  const [error, setError] = useState(null);
+
+  useEffect(() =&gt; {
+    if (!q) return;
+    const controller = new AbortController();
+    fakeFetch(q, { signal: controller.signal })
+      .then((r) =&gt; { setResult(r); setError(null); })
+      .catch((e) =&gt; setError(e.message));
+    return () =&gt; controller.abort();
+  }, [q]);
+
+  return (
+    &lt;div&gt;
+      &lt;input aria-label="Search" value={q} onChange={(e) =&gt; setQ(e.target.value)} /&gt;
+      &lt;p&gt;{error ? "Error: " + error : result}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Search /&gt;);
+type("Search", "a");
+type("Search", "b");
+await wait(10);
+console.log("while typing:", text("p"));
+await wait(100);
+console.log("settled:", text("p"));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">while typing: Error: Aborted
+settled: results for ab</pre>
+    <p>Each keystroke aborts the previous request, and the abort rejects its promise. The <code>catch</code> treats that like a real failure, so an error message flashes while the user types. Cancelling is normal, not an error. Ignore it:</p>
+<pre><code class="language-jsx">import { useState, useEffect } from "react";
+
+function fakeFetch(q, { signal }) {
+  return new Promise((resolve, reject) =&gt; {
+    const id = setTimeout(() =&gt; resolve("results for " + q), 50);
+    signal.addEventListener("abort", () =&gt; {
+      clearTimeout(id);
+      reject(new DOMException("Aborted", "AbortError"));
+    });
+  });
+}
+
+function Search() {
+  const [q, setQ] = useState("");
+  const [result, setResult] = useState("");
+  const [error, setError] = useState(null);
+
+  useEffect(() =&gt; {
+    if (!q) return;
+    const controller = new AbortController();
+    fakeFetch(q, { signal: controller.signal })
+      .then((r) =&gt; { setResult(r); setError(null); })
+      .catch((e) =&gt; {
+        if (e.name !== "AbortError") setError(e.message);
+      });
+    return () =&gt; controller.abort();
+  }, [q]);
+
+  return (
+    &lt;div&gt;
+      &lt;input aria-label="Search" value={q} onChange={(e) =&gt; setQ(e.target.value)} /&gt;
+      &lt;p&gt;{error ? "Error: " + error : result}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Search /&gt;);
+type("Search", "a");
+type("Search", "b");
+await wait(10);
+console.log("while typing:", text("p"));
+await wait(100);
+console.log("settled:", text("p"));</code></pre>
+<pre class="out">while typing:
+settled: results for ab</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. The profile that never changes</h4>
+<pre><code class="language-jsx">import { useState, useEffect } from "react";
+
+const getUser = (id) =&gt;
+  new Promise((r) =&gt; setTimeout(() =&gt; r("User " + id), id === 1 ? 80 : 20));
+
+function Profile({ id }) {
+  const [name, setName] = useState("...");
+  useEffect(() =&gt; {
+    getUser(id).then(setName);
+  }, []);
+  return &lt;p&gt;{name}&lt;/p&gt;;
+}
+
+function App() {
+  const [id, setId] = useState(1);
+  return &lt;div&gt;&lt;button onClick={() =&gt; setId(2)}&gt;next&lt;/button&gt;&lt;Profile id={id} /&gt;&lt;/div&gt;;
+}
+
+render(&lt;App /&gt;);
+click("next");
+await wait(120);
+console.log(text("p"));   // expected: User 2</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">User 1</pre>
+    <p>The effect uses <code>id</code> but the dependency array is empty, so it ran once for user 1 and never again. Add <code>id</code> to the array, and also add the ignore flag, because user 1 is slower than user 2 and would otherwise land last:</p>
+<pre><code class="language-jsx">import { useState, useEffect } from "react";
+
+const getUser = (id) =&gt;
+  new Promise((r) =&gt; setTimeout(() =&gt; r("User " + id), id === 1 ? 80 : 20));
+
+function Profile({ id }) {
+  const [name, setName] = useState("...");
+  useEffect(() =&gt; {
+    let ignore = false;
+    getUser(id).then((n) =&gt; { if (!ignore) setName(n); });
+    return () =&gt; { ignore = true; };
+  }, [id]);
+  return &lt;p&gt;{name}&lt;/p&gt;;
+}
+
+function App() {
+  const [id, setId] = useState(1);
+  return &lt;div&gt;&lt;button onClick={() =&gt; setId(2)}&gt;next&lt;/button&gt;&lt;Profile id={id} /&gt;&lt;/div&gt;;
+}
+
+render(&lt;App /&gt;);
+click("next");
+await wait(120);
+console.log(text("p"));</code></pre>
+<pre class="out">User 2</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>7. A reusable useFetch hook</h4>
+   <p>Write <code>useFetch(fetcher, deps)</code> that returns <code>{ status, data, error }</code> where <code>status</code> is <code>"loading"</code>, <code>"success"</code> or <code>"error"</code>. It must go back to loading when <code>deps</code> change and ignore stale responses. Test it with a fake fetcher that fails for id 0.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-jsx">import { useState, useEffect } from "react";
+
+function useFetch(fetcher, deps) {
+  const [state, setState] = useState({ status: "loading", data: null, error: null });
+
+  useEffect(() =&gt; {
+    let ignore = false;
+    setState({ status: "loading", data: null, error: null });
+    fetcher().then(
+      (data) =&gt; { if (!ignore) setState({ status: "success", data, error: null }); },
+      (error) =&gt; { if (!ignore) setState({ status: "error", data: null, error: error.message }); }
+    );
+    return () =&gt; { ignore = true; };
+  }, deps);
+
+  return state;
+}
+
+const getUser = (id) =&gt;
+  new Promise((resolve, reject) =&gt;
+    setTimeout(() =&gt; (id === 0 ? reject(new Error("no such user")) : resolve("User " + id)), 20)
+  );
+
+function Profile({ id }) {
+  const { status, data, error } = useFetch(() =&gt; getUser(id), [id]);
+  if (status === "loading") return &lt;p&gt;loading&lt;/p&gt;;
+  if (status === "error") return &lt;p&gt;error: {error}&lt;/p&gt;;
+  return &lt;p&gt;{data}&lt;/p&gt;;
+}
+
+function App() {
+  const [id, setId] = useState(1);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setId(2)}&gt;two&lt;/button&gt;
+      &lt;button onClick={() =&gt; setId(0)}&gt;zero&lt;/button&gt;
+      &lt;Profile id={id} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+console.log(text("p"));
+await wait(40);
+console.log(text("p"));
+click("two");
+console.log(text("p"));
+await wait(40);
+console.log(text("p"));
+click("zero");
+await wait(40);
+console.log(text("p"));</code></pre>
+<pre class="out">loading
+User 1
+loading
+User 2
+error: no such user</pre>
+    <p>The <code>deps</code> array is passed straight through, which the exhaustive-deps lint rule can't check, so many teams avoid this shape and use a library instead. It's fine for an interview. Calling <code>setState</code> with a loading object inside the effect is what resets the view when the inputs change.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>8. A tiny query cache without React</h4>
+   <p>Write <code>createCache(now)</code> with <code>fetchQuery(key, fn, { staleTime })</code> and <code>invalidate(key)</code>. Two simultaneous calls for the same key must share one request. A call within <code>staleTime</code> of the last success must not fetch. Pass in <code>now</code> so you can test with a fake clock.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">function createCache(now) {
+  const data = new Map();       // key -&gt; { value, updatedAt }
+  const inflight = new Map();   // key -&gt; promise
+
+  return {
+    fetchQuery(key, fn, { staleTime = 0 } = {}) {
+      const k = JSON.stringify(key);
+      if (inflight.has(k)) return inflight.get(k);              // de-duplicate
+      const hit = data.get(k);
+      if (hit &amp;&amp; now() - hit.updatedAt &lt; staleTime) {           // still fresh
+        return Promise.resolve(hit.value);
+      }
+      const p = fn()
+        .then((value) =&gt; {
+          data.set(k, { value, updatedAt: now() });
+          return value;
+        })
+        .finally(() =&gt; inflight.delete(k));
+      inflight.set(k, p);
+      return p;
+    },
+    invalidate(key) {
+      const hit = data.get(JSON.stringify(key));
+      if (hit) hit.updatedAt = -Infinity;                       // mark stale
+    },
+  };
+}
+
+let t = 0;
+let calls = 0;
+const load = () =&gt; {
+  calls++;
+  const n = calls;
+  return new Promise((r) =&gt; setTimeout(() =&gt; r("v" + n), 10));
+};
+
+const cache = createCache(() =&gt; t);
+const opts = { staleTime: 100 };
+
+const both = await Promise.all([
+  cache.fetchQuery(["a"], load, opts),
+  cache.fetchQuery(["a"], load, opts),
+]);
+console.log("same time:", both.join(), "calls:", calls);
+
+t = 50;
+console.log("t=50:", await cache.fetchQuery(["a"], load, opts), "calls:", calls);
+
+t = 200;
+console.log("t=200:", await cache.fetchQuery(["a"], load, opts), "calls:", calls);
+
+cache.invalidate(["a"]);
+console.log("invalidated:", await cache.fetchQuery(["a"], load, opts), "calls:", calls);</code></pre>
+<pre class="out">same time: v1,v1 calls: 1
+t=50: v1 calls: 1
+t=200: v2 calls: 2
+invalidated: v3 calls: 3</pre>
+    <p>Two maps do all the work: one for finished results with a timestamp, one for requests in flight. The real library adds subscriptions so components re-render, garbage collection, retries and much more, but this is the core.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>How do you fetch data in a React component?</h4>
+   <div class="say"><b>Say this:</b> "Not during render, because it's a side effect. I start it in an effect or an event handler, keep a status of loading, error or success in state, and render each case, including the empty one. In the effect I add a cleanup that ignores or aborts stale responses. In a real app I'd rather use TanStack Query, which gives me the cache, retries and de-duplication for free."</div>
+   <p class="fu"><b>Follow-up:</b> "What's wrong with fetching in useEffect?" Nothing is wrong with the mechanism, but you have to hand-write races, caching, de-duplication, retries and refetching, and each component fetches on its own, which creates waterfalls. Mention that frameworks and Server Components fetch earlier, on the server.</p></div>
+
+  <div class="qa"><h4>What is a race condition in data fetching and how do you stop it?</h4>
+   <div class="say"><b>Say this:</b> "When the inputs change quickly, like typing in a search box, several requests are in flight and they can finish out of order. If the old one lands last, it overwrites the right answer. I fix it in the effect cleanup: either a local ignore flag that's set to true so old responses are dropped, or an AbortController that actually cancels the request. With abort I must treat AbortError as expected, not as a failure."</div>
+   <p class="fu"><b>Follow-up:</b> "Which one is better?" Abort saves bandwidth and server work, so use it when you can. The flag works for anything, including promises you can't cancel. Debouncing the input also cuts the number of requests but doesn't remove the race.</p></div>
+
+  <div class="qa"><h4>What's the difference between staleTime and gcTime in TanStack Query?</h4>
+   <div class="say"><b>Say this:</b> "staleTime is how long fetched data counts as fresh. While it's fresh, the cache serves it without refetching. The default is zero, so data is stale immediately and refetches on mount, window focus and reconnect. gcTime is how long data with no active observers stays in memory before it's deleted, five minutes by default. Stale data is still shown while a refetch runs. Garbage-collected data is gone, so the next user sees a loading state."</div>
+   <p class="fu"><b>Follow-up:</b> "What was gcTime called before?" <code>cacheTime</code>, renamed in v5. Also mention <code>loading</code> became <code>pending</code>.</p></div>
+
+  <div class="qa"><h4>Why use a library like TanStack Query instead of Redux or useEffect for API data?</h4>
+   <div class="say"><b>Say this:</b> "API data is server state: a copy of something I don't own, which goes stale. It needs caching, de-duplication, background refetching, retries and invalidation. Redux or useState would make me write all that by hand and keep it in sync. TanStack Query does it keyed by a query key, so any component can read the same data. What's left for client state, like open modals and form drafts, is small enough for useState or context."</div>
+   <p class="fu"><b>Follow-up:</b> "When wouldn't you use it?" For a single one-off request, a prototype, or when your framework already loads data on the server and passes it down.</p></div>
+
+  <div class="qa"><h4>What goes in a query key?</h4>
+   <div class="say"><b>Say this:</b> "Everything the query function depends on: the resource name and every variable, like filters, page or id. The key identifies the cache entry, so the same key shares data and a different key is a separate entry. It's the same discipline as an effect's dependency array. Invalidation matches by prefix, so I put the broad part first, like <code>['todos', { page }]</code>, and can invalidate all todos with <code>['todos']</code>."</div></div>
+
+  <div class="qa"><h4>After a successful mutation, how do you update the list on screen?</h4>
+   <div class="say"><b>Say this:</b> "The simple way is to invalidate the related queries in the mutation's onSuccess. Matching queries that are on screen refetch, so the list is correct without me touching it. For snappier UI I can update the cache optimistically before the server answers and roll back on error. React 19's useOptimistic does the same job for local state."</div>
+   <p class="fu"><b>Follow-up:</b> "What can go wrong with optimistic updates?" The server can reject the change, so you need rollback, and concurrent updates can overwrite each other. Refetch after settling to be sure the screen matches the server.</p></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trees: DFS and BFS (DSA in Python) · Study hub</title>
+<meta name="description" content="Recursive and iterative traversals, level order, binary search trees and lowest common ancestor.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/dsa-trees">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Trees: DFS and BFS (DSA in Python) · Study hub">
+<meta property="og:description" content="Recursive and iterative traversals, level order, binary search trees and lowest common ancestor.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/dsa-trees">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="dsa-trees">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa" open><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready on" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="dsa-trees">
+ <div class="crumb">DSA patterns (in Python)</div>
+ <h1>Trees: DFS and BFS</h1>
+ <p class="hook">A tree is a node plus smaller trees, so almost every tree problem is "solve the children, then combine".</p>
+ <div class="meta"><span>About 40 min to read, 90 min to practise</span><button class="donebtn" data-done="dsa-trees" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>A binary tree node holds a value and up to two children, and a tree is just its root. <b>DFS</b> goes deep first, in preorder (node, left, right), inorder (left, node, right) or postorder (left, right, node), using recursion or an explicit <a href="/dsa-stack">stack</a>. <b>BFS</b> goes level by level with a queue. Both are O(n) time; DFS uses O(h) space and BFS uses O(width). A <b>binary search tree</b> keeps smaller values left and bigger right, so search and insert cost O(h) and an inorder walk is sorted. To validate one, pass a <code>(low, high)</code> range down, not just the parent. For the lowest common ancestor, a BST walk stops where the two values split, and in a general tree the first node that hears back from both sides wins.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: a company org chart</h2>
+  <div class="analogy">
+   <p>Picture an org chart. The CEO is the <b>root</b>. Each person has people reporting to them, and each of those people is the head of their own smaller chart. Someone with nobody reporting to them is a <b>leaf</b>. Any question about the whole company can be turned into the same question about each team, plus a bit of glue at the top: "how deep is the chart?" is one more than the deepest team.</p>
+   <p>Now there are two natural ways to read it out. <b>Depth first</b>: go to the CEO, then fully finish the first VP's whole department, down to the last intern, before you touch the second VP. <b>Breadth first</b>: read the CEO, then all VPs, then all managers, then everyone at the next level. DFS remembers a path (a stack of "where do I come back to"). BFS remembers a frontier (a queue of "who's next on this level").</p>
+   <p>A <b>binary search tree</b> is an org chart organised like a phone book: at every node, everything on the left is smaller and everything on the right is bigger. To find someone you never read the whole book. At each node you make one comparison and throw away half of what's left.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>A <b>tree</b> is a set of nodes where each node has at most one parent and the nodes are connected with no cycles. A <b>binary tree</b> allows at most two children per node, called left and right. The vocabulary you need:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Word</th><th>Meaning</th></tr></thead>
+   <tbody>
+    <tr><td><b>root</b></td><td>The one node with no parent. You're handed this and nothing else.</td></tr>
+    <tr><td><b>leaf</b></td><td>A node with no children.</td></tr>
+    <tr><td><b>depth</b> of a node</td><td>How many edges from the root down to it. The root has depth 0.</td></tr>
+    <tr><td><b>height</b> of a tree</td><td>The longest root-to-leaf path. Counted in <i>nodes</i> in most LeetCode problems (empty tree = 0), in <i>edges</i> in many textbooks. Say which you mean.</td></tr>
+    <tr><td><b>subtree</b></td><td>A node and everything below it. It is itself a tree.</td></tr>
+   </tbody>
+  </table></div>
+  <p>In Python a node is a small class, and a tree is just the root node. A missing child is <code>None</code>. The four standard ways to walk a tree:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Traversal</th><th>Order</th><th>What it's for</th></tr></thead>
+   <tbody>
+    <tr><td><b>Preorder</b> (DFS)</td><td>node, left, right</td><td>Copying a tree, serialising it, anything where the parent must be handled before its children</td></tr>
+    <tr><td><b>Inorder</b> (DFS)</td><td>left, node, right</td><td>BSTs: visits values in sorted order. Kth smallest, validation</td></tr>
+    <tr><td><b>Postorder</b> (DFS)</td><td>left, right, node</td><td>Anything where the parent needs its children's answers first: height, size, diameter, deleting a tree</td></tr>
+    <tr><td><b>Level order</b> (BFS)</td><td>row by row</td><td>Shortest path in an unweighted tree, "per level" answers, right-side view</td></tr>
+   </tbody>
+  </table></div>
+  <div class="note"><b>How to recognise it:</b> the input is a <code>TreeNode</code> (or a nested structure like JSON or a folder), or the question says "ancestor", "subtree", "level", "path from root". For almost all of them, start by asking: "if I already knew the answer for the left and right subtrees, what would I do at this node?"</div>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>A tree is <b>recursive by definition</b>: a node with two smaller trees under it. That's why recursion fits so well. The base case is the empty tree (<code>None</code>), and the recursive case solves the two children and combines. Write the base case first, and half the problem is done.</p>
+  <p>DFS and BFS both touch each node once, so both are O(n) time. They differ in memory. DFS holds one root-to-current path, so O(h). BFS holds one whole level, so O(w) where w is the widest level. For a balanced tree h is about log n and w is about n/2, so DFS is much lighter. For a long skinny tree it's the other way round.</p>
+  <p>The BST rule makes the <b>height</b> matter. Search and insert follow one path, so they cost O(h). A balanced BST has h around log₂ n, so a million values need about 20 steps. But insert already-sorted values into a plain BST and every node goes to the right: you've built a linked list, h = n, and every operation is O(n). Self-balancing trees (AVL, red-black) exist to prevent that. Python's standard library doesn't have one, so in interviews you'll mostly use a plain BST and mention the worst case. See <a href="/dsa-complexity">Big-O and complexity</a>.</p>
+  <p>Why you should care: trees are the biggest single topic in coding rounds, and the same recursive thinking carries into <a href="/dsa-backtracking">backtracking</a>, <a href="/dsa-tries">tries</a>, <a href="/dsa-heaps">heaps</a> (a heap is a tree stored in an array) and <a href="/dsa-graphs">graphs</a> (a tree is a graph with no cycles). Prerequisites: <a href="/dsa-stack">Stacks</a> for the explicit-stack versions and <a href="/dsa-linked-list">Linked lists</a> for the node-and-pointer idea.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <p>Every example below starts with the same two helpers: a <code>TreeNode</code> class and <code>build_tree</code>, which turns a level-order list (the format LeetCode uses, with <code>None</code> for a missing child) into real nodes. You'll want <code>build_tree</code> in every practice session so you can test quickly.</p>
+
+  <h3>1. A node, a tree, and a helper to build one</h3>
+<pre><code class="language-python">from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def build_tree(vals):                  # LeetCode style level-order list, None = no child
+    if not vals:
+        return None
+    root = TreeNode(vals[0])
+    q, i = deque([root]), 1
+    while q and i &lt; len(vals):
+        node = q.popleft()
+        if vals[i] is not None:
+            node.left = TreeNode(vals[i]); q.append(node.left)
+        i += 1
+        if i &lt; len(vals) and vals[i] is not None:
+            node.right = TreeNode(vals[i]); q.append(node.right)
+        i += 1
+    return root
+
+manual = TreeNode(1, TreeNode(2, TreeNode(4), TreeNode(5)), TreeNode(3, None, TreeNode(6)))
+t = build_tree([1, 2, 3, 4, 5, None, 6])
+print(manual.val, manual.left.val, manual.left.right.val, manual.right.left)
+print(t.val, t.left.val, t.left.right.val, t.right.left, t.right.right.val)</code></pre>
+<pre class="out">1 2 5 None
+1 2 5 None 6</pre>
+<pre class="diagram">build_tree([1, 2, 3, 4, 5, None, 6])
+
+          1            level 0
+        /   \
+       2     3         level 1
+      / \     \
+     4   5     6       level 2
+
+List order is level by level, left to right.
+A None still takes a slot, but its (non-existent) children don't.</pre>
+  <p>We'll use this same tree for the next few steps so the outputs are easy to compare.</p>
+
+  <h3>2. Recursive DFS: three orders, one line moved</h3>
+<pre><code class="language-python">from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def build_tree(vals):                  # LeetCode style level-order list, None = no child
+    if not vals:
+        return None
+    root = TreeNode(vals[0])
+    q, i = deque([root]), 1
+    while q and i &lt; len(vals):
+        node = q.popleft()
+        if vals[i] is not None:
+            node.left = TreeNode(vals[i]); q.append(node.left)
+        i += 1
+        if i &lt; len(vals) and vals[i] is not None:
+            node.right = TreeNode(vals[i]); q.append(node.right)
+        i += 1
+    return root
+
+def preorder(n, out):
+    if not n:                  # base case: the empty tree
+        return
+    out.append(n.val)          # node first
+    preorder(n.left, out)
+    preorder(n.right, out)
+
+def inorder(n, out):
+    if not n:
+        return
+    inorder(n.left, out)
+    out.append(n.val)          # node in the middle
+    inorder(n.right, out)
+
+def postorder(n, out):
+    if not n:
+        return
+    postorder(n.left, out)
+    postorder(n.right, out)
+    out.append(n.val)          # node last
+
+t = build_tree([1, 2, 3, 4, 5, None, 6])
+for f in (preorder, inorder, postorder):
+    out = []
+    f(t, out)
+    print(f.__name__, out)</code></pre>
+<pre class="out">preorder [1, 2, 4, 5, 3, 6]
+inorder [4, 2, 5, 1, 3, 6]
+postorder [4, 5, 2, 6, 3, 1]</pre>
+  <p>The three functions are identical except for where the <code>append</code> sits. A handy way to remember: <b>pre</b> = the node comes <i>before</i> its children, <b>post</b> = <i>after</i>, <b>in</b> = <i>between</i>. The call stack is doing the remembering for you: while you're inside <code>preorder(n.left)</code>, the frame for <code>n</code> is waiting to resume and go right.</p>
+<pre class="diagram">preorder: visit when you first arrive      1 2 4 5 3 6
+inorder:  visit after the left side        4 2 5 1 3 6
+postorder: visit when you leave for good   4 5 2 6 3 1
+
+Node 2 in each: preorder before 4 and 5, inorder between them,
+postorder after both.</pre>
+
+  <h3>3. Iterative DFS with your own stack</h3>
+  <p>Python's default recursion limit is about 1000 frames, so a skewed tree with a few thousand nodes crashes a recursive solution. The fix is to hold the stack yourself (see <a href="/dsa-stack">Stacks</a>). Interviewers also ask for this just to see if you can.</p>
+<pre><code class="language-python">from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def build_tree(vals):                  # LeetCode style level-order list, None = no child
+    if not vals:
+        return None
+    root = TreeNode(vals[0])
+    q, i = deque([root]), 1
+    while q and i &lt; len(vals):
+        node = q.popleft()
+        if vals[i] is not None:
+            node.left = TreeNode(vals[i]); q.append(node.left)
+        i += 1
+        if i &lt; len(vals) and vals[i] is not None:
+            node.right = TreeNode(vals[i]); q.append(node.right)
+        i += 1
+    return root
+
+def preorder_iter(root):
+    out, st = [], [root] if root else []
+    while st:
+        n = st.pop()
+        out.append(n.val)
+        if n.right: st.append(n.right)     # right first, so left pops first
+        if n.left: st.append(n.left)
+    return out
+
+def inorder_iter(root):
+    out, st, cur = [], [], root
+    while cur or st:
+        while cur:                          # dive as far left as possible
+            st.append(cur)
+            cur = cur.left
+        cur = st.pop()                      # nothing more on the left: visit
+        out.append(cur.val)
+        cur = cur.right                     # then do the right subtree
+    return out
+
+def postorder_iter(root):                   # reverse of (node, right, left)
+    out, st = [], [root] if root else []
+    while st:
+        n = st.pop()
+        out.append(n.val)
+        if n.left: st.append(n.left)
+        if n.right: st.append(n.right)
+    return out[::-1]
+
+t = build_tree([1, 2, 3, 4, 5, None, 6])
+print(preorder_iter(t))
+print(inorder_iter(t))
+print(postorder_iter(t))
+
+# a chain of 3000 nodes: recursion fails, the explicit stack doesn't
+chain = TreeNode(0)
+cur = chain
+for i in range(1, 3000):
+    cur.right = TreeNode(i)
+    cur = cur.right
+
+def height(n):
+    return 0 if not n else 1 + max(height(n.left), height(n.right))
+
+try:
+    height(chain)
+except RecursionError:
+    print("recursive height: RecursionError")
+print("iterative preorder length:", len(preorder_iter(chain)))</code></pre>
+<pre class="out">[1, 2, 4, 5, 3, 6]
+[4, 2, 5, 1, 3, 6]
+[4, 5, 2, 6, 3, 1]
+recursive height: RecursionError
+iterative preorder length: 3000</pre>
+  <p>Preorder is the easy one: pop a node, visit it, push its children (right first). Inorder is the one to practise: keep diving left, and each pop is a "left is finished" moment. Postorder here uses a trick: a preorder that goes right before left, reversed, is exactly postorder.</p>
+<pre class="diagram">inorder_iter on the tree above (stack bottom → top)
+
+dive left:  push 1, push 2, push 4      stack [1, 2, 4]
+pop 4  → visit 4, go right (None)       stack [1, 2]
+pop 2  → visit 2, go right to 5         stack [1]
+dive:  push 5, no left                  stack [1, 5]
+pop 5  → visit 5, right None            stack [1]
+pop 1  → visit 1, go right to 3         stack []
+...                                     visits: 4 2 5 1 3 6</pre>
+
+  <h3>4. BFS: level order with a queue</h3>
+<pre><code class="language-python">from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def build_tree(vals):                  # LeetCode style level-order list, None = no child
+    if not vals:
+        return None
+    root = TreeNode(vals[0])
+    q, i = deque([root]), 1
+    while q and i &lt; len(vals):
+        node = q.popleft()
+        if vals[i] is not None:
+            node.left = TreeNode(vals[i]); q.append(node.left)
+        i += 1
+        if i &lt; len(vals) and vals[i] is not None:
+            node.right = TreeNode(vals[i]); q.append(node.right)
+        i += 1
+    return root
+
+def level_order(root):
+    if not root:
+        return []
+    out, q = [], deque([root])
+    while q:
+        level = []
+        for _ in range(len(q)):           # exactly one level's worth of nodes
+            n = q.popleft()
+            level.append(n.val)
+            if n.left: q.append(n.left)
+            if n.right: q.append(n.right)
+        out.append(level)
+    return out
+
+t = build_tree([1, 2, 3, 4, 5, None, 6])
+levels = level_order(t)
+print(levels)
+print("right side view:", [lv[-1] for lv in levels])
+print("depth in nodes:", len(levels))
+print(level_order(None))</code></pre>
+<pre class="out">[[1], [2, 3], [4, 5, 6]]
+right side view: [1, 3, 6]
+depth in nodes: 3
+[]</pre>
+  <p>The key line is <code>for _ in range(len(q))</code>. When you enter the loop, the queue holds exactly the current level. The <code>range</code> is computed once, so the children you append during the loop wait for the next round. Use <code>collections.deque</code>, not a list with <code>pop(0)</code>, which is O(n) per pop (see <a href="/py-stdlib-dsa">collections, heapq, bisect and itertools</a>).</p>
+  <p>The same loop, with a tweak, answers "right side view", "zigzag order", "average of each level", "minimum depth" and "is this tree complete".</p>
+
+  <h3>5. Combine the children: height and diameter</h3>
+  <p>Postorder shape: ask each child for an answer, then compute your own. The <b>diameter</b> is the longest path between any two nodes, counted in edges. That path bends at some node, and at that node it's <code>left height + right height</code>. So compute every node's height and track the best sum on the way up. The path doesn't have to pass through the root.</p>
+<pre><code class="language-python">from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def build_tree(vals):                  # LeetCode style level-order list, None = no child
+    if not vals:
+        return None
+    root = TreeNode(vals[0])
+    q, i = deque([root]), 1
+    while q and i &lt; len(vals):
+        node = q.popleft()
+        if vals[i] is not None:
+            node.left = TreeNode(vals[i]); q.append(node.left)
+        i += 1
+        if i &lt; len(vals) and vals[i] is not None:
+            node.right = TreeNode(vals[i]); q.append(node.right)
+        i += 1
+    return root
+
+def height(n):                       # empty = 0, a single node = 1
+    if not n:
+        return 0
+    return 1 + max(height(n.left), height(n.right))
+
+def diameter(root):                  # in edges
+    best = 0
+    def h(n):
+        nonlocal best
+        if not n:
+            return 0
+        l, r = h(n.left), h(n.right)
+        best = max(best, l + r)      # path bending at n
+        return 1 + max(l, r)         # what the parent needs: one arm only
+    h(root)
+    return best
+
+a = build_tree([1, 2, 3, 4, 5, None, 6])
+b = build_tree([1, 2, None, 3, 4, 5, None, None, 6])
+print(height(a), diameter(a))
+print(height(b), diameter(b))</code></pre>
+<pre class="out">3 4
+4 4</pre>
+<pre class="diagram">b = [1, 2, None, 3, 4, 5, None, None, 6]
+
+        1
+       /
+      2           longest path: 5 - 3 - 2 - 4 - 6  (4 edges)
+     / \          it bends at node 2 and never touches the root
+    3   4         at the root: left height 3 + right height 0 = 3
+   /     \
+  5       6</pre>
+  <p>Notice the function returns one thing to its parent (the height) but records another (the best bend) on the side. That "return one value, update a running best" shape also solves max path sum, longest univalue path and balanced-tree checks.</p>
+
+  <h3>6. Validating a BST: pass down a range</h3>
+  <p>The BST rule isn't "left child is smaller than its parent". It's "<i>everything</i> in the left subtree is smaller than this node, and everything in the right is bigger". So each node must fit inside a <code>(low, high)</code> window that shrinks as you go down.</p>
+<pre><code class="language-python">from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def build_tree(vals):                  # LeetCode style level-order list, None = no child
+    if not vals:
+        return None
+    root = TreeNode(vals[0])
+    q, i = deque([root]), 1
+    while q and i &lt; len(vals):
+        node = q.popleft()
+        if vals[i] is not None:
+            node.left = TreeNode(vals[i]); q.append(node.left)
+        i += 1
+        if i &lt; len(vals) and vals[i] is not None:
+            node.right = TreeNode(vals[i]); q.append(node.right)
+        i += 1
+    return root
+
+def is_valid_bst(n, lo=float("-inf"), hi=float("inf")):
+    if not n:
+        return True
+    if not (lo &lt; n.val &lt; hi):                  # strict: no duplicates
+        return False
+    return (is_valid_bst(n.left, lo, n.val) and     # left must stay below n
+            is_valid_bst(n.right, n.val, hi))       # right must stay above n
+
+print(is_valid_bst(build_tree([4, 2, 6, 1, 3, 5, 7])))
+print(is_valid_bst(build_tree([5, 1, 6, None, None, 3, 7])))
+print(is_valid_bst(build_tree([2, 2, 2])))
+print(is_valid_bst(None))</code></pre>
+<pre class="out">True
+False
+False
+True</pre>
+<pre class="diagram">[5, 1, 6, None, None, 3, 7]        window for each node (low, high)
+
+        5                          5: (-inf, inf)
+       / \                         1: (-inf, 5)    ok
+      1   6                        6: (5, inf)     ok
+         / \                       3: (5, 6)       3 is not above 5: FAIL
+        3   7                      7: (6, inf)</pre>
+  <p>Every parent-child pair here looks fine (1 &lt; 5, 6 &gt; 5, 3 &lt; 6, 7 &gt; 6). The 3 is wrong because it sits in the <i>right</i> subtree of 5. Exercise 5 shows the buggy version that only looks at the parent. A second correct method: run an inorder walk and check the values are strictly increasing.</p>
+
+  <h3>7. BST search and insert</h3>
+<pre><code class="language-python">from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def build_tree(vals):                  # LeetCode style level-order list, None = no child
+    if not vals:
+        return None
+    root = TreeNode(vals[0])
+    q, i = deque([root]), 1
+    while q and i &lt; len(vals):
+        node = q.popleft()
+        if vals[i] is not None:
+            node.left = TreeNode(vals[i]); q.append(node.left)
+        i += 1
+        if i &lt; len(vals) and vals[i] is not None:
+            node.right = TreeNode(vals[i]); q.append(node.right)
+        i += 1
+    return root
+
+def search(n, x):
+    while n:                                   # one path, no recursion needed
+        if x == n.val:
+            return n
+        n = n.left if x &lt; n.val else n.right
+    return None
+
+def insert(n, x):
+    if not n:
+        return TreeNode(x)                     # found the empty spot
+    if x &lt; n.val:
+        n.left = insert(n.left, x)
+    elif x &gt; n.val:
+        n.right = insert(n.right, x)           # equal: ignore duplicates
+    return n
+
+def inorder(n):
+    return inorder(n.left) + [n.val] + inorder(n.right) if n else []
+
+def height(n):
+    return 0 if not n else 1 + max(height(n.left), height(n.right))
+
+root = None
+for x in [5, 3, 8, 1, 4, 9]:
+    root = insert(root, x)
+print(inorder(root), "height", height(root))
+print(search(root, 4) is not None, search(root, 7) is not None)
+
+skewed = None
+for x in [1, 2, 3, 4, 5, 6]:                   # already sorted input
+    skewed = insert(skewed, x)
+print(inorder(skewed), "height", height(skewed))</code></pre>
+<pre class="out">[1, 3, 4, 5, 8, 9] height 3
+True False
+[1, 2, 3, 4, 5, 6] height 6</pre>
+  <p>Same six-ish values, but the insertion order decided the shape: height 3 for the first, height 6 for the sorted one. Search on the skewed tree is a linear scan. Deleting a node is more fiddly (a leaf is easy, one child is a splice, two children means swapping in the inorder successor), and interviews ask for it less often than insert and search.</p>
+  <p>Also note that <code>inorder(root)</code> came out sorted without any sorting. That's the BST rule at work, and it's why "kth smallest in a BST" is an inorder walk that stops at k.</p>
+
+  <h3>8. Lowest common ancestor: BST and general tree</h3>
+  <p>The <b>lowest common ancestor</b> (LCA) of two nodes is the deepest node that has both of them in its subtree (a node counts as its own descendant).</p>
+<pre><code class="language-python">from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def build_tree(vals):                  # LeetCode style level-order list, None = no child
+    if not vals:
+        return None
+    root = TreeNode(vals[0])
+    q, i = deque([root]), 1
+    while q and i &lt; len(vals):
+        node = q.popleft()
+        if vals[i] is not None:
+            node.left = TreeNode(vals[i]); q.append(node.left)
+        i += 1
+        if i &lt; len(vals) and vals[i] is not None:
+            node.right = TreeNode(vals[i]); q.append(node.right)
+        i += 1
+    return root
+
+def lca_bst(root, p, q):                   # values p, q exist in the BST
+    n = root
+    while n:
+        if p &lt; n.val and q &lt; n.val:
+            n = n.left                     # both on the left
+        elif p &gt; n.val and q &gt; n.val:
+            n = n.right                    # both on the right
+        else:
+            return n.val                   # they split here (or one is n)
+
+def lca(n, p, q):                          # any binary tree, distinct values
+    if not n or n.val in (p, q):
+        return n                           # found one of them (or fell off)
+    l, r = lca(n.left, p, q), lca(n.right, p, q)
+    if l and r:
+        return n                           # one on each side: n is the split
+    return l or r                          # both are on one side, or neither
+
+bst = build_tree([6, 2, 8, 0, 4, 7, 9, None, None, 3, 5])
+print(lca_bst(bst, 2, 8), lca_bst(bst, 2, 4), lca_bst(bst, 3, 5))
+
+t = build_tree([3, 5, 1, 6, 2, 0, 8, None, None, 7, 4])
+print(lca(t, 5, 1).val, lca(t, 5, 4).val, lca(t, 7, 4).val)</code></pre>
+<pre class="out">6 2 4
+3 5 2</pre>
+  <p>The BST version uses the ordering: if both values are smaller than the current node, the answer is in the left subtree, and so on. The first node where they <i>split</i> (or where one of them is the node) is the LCA. That's O(h) time, O(1) space.</p>
+  <p>The general version has no ordering to lean on, so it searches both sides. Each call returns "the node I found, or None". If the left and right calls both found something, this node is where the two paths meet. If only one side found something, pass it up. The call <code>lca(t, 5, 4)</code> shows why "a node counts as its own descendant" falls out for free: the search stops at 5 and never needs to look further. O(n) time, O(h) space.</p>
+<pre class="diagram">lca(t, 7, 4)  on  [3, 5, 1, 6, 2, 0, 8, None, None, 7, 4]
+
+            3
+          /   \
+         5     1
+        / \   / \
+       6   2 0   8
+          / \
+         7   4
+
+at 2: left call found 7, right call found 4  → both, so 2 is the LCA
+at 5: left (6) found nothing, right returned 2  → pass 2 up
+at 3: left returned 2, right (1) found nothing   → pass 2 up</pre>
+
+  <h3>9. Serialise and deserialise</h3>
+  <p>To turn a tree into a string and back, use preorder and write a marker for every missing child. Without the markers the shape is ambiguous (Exercise 6). With them, a preorder string is enough to rebuild the tree uniquely, because you always know when a subtree has ended.</p>
+<pre><code class="language-python">from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def build_tree(vals):                  # LeetCode style level-order list, None = no child
+    if not vals:
+        return None
+    root = TreeNode(vals[0])
+    q, i = deque([root]), 1
+    while q and i &lt; len(vals):
+        node = q.popleft()
+        if vals[i] is not None:
+            node.left = TreeNode(vals[i]); q.append(node.left)
+        i += 1
+        if i &lt; len(vals) and vals[i] is not None:
+            node.right = TreeNode(vals[i]); q.append(node.right)
+        i += 1
+    return root
+
+def serialize(root):
+    out = []
+    def go(n):
+        if not n:
+            out.append("#")                  # marker for "no child here"
+            return
+        out.append(str(n.val))
+        go(n.left)
+        go(n.right)
+    go(root)
+    return ",".join(out)
+
+def deserialize(s):
+    it = iter(s.split(","))                  # one shared cursor
+    def go():
+        v = next(it)
+        if v == "#":
+            return None
+        n = TreeNode(int(v))
+        n.left = go()                        # consumes the left subtree's tokens
+        n.right = go()                       # then the right's
+        return n
+    return go()
+
+t = build_tree([1, 2, 3, 4, 5, None, 6])
+s = serialize(t)
+print(s)
+print(serialize(deserialize(s)) == s)
+print(serialize(None), deserialize("#"))</code></pre>
+<pre class="out">1,2,4,#,#,5,#,#,3,#,6,#,#
+True
+# None</pre>
+  <p>The shared iterator is the trick: each recursive call eats exactly the tokens for its own subtree and leaves the rest for whoever called it. Negative numbers and multi-digit values work because you split on commas. Level order with <code>None</code> markers also works, and it's what LeetCode's own format uses.</p>
+
+  <h3>10. Classic problems to practise this on</h3>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Problem</th><th>Shape</th><th>Complexity</th></tr></thead>
+   <tbody>
+    <tr><td><a href="https://leetcode.com/problems/maximum-depth-of-binary-tree/">Maximum Depth of Binary Tree</a></td><td>Postorder: 1 + max of children</td><td>O(n) time, O(h) space</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/invert-binary-tree/">Invert Binary Tree</a></td><td>Swap children, recurse</td><td>O(n) time, O(h) space</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/binary-tree-level-order-traversal/">Binary Tree Level Order Traversal</a></td><td>BFS with a level snapshot</td><td>O(n) time, O(w) space</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/diameter-of-binary-tree/">Diameter of Binary Tree</a></td><td>Postorder, track best bend</td><td>O(n) time, O(h) space</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/validate-binary-search-tree/">Validate Binary Search Tree</a></td><td>Pass a (low, high) range down</td><td>O(n) time, O(h) space</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/kth-smallest-element-in-a-bst/">Kth Smallest Element in a BST</a></td><td>Inorder, stop at k</td><td>O(h + k) time</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/">Lowest Common Ancestor of a BST</a></td><td>Walk down until the values split</td><td>O(h) time, O(1) space</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/">Lowest Common Ancestor of a Binary Tree</a></td><td>Postorder, both sides found</td><td>O(n) time, O(h) space</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/serialize-and-deserialize-binary-tree/">Serialize and Deserialize Binary Tree</a></td><td>Preorder with null markers</td><td>O(n) time and space</td></tr>
+   </tbody>
+  </table></div>
+  <p><b>Edge cases to say out loud:</b> empty tree (<code>None</code>); a single node; a skewed tree (recursion depth, and h = n); duplicate values in a BST (does the problem allow them, and on which side); negative values and the integer min/max when you use sentinel bounds; one of the two LCA nodes being an ancestor of the other; nodes that aren't in the tree at all.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Validating a BST by parent only</h4>
+    <p>Checking <code>left.val &lt; node.val &lt; right.val</code> at each node passes trees where a deep node breaks an ancestor's rule. You need the range passed down, or an inorder walk. Exercise 5.</p></div>
+   <div class="g"><h4>Forgetting the empty tree</h4>
+    <p>Every recursive function needs <code>if not n</code> first, and iterative ones need to cope with <code>root = None</code>. Most "AttributeError: 'NoneType' has no attribute 'left'" crashes are this.</p></div>
+   <div class="g"><h4>Python's recursion limit</h4>
+    <p>The default is about 1000. A balanced tree is fine (height 20 for a million nodes), but a skewed tree with a few thousand nodes raises <code>RecursionError</code>. Say so, and offer the explicit-stack version. Don't just raise <code>sys.setrecursionlimit</code> and hope: very deep recursion can crash the interpreter.</p></div>
+   <div class="g"><h4>Using a list as the BFS queue</h4>
+    <p><code>queue.pop(0)</code> shifts every element, so BFS becomes O(n²). Use <code>deque</code> and <code>popleft()</code>.</p></div>
+   <div class="g"><h4>Reading the level boundary wrong</h4>
+    <p>In level order, take <code>len(q)</code> <i>before</i> you start popping, and loop that many times. If you re-read the length as you go, the children you just added get mixed into the current level.</p></div>
+   <div class="g"><h4>Serialising without null markers</h4>
+    <p>A preorder of values alone can't tell <code>[1, 2]</code> (2 on the left) from <code>[1, None, 2]</code> (2 on the right). Exercise 6.</p></div>
+   <div class="g"><h4>Diameter and "path" questions that skip the root</h4>
+    <p>The best path often bends at a lower node. Track the best at every node and return only a single arm to the parent. Exercise 7.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>The DOM, the React component tree, nested JSON, an AST and a folder structure are all trees. React walks the component tree from the top, depth first, when it renders (see <a href="/react-rendering">How React renders</a>).</li>
+    <li>Rendering a comment thread, a nested menu or a category tree is a recursive function over children. Walking a directory with <code>os.walk</code> is a DFS.</li>
+    <li>Python's <code>ast</code> module gives you a tree of nodes, and linters and formatters are traversals over it.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li><a href="/dsa-backtracking">Backtracking</a> explores a tree of choices with DFS. <a href="/dsa-tries">Tries</a> are trees keyed by characters. A <a href="/dsa-heaps">heap</a> is a complete binary tree stored in an array.</li>
+    <li><a href="/dsa-graphs">Graph</a> BFS and DFS are the same code as here, plus a <code>seen</code> set because graphs can have cycles.</li>
+    <li>Tree DP ("return one value, record another") is behind max path sum and many hard problems.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>The composite pattern: a file system, a menu or an org chart where a folder and a file answer the same <code>size()</code> call. It's a postorder.</li>
+    <li>Permission or category hierarchies: "is this user under that manager?" is an ancestor check.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Database indexes are usually B-trees: the same ordered-search idea as a BST, but each node holds many keys, so the tree is very short and each node fits one disk page. See <a href="/db-indexes">Database indexes</a>.</li>
+    <li>Merkle trees (hashes of hashes) let systems compare big datasets by comparing a few top hashes. Tries power autocomplete.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag play">Try</span><a href="https://visualgo.net/en/bst">VisuAlgo: Binary Search Tree, AVL Tree</a><span>Insert, search and delete with animation, and watch sorted input turn a BST into a list. Then see how AVL fixes it.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=6ZnyEApgFYg">NeetCode: Binary Tree Level Order Traversal - BFS - Leetcode 102</a><span>The queue-with-a-level-snapshot loop, explained slowly.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=s6ATEkipzow">NeetCode: Validate Binary Search Tree - Depth First Search - Leetcode 98</a><span>Why the parent-only check fails and how the shrinking range fixes it.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=bkxqA8Rfv04">NeetCode: Diameter of a Binary Tree - Leetcode 543 - Python</a><span>The "return the height, record the best bend" shape.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=gs2LMfuOR9k">NeetCode: Lowest Common Ancestor of a Binary Search Tree - Leetcode 235 - Python</a><span>The walk-until-they-split argument for the BST case.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=u4JAi2JJhI8">NeetCode: Serialize and Deserialize Binary Tree - Preorder Traversal - Leetcode 297 - Python</a><span>Preorder with null markers and a shared cursor, as in step 9.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. A tree that leans right</h4>
+<pre><code class="language-python">from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def build_tree(vals):                  # LeetCode style level-order list, None = no child
+    if not vals:
+        return None
+    root = TreeNode(vals[0])
+    q, i = deque([root]), 1
+    while q and i &lt; len(vals):
+        node = q.popleft()
+        if vals[i] is not None:
+            node.left = TreeNode(vals[i]); q.append(node.left)
+        i += 1
+        if i &lt; len(vals) and vals[i] is not None:
+            node.right = TreeNode(vals[i]); q.append(node.right)
+        i += 1
+    return root
+
+def pre(n):  return [n.val] + pre(n.left) + pre(n.right) if n else []
+def ino(n):  return ino(n.left) + [n.val] + ino(n.right) if n else []
+def post(n): return post(n.left) + post(n.right) + [n.val] if n else []
+
+t = build_tree([1, None, 2, 3])
+print(pre(t))
+print(ino(t))
+print(post(t))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[1, 2, 3]
+[1, 3, 2]
+[3, 2, 1]</pre>
+    <p>The tree is 1, with a right child 2, which has a left child 3. Preorder reads node-first: 1, 2, 3. Inorder reads left subtree, node, right subtree: 1 has no left, so 1 first, then 2's left (3), then 2. Postorder goes deepest first: 3, then 2, then 1.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. A queue that pops from the wrong end</h4>
+<pre><code class="language-python">from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def build_tree(vals):                  # LeetCode style level-order list, None = no child
+    if not vals:
+        return None
+    root = TreeNode(vals[0])
+    q, i = deque([root]), 1
+    while q and i &lt; len(vals):
+        node = q.popleft()
+        if vals[i] is not None:
+            node.left = TreeNode(vals[i]); q.append(node.left)
+        i += 1
+        if i &lt; len(vals) and vals[i] is not None:
+            node.right = TreeNode(vals[i]); q.append(node.right)
+        i += 1
+    return root
+
+t = build_tree([1, 2, 3, 4, 5, None, 6])
+q, out = deque([t]), []
+while q:
+    n = q.pop()                 # pop(), not popleft()
+    out.append(n.val)
+    if n.left: q.append(n.left)
+    if n.right: q.append(n.right)
+print(out)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[1, 3, 6, 2, 5, 4]</pre>
+    <p>Taking from the same end you add to makes the deque a stack, so this is no longer BFS. It's an iterative DFS that goes right before left. That's the whole difference between BFS and DFS in code: queue or stack.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Insert with a duplicate</h4>
+<pre><code class="language-python">from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def build_tree(vals):                  # LeetCode style level-order list, None = no child
+    if not vals:
+        return None
+    root = TreeNode(vals[0])
+    q, i = deque([root]), 1
+    while q and i &lt; len(vals):
+        node = q.popleft()
+        if vals[i] is not None:
+            node.left = TreeNode(vals[i]); q.append(node.left)
+        i += 1
+        if i &lt; len(vals) and vals[i] is not None:
+            node.right = TreeNode(vals[i]); q.append(node.right)
+        i += 1
+    return root
+
+def insert(n, x):
+    if not n:
+        return TreeNode(x)
+    if x &lt; n.val:
+        n.left = insert(n.left, x)
+    elif x &gt; n.val:
+        n.right = insert(n.right, x)
+    return n
+
+def inorder(n):
+    return inorder(n.left) + [n.val] + inorder(n.right) if n else []
+
+def height(n):
+    return 0 if not n else 1 + max(height(n.left), height(n.right))
+
+root = None
+for x in [3, 1, 4, 1, 5]:
+    root = insert(root, x)
+print(inorder(root), height(root))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[1, 3, 4, 5] 3</pre>
+    <p>The second 1 is equal to an existing node, so neither branch runs and nothing is added. The shape is 3, with 1 on the left and 4 on the right, and 5 under 4: height 3. Inorder is sorted.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Who is the ancestor?</h4>
+<pre><code class="language-python">from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def build_tree(vals):                  # LeetCode style level-order list, None = no child
+    if not vals:
+        return None
+    root = TreeNode(vals[0])
+    q, i = deque([root]), 1
+    while q and i &lt; len(vals):
+        node = q.popleft()
+        if vals[i] is not None:
+            node.left = TreeNode(vals[i]); q.append(node.left)
+        i += 1
+        if i &lt; len(vals) and vals[i] is not None:
+            node.right = TreeNode(vals[i]); q.append(node.right)
+        i += 1
+    return root
+
+def lca(n, p, q):
+    if not n or n.val in (p, q):
+        return n
+    l, r = lca(n.left, p, q), lca(n.right, p, q)
+    if l and r:
+        return n
+    return l or r
+
+t = build_tree([1, 2, 3, 4, 5, None, 6])
+for p, q in [(4, 5), (4, 3), (2, 4), (5, 6)]:
+    print(p, q, "-&gt;", lca(t, p, q).val)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">4 5 -&gt; 2
+4 3 -&gt; 1
+2 4 -&gt; 2
+5 6 -&gt; 1</pre>
+    <p>4 and 5 are siblings under 2. 4 and 3 sit in different halves of the tree, so the root is the first place they meet. In (2, 4), node 2 is itself an ancestor of 4, so the search stops at 2 and returns it. 5 and 6 are on opposite sides of the root.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. A BST check that only looks at parents</h4>
+<pre><code class="language-python">from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def build_tree(vals):                  # LeetCode style level-order list, None = no child
+    if not vals:
+        return None
+    root = TreeNode(vals[0])
+    q, i = deque([root]), 1
+    while q and i &lt; len(vals):
+        node = q.popleft()
+        if vals[i] is not None:
+            node.left = TreeNode(vals[i]); q.append(node.left)
+        i += 1
+        if i &lt; len(vals) and vals[i] is not None:
+            node.right = TreeNode(vals[i]); q.append(node.right)
+        i += 1
+    return root
+
+def is_valid_bst(n):
+    if not n:
+        return True
+    if n.left and n.left.val &gt;= n.val:
+        return False
+    if n.right and n.right.val &lt;= n.val:
+        return False
+    return is_valid_bst(n.left) and is_valid_bst(n.right)
+
+t = build_tree([5, 1, 6, None, None, 3, 7])
+print(is_valid_bst(t))          # expected False: 3 is in 5's right subtree</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">True</pre>
+    <p>Each parent-child pair looks fine on its own: 3 is below 6, and 7 is above 6. But 3 also has to be bigger than 5, because it's in 5's right subtree, and the code never remembers that. Pass the allowed range down:</p>
+<pre><code class="language-python">from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def build_tree(vals):                  # LeetCode style level-order list, None = no child
+    if not vals:
+        return None
+    root = TreeNode(vals[0])
+    q, i = deque([root]), 1
+    while q and i &lt; len(vals):
+        node = q.popleft()
+        if vals[i] is not None:
+            node.left = TreeNode(vals[i]); q.append(node.left)
+        i += 1
+        if i &lt; len(vals) and vals[i] is not None:
+            node.right = TreeNode(vals[i]); q.append(node.right)
+        i += 1
+    return root
+
+def is_valid_bst(n, lo=float("-inf"), hi=float("inf")):
+    if not n:
+        return True
+    if not (lo &lt; n.val &lt; hi):
+        return False
+    return is_valid_bst(n.left, lo, n.val) and is_valid_bst(n.right, n.val, hi)
+
+print(is_valid_bst(build_tree([5, 1, 6, None, None, 3, 7])))
+print(is_valid_bst(build_tree([5, 1, 6, None, None, 6, 7])))
+print(is_valid_bst(build_tree([5, 1, 8, None, None, 6, 9])))</code></pre>
+<pre class="out">False
+False
+True</pre>
+    <p>The second tree fails because a duplicate (6 under 6) is not strictly inside the window. The third is valid: 6 is between 5 and 8, and 9 is above 8.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>6. Two different trees, one string</h4>
+<pre><code class="language-python">from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def build_tree(vals):                  # LeetCode style level-order list, None = no child
+    if not vals:
+        return None
+    root = TreeNode(vals[0])
+    q, i = deque([root]), 1
+    while q and i &lt; len(vals):
+        node = q.popleft()
+        if vals[i] is not None:
+            node.left = TreeNode(vals[i]); q.append(node.left)
+        i += 1
+        if i &lt; len(vals) and vals[i] is not None:
+            node.right = TreeNode(vals[i]); q.append(node.right)
+        i += 1
+    return root
+
+def serialize(root):
+    out = []
+    def go(n):
+        if n:
+            out.append(str(n.val))
+            go(n.left)
+            go(n.right)
+    go(root)
+    return ",".join(out)
+
+a = build_tree([1, 2])            # 2 is the left child
+b = build_tree([1, None, 2])      # 2 is the right child
+print(serialize(a), serialize(b), serialize(a) == serialize(b))   # expected False</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">1,2 1,2 True</pre>
+    <p>Skipping missing children throws away the shape, so two different trees give the same string and you can't rebuild either one reliably. Write a marker for every <code>None</code>:</p>
+<pre><code class="language-python">from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def build_tree(vals):                  # LeetCode style level-order list, None = no child
+    if not vals:
+        return None
+    root = TreeNode(vals[0])
+    q, i = deque([root]), 1
+    while q and i &lt; len(vals):
+        node = q.popleft()
+        if vals[i] is not None:
+            node.left = TreeNode(vals[i]); q.append(node.left)
+        i += 1
+        if i &lt; len(vals) and vals[i] is not None:
+            node.right = TreeNode(vals[i]); q.append(node.right)
+        i += 1
+    return root
+
+def serialize(root):
+    out = []
+    def go(n):
+        if not n:
+            out.append("#")
+            return
+        out.append(str(n.val))
+        go(n.left)
+        go(n.right)
+    go(root)
+    return ",".join(out)
+
+a = build_tree([1, 2])
+b = build_tree([1, None, 2])
+print(serialize(a), serialize(b), serialize(a) == serialize(b))</code></pre>
+<pre class="out">1,2,#,#,# 1,#,2,#,# False</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Diameter measured at the root only</h4>
+<pre><code class="language-python">from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def build_tree(vals):                  # LeetCode style level-order list, None = no child
+    if not vals:
+        return None
+    root = TreeNode(vals[0])
+    q, i = deque([root]), 1
+    while q and i &lt; len(vals):
+        node = q.popleft()
+        if vals[i] is not None:
+            node.left = TreeNode(vals[i]); q.append(node.left)
+        i += 1
+        if i &lt; len(vals) and vals[i] is not None:
+            node.right = TreeNode(vals[i]); q.append(node.right)
+        i += 1
+    return root
+
+def height(n):
+    return 0 if not n else 1 + max(height(n.left), height(n.right))
+
+def diameter(root):
+    if not root:
+        return 0
+    return height(root.left) + height(root.right)
+
+b = build_tree([1, 2, None, 3, 4, 5, None, None, 6])
+print(diameter(b))              # expected 4 (5-3-2-4-6)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">3</pre>
+    <p>The longest path bends at node 2, not at the root, so a root-only formula misses it. Check every node, and compute heights once on the way up instead of calling <code>height</code> again at each node (that would also make it O(n²) on a skewed tree):</p>
+<pre><code class="language-python">from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def build_tree(vals):                  # LeetCode style level-order list, None = no child
+    if not vals:
+        return None
+    root = TreeNode(vals[0])
+    q, i = deque([root]), 1
+    while q and i &lt; len(vals):
+        node = q.popleft()
+        if vals[i] is not None:
+            node.left = TreeNode(vals[i]); q.append(node.left)
+        i += 1
+        if i &lt; len(vals) and vals[i] is not None:
+            node.right = TreeNode(vals[i]); q.append(node.right)
+        i += 1
+    return root
+
+def diameter(root):
+    best = 0
+    def h(n):
+        nonlocal best
+        if not n:
+            return 0
+        l, r = h(n.left), h(n.right)
+        best = max(best, l + r)
+        return 1 + max(l, r)
+    h(root)
+    return best
+
+print(diameter(build_tree([1, 2, None, 3, 4, 5, None, None, 6])))
+print(diameter(build_tree([1])), diameter(None))</code></pre>
+<pre class="out">4
+0 0</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. Invert a binary tree</h4>
+   <p>Write <code>invert(root)</code> that swaps left and right at every node and returns the root. Test it by printing level order before and after.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def build_tree(vals):                  # LeetCode style level-order list, None = no child
+    if not vals:
+        return None
+    root = TreeNode(vals[0])
+    q, i = deque([root]), 1
+    while q and i &lt; len(vals):
+        node = q.popleft()
+        if vals[i] is not None:
+            node.left = TreeNode(vals[i]); q.append(node.left)
+        i += 1
+        if i &lt; len(vals) and vals[i] is not None:
+            node.right = TreeNode(vals[i]); q.append(node.right)
+        i += 1
+    return root
+
+def invert(n):
+    if n:
+        n.left, n.right = invert(n.right), invert(n.left)
+    return n
+
+def level_order(root):
+    out, q = [], deque([root] if root else [])
+    while q:
+        out.append([n.val for n in q])
+        q = deque(c for n in q for c in (n.left, n.right) if c)
+    return out
+
+t = build_tree([1, 2, 3, 4, 5, None, 6])
+print(level_order(t))
+print(level_order(invert(t)))
+print(invert(None))</code></pre>
+<pre class="out">[[1], [2, 3], [4, 5, 6]]
+[[1], [3, 2], [6, 5, 4]]
+None</pre>
+    <p>Both sides are inverted first, then assigned in swapped positions (the right-hand side of the assignment is evaluated before either name changes). This <code>level_order</code> is a compact variant: each round builds the next level from the children of the current one. O(n) time, O(h) space for <code>invert</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. Kth smallest in a BST</h4>
+   <p>Return the kth smallest value (1-based) without walking the whole tree if k is small. Use an iterative inorder walk.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def build_tree(vals):                  # LeetCode style level-order list, None = no child
+    if not vals:
+        return None
+    root = TreeNode(vals[0])
+    q, i = deque([root]), 1
+    while q and i &lt; len(vals):
+        node = q.popleft()
+        if vals[i] is not None:
+            node.left = TreeNode(vals[i]); q.append(node.left)
+        i += 1
+        if i &lt; len(vals) and vals[i] is not None:
+            node.right = TreeNode(vals[i]); q.append(node.right)
+        i += 1
+    return root
+
+def kth_smallest(root, k):
+    st, cur = [], root
+    while cur or st:
+        while cur:
+            st.append(cur)
+            cur = cur.left
+        cur = st.pop()
+        k -= 1
+        if k == 0:                  # the kth node visited in sorted order
+            return cur.val
+        cur = cur.right
+    return None                     # k is bigger than the tree
+
+t = build_tree([5, 3, 6, 2, 4, None, None, 1])
+print([kth_smallest(t, k) for k in range(1, 8)])</code></pre>
+<pre class="out">[1, 2, 3, 4, 5, 6, None]</pre>
+    <p>Inorder visits a BST in sorted order, so the kth node visited is the kth smallest. Stopping early costs O(h + k) rather than O(n). If the tree is queried often and changes, store subtree sizes in each node and answer in O(h).</p>
+   </div></details></div>
+
+  <div class="ex"><h4>10. Rebuild a tree from preorder and inorder</h4>
+   <p>Given the preorder and inorder lists of a tree with unique values, rebuild it. Show the result with a level-order print.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def build_tree(vals):                  # LeetCode style level-order list, None = no child
+    if not vals:
+        return None
+    root = TreeNode(vals[0])
+    q, i = deque([root]), 1
+    while q and i &lt; len(vals):
+        node = q.popleft()
+        if vals[i] is not None:
+            node.left = TreeNode(vals[i]); q.append(node.left)
+        i += 1
+        if i &lt; len(vals) and vals[i] is not None:
+            node.right = TreeNode(vals[i]); q.append(node.right)
+        i += 1
+    return root
+
+def rebuild(preorder, inorder):
+    pos = {v: i for i, v in enumerate(inorder)}     # value -&gt; inorder index
+    it = iter(preorder)
+    def go(lo, hi):                                 # inorder slice [lo, hi]
+        if lo &gt; hi:
+            return None
+        v = next(it)                                # preorder: next root
+        n = TreeNode(v)
+        m = pos[v]                                  # left part is lo..m-1
+        n.left = go(lo, m - 1)
+        n.right = go(m + 1, hi)
+        return n
+    return go(0, len(inorder) - 1)
+
+def level_order(root):
+    out, q = [], deque([root] if root else [])
+    while q:
+        out.append([n.val for n in q])
+        q = deque(c for n in q for c in (n.left, n.right) if c)
+    return out
+
+t = rebuild([1, 2, 4, 5, 3, 6], [4, 2, 5, 1, 3, 6])
+print(level_order(t))
+print(level_order(rebuild([], [])))</code></pre>
+<pre class="out">[[1], [2, 3], [4, 5, 6]]
+[]</pre>
+    <p>Preorder always starts with the root. Find that value in inorder: everything to its left is the left subtree, everything to its right is the right subtree. The dict makes that lookup O(1), so the whole thing is O(n). Build the left side before the right, because preorder lists the left subtree's nodes first.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>When would you use DFS and when BFS on a tree?</h4>
+   <div class="say"><b>Say this:</b> "Both are O(n) time. I use BFS when the answer is about levels or the nearest thing to the root: level order, right-side view, minimum depth. I use DFS when the answer is built from the children, like height, diameter, validation or path sums, because recursion matches the shape. For memory, DFS holds one path, O(h), and BFS holds a whole level, O(w), so on a wide balanced tree DFS is lighter."</div>
+   <p class="fu"><b>Follow-up:</b> "What about a very deep tree?" Recursive DFS hits Python's recursion limit around 1000, so say you'd switch to an explicit stack, and BFS is also fine there because a deep thin tree has narrow levels.</p></div>
+  <div class="qa"><h4>How do you validate a binary search tree?</h4>
+   <div class="say"><b>Say this:</b> "Checking each node against its parent isn't enough, because a node deep in the right subtree must also be bigger than every ancestor it went right from. So I pass a low and a high bound down: going left sets high to the current value, going right sets low. Each node must be strictly between them. Alternatively, an inorder walk must produce strictly increasing values. Both are O(n) time, O(h) space."</div>
+   <p class="fu"><b>Follow-up:</b> "What if duplicates are allowed?" Ask which side they go on, then make that comparison non-strict on that side only.</p></div>
+  <div class="qa"><h4>What are the time and space costs of search and insert in a BST?</h4>
+   <div class="say"><b>Say this:</b> "Both follow one path from the root, so they're O(h). In a balanced tree h is about log n, so that's logarithmic. In the worst case, like inserting sorted data into a plain BST, the tree becomes a chain, h is n, and they're linear. Self-balancing trees like AVL or red-black keep h at log n. Python has no balanced tree built in, so for sorted-order needs I'd use a sorted list with <code>bisect</code>, or a heap if I only need the minimum."</div>
+   <p class="fu"><b>Follow-up:</b> "Why do databases use B-trees instead?" Each node holds many keys and is sized to a disk page, so the tree is only three or four levels deep and a lookup is a few disk reads. See <a href="/db-indexes">Database indexes</a>.</p></div>
+  <div class="qa"><h4>Explain how you'd find the lowest common ancestor.</h4>
+   <div class="say"><b>Say this:</b> "In a BST I walk down from the root. If both values are smaller I go left, if both are bigger I go right, otherwise this node is the split point and it's the answer. That's O(h) and O(1) space. In a general tree I recurse: if the node is one of the targets I return it, otherwise I ask both children. If both sides return something, this node is the LCA. If only one does, I pass that up. That's O(n)."</div>
+   <p class="fu"><b>Follow-up:</b> "What if one of the nodes might not exist?" The simple version assumes both do. To handle it, count how many targets you actually found and only trust the answer if it's two.</p></div>
+  <div class="qa"><h4>Why does an inorder traversal of a BST give sorted output?</h4>
+   <div class="say"><b>Say this:</b> "Inorder visits the whole left subtree, then the node, then the whole right subtree. In a BST everything on the left is smaller than the node and everything on the right is bigger, and the same holds recursively in each subtree. So the values come out in increasing order. That's why kth smallest and BST validation both use it."</div></div>
+  <div class="qa"><h4>How do you serialise a binary tree?</h4>
+   <div class="say"><b>Say this:</b> "Preorder, with a marker like <code>#</code> for every missing child. The markers matter: without them different shapes give the same string. To rebuild, I read tokens through one shared iterator. Each recursive call takes a token, returns None if it's the marker, otherwise creates a node and builds the left then right subtree from the remaining tokens. O(n) time and space."</div>
+   <p class="fu"><b>Follow-up:</b> "Could you use level order instead?" Yes, with a queue, and None markers. It's the format LeetCode shows. Both work; preorder is shorter to code recursively.</p></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

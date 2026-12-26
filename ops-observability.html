@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Observability: logs, metrics and traces (Dev tooling) · Study hub</title>
+<meta name="description" content="Structured logs, metrics and alerts, distributed tracing, and debugging production issues.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/ops-observability">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Observability: logs, metrics and traces (Dev tooling) · Study hub">
+<meta property="og:description" content="Structured logs, metrics and alerts, distributed tracing, and debugging production issues.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/ops-observability">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="ops-observability">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops" open><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready on" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="ops-observability">
+ <div class="crumb">Delivery and tooling</div>
+ <h1>Observability: logs, metrics and traces</h1>
+ <p class="hook">"It's slow for some users" is the whole bug report. What can your system tell you next?</p>
+ <div class="meta"><span>About 30 min to read, 50 min to practise</span><button class="donebtn" data-done="ops-observability" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>Observability is being able to work out what's going on inside a running system from what it emits. Metrics are cheap numbers over time that tell me something is wrong, traces follow one request across services and show where, and logs record the details of what happened. I use structured logs with a request id, watch rate, errors and latency percentiles rather than averages, and alert on what users feel, tied to an SLO. In an incident I first limit the damage, usually by rolling back, then narrow it down from dashboard to trace to log.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: a hospital ward</h2>
+  <div class="analogy">
+   <p>The <b>monitor</b> by the bed shows heart rate and temperature. It's a few numbers, always on, and it beeps when something is off. That's <b>metrics</b>.</p>
+   <p>The <b>nurse's notes</b> say what happened and when: "10:40, gave paracetamol, patient dizzy". Detailed, and you read them for one patient. That's <b>logs</b>.</p>
+   <p>The <b>patient's route sheet</b> shows admission, then X-ray, then lab, with the time spent at each stop. When someone says "it took all day", it shows the three hours waiting at the lab. That's a <b>trace</b>.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Signal</th><th>Answers</th><th>Cost and limits</th></tr></thead>
+   <tbody>
+    <tr><td><b>Metrics</b></td><td>Is something wrong? How much? Since when?</td><td>Cheap and fast, but no per-request detail</td></tr>
+    <tr><td><b>Traces</b></td><td>Where in the chain is the time or failure?</td><td>Usually sampled</td></tr>
+    <tr><td><b>Logs</b></td><td>What exactly happened for this request?</td><td>Detailed, and expensive at volume</td></tr>
+   </tbody>
+  </table></div>
+  <p><b>Monitoring</b> watches for problems you already thought of. <b>Observability</b> lets you ask new questions without shipping new code first.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>You can't attach a debugger to production and pause it for one user. Whatever you'll want to know has to be written down as it happens. Writing down everything costs too much, so the three signals trade detail against price: count everything, sample some journeys, log the events that matter.</p>
+  <p>Why you should care: "it's slow, how do you debug it?" is a favourite question. A clear method beats a list of tool names.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. Structured logs with a request id</h3>
+  <p>A <b>structured log</b> is one JSON object per event, so you can filter by field instead of grepping sentences. A <b>request id</b> ties all the lines from one request together. A <code>ContextVar</code> holds it without passing it through every function, and stays correct when <a href="/py-asyncio">async</a> requests interleave.</p>
+<pre><code class="language-python">import json, logging, sys
+from contextvars import ContextVar
+
+request_id = ContextVar("request_id", default="-")
+
+class JsonFormatter(logging.Formatter):
+    def format(self, record):
+        line = {"level": record.levelname, "msg": record.getMessage(),
+                "request_id": request_id.get()}
+        line.update(getattr(record, "ctx", {}))
+        return json.dumps(line)
+
+handler = logging.StreamHandler(sys.stdout)
+handler.setFormatter(JsonFormatter())
+log = logging.getLogger("shop")
+log.addHandler(handler)
+log.setLevel(logging.INFO)
+
+request_id.set("req-42")
+log.info("order created", extra={"ctx": {"order_id": 7, "total": 499}})
+log.warning("payment slow", extra={"ctx": {"ms": 1900}})
+log.debug("not printed: below INFO")</code></pre>
+<pre class="out">{"level": "INFO", "msg": "order created", "request_id": "req-42", "order_id": 7, "total": 499}
+{"level": "WARNING", "msg": "payment slow", "request_id": "req-42", "ms": 1900}</pre>
+  <p class="cap">A real formatter adds a timestamp, service name and version. They're left out so the output is repeatable.</p>
+  <p>In <a href="/fa-basics">FastAPI</a>, a middleware sets the id and returns it in a header, so a user's bug report can quote it:</p>
+<pre><code class="language-python" data-norun>import uuid
+from contextvars import ContextVar
+from fastapi import FastAPI, Request
+from fastapi.testclient import TestClient
+
+request_id = ContextVar("request_id", default="-")
+app = FastAPI()
+
+@app.middleware("http")
+async def add_request_id(request: Request, call_next):
+    rid = request.headers.get("x-request-id") or uuid.uuid4().hex
+    token = request_id.set(rid)
+    try:
+        response = await call_next(request)
+    finally:
+        request_id.reset(token)
+    response.headers["x-request-id"] = rid
+    return response
+
+@app.get("/orders")
+async def orders():
+    return {"seen_by_handler": request_id.get()}
+
+res = TestClient(app).get("/orders", headers={"x-request-id": "abc123"})
+print(res.json())
+print(res.headers["x-request-id"])</code></pre>
+<pre class="out">{'seen_by_handler': 'abc123'}
+abc123</pre>
+  <p>Pass the same header on when you call another service. In containers, log to stdout and let the platform collect it. Never log passwords, tokens or full card numbers.</p>
+
+  <h3>2. Metrics: counters, gauges, histograms</h3>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Type</th><th>Behaviour</th><th>Example</th></tr></thead>
+   <tbody>
+    <tr><td><b>Counter</b></td><td>Only goes up (resets on restart); you graph its rate</td><td>Requests served, errors</td></tr>
+    <tr><td><b>Gauge</b></td><td>Goes up and down</td><td>Queue depth, open connections</td></tr>
+    <tr><td><b>Histogram</b></td><td>Counts observations into buckets</td><td>Request duration</td></tr>
+   </tbody>
+  </table></div>
+<pre><code class="language-python">from bisect import bisect_left
+
+bounds = [100, 250, 500, 1000]           # milliseconds
+buckets = [0] * (len(bounds) + 1)        # last one: over 1000
+
+for ms in [40, 90, 100, 180, 240, 260, 700, 2400]:
+    buckets[bisect_left(bounds, ms)] += 1
+
+running = 0
+for bound, count in zip(bounds + ["inf"], buckets):
+    running += count
+    print(f"&lt;= {bound}: {running}")</code></pre>
+<pre class="out">&lt;= 100: 3
+&lt;= 250: 5
+&lt;= 500: 6
+&lt;= 1000: 7
+&lt;= inf: 8</pre>
+  <p>Buckets are cheap to store and can be added together across servers. A percentile read from them is an estimate, only as sharp as the bucket edges. Metrics carry <b>labels</b> such as route and status code. Each distinct combination is a separate time series, so never label by user id or request id.</p>
+
+  <h3>3. Percentiles, not averages</h3>
+  <p><b>p95</b> is the value that 95% of requests are at or below. The slowest few are what people complain about, and an average buries them.</p>
+<pre><code class="language-python">import math
+
+def percentile(values, p):               # nearest-rank method
+    ordered = sorted(values)
+    rank = math.ceil(p * len(ordered) / 100)
+    return ordered[rank - 1]
+
+latencies = [80] * 90 + [300] * 7 + [4000] * 3
+print("average", sum(latencies) / len(latencies))
+for p in (50, 95, 99):
+    print(f"p{p}", percentile(latencies, p))</code></pre>
+<pre class="out">average 213.0
+p50 80
+p95 300
+p99 4000</pre>
+  <p>The average, 213 ms, describes nobody. And 1 in 100 sounds rare, but a page that makes 20 API calls hits that slow tail often.</p>
+
+  <h3>4. What to watch: RED and USE</h3>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Method</th><th>For</th><th>Watch</th></tr></thead>
+   <tbody>
+    <tr><td><b>RED</b></td><td>Each service or endpoint</td><td>Rate, Errors, Duration</td></tr>
+    <tr><td><b>USE</b></td><td>Each resource: CPU, disk, connection pool</td><td>Utilisation, Saturation, Errors</td></tr>
+   </tbody>
+  </table></div>
+  <p><b>Saturation</b> is work waiting in line. A database pool at its limit with requests queueing is a classic cause of slowness while CPU looks idle. Google's <b>four golden signals</b> (latency, traffic, errors, saturation) are the same idea in one list.</p>
+
+  <h3>5. SLIs, SLOs and error budgets</h3>
+  <ul>
+   <li><b>SLI</b>, the measurement: share of checkout requests that succeed in under 500 ms.</li>
+   <li><b>SLO</b>, the target: 99.9% over 30 days.</li>
+   <li><b>SLA</b>, the contract: what you owe customers if you miss. Usually looser than the SLO.</li>
+   <li><b>Error budget</b>, the failure you're allowed: here 0.1%. Budget left means ship; budget gone means fix reliability first.</li>
+  </ul>
+<pre><code class="language-python">slo = 0.999
+monthly_requests = 2_000_000
+budget = round(monthly_requests * (1 - slo))
+print("allowed failures:", budget)
+
+for error_ratio in (0.0005, 0.001, 0.0144):
+    burn = error_ratio / (1 - slo)
+    print(f"{error_ratio:.2%} errors: burn {burn:.1f}x, "
+          f"budget gone in {30 / burn:.1f} days")</code></pre>
+<pre class="out">allowed failures: 2000
+0.05% errors: burn 0.5x, budget gone in 60.0 days
+0.10% errors: burn 1.0x, budget gone in 30.0 days
+1.44% errors: burn 14.4x, budget gone in 2.1 days</pre>
+  <p><b>Burn rate</b> is how fast you're spending the budget. A fast burn should wake someone; a slow one can wait for a ticket.</p>
+
+  <h3>6. Alert on symptoms</h3>
+  <p>Page a human when users are hurting and someone needs to act now: error ratio or latency breaking the SLO. High CPU alone is a <b>cause</b> that may hurt nobody. Keep causes on dashboards, except ones that are certain to bite soon, like a disk nearly full. Every alert should link to a short runbook, and noisy alerts should be fixed or deleted, or people stop reading them.</p>
+
+  <h3>7. Traces</h3>
+  <p>A <b>trace</b> is one request's journey. It's made of <b>spans</b>: timed operations that each know their parent. All share a trace id. A context variable can track the current parent, and each <code>asyncio</code> task gets its own copy of it:</p>
+<pre><code class="language-python">import asyncio
+from contextlib import contextmanager
+from contextvars import ContextVar
+
+current = ContextVar("current_span", default=None)
+spans = []
+
+@contextmanager
+def span(name):
+    parent = current.get()
+    record = {"name": name, "parent": parent}
+    spans.append(record)
+    token = current.set(name)
+    try:
+        yield
+    finally:
+        current.reset(token)
+
+async def call(name):
+    with span(name):
+        await asyncio.sleep(0.01)
+        with span(f"{name}: query"):
+            await asyncio.sleep(0.01)
+
+async def main():
+    with span("GET /checkout"):
+        await asyncio.gather(call("cart"), call("stock"))
+
+asyncio.run(main())
+for s in spans:
+    print(f"{s['name']:14} parent={s['parent']}")</code></pre>
+<pre class="out">GET /checkout  parent=None
+cart           parent=GET /checkout
+stock          parent=GET /checkout
+cart: query    parent=cart
+stock: query   parent=stock</pre>
+  <p>A tracing tool draws this as a waterfall:</p>
+<pre class="diagram">GET /checkout     ├──────────────────────────────────┤ 900 ms
+  cart            ├──┤                                   90 ms
+  stock              ├───────────────────────────┤      720 ms
+    stock: query       ├───────────────────────┤        640 ms
+  payment                                       ├───┤   100 ms</pre>
+  <p class="cap">The answer is visible at once: the stock query.</p>
+  <p><b>OpenTelemetry</b> is the open, vendor-neutral standard and set of libraries for producing traces, metrics and logs. You instrument once and send the data to whichever backend you choose. Between services, the trace context travels in a <code>traceparent</code> header. For Python, automatic instrumentation needs no code changes:</p>
+<pre><code class="language-bash">pip install opentelemetry-distro opentelemetry-exporter-otlp
+opentelemetry-bootstrap -a install     # libraries for what you use
+OTEL_SERVICE_NAME=shop-api opentelemetry-instrument uvicorn main:app</code></pre>
+
+  <h3>8. Debugging an incident</h3>
+  <div class="flow">
+   <div class="fs"><div class="q"><b>1. How bad is it?</b></div><div class="a">Who is affected, which routes, since when. Tell people you're on it.</div></div>
+   <div class="fs"><div class="q"><b>2. What changed?</b></div><div class="a">Deploys, config, feature flags, traffic, a third party.</div></div>
+   <div class="fs"><div class="q"><b>3. Can I stop the bleeding?</b></div><div class="a">Roll back or switch off the flag before you understand it fully.</div></div>
+   <div class="fs"><div class="q"><b>4. Where is it?</b></div><div class="a">Metrics to find the route, a trace to find the hop, logs for the error.</div></div>
+   <div class="fs"><div class="q"><b>5. Did the fix work?</b></div><div class="a">Watch the same graph return to normal.</div></div>
+   <div class="fs"><div class="q"><b>6. Why was it possible?</b></div><div class="a">A blameless write-up with actions: a test, an alert, a safer default.</div></div>
+  </div>
+
+  <h3>9. The frontend half</h3>
+  <p>The server can be green while users see a white screen. Collect JavaScript errors (an error tracker such as Sentry, plus <a href="/error-suspense">error boundaries</a>), failed API calls, and <b>Core Web Vitals</b> from real users: LCP (loading, good at 2.5 s or less), INP (responsiveness, 200 ms or less) and CLS (layout shift, 0.1 or less), each judged at the 75th percentile.</p>
+<pre><code class="language-js">const p75 = xs =&gt; {
+  const s = [...xs].sort((a, b) =&gt; a - b);
+  return s[Math.ceil(s.length * 0.75) - 1];
+};
+
+const inp = { mobile: [90, 120, 180, 260, 340], desktop: [40, 50, 60, 70, 500] };
+for (const [device, values] of Object.entries(inp)) {
+  const v = p75(values);
+  console.log(device, v, v &lt;= 200 ? "good" : "needs work");
+}</code></pre>
+<pre class="out">mobile 260 needs work
+desktop 70 good</pre>
+  <p>Upload <b>source maps</b> to the error tracker, or stack traces point into minified code. Lab profiling is in <a href="/performance">Profiling and performance</a>; this is the field data that tells you where to profile.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Averaging percentiles</h4>
+    <p>The mean of each server's p99 isn't the fleet's p99. Merge histogram buckets, then compute the percentile.</p></div>
+   <div class="g"><h4>High-cardinality labels</h4>
+    <p>A <code>user_id</code> label creates a time series per user and can blow up the bill or the metrics server. Put ids in logs and traces.</p></div>
+   <div class="g"><h4>Secrets and personal data in logs</h4>
+    <p>Logging whole request bodies or headers captures passwords and tokens, and logs are widely readable and kept for months. Log chosen fields.</p></div>
+   <div class="g"><h4>Context lost across boundaries</h4>
+    <p>A queue message or a raw thread pool doesn't carry the request id by itself. Put it in the message; <code>asyncio.to_thread</code> copies context, <code>run_in_executor</code> doesn't.</p></div>
+   <div class="g"><h4>Fast failures look like good latency</h4>
+    <p>A broken dependency returning errors in 5 ms pulls latency down. Split duration by success and failure.</p></div>
+   <div class="g"><h4>Sampling drops the one you need</h4>
+    <p>Keeping a random 1% of traces at the start misses most rare errors. Tail sampling decides after the request, so it can keep slow and failed ones.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>Request id middleware, JSON logging config, a health check route.</li>
+    <li>Prometheus with Grafana, or a hosted service such as Datadog or CloudWatch (<a href="/ops-cloud">cloud</a>).</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Percentiles from a stream: a sliding window, two <a href="/dsa-heaps">heaps</a> for a median, buckets for approximation.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>"Design a logger": levels, pluggable sinks and formatters, safe concurrent writes.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Close a <a href="/hld-basics">design round</a> with what you'd measure: p99 per endpoint, error ratio, queue lag, cache hit rate.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://sre.google/sre-book/monitoring-distributed-systems/">Google SRE book: Monitoring Distributed Systems</a><span>Golden signals, symptoms against causes, and what deserves a page.</span></li>
+   <li><span class="tag read">Read</span><a href="https://sre.google/sre-book/service-level-objectives/">Google SRE book: Service Level Objectives</a><span>SLIs, SLOs and SLAs from the people who popularised them.</span></li>
+   <li><span class="tag read">Read</span><a href="https://opentelemetry.io/docs/concepts/observability-primer/">OpenTelemetry: Observability primer</a><span>Traces and spans in plain words.</span></li>
+   <li><span class="tag read">Read</span><a href="https://grafana.com/blog/the-red-method-how-to-instrument-your-services/">The RED Method: How to Instrument Your Services</a><span>A short write-up of RED and how it sits next to USE.</span></li>
+   <li><span class="tag read">Read</span><a href="https://web.dev/articles/vitals">Web Vitals</a><span>The current frontend metrics and their thresholds.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict what happens</h3>
+  <div class="ex"><h4>1. Two servers, two p99s</h4>
+<pre><code class="language-python">import math
+
+def p99(xs):
+    s = sorted(xs)
+    return s[math.ceil(len(s) * 99 / 100) - 1]
+
+busy = [100] * 1000
+sick = [100] * 8 + [5000] * 2
+print((p99(busy) + p99(sick)) / 2)
+print(p99(busy + sick))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">2550.0
+100</pre>
+    <p>The average of the two says 2.5 s; the true fleet p99 is 100 ms, because only 2 of 1,010 requests were slow. It can mislead in either direction. A per-server view is still useful to spot the sick one.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Who sees the new value?</h4>
+<pre><code class="language-python">import asyncio
+from contextvars import ContextVar
+
+rid = ContextVar("rid", default="-")
+
+async def child():
+    print("child starts with", rid.get())
+    rid.set("child-value")
+
+async def main():
+    rid.set("req-1")
+    await asyncio.create_task(child())
+    print("after task", rid.get())
+    await child()
+    print("after plain await", rid.get())
+
+asyncio.run(main())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">child starts with req-1
+after task req-1
+child starts with req-1
+after plain await child-value</pre>
+    <p>A task runs in a <b>copy</b> of the context, so its changes stay inside it. A plain <code>await</code> runs in the caller's context. That copy is why concurrent requests don't overwrite each other's ids.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. The error rate graph</h4>
+   <p>You graph the raw value of an <code>errors_total</code> counter. It climbs all week, then drops to zero on Friday. What happened?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>A counter only accumulates, so climbing just means errors have happened. The drop is a restart, probably a deploy, not a fix. Graph the rate of increase (which handles resets), and divide by the request rate to get an error ratio.</p>
+   </div></details></div>
+
+  <h3>Fix it</h3>
+  <div class="ex"><h4>4. A log line you can't use</h4>
+<pre><code class="language-python" data-norun>print(f"error!! {e}")
+log.info(f"login {email} password={password}")</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python" data-norun>log.exception("order save failed", extra={"ctx": {"order_id": order.id}})
+log.info("login attempt", extra={"ctx": {"user_id": user.id}})</code></pre>
+    <p><code>log.exception</code>, inside an <code>except</code> block, records level ERROR with the traceback (your JSON formatter has to include <code>record.exc_info</code>). Messages stay constant so they group, details go in fields, and the password is never logged.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>5. The team ignores alerts</h4>
+   <p>40 alerts a day: CPU over 70%, memory over 60%, any single 500. What do you change?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Page on symptoms: error ratio and latency against the SLO, over a window, with a fast-burn page and a slow-burn ticket. Move CPU and memory to dashboards. Keep a few certain-to-fail causes such as disk nearly full. Give each alert an owner and a runbook, and delete any that never led to action.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>6. Slow for some users</h4>
+   <p>p50 is flat at 90 ms. p99 on <code>/search</code> went from 400 ms to 6 s this morning. CPU is normal. Walk through it.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Check what changed (deploy, data import, traffic mix). If a deploy lines up, roll back first. Otherwise open slow traces for <code>/search</code> and see which span grew. A long database span suggests a query with a bad plan for some inputs (<a href="/db-indexes">indexes</a>) or a lock. A long gap before the query suggests waiting for a pool connection or a blocked event loop. Then use logs to see what the slow requests share: one tenant, a huge result set, a cache miss.</p>
+   </div></details></div>
+
+  <h3>Build it</h3>
+  <div class="ex"><h4>7. A RED summary from logs</h4>
+   <p>Given <code>(route, status, ms)</code> rows, print count, error ratio and p95 per route. Count only 5xx as errors.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">import math
+from collections import defaultdict
+
+def summary(rows):
+    by_route = defaultdict(list)
+    for route, status, ms in rows:
+        by_route[route].append((status, ms))
+    for route in sorted(by_route):
+        items = by_route[route]
+        errors = sum(status &gt;= 500 for status, _ in items)
+        times = sorted(ms for _, ms in items)
+        p95 = times[math.ceil(len(times) * 95 / 100) - 1]
+        print(route, len(items), f"{errors / len(items):.0%}", p95)
+
+summary([("/cart", 200, 40), ("/cart", 500, 900), ("/cart", 404, 20),
+         ("/cart", 200, 60), ("/pay", 200, 300), ("/pay", 200, 350)])</code></pre>
+<pre class="out">/cart 4 25% 900
+/pay 2 0% 350</pre>
+    <p>A 404 is usually the client's mistake, so it doesn't spend your error budget. Watch 4xx separately, since a sudden jump can be your bug.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>8. A sliding-window error alert</h4>
+   <p>Fire when more than 20% of the last 10 requests failed, only once the window is full.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">from collections import deque
+
+class ErrorAlert:
+    def __init__(self, size=10, threshold=0.2):
+        self.window = deque(maxlen=size)
+        self.threshold = threshold
+
+    def record(self, ok):
+        self.window.append(ok)
+        if len(self.window) &lt; self.window.maxlen:
+            return False
+        return self.window.count(False) / len(self.window) &gt; self.threshold
+
+alert = ErrorAlert()
+results = [True] * 8 + [False] * 3 + [True] * 9
+fired = [i for i, ok in enumerate(results) if alert.record(ok)]
+print(fired)</code></pre>
+<pre class="out">[10, 11, 12, 13, 14, 15, 16, 17]</pre>
+    <p>It fires on the third failure and stays on until one of the failures slides out. A real alert uses time windows, a minimum traffic level, and notifies once per incident.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>Logs, metrics and traces: what's the difference?</h4>
+   <div class="say"><b>Say this:</b> "Metrics are aggregated numbers over time, cheap, and what I alert on. Traces follow one request through services and show where time went. Logs are detailed events. I go from metric to trace to log, joined by a trace or request id."</div></div>
+  <div class="qa"><h4>Why p99 and not the average?</h4>
+   <div class="say"><b>Say this:</b> "An average hides the tail. A few very slow requests barely move it, but real users hit them, especially when one page makes many calls. So I track p50 for the typical case and p95 or p99 for the bad one."</div>
+   <p class="fu"><b>Follow-up:</b> "Can you average p99 across servers?" No. Combine the histograms and compute it from the merged buckets.</p></div>
+  <div class="qa"><h4>What is an error budget?</h4>
+   <div class="say"><b>Say this:</b> "It's the failure the SLO allows. At 99.9%, 0.1% of requests can fail. While there's budget we ship at normal speed; when it's burning fast we page, and when it's spent we put reliability first."</div></div>
+  <div class="qa"><h4>An API is slow in production. How do you debug it?</h4>
+   <div class="say"><b>Say this:</b> "First scope it: which endpoints, which users, since when, and what changed. If a release caused it I roll back. Then I open slow traces to find the span taking the time, check saturation like pool usage and queue depth, and read the logs for those requests. I confirm the fix on the same graph."</div></div>
+  <div class="qa"><h4>How would you monitor a React app?</h4>
+   <div class="say"><b>Say this:</b> "Capture errors with a tracker and error boundaries, with source maps and the release version. Collect Core Web Vitals from real users at the 75th percentile, split by device. Watch API failures from the client side, and send a request id so I can match them to server logs."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iterators, generators and comprehensions (Python) · Study hub</title>
+<meta name="description" content="The iteration protocol, yield, lazy pipelines, generator expressions vs list comprehensions, and memory use.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/py-iterators">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Iterators, generators and comprehensions (Python) · Study hub">
+<meta property="og:description" content="The iteration protocol, yield, lazy pipelines, generator expressions vs list comprehensions, and memory use.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/py-iterators">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="py-iterators">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready on" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="py-iterators">
+ <div class="crumb">Python</div>
+ <h1>Iterators, generators and comprehensions</h1>
+ <p class="hook">A generator is a function that can pause. That one trick gives you lazy pipelines, huge data in tiny memory, and the machinery behind <code>async</code>.</p>
+ <div class="meta"><span>About 30 min to read, 60 min to practise</span><button class="donebtn" data-done="py-iterators" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>An iterable is anything you can loop over; an iterator is the object that remembers where you are and hands out one item per <code>next()</code> call, raising <code>StopIteration</code> at the end. A <code>for</code> loop calls <code>iter()</code> once, then <code>next()</code> until that exception. A generator function is the easy way to write an iterator: each <code>yield</code> hands back a value and freezes the function, locals and all, until the next request. Because generators produce values on demand, you can chain them into lazy pipelines that never hold the whole data set in memory. The catch is that an iterator is one-shot: once it's used up, it's empty.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: a bookmark and a vending machine</h2>
+  <div class="analogy">
+   <p>A <b>list</b> is a shelf of books you can walk along as often as you like. An <b>iterator</b> is a <b>bookmark</b>: it only knows "I'm at this page" and how to move to the next one. Ask for the next page, it moves forward. It never goes back.</p>
+   <p>An <b>iterable</b> is the book that can give you a fresh bookmark whenever you ask. Two bookmarks in one book don't disturb each other.</p>
+   <p>A <b>generator</b> is a bookmark attached to a <b>vending machine</b> instead of a book. Nothing exists on a shelf. Each time you press the button, the machine makes exactly one item, then goes quiet and remembers where it stopped. If you never press again, the rest is never made.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>Two words that people mix up:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Term</th><th>Must have</th><th>Examples</th></tr></thead>
+   <tbody>
+    <tr><td><b>Iterable</b></td><td><code>__iter__()</code> that returns an iterator</td><td><code>list</code>, <code>str</code>, <code>dict</code>, <code>set</code>, <code>range</code>, files</td></tr>
+    <tr><td><b>Iterator</b></td><td><code>__next__()</code> and an <code>__iter__()</code> that returns itself</td><td><code>iter([1, 2])</code>, generators, <code>map</code>, <code>zip</code>, open files</td></tr>
+   </tbody>
+  </table></div>
+  <p>Every iterator is an iterable (it returns itself), but a list is not an iterator. That's why you can call <code>next()</code> on <code>iter(my_list)</code> but not on <code>my_list</code>.</p>
+  <p>A <b>generator function</b> is any function containing <code>yield</code>. Calling it doesn't run the body. It returns a <b>generator object</b>, which is an iterator. A <b>generator expression</b> is the same idea in one line: <code>(x * x for x in nums)</code>.</p>
+  <p>A <b>comprehension</b> builds a collection eagerly: <code>[...]</code> list, <code>{...}</code> set, <code>{k: v ...}</code> dict. With round brackets you get a lazy generator instead.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Looping should work the same way over a list, a file, a database cursor and a network stream. The protocol is tiny (<code>iter</code> and <code>next</code>), so every one of them plugs into <code>for</code>, <code>sum</code>, <code>list</code>, <code>zip</code> and the rest without special cases.</p>
+  <p>Laziness is the other half. If you want the first match in a 10 GB log file, reading it all into a list first is wasteful or impossible. An iterator reads one line, hands it over, and forgets it. Memory stays flat no matter how big the input is.</p>
+  <p>Why you should care: "read a huge file", "stream results", and "what does <code>yield</code> do" are standard interview questions. FastAPI streaming responses and <code>yield</code> dependencies are generators. And <code>async def</code> coroutines grew out of the same pause-and-resume idea, which is why this topic comes before <a href="/py-asyncio">asyncio and the event loop</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+
+  <h3>1. A <code>for</code> loop is <code>iter()</code> plus <code>next()</code></h3>
+<pre><code class="language-python">nums = [10, 20]
+it = iter(nums)          # ask the iterable for a bookmark
+print(next(it))
+print(next(it))
+try:
+    next(it)
+except StopIteration:
+    print("done")
+
+# what `for x in nums:` really does
+it = iter(nums)
+while True:
+    try:
+        x = next(it)
+    except StopIteration:
+        break
+    print("got", x)</code></pre>
+<pre class="out">10
+20
+done
+got 10
+got 20</pre>
+  <p><code>StopIteration</code> isn't an error here. It's the "no more items" signal, and <code>for</code> swallows it for you.</p>
+
+  <h3>2. Write the protocol by hand</h3>
+<pre><code class="language-python">class Countdown:
+    def __init__(self, start):
+        self.start = start
+
+    def __iter__(self):                  # fresh bookmark each time
+        return CountdownIterator(self.start)
+
+class CountdownIterator:
+    def __init__(self, n):
+        self.n = n
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        if self.n &lt;= 0:
+            raise StopIteration
+        self.n -= 1
+        return self.n + 1
+
+c = Countdown(3)
+print(list(c))
+print(list(c))      # works again: c is a re-usable iterable</code></pre>
+<pre class="out">[3, 2, 1]
+[3, 2, 1]</pre>
+  <p>Splitting the iterable (<code>Countdown</code>) from the iterator (<code>CountdownIterator</code>) is what lets you loop twice. If <code>Countdown</code> returned <code>self</code> from <code>__iter__</code>, it would be one-shot.</p>
+
+  <h3>3. A generator does the same job in four lines</h3>
+<pre><code class="language-python">def countdown(n):
+    while n &gt; 0:
+        yield n
+        n -= 1
+
+g = countdown(3)         # nothing has run yet
+print(type(g).__name__)
+print(next(g), next(g), next(g))
+print(list(g))           # already used up</code></pre>
+<pre class="out">generator
+3 2 1
+[]</pre>
+  <p>Note that <code>countdown(3)</code> returns a generator, and it's an iterator, so it's one-shot.</p>
+
+  <h3>4. Generator state: pause and resume</h3>
+<pre><code class="language-python">def steps():
+    print("start")
+    x = 1
+    yield x
+    print("middle")
+    x += 10
+    yield x
+    print("end")
+
+g = steps()
+print("created")
+print(next(g))
+print(next(g))
+try:
+    next(g)
+except StopIteration:
+    print("finished")</code></pre>
+<pre class="out">created
+start
+1
+middle
+11
+end
+finished</pre>
+<pre class="diagram">next(g) #1          next(g) #2          next(g) #3
+ │                   │                   │
+ ▼                   ▼                   ▼
+run ─► yield 1     resume ─► yield 11  resume ─► falls off the end
+       ▲ frozen:           ▲ frozen:             │
+       │ x = 1             │ x = 11              ▼
+       │ at line 4         │ at line 7        StopIteration</pre>
+  <p>The generator object keeps its own stack frame alive between calls: local variables and the position in the code. That's the whole trick. <code>return value</code> inside a generator ends it and puts the value inside the <code>StopIteration</code> (rarely needed, but <code>yield from</code> uses it).</p>
+
+  <h3>5. Generators are lazy, so they can be infinite</h3>
+<pre><code class="language-python">def naturals():
+    n = 1
+    while True:              # no end, and that's fine
+        yield n
+        n += 1
+
+def first(k, iterable):
+    out = []
+    for x in iterable:
+        if len(out) == k:
+            break
+        out.append(x)
+    return out
+
+print(first(5, naturals()))</code></pre>
+<pre class="out">[1, 2, 3, 4, 5]</pre>
+  <p>The infinite loop only runs as far as the consumer pulls. <code>itertools.islice(naturals(), 5)</code> does the same without writing <code>first</code>.</p>
+
+  <h3>6. Lazy pipelines</h3>
+<pre><code class="language-python">def read_lines(text):
+    for line in text.splitlines():
+        print("  read", line)
+        yield line
+
+def only_errors(lines):
+    for line in lines:
+        if line.startswith("ERROR"):
+            yield line
+
+def shout(lines):
+    for line in lines:
+        yield line.upper()
+
+log = "INFO a\nERROR b\nINFO c\nERROR d"
+pipeline = shout(only_errors(read_lines(log)))
+print("built, nothing read yet")
+print(next(pipeline))</code></pre>
+<pre class="out">built, nothing read yet
+  read INFO a
+  read ERROR b
+ERROR B</pre>
+<pre class="diagram">read_lines ──► only_errors ──► shout ──► your code
+  (source)       (filter)       (map)      next() pulls from the right
+
+Each next() travels left, one item at a time. Nothing is
+stored between stages, and unread lines are never touched.</pre>
+  <p>This is the same shape as Unix pipes (<code>cat | grep | tr</code>) and it's how you process files bigger than memory. Asking for the first error stopped the reading after two lines.</p>
+
+  <h3>7. Generator expression vs list comprehension</h3>
+<pre><code class="language-python">import sys
+
+squares_list = [x * x for x in range(100_000)]
+squares_gen = (x * x for x in range(100_000))
+
+print(sys.getsizeof(squares_list) &gt; 100_000)
+print(sys.getsizeof(squares_gen) &lt; 300)
+print(sum(squares_gen))
+print(sum(squares_gen))      # one-shot: now empty</code></pre>
+<pre class="out">True
+True
+333328333350000
+0</pre>
+  <p>The list holds all 100,000 results at once; the generator holds only its state. When you're just going to <code>sum</code>, <code>max</code>, <code>any</code> or loop once, use the generator. When you need to index, take <code>len</code>, or loop several times, use the list. The generator is slightly slower per item and not always better, so choose by need.</p>
+  <p>Inside a call you can drop the extra brackets: <code>sum(x * x for x in nums)</code>.</p>
+
+  <h3>8. <code>yield from</code> delegates to another iterable</h3>
+<pre><code class="language-python">def flatten(items):
+    for item in items:
+        if isinstance(item, list):
+            yield from flatten(item)    # hand over to the inner generator
+        else:
+            yield item
+
+print(list(flatten([1, [2, [3, 4]], 5])))</code></pre>
+<pre class="out">[1, 2, 3, 4, 5]</pre>
+  <p><code>yield from sub</code> replaces <code>for x in sub: yield x</code>. It also forwards <code>send()</code>, <code>throw()</code> and <code>close()</code> to the inner generator, and it evaluates to the inner generator's return value. This is how recursive traversals stay lazy, as in <a href="/dsa-trees">trees</a>.</p>
+
+  <h3>9. Generators can also receive values</h3>
+<pre><code class="language-python">def running_average():
+    total, count = 0, 0
+    avg = None
+    while True:
+        x = yield avg          # gives avg out, takes the next x in
+        total += x
+        count += 1
+        avg = total / count
+
+g = running_average()
+next(g)                        # prime: run to the first yield
+print(g.send(10))
+print(g.send(20))
+print(g.send(60))
+g.close()                      # raises GeneratorExit inside, cleanly stops it</code></pre>
+<pre class="out">10.0
+15.0
+30.0</pre>
+  <p><code>send(v)</code> resumes the generator and makes the paused <code>yield</code> expression evaluate to <code>v</code>. You'll rarely write this in app code, but it's the mechanism old-style coroutines used, and the reason <code>await</code> works.</p>
+
+  <h3>10. A taste of itertools</h3>
+<pre><code class="language-python">from itertools import islice, chain, count, groupby, pairwise
+
+print(list(islice(count(10, 5), 4)))          # first 4 of an endless counter
+print(list(chain([1, 2], "ab", (9,))))        # glue iterables end to end
+print(list(pairwise([1, 4, 9, 16])))          # sliding window of 2
+data = ["apple", "avocado", "banana", "blueberry", "cherry"]
+for letter, group in groupby(data, key=lambda w: w[0]):
+    print(letter, list(group))</code></pre>
+<pre class="out">[10, 15, 20, 25]
+[1, 2, 'a', 'b', 9]
+[(1, 4), (4, 9), (9, 16)]
+a ['apple', 'avocado']
+b ['banana', 'blueberry']
+c ['cherry']</pre>
+  <p><code>itertools</code> is a toolbox of lazy building blocks, covered properly in <a href="/py-stdlib-dsa">collections, heapq, bisect and itertools</a>. Note that <code>groupby</code> only groups <b>neighbouring</b> equal keys, so sort first if you want one group per key.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Iterators are one-shot</h4>
+    <p>Looping over a generator, <code>map</code>, <code>zip</code> or <code>filter</code> object twice gives nothing the second time. No error, just empty. If you need two passes, build a list or call the generator function again. Exercise 3.</p></div>
+   <div class="g"><h4>Calling the function isn't running it</h4>
+    <p><code>g = gen()</code> runs none of the body, so even a <code>print</code> at the top or a bug on line one stays hidden until the first <code>next()</code>. To validate arguments eagerly, check them in a normal function that then returns the generator.</p></div>
+   <div class="g"><h4><code>list()</code> on a pipeline defeats the point</h4>
+    <p>Wrapping a generator in <code>list(...)</code> loads everything into memory. Only do it at the very end when you need the full list. For counting or summing, feed the generator straight in.</p></div>
+   <div class="g"><h4>Late binding inside generator expressions</h4>
+    <p>The outermost iterable is evaluated immediately, but everything else waits until you pull. If you change a variable the expression uses before consuming it, you get the new value. Exercise 2.</p></div>
+   <div class="g"><h4>Don't mutate what you're iterating</h4>
+    <p>Adding or removing keys during a loop over a dict raises <code>RuntimeError: dictionary changed size during iteration</code>. For lists it silently skips items. Loop over a copy or build a new collection.</p></div>
+   <div class="g"><h4>Close generators that hold resources</h4>
+    <p>A generator that opens a file or connection and is abandoned halfway stays suspended until it's garbage collected. Use <code>with</code> inside the generator, and call <code>.close()</code> (or wrap the consumer in <code>try/finally</code>) when you stop early. See <a href="/py-context-managers">context managers</a>.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>Files are iterators over lines: <code>for line in f</code> reads one line at a time, so a 20 GB log costs almost no memory.</li>
+    <li>Batch jobs: a generator that yields chunks of 500 rows from a cursor, so you never hold the whole table.</li>
+    <li><code>sum(x for x in ...)</code>, <code>any(...)</code>, <code>all(...)</code>, <code>max(..., key=...)</code> all take a generator expression and stop early where they can (<code>any</code> stops at the first true).</li>
+    <li>FastAPI: <code>StreamingResponse</code> takes a generator, and <code>yield</code> dependencies are generators FastAPI drives for setup and teardown. See <a href="/fa-realtime">realtime and streaming</a>.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Lazy tree traversal: <code>yield from</code> in an in-order walk lets you stop after the k-th element. See <a href="/dsa-trees">trees</a>.</li>
+    <li>Pull-based merging of sorted streams, sliding windows with <code>pairwise</code>, and endless sequences like primes or Fibonacci.</li>
+    <li>Prefer <code>any(cond(x) for x in xs)</code> over building a list of booleans first.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Make a collection class iterable by giving it <code>__iter__</code> (often just a generator method). Callers can then loop without seeing your internals.</li>
+    <li>Pagination and "next page" APIs are iterators in disguise: an object that remembers where you are.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Streaming and backpressure: a consumer that pulls one item at a time never gets flooded. It's the same idea as reading from a queue or a cursor instead of loading the full result.</li>
+    <li>Pipelines of lazy stages mirror stream-processing stages (read, filter, transform, write).</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://docs.python.org/3/howto/functional.html">Functional programming guide (Python docs HOWTO)</a><span>The official walk-through of iterators, generators, <code>send()</code> and the iteration protocol, with short examples.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.dabeaz.com/generators/">David Beazley: Generator Tricks for Systems Programmers</a><span>The classic slide deck on lazy pipelines over log files. Shows how far the idea stretches.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.python.org/3/library/itertools.html">itertools: Functions creating iterators for efficient looping</a><span>Every building block with the equivalent plain-Python code, which is a great way to learn more generator patterns.</span></li>
+   <li><span class="tag read">Read</span><a href="https://realpython.com/introduction-to-python-generators/">How to Use Generators and yield in Python (Real Python)</a><span>A gentler tutorial with many small examples. Free account may be needed to read it all.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Who gets consumed?</h4>
+<pre><code class="language-python">it = iter([1, 2, 3, 4])
+print(next(it))
+for x in it:
+    print("loop", x)
+    break
+print(list(it))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">1
+loop 2
+[3, 4]</pre>
+    <p>The loop and <code>next</code> share one iterator, so each item is handed out once. <code>for</code> calls <code>iter(it)</code>, which returns <code>it</code> itself, so after the <code>break</code> the rest is still available.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. The generator that saw a later value</h4>
+<pre><code class="language-python">base = 10
+gen = (x + base for x in range(3))
+base = 100
+print(list(gen))
+
+data = [1, 2, 3]
+gen2 = (x for x in data)
+data = [7, 8, 9]
+print(list(gen2))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[100, 101, 102]
+[1, 2, 3]</pre>
+    <p>The <b>first</b> iterable in a generator expression (<code>range(3)</code>, <code>data</code>) is evaluated straight away, so rebinding <code>data</code> later changes nothing. Everything else, like <code>base</code>, is looked up when each item is produced, so it sees the new value.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Two passes</h4>
+<pre><code class="language-python">nums = map(lambda x: x * 2, [1, 2, 3])
+print(sum(nums))
+print(sum(nums))
+print(list(nums))
+
+pairs = zip("ab", [1, 2])
+print(list(pairs))
+print(list(pairs))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">12
+0
+[]
+[('a', 1), ('b', 2)]
+[]</pre>
+    <p><code>map</code> and <code>zip</code> return iterators. The first pass uses them up, so later passes see nothing and no error is raised.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Order of prints</h4>
+<pre><code class="language-python">def gen():
+    print("a")
+    yield 1
+    print("b")
+    yield 2
+    print("c")
+
+g = gen()
+print("made")
+for v in g:
+    print("v", v)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">made
+a
+v 1
+b
+v 2
+c</pre>
+    <p>Nothing runs until the loop's first <code>next()</code>. Then body and loop interleave: the generator runs to a <code>yield</code>, the loop body runs, and control goes back. After the last <code>yield</code> the generator prints <code>c</code> and ends, which stops the loop.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. The report that's always empty the second time</h4>
+<pre><code class="language-python">def evens(nums):
+    return (n for n in nums if n % 2 == 0)
+
+result = evens(range(10))
+print("count:", len(list(result)))
+print("total:", sum(result))     # expected 20</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">count: 5
+total: 0</pre>
+    <p>The first line used the generator up. Either materialise it once and reuse the list, or make a fresh generator for each pass:</p>
+<pre><code class="language-python">def evens(nums):
+    return (n for n in nums if n % 2 == 0)
+
+result = list(evens(range(10)))     # one pass, keep the data
+print("count:", len(result))
+print("total:", sum(result))</code></pre>
+<pre class="out">count: 5
+total: 20</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. A validator that never complains</h4>
+<pre><code class="language-python">def read_batches(items, size):
+    if size &lt;= 0:
+        raise ValueError("size must be positive")
+    for i in range(0, len(items), size):
+        yield items[i:i + size]
+
+batches = read_batches([1, 2, 3], 0)
+print("created, no error yet")
+try:
+    list(batches)
+except ValueError as e:
+    print("error only now:", e)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">created, no error yet
+error only now: size must be positive</pre>
+    <p>The check lives inside a generator, so it only runs on the first <code>next()</code>. Split it: a normal function validates, then returns an inner generator.</p>
+<pre><code class="language-python">def read_batches(items, size):
+    if size &lt;= 0:
+        raise ValueError("size must be positive")
+
+    def gen():
+        for i in range(0, len(items), size):
+            yield items[i:i + size]
+
+    return gen()
+
+try:
+    batches = read_batches([1, 2, 3], 0)
+except ValueError as e:
+    print("error immediately:", e)
+print(list(read_batches([1, 2, 3], 2)))</code></pre>
+<pre class="out">error immediately: size must be positive
+[[1, 2], [3]]</pre>
+   </div></details></div>
+
+
+  <div class="ex"><h4>7. Deleting while looping</h4>
+<pre><code class="language-python">stock = {"apple": 0, "pear": 3, "fig": 0}
+try:
+    for name, qty in stock.items():
+        if qty == 0:
+            del stock[name]
+except RuntimeError as e:
+    print("RuntimeError:", e)
+print(stock)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">RuntimeError: dictionary changed size during iteration
+{'pear': 3, 'fig': 0}</pre>
+    <p>The dict's iterator notices the size changed and refuses to go on. Build a new dict, or loop over a snapshot:</p>
+<pre><code class="language-python">stock = {"apple": 0, "pear": 3, "fig": 0}
+stock = {name: qty for name, qty in stock.items() if qty != 0}
+print(stock)</code></pre>
+<pre class="out">{'pear': 3}</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. chunked(iterable, n)</h4>
+   <p>Write a generator that yields lists of up to <code>n</code> items from any iterable, including endless ones, without ever reading more than it needs.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">from itertools import islice, count
+
+def chunked(iterable, n):
+    it = iter(iterable)              # works for lists and for iterators
+    while True:
+        chunk = list(islice(it, n))  # takes the next n, advancing `it`
+        if not chunk:
+            return
+        yield chunk
+
+print(list(chunked(range(7), 3)))
+print(list(chunked("abcd", 2)))
+endless = chunked(count(1), 4)
+print(next(endless), next(endless))</code></pre>
+<pre class="out">[[0, 1, 2], [3, 4, 5], [6]]
+[['a', 'b'], ['c', 'd']]
+[1, 2, 3, 4] [5, 6, 7, 8]</pre>
+    <p>Calling <code>iter()</code> first matters: <code>islice</code> on a list would restart from the front each time, but on one shared iterator it carries on where the last chunk stopped. This is the shape of every "process in batches of 500" job.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. Lazy in-order tree walk</h4>
+   <p>Given a binary search tree, write a generator that yields values in sorted order, and use it to get the k-th smallest without walking the whole tree.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">from itertools import islice
+
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def inorder(node):
+    if node is None:
+        return
+    yield from inorder(node.left)
+    yield node.val
+    yield from inorder(node.right)
+
+tree = Node(5, Node(3, Node(2), Node(4)), Node(8, Node(7), Node(9)))
+print(list(inorder(tree)))
+
+def kth_smallest(root, k):
+    return next(islice(inorder(root), k - 1, None))   # stops after k items
+
+print(kth_smallest(tree, 3))</code></pre>
+<pre class="out">[2, 3, 4, 5, 7, 8, 9]
+4</pre>
+    <p>The walk is lazy, so asking for the 3rd item never visits the right subtree. A recursive list-building version would visit every node first.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>10. A re-usable iterable class</h4>
+   <p>Write a <code>Playlist</code> class that holds songs and can be looped over any number of times, plus a method that lazily yields only songs longer than a given length.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">class Playlist:
+    def __init__(self, songs):
+        self._songs = list(songs)        # list of (title, seconds)
+
+    def __iter__(self):                  # a generator method = a new iterator per loop
+        for title, _ in self._songs:
+            yield title
+
+    def longer_than(self, secs):
+        return (t for t, s in self._songs if s &gt; secs)
+
+p = Playlist([("a", 200), ("b", 90), ("c", 310)])
+print(list(p))
+print(list(p))                           # still works
+print(list(p.longer_than(100)))
+print("b" in p, len(list(p)))</code></pre>
+<pre class="out">['a', 'b', 'c']
+['a', 'b', 'c']
+['a', 'c']
+True 3</pre>
+    <p>Writing <code>__iter__</code> as a generator is the usual shortcut: each loop calls it afresh and gets its own generator, so the class is a proper re-usable iterable without a separate iterator class. <code>in</code> works too, because Python falls back to looping.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What's the difference between an iterable and an iterator?</h4>
+   <div class="say"><b>Say this:</b> "An iterable can produce an iterator: it has <code>__iter__</code>. An iterator has <code>__next__</code> to give the next item and raises <code>StopIteration</code> when done, and its <code>__iter__</code> returns itself. A list is iterable but not an iterator. You can loop over a list many times because each loop gets a fresh iterator, but an iterator is used up once consumed."</div>
+   <p class="fu"><b>Follow-up:</b> "How does a for loop work?" It calls <code>iter()</code> once on the object, then <code>next()</code> repeatedly, and stops quietly when <code>StopIteration</code> is raised.</p></div>
+  <div class="qa"><h4>What does <code>yield</code> do, and how is it different from <code>return</code>?</h4>
+   <div class="say"><b>Say this:</b> "<code>return</code> ends the function. <code>yield</code> hands a value back and pauses it, keeping its local variables and position. The next <code>next()</code> resumes right after the <code>yield</code>. Any function with <code>yield</code> returns a generator object when called, and that generator is an iterator, so values are produced one at a time, on demand."</div>
+   <p class="fu"><b>Follow-up:</b> "Why is it lazy?" Because the body doesn't run until someone asks for an item, so you can model infinite or huge sequences.</p></div>
+  <div class="qa"><h4>List comprehension or generator expression?</h4>
+   <div class="say"><b>Say this:</b> "A list comprehension builds the whole list in memory now. A generator expression builds nothing up front and produces items as you consume them. I use the generator when I'm going to loop once or feed <code>sum</code>, <code>any</code> or <code>max</code>, especially for big data. I use a list when I need <code>len</code>, indexing or several passes."</div>
+   <p class="fu"><b>Follow-up:</b> "Gotcha?" A generator can only be consumed once, and errors inside it surface late, at consumption time.</p></div>
+  <div class="qa"><h4>How would you process a file that's larger than memory?</h4>
+   <div class="say"><b>Say this:</b> "Iterate over the file object directly, since it yields one line at a time, and chain generator stages for filtering and parsing. Each stage pulls one item from the previous one, so memory stays constant. I'd use <code>with open(...)</code> so the file closes, and batch with <code>islice</code> if I'm writing to a database."</div></div>
+  <div class="qa"><h4>What does <code>yield from</code> do?</h4>
+   <div class="say"><b>Say this:</b> "It delegates to another iterable or generator: everything it produces is passed straight through to my caller. It's shorthand for a <code>for</code> loop that yields each item, but it also forwards <code>send</code>, <code>throw</code> and <code>close</code> and returns the inner generator's return value. I use it for recursive generators like tree traversals."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

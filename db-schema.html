@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schema design and normalisation (Postgres and Redis) · Study hub</title>
+<meta name="description" content="Tables from entities, keys and constraints, one-to-many and many-to-many, normal forms and when to denormalise.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/db-schema">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Schema design and normalisation (Postgres and Redis) · Study hub">
+<meta property="og:description" content="Tables from entities, keys and constraints, one-to-many and many-to-many, normal forms and when to denormalise.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/db-schema">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="db-schema">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db" open><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready on" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="db-schema">
+ <div class="crumb">Postgres and Redis</div>
+ <h1>Schema design and normalisation</h1>
+ <p class="hook">A good schema makes wrong data impossible to store. Constraints are the cheapest tests you will ever write.</p>
+ <div class="meta"><span>About 30 min to read, 60 min to practise</span><button class="donebtn" data-done="db-schema" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>I turn nouns into tables, attributes into columns, and relationships into foreign keys: one-to-many puts the foreign key on the "many" side, and many-to-many needs a junction table. Every table gets a primary key, usually a surrogate identity column, and I push rules into the database with <code>NOT NULL</code>, <code>UNIQUE</code>, <code>CHECK</code> and foreign keys with a deliberate <code>ON DELETE</code> choice. Normalisation means each fact is stored once: 1NF no repeating values in a cell, 2NF no column depending on part of a composite key, 3NF no column depending on a non-key column. I normalise first, then denormalise on purpose for read speed or history, knowing I now have to keep copies in sync. JSONB is for genuinely flexible attributes, not for avoiding a schema.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: a school office with one filing cabinet per thing</h2>
+  <div class="analogy">
+   <p>Picture a school office. One cabinet holds student cards, one holds teacher cards, one holds class cards. A student's card never contains the teacher's phone number. It contains the <b>teacher's ID number</b>, and you look the rest up in the teacher cabinet.</p>
+   <p>Why? If the teacher changes phone, you fix one card, not four hundred. That's <b>normalisation</b>: every fact lives in exactly one place, and other cards point to it by ID.</p>
+   <p>The rules pinned on the office wall are <b>constraints</b>: "every card must have a name", "no two students share a roll number", "you can't enrol in a class that doesn't exist". The office clerk (the database) refuses anything that breaks them, no matter which teacher or app tries to file it.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>A <b>schema</b> is the set of tables, columns, types and rules for your data. Designing one is four moves: find the entities, choose keys, connect them with relationships, and add constraints.</p>
+  <pre class="diagram">customers 1 ───────&lt; orders 1 ───────&lt; order_items &gt;─────── 1 products
+ (one customer      (one order has           (junction: one row per
+  has many orders)   many lines)              product in an order)
+
+  customers.id ◄── orders.customer_id          orders.id ◄── order_items.order_id
+                                               products.id ◄── order_items.product_id</pre>
+  <p class="cap">"1 ───&lt;" reads "one to many". Orders and products are many-to-many, so <code>order_items</code> sits between them.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Constraint</th><th>What it enforces</th><th>Typical use</th></tr></thead>
+   <tbody>
+    <tr><td><code>PRIMARY KEY</code></td><td>unique and not null; identifies a row</td><td>one per table</td></tr>
+    <tr><td><code>FOREIGN KEY</code></td><td>value must exist in the referenced table</td><td><code>orders.customer_id</code></td></tr>
+    <tr><td><code>NOT NULL</code></td><td>a value must be present</td><td>required fields</td></tr>
+    <tr><td><code>UNIQUE</code></td><td>no two rows share the value (NULLs excepted)</td><td>email, slug, (user, trip) pairs</td></tr>
+    <tr><td><code>CHECK</code></td><td>any boolean rule about this row</td><td><code>price &gt;= 0</code>, status in a list</td></tr>
+   </tbody>
+  </table></div>
+  <p>This is the same move as the entities step of the <a href="/lld-framework">4-step LLD framework</a>: nouns become classes there and tables here.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p><b>Storing a fact once</b> removes three bugs. <b>Update anomaly</b>: the city is stored on 400 rows and you change 399. <b>Insert anomaly</b>: you can't record a new product until someone orders it. <b>Delete anomaly</b>: deleting the last order erases the only record of the customer's address.</p>
+  <p><b>Constraints live in the database</b> because the database is the one place every writer passes through: your API, a script, a migration, a colleague in a SQL console. Application checks get skipped or raced; a <code>UNIQUE</code> constraint can't be, even with two requests at once. See <a href="/db-transactions">Transactions, ACID and isolation levels</a>.</p>
+  <p>Why you should care: schema design is a standard interview round ("design the tables for X"), and a wrong schema is the hardest thing to fix later because it's full of live data. It's also where <a href="/db-indexes">indexes</a> start: primary keys and unique constraints create them, and foreign keys usually need one added by hand. Choosing between this model and a document store is the <a href="/hld-data">SQL vs NoSQL</a> question.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <p>We'll build a small shop: customers, products, orders and order lines.</p>
+
+  <h3>1. Entities to tables</h3>
+  <p>Read the requirement and underline nouns: "Customers place <u>orders</u>. An order contains <u>products</u> with a quantity." Nouns become tables, their properties become columns, and verbs between nouns become relationships. Pick the right <b>types</b>: <code>int</code> or <code>bigint</code> for ids and counts, <code>text</code> for strings (Postgres has no speed reason to prefer <code>varchar(n)</code>), <code>numeric(12,2)</code> or integer paise for money (never <code>float</code>), <code>timestamptz</code> for moments in time, <code>boolean</code>, <code>date</code>.</p>
+<pre><code class="language-sql">create table customers(
+  id    int generated always as identity primary key,
+  name  text not null,
+  email text not null unique
+);
+create table products(
+  id    int generated always as identity primary key,
+  name  text not null,
+  price int not null check (price &gt;= 0)
+);
+create table orders(
+  id          int generated always as identity primary key,
+  customer_id int not null references customers(id),
+  status      text not null default 'new' check (status in ('new','paid','cancelled'))
+);
+create table order_items(
+  order_id   int not null references orders(id) on delete cascade,
+  product_id int not null references products(id),
+  qty        int not null check (qty &gt; 0),
+  unit_price int not null,
+  primary key (order_id, product_id)
+);
+insert into customers(name,email) values ('Asha','asha@x.in'),('Ravi','ravi@x.in');
+insert into products(name,price) values ('pen',10),('book',250);
+insert into orders(customer_id) values (1),(1),(2);
+insert into order_items values (1,1,3,10),(1,2,1,250),(2,2,2,250),(3,1,5,10);
+
+select o.id as order_id, c.name, p.name as product, i.qty, i.qty * i.unit_price as line_total
+from orders o
+join customers c on c.id = o.customer_id
+join order_items i on i.order_id = o.id
+join products p on p.id = i.product_id
+order by o.id, p.id;</code></pre>
+<pre class="out"> order_id | name | product | qty | line_total
+----------+------+---------+-----+------------
+        1 | Asha | pen     |   3 |         30
+        1 | Asha | book    |   1 |        250
+        2 | Asha | book    |   2 |        500
+        3 | Ravi | pen     |   5 |         50
+(4 rows)</pre>
+  <p>The same tables come back, in shortened form, through the rest of this page. It gets joined back together with the <a href="/sql-joins">joins</a> you already know.</p>
+
+  <h3>2. Primary keys: natural vs surrogate</h3>
+  <p>A <b>natural key</b> is a real-world value that's already unique: an email, a PAN number, an ISBN. A <b>surrogate key</b> is an invented id with no meaning, like <code>1, 2, 3</code> or a UUID. Surrogates are the default because natural keys change (people change email), may not be as unique as you think, and get copied into every child table, so changing them is painful. Keep the natural key as a <code>UNIQUE</code> column and use a surrogate as the primary key.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Option</th><th>Pros</th><th>Cons</th></tr></thead>
+   <tbody>
+    <tr><td><code>GENERATED ALWAYS AS IDENTITY</code></td><td>SQL standard, small, ordered, hard to misuse</td><td>ids are guessable; hard to generate on the client or across databases</td></tr>
+    <tr><td><code>serial</code> / <code>bigserial</code></td><td>same idea, older Postgres-only syntax</td><td>legacy; prefer identity for new tables</td></tr>
+    <tr><td>UUID (<code>gen_random_uuid()</code>)</td><td>generate anywhere, safe to expose, no clash when merging</td><td>16 bytes, random order scatters index inserts</td></tr>
+    <tr><td>Time-ordered UUID (v7)</td><td>unique like a UUID but roughly sorted by creation, kinder to indexes</td><td>leaks creation time; needs a recent Postgres or app-side generation</td></tr>
+   </tbody>
+  </table></div>
+<pre><code class="language-sql">create table t(id int generated always as identity primary key, x text);
+insert into t(x) values ('a'),('b');
+
+begin;
+insert into t(x) values ('rolled back');
+rollback;
+insert into t(x) values ('c');
+
+select id, x from t order by id;
+insert into t(id, x) values (99, 'z');</code></pre>
+<pre class="out"> id | x
+----+---
+  1 | a
+  2 | b
+  4 | c
+(3 rows)
+
+ERROR:  cannot insert a non-DEFAULT value into column "id"
+DETAIL:  Column "id" is an identity column defined as GENERATED ALWAYS.
+HINT:  Use OVERRIDING SYSTEM VALUE to override.</pre>
+  <p>Two things to see. Id 3 was used by the rolled-back insert and never comes back: <b>sequences have gaps</b>, so never treat ids as a gapless counter. And <code>ALWAYS</code> refuses explicit ids, which stops accidents. A UUID column is the same pattern with a different default:</p>
+<pre><code class="language-sql">create table sessions(id uuid primary key default gen_random_uuid(), user_name text);
+insert into sessions(user_name) values ('asha'), ('ravi');
+
+select count(distinct id) as distinct_ids, min(length(id::text)) as text_len from sessions;</code></pre>
+<pre class="out"> distinct_ids | text_len
+--------------+----------
+            2 |       36
+(1 row)</pre>
+
+  <h3>3. Foreign keys and ON DELETE</h3>
+  <p>A <b>foreign key</b> says "this value must exist in that table's key". It stops orphans. You also choose what happens when the parent row is deleted:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>ON DELETE</th><th>Parent deleted, then child rows...</th><th>Use for</th></tr></thead>
+   <tbody>
+    <tr><td><code>NO ACTION</code> (default) / <code>RESTRICT</code></td><td>deletion is refused while children exist</td><td>orders of a customer: keep history</td></tr>
+    <tr><td><code>CASCADE</code></td><td>are deleted too</td><td>lines of an order: part of the parent</td></tr>
+    <tr><td><code>SET NULL</code></td><td>stay, with the reference cleared (column must be nullable)</td><td>optional links: "assigned to"</td></tr>
+   </tbody>
+  </table></div>
+<pre><code class="language-sql">create table customers(
+  id    int generated always as identity primary key,
+  name  text not null,
+  email text not null unique
+);
+create table products(
+  id    int generated always as identity primary key,
+  name  text not null,
+  price int not null check (price &gt;= 0)
+);
+create table orders(
+  id          int generated always as identity primary key,
+  customer_id int not null references customers(id),
+  status      text not null default 'new' check (status in ('new','paid','cancelled'))
+);
+create table order_items(
+  order_id   int not null references orders(id) on delete cascade,
+  product_id int not null references products(id),
+  qty        int not null check (qty &gt; 0),
+  unit_price int not null,
+  primary key (order_id, product_id)
+);
+insert into customers(name,email) values ('Asha','asha@x.in'),('Ravi','ravi@x.in');
+insert into products(name,price) values ('pen',10),('book',250);
+insert into orders(customer_id) values (1),(1),(2);
+insert into order_items values (1,1,3,10),(1,2,1,250),(2,2,2,250),(3,1,5,10);
+
+-- 1. a child pointing at a parent that doesn't exist
+insert into orders(customer_id) values (42);
+
+-- 2. deleting a customer who has orders (default: refused)
+delete from customers where id = 1;
+
+-- 3. deleting an order cascades to its lines
+delete from orders where id = 1;
+select order_id, product_id, qty from order_items order by order_id, product_id;</code></pre>
+<pre class="out">ERROR:  insert or update on table "orders" violates foreign key constraint "orders_customer_id_fkey"
+DETAIL:  Key (customer_id)=(42) is not present in table "customers".
+ERROR:  update or delete on table "customers" violates foreign key constraint "orders_customer_id_fkey" on table "orders"
+DETAIL:  Key (id)=(1) is still referenced from table "orders".
+ order_id | product_id | qty
+----------+------------+-----
+        2 |          2 |   2
+        3 |          1 |   5
+(2 rows)</pre>
+  <p>The error messages are real Postgres output. Notice that the foreign key protects both directions: you can't add an orphan, and you can't remove a parent that's still in use (unless you chose <code>CASCADE</code> or <code>SET NULL</code>). Cascades are convenient and dangerous: one delete can silently remove thousands of rows. Many teams prefer <code>RESTRICT</code> plus soft deletes (a <code>deleted_at</code> column) for important data.</p>
+
+  <h3>4. NOT NULL, UNIQUE, CHECK, with real errors</h3>
+<pre><code class="language-sql">create table users(
+  id     int generated always as identity primary key,
+  email  text not null unique,
+  age    int check (age &gt;= 0),
+  role   text not null default 'user' check (role in ('user','admin'))
+);
+insert into users(email, age) values ('asha@x.in', 30);
+
+insert into users(email) values (null);
+insert into users(email) values ('asha@x.in');
+insert into users(email, age) values ('ravi@x.in', -5);
+insert into users(email, role) values ('om@x.in', 'root');
+insert into users(email) values ('a@x.in'), ('b@x.in');   -- a NULL age is allowed
+select id, email, age, role from users order by id;</code></pre>
+<pre class="out">ERROR:  null value in column "email" of relation "users" violates not-null constraint
+DETAIL:  Failing row contains (2, null, null, user).
+ERROR:  duplicate key value violates unique constraint "users_email_key"
+DETAIL:  Key (email)=(asha@x.in) already exists.
+ERROR:  new row for relation "users" violates check constraint "users_age_check"
+DETAIL:  Failing row contains (4, ravi@x.in, -5, user).
+ERROR:  new row for relation "users" violates check constraint "users_role_check"
+DETAIL:  Failing row contains (5, om@x.in, null, root).
+ id |   email   | age | role
+----+-----------+-----+------
+  1 | asha@x.in |  30 | user
+  6 | a@x.in    |     | user
+  7 | b@x.in    |     | user
+(3 rows)</pre>
+  <p>Every constraint is enforced by every writer. Notice the ids: the failed inserts still used up identity values, which is why the survivors are 1, 6 and 7. Two details: <code>CHECK</code> passes when the condition is <b>NULL</b>, so <code>age</code> being NULL is fine unless you also say <code>NOT NULL</code>. And <code>UNIQUE</code> allows many NULLs, because NULL isn't equal to NULL. A <code>DEFAULT</code> fills in a value when you omit the column.</p>
+
+  <h3>5. One-to-many and many-to-many</h3>
+  <p><b>One-to-many</b>: put the foreign key on the "many" side. One customer has many orders, so <code>orders.customer_id</code>. <b>Many-to-many</b>: a student has many courses and a course has many students. You can't put a key on either side, so create a <b>junction table</b> (also called join, link or bridge table), one row per pair, with a composite primary key so a pair can't repeat. The junction table is also the right home for facts about the pair (grade, quantity, joined date).</p>
+<pre><code class="language-sql">create table students(id int primary key, name text not null);
+create table courses(id int primary key, title text not null);
+create table enrolments(
+  student_id int not null references students(id) on delete cascade,
+  course_id  int not null references courses(id)  on delete cascade,
+  grade      text,
+  primary key (student_id, course_id)
+);
+insert into students values (1,'Asha'),(2,'Ravi');
+insert into courses values (10,'SQL'),(20,'Python');
+insert into enrolments values (1,10,'A'),(1,20,'B'),(2,10,null);
+
+insert into enrolments values (1,10,'C');   -- same pair twice
+
+select s.name, c.title, e.grade
+from enrolments e
+join students s on s.id = e.student_id
+join courses c  on c.id = e.course_id
+order by s.id, c.id;</code></pre>
+<pre class="out">ERROR:  duplicate key value violates unique constraint "enrolments_pkey"
+DETAIL:  Key (student_id, course_id)=(1, 10) already exists.
+ name | title  | grade
+------+--------+-------
+ Asha | SQL    | A
+ Asha | Python | B
+ Ravi | SQL    |
+(3 rows)</pre>
+  <p>A one-to-one relationship is a foreign key that is also <code>UNIQUE</code> (or shares the primary key), used to split rarely-needed or sensitive columns into their own table.</p>
+
+  <h3>6. Normal forms with before and after</h3>
+  <p><b>1NF</b>: every cell holds one value, no repeating groups. A cell like <code>'98100,98200'</code> forces string searching and can't be constrained.</p>
+<pre><code class="language-sql">-- Before: phones crammed into one cell
+create table contacts_bad(id int primary key, name text, phones text);
+insert into contacts_bad values (1,'Asha','98100,98200'),(2,'Ravi','98200');
+select name from contacts_bad where phones like '%98200%' order by id;
+
+-- After: one row per phone
+create table contacts(id int primary key, name text);
+create table phones(contact_id int references contacts(id), phone text, primary key (contact_id, phone));
+insert into contacts values (1,'Asha'),(2,'Ravi');
+insert into phones values (1,'98100'),(1,'98200'),(2,'98200');
+select c.name from contacts c join phones p on p.contact_id = c.id where p.phone = '98200' order by c.id;</code></pre>
+<pre class="out"> name
+------
+ Asha
+ Ravi
+(2 rows)
+
+ name
+------
+ Asha
+ Ravi
+(2 rows)</pre>
+  <p>The <code>LIKE</code> version works until a phone '982001' appears and matches by accident. The second version can have a foreign key, a unique pair, and an index on <code>phone</code>.</p>
+  <p><b>2NF</b>: no column may depend on only <i>part</i> of a composite key. <b>3NF</b>: no column may depend on another non-key column (no transitive dependency). Here's one flat table that breaks both, and the anomaly it causes:</p>
+<pre><code class="language-sql">create table flat(
+  order_id int, product_id int, qty int,
+  product_name text,            -- depends on product_id only: breaks 2NF
+  customer_id int,
+  customer_city text,           -- depends on customer_id, not on the key: breaks 3NF
+  primary key (order_id, product_id)
+);
+insert into flat values
+  (1, 1, 3, 'pen',  1, 'Pune'),
+  (1, 2, 1, 'book', 1, 'Pune'),
+  (2, 2, 2, 'book', 1, 'Pune');
+
+-- Asha moves, and we update only one row
+update flat set customer_city = 'Delhi' where order_id = 1 and product_id = 1;
+
+select customer_id, count(distinct customer_city) as cities_for_one_customer from flat group by customer_id;</code></pre>
+<pre class="out"> customer_id | cities_for_one_customer
+-------------+-------------------------
+           1 |                       2
+(1 row)</pre>
+  <p>The same customer now lives in two cities: an <b>update anomaly</b>. The fix is to give each fact its own table:</p>
+  <pre class="diagram">flat(order_id, product_id, qty,           products(id, name)
+     product_name,                 ──►  customers(id, city)
+     customer_id, customer_city)        orders(id, customer_id)
+                                        order_items(order_id, product_id, qty)
+
+each fact now has exactly one home</pre>
+  <p>A memory aid: every non-key column must depend on <b>the key, the whole key, and nothing but the key</b>. Most real schemas that you'd call "properly designed" are in 3NF. BCNF and higher forms exist but rarely come up beyond a mention.</p>
+
+  <h3>7. When to denormalise</h3>
+  <p><b>Denormalising</b> means deliberately storing a fact more than once. Do it when you have measured a read problem (too many joins, expensive aggregates), and accept the cost: you must keep the copies in sync. Some copies are not really denormalisation but necessary history: an order line must remember the <b>price at the time of purchase</b>, because the product's price will change.</p>
+<pre><code class="language-sql">create table products(id int primary key, name text, price int);
+create table order_items(
+  order_id int, product_id int references products(id),
+  qty int, unit_price int,                                  -- snapshot at purchase time
+  line_total int generated always as (qty * unit_price) stored,   -- derived, kept in sync by the database
+  primary key (order_id, product_id)
+);
+insert into products values (1,'book',250);
+insert into order_items(order_id, product_id, qty, unit_price) values (1, 1, 2, 250);
+
+update products set price = 300 where id = 1;     -- price rises later
+
+select i.order_id, p.price as current_price, i.unit_price as paid, i.line_total
+from order_items i join products p on p.id = i.product_id;</code></pre>
+<pre class="out"> order_id | current_price | paid | line_total
+----------+---------------+------+------------
+        1 |           300 |  250 |        500
+(1 row)</pre>
+  <p>Safe denormalisation uses things the database maintains for you (generated columns, materialised views, or triggers) rather than code you have to remember to run. Common patterns: a cached <code>order_count</code> on a customer, a stored <code>total</code> on an order, a copied <code>author_name</code> for feeds. Reporting tables and read replicas are the other place where flat, wide tables are normal.</p>
+  <div class="note">Rule of thumb: <b>normalise to 3NF first, denormalise only where a measured query needs it, and write down where the copy lives and what updates it.</b></div>
+
+  <h3>8. JSONB for flexible attributes</h3>
+  <p>Postgres can store JSON as <code>jsonb</code> (parsed, binary, indexable) and query inside it. It suits attributes that really vary per row (product specs, form answers, webhook payloads) and data you only store and display. It does not suit data you filter, join or constrain on all the time: that wants real columns.</p>
+<pre><code class="language-sql">create table products(
+  id    int primary key,
+  name  text not null,
+  price int  not null,
+  attrs jsonb not null default '{}'
+);
+insert into products values
+  (1, 'phone',  20000, '{"ram_gb": 8, "colours": ["black","blue"]}'),
+  (2, 'laptop', 55000, '{"ram_gb": 16, "colours": ["silver"], "touch": true}'),
+  (3, 'pen',       10, '{}');
+
+select name, attrs-&gt;&gt;'ram_gb' as ram from products order by id;
+select name from products where attrs @&gt; '{"colours": ["blue"]}' order by id;
+select name from products where (attrs-&gt;&gt;'ram_gb')::int &gt;= 16 order by id;
+create index on products using gin (attrs);   -- speeds up @&gt; style lookups on big tables</code></pre>
+<pre class="out">  name  | ram
+--------+-----
+ phone  | 8
+ laptop | 16
+ pen    |
+(3 rows)
+
+ name
+-------
+ phone
+(1 row)
+
+  name
+--------
+ laptop
+(1 row)</pre>
+  <p><code>-&gt;</code> returns JSON, <code>-&gt;&gt;</code> returns text (cast it to compare numbers), and <code>@&gt;</code> means "contains". A GIN index makes containment lookups fast. The costs: no foreign keys or types inside the blob, the column grows as a whole, and typos in keys are silent. A good compromise is real columns for everything you query and a <code>jsonb</code> column for the long tail.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Foreign keys are not indexed automatically</h4>
+    <p>Postgres indexes the referenced primary key, not the referencing column. Without an index on <code>orders.customer_id</code>, deleting a customer or joining orders to customers scans the whole child table. Add one yourself. See <a href="/db-indexes">Indexes and EXPLAIN</a>.</p></div>
+   <div class="g"><h4>Gaps in ids are normal</h4>
+    <p>Rolled-back inserts and crashes burn identity values. Don't build "invoice numbers must have no gaps" on top of an identity column.</p></div>
+   <div class="g"><h4>Money in float</h4>
+    <p><code>0.1 + 0.2</code> isn't <code>0.3</code> in floating point. Use <code>numeric</code> or whole paise/cents in an integer column.</p></div>
+   <div class="g"><h4>Cascades delete more than you think</h4>
+    <p><code>ON DELETE CASCADE</code> chains: delete a customer and every order, line and payment under them goes. Use it only for rows that have no meaning without the parent.</p></div>
+   <div class="g"><h4>UNIQUE allows several NULLs, and is case sensitive</h4>
+    <p>Two users with a NULL email don't clash, and <code>Asha@x.in</code> and <code>asha@x.in</code> are different strings. Normalise case in the app or use a unique index on <code>lower(email)</code>. Exercise 6.</p></div>
+   <div class="g"><h4>Using JSONB so you don't have to design</h4>
+    <p>A table with one <code>data jsonb</code> column is a schemaless store with none of the safety. If you filter on a key daily, promote it to a column.</p></div>
+   <div class="g"><h4>Over-normalising</h4>
+    <p>A separate table for "gender" with two rows, joined everywhere, adds joins and no safety that a <code>CHECK</code> or enum wouldn't give. Normalise facts that can change or repeat, not every attribute.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>Every migration you write (Alembic, Django, Prisma) is an edit to this schema. Adding <code>NOT NULL</code> to a live table with data needs a backfill first.</li>
+    <li>SQLAlchemy models map one-to-one onto tables, <code>ForeignKey</code> and <code>relationship</code> onto foreign keys, and a many-to-many uses an association table.</li>
+    <li>Pydantic models in FastAPI are the API shape; the schema is the storage shape. They are usually not identical.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>A foreign key is a pointer; a one-to-many tree is a parent-pointer array; a junction table is an edge list. Graph problems and schema problems share this vocabulary.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>The data-model step of any design question: list entities from the requirements (<a href="/lld-framework">the 4-step LLD framework</a>), draw the relationships, then give tables with keys and constraints.</li>
+    <li>Splitwise, a parking lot or a library each have a junction table: expense splits, ticket-to-slot, loan records.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>The "data model" part of a system design answer: tables, keys, and what to index. Choosing SQL or NoSQL starts from the access pattern. See <a href="/hld-data">Databases at scale</a>.</li>
+    <li>Sharding forces denormalisation: joins across shards are expensive, so related data is co-located by the shard key.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://www.postgresql.org/docs/current/ddl-constraints.html">PostgreSQL docs: Constraints</a><span>Check, not-null, unique, primary and foreign keys, and <code>ON DELETE</code> actions, all with exact behaviour.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.postgresql.org/docs/current/ddl-identity-columns.html">PostgreSQL docs: Identity Columns</a><span>Why <code>GENERATED ... AS IDENTITY</code> exists and how <code>ALWAYS</code> differs from <code>BY DEFAULT</code>.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.postgresql.org/docs/current/datatype-json.html">PostgreSQL docs: JSON Types</a><span>The <code>json</code> vs <code>jsonb</code> difference, containment and indexing.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.postgresql.org/docs/current/ddl-generated-columns.html">PostgreSQL docs: Generated Columns</a><span>Database-maintained derived values, a safe flavour of denormalisation.</span></li>
+   <li><span class="tag play">Try</span><a href="https://pgexercises.com/">PostgreSQL Exercises</a><span>Its dataset is a small normalised schema, good for practising joins across the tables you design.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Which statements fail?</h4>
+<pre><code class="language-sql">create table parent(id int primary key);
+create table child(id int primary key, parent_id int references parent(id));
+insert into parent values (1);
+
+insert into child values (1, 1);
+insert into child values (2, null);
+insert into child values (3, 2);
+delete from parent where id = 1;</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">ERROR:  insert or update on table "child" violates foreign key constraint "child_parent_id_fkey"
+DETAIL:  Key (parent_id)=(2) is not present in table "parent".
+ERROR:  update or delete on table "parent" violates foreign key constraint "child_parent_id_fkey" on table "child"
+DETAIL:  Key (id)=(1) is still referenced from table "child".</pre>
+    <p>A NULL foreign key is allowed (no parent to check). Pointing at parent 2 fails, and deleting parent 1 fails because child 1 still uses it.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. CASCADE vs SET NULL</h4>
+<pre><code class="language-sql">create table team(id int primary key);
+create table member_c(id int primary key, team_id int references team(id) on delete cascade);
+create table member_n(id int primary key, team_id int references team(id) on delete set null);
+insert into team values (1);
+insert into member_c values (1, 1);
+insert into member_n values (1, 1);
+
+delete from team where id = 1;
+select count(*) as cascade_rows from member_c;
+select id, team_id from member_n;</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out"> cascade_rows
+--------------
+            0
+(1 row)
+
+ id | team_id
+----+---------
+  1 |
+(1 row)</pre>
+    <p>The cascading child is deleted with its parent. The <code>SET NULL</code> child survives with its team cleared.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. UNIQUE and NULL</h4>
+<pre><code class="language-sql">create table t(email text unique);
+insert into t values ('a'), (null), (null);
+insert into t values ('a');
+select count(*) as n from t;</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">ERROR:  duplicate key value violates unique constraint "t_email_key"
+DETAIL:  Key (email)=(a) already exists.
+ n
+---
+ 3
+(1 row)</pre>
+    <p>Two NULLs are fine because NULL never equals NULL. The duplicate <code>'a'</code> is rejected, so three rows remain.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Does the identity column reuse a value?</h4>
+<pre><code class="language-sql">create table t(id int generated always as identity primary key, v text);
+insert into t(v) values ('a');
+insert into t(v) values ('b');
+delete from t where v = 'b';
+insert into t(v) values ('c');
+select id, v from t order by id;</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out"> id | v
+----+---
+  1 | a
+  3 | c
+(2 rows)
+</pre>
+    <p>The sequence only moves forward. Deleting row 2 doesn't make 2 available again, so 'c' gets 3.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. Two different prices for one product</h4>
+   <p>A flat table repeats the product name. After a rename, reports show two names for product 1.</p>
+<pre><code class="language-sql">create table order_lines(order_id int, product_id int, product_name text, qty int);
+insert into order_lines values (1,1,'Pen',2),(2,1,'Pen',5);
+update order_lines set product_name = 'Gel pen' where order_id = 1;
+
+select distinct product_id, product_name from order_lines order by product_name;</code></pre>
+<pre class="out"> product_id | product_name
+------------+--------------
+          1 | Gel pen
+          1 | Pen
+(2 rows)</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Same fact (the product's name), stored twice, updated once. Move it to a <code>products</code> table and reference it:</p>
+<pre><code class="language-sql">create table products(id int primary key, name text not null);
+create table order_lines(order_id int, product_id int references products(id), qty int);
+insert into products values (1,'Pen');
+insert into order_lines values (1,1,2),(2,1,5);
+update products set name = 'Gel pen' where id = 1;
+
+select distinct p.id, p.name
+from order_lines l join products p on p.id = l.product_id;</code></pre>
+<pre class="out"> id |  name
+----+---------
+  1 | Gel pen
+(1 row)</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. Duplicate emails that differ only by case</h4>
+<pre><code class="language-sql">create table users(id int generated always as identity primary key, email text not null unique);
+insert into users(email) values ('Asha@x.in');
+insert into users(email) values ('asha@x.in');
+select count(*) as users from users;</code></pre>
+<pre class="out"> users
+-------
+     2
+(1 row)</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p><code>UNIQUE</code> compares exact strings, so both rows are accepted. Enforce uniqueness on the lower-cased value with a unique index on an expression:</p>
+<pre><code class="language-sql">create table users(id int generated always as identity primary key, email text not null);
+create unique index users_email_lower_key on users (lower(email));
+insert into users(email) values ('Asha@x.in');
+insert into users(email) values ('asha@x.in');
+select count(*) as users from users;</code></pre>
+<pre class="out">ERROR:  duplicate key value violates unique constraint "users_email_lower_key"
+DETAIL:  Key (lower(email))=(asha@x.in) already exists.
+ users
+-------
+     1
+(1 row)</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Negative stock and orphan lines</h4>
+   <p>This schema accepted a line for a product that doesn't exist and a negative quantity. Add the missing constraints.</p>
+<pre><code class="language-sql">create table products(id int primary key, name text);
+create table lines(order_id int, product_id int, qty int);
+insert into products values (1,'pen');
+insert into lines values (1, 99, -3);
+select order_id, product_id, qty from lines;</code></pre>
+<pre class="out"> order_id | product_id | qty
+----------+------------+-----
+        1 |         99 |  -3
+(1 row)</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Nothing stopped the nonsense row. A foreign key, a check and <code>NOT NULL</code> make the database refuse it:</p>
+<pre><code class="language-sql">create table products(id int primary key, name text not null);
+create table lines(
+  order_id   int not null,
+  product_id int not null references products(id),
+  qty        int not null check (qty &gt; 0),
+  primary key (order_id, product_id)
+);
+insert into products values (1,'pen');
+insert into lines values (1, 99, 3);
+insert into lines values (1, 1, -3);
+insert into lines values (1, 1, 3);
+select order_id, product_id, qty from lines;</code></pre>
+<pre class="out">ERROR:  insert or update on table "lines" violates foreign key constraint "lines_product_id_fkey"
+DETAIL:  Key (product_id)=(99) is not present in table "products".
+ERROR:  new row for relation "lines" violates check constraint "lines_qty_check"
+DETAIL:  Failing row contains (1, 1, -3).
+ order_id | product_id | qty
+----------+------------+-----
+        1 |          1 |   3
+(1 row)</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. Schema for a trip expense splitter</h4>
+   <p>Users go on trips together. Anyone on the trip can pay for an expense, and the amount is split between chosen members, not always equally. Design the tables, with keys and constraints, and show the "who owes what" for one expense.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-sql">create table users(id int generated always as identity primary key, name text not null);
+create table trips(id int generated always as identity primary key, title text not null);
+create table trip_members(
+  trip_id int not null references trips(id) on delete cascade,
+  user_id int not null references users(id),
+  primary key (trip_id, user_id)
+);
+create table expenses(
+  id       int generated always as identity primary key,
+  trip_id  int not null,
+  paid_by  int not null,
+  title    text not null,
+  amount   int not null check (amount &gt; 0),         -- in paise
+  foreign key (trip_id, paid_by) references trip_members(trip_id, user_id)
+);
+create table expense_splits(
+  expense_id int not null references expenses(id) on delete cascade,
+  user_id    int not null references users(id),
+  share      int not null check (share &gt;= 0),
+  primary key (expense_id, user_id)
+);
+
+insert into users(name) values ('Asha'),('Ravi'),('Meera');
+insert into trips(title) values ('Goa');
+insert into trip_members values (1,1),(1,2),(1,3);
+insert into expenses(trip_id, paid_by, title, amount) values (1, 1, 'Dinner', 3000);
+insert into expense_splits values (1,1,1000),(1,2,1000),(1,3,1000);
+
+select u.name as owes, s.share, p.name as to_whom
+from expense_splits s
+join users u on u.id = s.user_id
+join expenses e on e.id = s.expense_id
+join users p on p.id = e.paid_by
+where s.user_id &lt;&gt; e.paid_by
+order by u.id;</code></pre>
+<pre class="out"> owes  | share | to_whom
+-------+-------+---------
+ Ravi  |  1000 | Asha
+ Meera |  1000 | Asha
+(2 rows)</pre>
+    <p>Entities: users, trips, expenses. Many-to-many: users and trips (<code>trip_members</code>), and users and expenses (<code>expense_splits</code>, which also carries the <code>share</code>). The composite foreign key means the payer must be a member of that trip. One more rule, "shares add up to the amount", can't be a simple <code>CHECK</code> across rows, so enforce it in application code inside a transaction (or a deferred trigger). The same entities-first thinking is in <a href="/lld-framework">the LLD framework</a>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. Tags for blog posts</h4>
+   <p>A post can have many tags and a tag many posts. Create the tables so a tag can't be attached twice to one post, and show tag counts including tags with no posts.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-sql">create table posts(id int generated always as identity primary key, title text not null);
+create table tags(id int generated always as identity primary key, name text not null unique);
+create table post_tags(
+  post_id int not null references posts(id) on delete cascade,
+  tag_id  int not null references tags(id)  on delete cascade,
+  primary key (post_id, tag_id)
+);
+insert into posts(title) values ('Intro to SQL'),('Window functions');
+insert into tags(name) values ('sql'),('postgres'),('unused');
+insert into post_tags values (1,1),(2,1),(2,2);
+insert into post_tags values (2,2);
+
+select t.name, count(pt.post_id) as posts
+from tags t left join post_tags pt on pt.tag_id = t.id
+group by t.id, t.name
+order by posts desc, t.name;</code></pre>
+<pre class="out">ERROR:  duplicate key value violates unique constraint "post_tags_pkey"
+DETAIL:  Key (post_id, tag_id)=(2, 2) already exists.
+   name   | posts
+----------+-------
+ sql      |     2
+ postgres |     1
+ unused   |     0
+(3 rows)</pre>
+    <p>The composite primary key rejects the duplicate pair. The <code>left join</code> with <code>count(pt.post_id)</code> (not <code>count(*)</code>) gives the unused tag a 0, exactly as in <a href="/sql-joins">the joins topic</a>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>10. Soft delete, but emails stay unique among live users</h4>
+   <p>Users are never really deleted: <code>deleted_at</code> is set. A deleted user's email should be reusable by a new signup, but two live users can't share one.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-sql">create table users(
+  id         int generated always as identity primary key,
+  email      text not null,
+  deleted_at timestamptz
+);
+create unique index users_live_email on users (lower(email)) where deleted_at is null;
+
+insert into users(email) values ('asha@x.in');
+insert into users(email) values ('ASHA@x.in');
+update users set deleted_at = '2026-01-01 00:00+00' where id = 1;
+insert into users(email) values ('asha@x.in');
+
+select id, email, deleted_at is not null as deleted from users order by id;</code></pre>
+<pre class="out">ERROR:  duplicate key value violates unique constraint "users_live_email"
+DETAIL:  Key (lower(email))=(asha@x.in) already exists.
+ id |   email   | deleted
+----+-----------+---------
+  1 | asha@x.in | t
+  3 | asha@x.in | f
+(2 rows)</pre>
+    <p>A <b>partial unique index</b> only covers rows matching its <code>WHERE</code>. The second insert fails while the first user is live. After the soft delete, the old row is outside the index, so the email can be reused.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What is normalisation and why do we do it?</h4>
+   <div class="say"><b>Say this:</b> "Normalisation means organising tables so each fact is stored in one place. It prevents update, insert and delete anomalies: if a customer's city is copied onto every order, you can change some copies and not others. Up to third normal form, every non-key column should depend on the key, the whole key and nothing but the key."</div>
+   <p class="fu"><b>Follow-up:</b> "Explain 1NF, 2NF, 3NF." 1NF: single values per cell. 2NF: no partial dependency on a composite key. 3NF: no dependency on a non-key column.</p></div>
+  <div class="qa"><h4>When would you denormalise?</h4>
+   <div class="say"><b>Say this:</b> "When I've measured that reads are too slow or joins too costly, and I accept that I'll have to keep copies in sync. Examples are a cached order total, a copy of a user's name on a feed item, or a wide reporting table. I prefer copies that the database maintains, like generated columns or materialised views. And some 'copies' are required, such as the price at the time of purchase on an order line."</div></div>
+  <div class="qa"><h4>Natural key or surrogate key? Identity or UUID?</h4>
+   <div class="say"><b>Say this:</b> "I default to a surrogate primary key and keep the natural key as a unique constraint, because natural keys change and get copied into every child table. For the surrogate, identity is small and simple. I'd use a UUID if ids must be generated by clients or across services, or shouldn't be guessable in URLs, and a time-ordered UUID if insert locality matters."</div></div>
+  <div class="qa"><h4>How do you model a many-to-many relationship?</h4>
+   <div class="say"><b>Say this:</b> "With a junction table holding foreign keys to both sides, with a composite primary key so a pair can't repeat. If the relationship has its own data, like quantity on an order line or a grade on an enrolment, that data lives in the junction table."</div></div>
+  <div class="qa"><h4>What does ON DELETE CASCADE do, and when is it risky?</h4>
+   <div class="say"><b>Say this:</b> "When the parent row is deleted, the database deletes the child rows too. It's right for rows that are part of the parent, like order lines. It's risky for anything that carries history, because a single delete can cascade through several tables. For those I'd use <code>RESTRICT</code> or soft deletes."</div></div>
+  <div class="qa"><h4>When would you use JSONB instead of columns?</h4>
+   <div class="say"><b>Say this:</b> "For attributes that genuinely vary per row or that I only store and show, like product specs or webhook payloads. If I filter, join or constrain on a field regularly, it should be a real column, because JSONB has no foreign keys or column types, and typos in keys are silent. A GIN index makes containment queries fast when I do need them."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

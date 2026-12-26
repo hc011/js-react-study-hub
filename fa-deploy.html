@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings, middleware, CORS and deployment (FastAPI) · Study hub</title>
+<meta name="description" content="pydantic-settings, middleware, CORS, lifespan events, uvicorn workers and running in Docker.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/fa-deploy">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Settings, middleware, CORS and deployment (FastAPI) · Study hub">
+<meta property="og:description" content="pydantic-settings, middleware, CORS, lifespan events, uvicorn workers and running in Docker.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/fa-deploy">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="fa-deploy">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa" open><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready on" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="fa-deploy">
+ <div class="crumb">FastAPI</div>
+ <h1>Settings, middleware, CORS and deployment</h1>
+ <p class="hook">Routes are the easy part. What decides whether your API survives production is config, cross-cutting code, the browser's rules, and how it starts and stops.</p>
+ <div class="meta"><span>About 35 min to read, 60 min to practise</span><button class="donebtn" data-done="fa-deploy" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>Config comes from environment variables, read and validated once at startup by <code>pydantic-settings</code>, and injected with a cached dependency so tests can swap it. Middleware wraps every request and response for cross-cutting work like logging and headers, and the last one added is the outermost. CORS is a browser rule, not a server rule: <code>CORSMiddleware</code> answers the preflight <code>OPTIONS</code> request and adds the headers that tell the browser a cross-origin call is allowed. A lifespan function opens shared resources (pools, clients) at startup and closes them at shutdown. Custom exception handlers give you one consistent error format. In production you run uvicorn (via <code>fastapi run</code>) in a container, with one process per container when an orchestrator scales you, and health endpoints so the platform knows when to send traffic.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: opening a shop</h2>
+  <div class="analogy">
+   <p>Writing routes is like designing the shelves. <b>Deploying</b> is opening the shop. The landlord's rules (the <b>settings</b>) are on a form you fill in before opening: shop address, safe code, opening hours. You don't repaint the shop when the address changes, you change the form.</p>
+   <p><b>Middleware</b> is the doorway: every customer walks through it going in and out, so it's the place for the greeter and the receipt stamp. <b>CORS</b> is the security guard at a <i>neighbouring</i> shop's door who phones you first: "Is a customer from shop X allowed to buy from you?" Your answer on the phone is the preflight.</p>
+   <p>The <b>lifespan</b> is the opening and closing routine: unlock the till, switch on the fridges, and at night switch them all off in order. <b>Health checks</b> are the sign in the window that says OPEN, so the delivery drivers (the load balancer) know whether to send customers.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>Five separate tools that all live around your routes, plus the way you run the app:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Piece</th><th>What it does</th></tr></thead>
+   <tbody>
+    <tr><td><b>Settings</b> (<code>pydantic-settings</code>)</td><td>Reads environment variables into a typed, validated object. Fails fast at startup if something is missing.</td></tr>
+    <tr><td><b>Middleware</b></td><td>Code that wraps every request and response. Logging, request ids, timing, compression, CORS.</td></tr>
+    <tr><td><b>CORS</b></td><td>Headers that tell a browser it may let a page from another origin read your responses.</td></tr>
+    <tr><td><b>Lifespan</b></td><td>One function: startup code, <code>yield</code>, shutdown code. For things shared by all requests.</td></tr>
+    <tr><td><b>Exception handlers</b></td><td>Map an exception type to a response, so errors have one shape.</td></tr>
+    <tr><td><b>Server and container</b></td><td>uvicorn serves the ASGI app; Docker packages it; health endpoints let the platform manage it.</td></tr>
+   </tbody>
+  </table></div>
+  <p>Middleware and the settings dependency build on <a href="/fa-depends">Dependency injection with Depends</a>, and everything here assumes the route basics from <a href="/fa-basics">Routes, parameters and Pydantic models</a>. The browser side of CORS is explained in <a href="/web-cors">CORS</a>, and containers in <a href="/ops-docker">Docker</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p><b>Config in the environment</b> means the same built image runs in dev, staging and production with different values. Secrets stay out of git and out of the image. Validating at startup turns "it broke at 3 a.m. when someone hit the one route that reads <code>STRIPE_KEY</code>" into "it refused to start, with a clear error".</p>
+  <p><b>Middleware</b> exists because some code belongs to <i>every</i> request. Copying it into each route is how you forget it in one.</p>
+  <p><b>CORS</b> exists because browsers let any page send requests to any server, with the user's cookies. The same-origin policy stops a page reading the answer unless the server opts in. It protects users in the browser; it does not protect your server from curl.</p>
+  <p><b>Lifespan</b> exists because some resources are expensive (a connection pool, an ML model) and must be created once, not per request, and closed cleanly.</p>
+  <p>Why you should care: "how would you deploy this?" ends many FastAPI interviews, and CORS errors are the first thing every front-end developer hits.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+
+  <h3>1. Settings from the environment</h3>
+<pre><code class="language-python" data-norun>import os
+from functools import lru_cache
+from typing import Annotated
+from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+from pydantic import SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# normally set by the platform; set here so the demo is self-contained
+os.environ["APP_DB_URL"] = "postgresql://db/app"
+os.environ["APP_SECRET_KEY"] = "s3cr3t"
+os.environ["APP_ALLOWED_ORIGINS"] = '["https://a.com", "https://b.com"]'
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="APP_", env_file=".env", extra="ignore")
+    db_url: str
+    secret_key: SecretStr
+    debug: bool = False
+    allowed_origins: list[str] = []
+
+@lru_cache
+def get_settings():
+    return Settings()
+
+app = FastAPI()
+
+@app.get("/info")
+def info(s: Annotated[Settings, Depends(get_settings)]):
+    return {"db": s.db_url, "debug": s.debug, "origins": s.allowed_origins, "secret": repr(s.secret_key)}
+
+client = TestClient(app)
+print(client.get("/info").json())
+print(get_settings() is get_settings())
+
+app.dependency_overrides[get_settings] = lambda: Settings(db_url="sqlite://", secret_key="t", debug=True)
+print(client.get("/info").json()["debug"])</code></pre>
+<pre class="out">{'db': 'postgresql://db/app', 'debug': False, 'origins': ['https://a.com', 'https://b.com'], 'secret': "SecretStr('**********')"}
+True
+True</pre>
+  <p>A <code>BaseSettings</code> class is a Pydantic model that fills its fields from environment variables (and, if you set <code>env_file</code>, a <code>.env</code> file for local development). <code>env_prefix="APP_"</code> means <code>db_url</code> reads <code>APP_DB_URL</code>. Types are converted and checked: <code>"false"</code> becomes <code>False</code>, and a list is parsed from JSON. <code>SecretStr</code> hides a value in logs and reprs, and you read it with <code>.get_secret_value()</code>. Real environment variables beat the <code>.env</code> file. The package is separate from Pydantic itself: <code>pip install pydantic-settings</code>.</p>
+  <p>Wrapping creation in <code>@lru_cache</code> reads the environment once, and exposing it as a dependency lets tests override it, as in step 9 of <a href="/fa-depends">Depends</a>. A missing or invalid value fails at the first call, with every problem listed:</p>
+<pre><code class="language-python" data-norun>import os
+from pydantic import ValidationError
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+os.environ["APP_DEBUG"] = "maybe"
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="APP_")
+    db_url: str
+    debug: bool = False
+
+try:
+    Settings()
+except ValidationError as e:
+    for err in e.errors():
+        print(err["loc"][0], err["type"])</code></pre>
+<pre class="out">db_url missing
+debug bool_parsing</pre>
+  <p>Gotcha: <code>Settings(db_url="x")</code> in a test still reads the rest from the real environment. Pass every field you care about, or clear the variables.</p>
+
+  <h3>2. Middleware wraps every request</h3>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+log = []
+app = FastAPI()
+
+@app.middleware("http")
+async def a(request, call_next):
+    log.append("A before")
+    response = await call_next(request)
+    log.append("A after")
+    response.headers["X-A"] = "1"
+    return response
+
+@app.middleware("http")
+async def b(request, call_next):
+    log.append("B before")
+    response = await call_next(request)
+    log.append("B after")
+    response.headers["X-B"] = "1"
+    return response
+
+@app.get("/")
+def route():
+    log.append("route")
+    return "ok"
+
+r = TestClient(app).get("/")
+print(log)
+print(r.headers["x-a"], r.headers["x-b"])</code></pre>
+<pre class="out">['B before', 'A before', 'route', 'A after', 'B after']
+1 1</pre>
+  <p>Code before <code>await call_next(request)</code> sees the request, code after sees the response. Middleware forms layers like an onion, and <b>the last one you add is the outermost</b>, so B runs first on the way in and last on the way out. Typical jobs: a request id, access logging, timing, security headers, and gzip. Keep middleware light, because it runs on every request, including 404s.</p>
+  <p>Two cautions. Middleware can't easily use route-level information like the matched route's dependencies, so auth usually belongs in dependencies, not middleware. And <code>@app.middleware("http")</code> is built on Starlette's <code>BaseHTTPMiddleware</code>, which is convenient but adds overhead and has awkward corners with streaming and background tasks. For hot paths, a pure ASGI middleware class is leaner.</p>
+
+  <h3>3. CORS and the preflight request</h3>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://app.example.com"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Authorization", "Content-Type"],
+    allow_credentials=True,
+)
+
+@app.post("/items")
+def create():
+    return {"created": True}
+
+client = TestClient(app)
+
+def cors(response):
+    return {k: v for k, v in sorted(response.headers.items()) if k.startswith("access-control")}
+
+# 1. the browser's preflight: "may I send a POST with these headers?"
+pre = client.options("/items", headers={
+    "Origin": "https://app.example.com",
+    "Access-Control-Request-Method": "POST",
+    "Access-Control-Request-Headers": "authorization,content-type",
+})
+print(pre.status_code)
+print(cors(pre))
+
+# 2. the real request, from the allowed origin
+ok = client.post("/items", headers={"Origin": "https://app.example.com"})
+print(ok.status_code, cors(ok))
+
+# 3. a different origin
+evil = client.post("/items", headers={"Origin": "https://evil.example"})
+print(evil.status_code, cors(evil))
+bad = client.options("/items", headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "POST"})
+print(bad.status_code, bad.text)</code></pre>
+<pre class="out">200
+{'access-control-allow-credentials': 'true', 'access-control-allow-headers': 'Accept, Accept-Language, Authorization, Content-Language, Content-Type', 'access-control-allow-methods': 'GET, POST', 'access-control-allow-origin': 'https://app.example.com', 'access-control-max-age': '600'}
+200 {'access-control-allow-credentials': 'true', 'access-control-allow-origin': 'https://app.example.com'}
+200 {'access-control-allow-credentials': 'true'}
+400 Disallowed CORS origin</pre>
+  <p>Follow the browser's logic. When a page on another origin wants to send something "non-simple" (a JSON <code>Content-Type</code>, an <code>Authorization</code> header, or a method like PUT or DELETE), the browser first sends an <b>OPTIONS preflight</b> carrying <code>Origin</code> and <code>Access-Control-Request-Method</code>. The middleware answers it itself, without running your route, saying which methods and headers are allowed and for how long to cache that answer (<code>max-age</code>, 600 s by default). Only if the answer is yes does the browser send the real request.</p>
+  <p>The important lesson is in case 3: the server <b>still returned 200 and ran your route</b> for the unknown origin. It only left out <code>access-control-allow-origin</code>, so the browser hides the response from that page's JavaScript. CORS stops <i>pages</i> from reading, not <i>clients</i> from sending, so it's no substitute for auth. Full theory is in <a href="/web-cors">CORS</a>.</p>
+  <div class="note"><b>The rules to remember.</b> List exact origins (scheme, host and port must match). Wildcard <code>"*"</code> only works for requests without credentials: with <code>allow_credentials=True</code> you must list explicit origins, methods and headers. <code>allow_methods</code> defaults to GET only, so a POST from a browser fails the preflight until you add it. A 500 from your app can also appear as a CORS error in the browser console, because error responses created outside the middleware stack may lack the headers. Check the real status in the network tab.</div>
+
+  <h3>4. One error format with exception handlers</h3>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from fastapi.testclient import TestClient
+
+class OutOfStock(Exception):
+    def __init__(self, sku: str):
+        self.sku = sku
+
+app = FastAPI()
+
+@app.exception_handler(OutOfStock)
+async def out_of_stock(request: Request, exc: OutOfStock):
+    return JSONResponse(status_code=409, content={"error": "out_of_stock", "sku": exc.sku})
+
+@app.exception_handler(RequestValidationError)
+async def invalid(request: Request, exc: RequestValidationError):
+    fields = [".".join(str(p) for p in e["loc"][1:]) for e in exc.errors()]
+    return JSONResponse(status_code=422, content={"error": "invalid", "fields": fields})
+
+@app.get("/buy/{sku}")
+def buy(sku: str, qty: int = 1):
+    if sku == "x":
+        raise OutOfStock(sku)
+    return {"sku": sku, "qty": qty}
+
+@app.get("/boom")
+def boom():
+    raise RuntimeError("a bug")
+
+client = TestClient(app, raise_server_exceptions=False)
+print(client.get("/buy/x").json())
+print(client.get("/buy/a?qty=z").json())
+print(client.get("/nope").json())
+r = client.get("/boom")
+print(r.status_code, r.text)</code></pre>
+<pre class="out">{'error': 'out_of_stock', 'sku': 'x'}
+{'error': 'invalid', 'fields': ['qty']}
+{'detail': 'Not Found'}
+500 Internal Server Error
+</pre>
+  <p>A handler is a function from (request, exception) to a response. Domain exceptions like <code>OutOfStock</code> keep your service code free of HTTP details: it raises a meaningful error and one handler decides the status and shape. You can also replace the built-in handlers, like <code>RequestValidationError</code> above (the default 422 body is shown in <a href="/fa-basics">Routes, parameters and Pydantic models</a>). If you override the handler for HTTP errors, register it for Starlette's <code>HTTPException</code>, so errors raised inside the framework are caught too. An <b>unhandled</b> exception becomes a bare 500: the details go to your logs, never to the client. The same ideas appear in <a href="/py-errors">Exceptions and error handling</a>.</p>
+
+  <h3>5. Lifespan: startup and shutdown</h3>
+<pre><code class="language-python" data-norun>from contextlib import asynccontextmanager
+from fastapi import FastAPI, Request
+from fastapi.testclient import TestClient
+
+log = []
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    log.append("startup: open pool")
+    app.state.pool = {"connections": 2}
+    yield                                   # the app serves requests here
+    log.append("shutdown: close pool")
+
+app = FastAPI(lifespan=lifespan)
+
+@app.get("/pool")
+def pool(request: Request):
+    return request.app.state.pool
+
+client = TestClient(app)
+log.append("client created")
+with client:
+    log.append("inside with")
+    print(client.get("/pool").json())
+print(log)</code></pre>
+<pre class="out">{'connections': 2}
+['client created', 'startup: open pool', 'inside with', 'shutdown: close pool']
+</pre>
+  <p>The code before <code>yield</code> runs once when the server starts, the code after runs once at shutdown. This replaces the old <code>@app.on_event("startup")</code> hooks, which the docs now mark as deprecated (and skip when you pass <code>lifespan</code>). It has the same shape as <a href="/py-context-managers">a context manager</a>. Put expensive, shared things here: a database engine, an HTTP client, a loaded model. Per-request things stay in <a href="/fa-depends">dependencies</a>. Note that the lifespan only runs when the server starts the app, so in tests use <code>with TestClient(app):</code>, as above; a bare <code>TestClient(app)</code> never triggers it. Newer FastAPI versions also offer lifespan-scoped dependencies (<code>Depends(..., scope="lifespan")</code>), see the lifespan page in the resources.</p>
+
+  <h3>6. Health checks: alive vs ready</h3>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI, Response
+from fastapi.testclient import TestClient
+
+db_up = {"ok": True}                       # stands in for a real "SELECT 1"
+
+app = FastAPI()
+
+@app.get("/healthz")
+def liveness():
+    return {"status": "ok"}                # the process is running, nothing more
+
+@app.get("/readyz")
+def readiness(response: Response):
+    if not db_up["ok"]:
+        response.status_code = 503
+        return {"status": "not ready", "failing": ["db"]}
+    return {"status": "ready"}
+
+client = TestClient(app)
+print(client.get("/readyz").json())
+db_up["ok"] = False
+r = client.get("/readyz")
+print(r.status_code, r.json())
+print(client.get("/healthz").status_code)</code></pre>
+<pre class="out">{'status': 'ready'}
+503 {'status': 'not ready', 'failing': ['db']}
+200</pre>
+  <p><b>Liveness</b> answers "is the process alive?" and should almost never fail; if it does, the platform restarts the container. <b>Readiness</b> answers "can it serve traffic right now?" (database reachable, caches warm); if it fails, the load balancer stops sending requests but doesn't kill the container. Keep liveness dumb. If it checks the database and the database blips, every container restarts at once and you've turned a blip into an outage. These endpoints should also avoid auth and stay cheap, and they must not block the loop, see <a href="/fa-async">async def vs def endpoints</a>.</p>
+
+  <h3>7. Running it: uvicorn, workers and the CLI</h3>
+<pre><code class="language-bash"># development: auto-reload, listens on 127.0.0.1
+fastapi dev app/main.py
+
+# production: no reload, listens on 0.0.0.0
+fastapi run app/main.py --port 8000
+
+# the same thing with uvicorn directly, and several worker processes
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4</code></pre>
+  <p><code>fastapi dev</code> and <code>fastapi run</code> come from the FastAPI CLI (installed with <code>fastapi[standard]</code>), which uses uvicorn underneath. <code>--workers N</code> starts a parent process that manages N separate copies of your app, each with its own event loop and its own memory. That uses more CPU cores and survives one worker crashing. Remember that each worker is a separate process: an in-memory dict or cache is <b>not shared</b> between them, and the lifespan runs once per worker.</p>
+<pre class="diagram">  one container, --workers 3              many containers, 1 process each
+  ┌────────────────────────────┐          ┌────────┐ ┌────────┐ ┌────────┐
+  │ parent (process manager)   │          │ uvicorn│ │ uvicorn│ │ uvicorn│
+  │  ├─ worker 1  (own loop)   │          └───┬────┘ └───┬────┘ └───┬────┘
+  │  ├─ worker 2  (own loop)   │              └──────────┼──────────┘
+  │  └─ worker 3  (own loop)   │                  load balancer / k8s
+  └────────────────────────────┘          scale by adding containers</pre>
+  <p>The FastAPI docs recommend one process per container when Kubernetes (or something similar) handles replication, and multiple workers inside one container mainly for simple single-server setups like Docker Compose. Add <code>--proxy-headers</code> when you sit behind a proxy that terminates TLS, so the app sees the real scheme and client address. Scaling thinking continues in <a href="/hld-scaling">scaling</a>.</p>
+
+  <h3>8. A Dockerfile</h3>
+<pre><code class="language-docker">FROM python:3.14-slim
+
+WORKDIR /code
+
+# requirements.txt lists fastapi[standard], which provides the `fastapi` command
+# copy and install dependencies first, so this layer is cached
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY ./app ./app
+
+# non-root user
+RUN useradd --create-home appuser
+USER appuser
+
+EXPOSE 8000
+CMD ["fastapi", "run", "app/main.py", "--port", "8000", "--proxy-headers"]</code></pre>
+  <p>Order matters for build speed: dependencies change rarely, code changes constantly, so copying <code>requirements.txt</code> first lets Docker reuse the install layer. Use the <b>exec form</b> of <code>CMD</code> (the JSON array), so the server is the main process, receives the stop signal and can run the lifespan shutdown. Shell form wraps it in <code>/bin/sh</code> and swallows the signal. Pin the Python version you tested with. Don't bake secrets into the image: pass settings as environment variables at run time (step 1). More in <a href="/ops-docker">Docker</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>CORS defaults allow only GET</h4>
+    <p><code>allow_methods</code> defaults to <code>["GET"]</code> and <code>allow_headers</code> to none, so the first POST with a JSON body from the browser fails its preflight with a 400. Add the methods and headers you use. Exercise 5.</p></div>
+   <div class="g"><h4>Wildcard origin plus credentials</h4>
+    <p>Browsers refuse <code>*</code> together with cookies. And in the Starlette version I tested, <code>allow_origins=["*"]</code> with <code>allow_credentials=True</code> echoes back <i>whatever</i> origin asked, which quietly allows every site. List explicit origins whenever credentials are on. Exercise 6.</p></div>
+   <div class="g"><h4>CORS is not security for your server</h4>
+    <p>The route still ran for the unknown origin. curl, Postman and other servers ignore CORS completely. Authenticate and authorise in dependencies. Exercise 2.</p></div>
+   <div class="g"><h4>Lifespan doesn't run in a bare TestClient</h4>
+    <p>Only <code>with TestClient(app):</code> (or a fixture that does that) triggers startup and shutdown. Without it, <code>app.state.pool</code> doesn't exist and tests fail oddly. Exercise 4.</p></div>
+   <div class="g"><h4>Workers don't share memory</h4>
+    <p>With <code>--workers 4</code>, an in-memory cache, rate-limit counter or "logged-in users" dict exists four times. Use Redis or the database for shared state. Startup code runs four times too.</p></div>
+   <div class="g"><h4>Settings are read at import or first call</h4>
+    <p>If you build <code>Settings()</code> at module level, tests can't change it and a missing variable crashes the import. Use a cached <code>get_settings</code> dependency, and remember that <code>Settings(x=1)</code> still reads everything else from the environment.</p></div>
+   <div class="g"><h4>A failing health check that says 200</h4>
+    <p>Load balancers read the status code, not your JSON. A "not ready" body with status 200 means traffic keeps flowing to a broken instance. Exercise 7.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In FastAPI apps</h4><ul>
+    <li>Every real project has a <code>config.py</code> with a <code>Settings</code> class, a lifespan that builds the DB engine, and CORS set to the front end's origin.</li>
+    <li>Request-id and access-log middleware, so one request can be traced through logs.</li>
+    <li>A single exception handler that makes every error look like <code>{"error": ..., "message": ...}</code>.</li>
+   </ul></div>
+   <div class="w"><h4>With the front end</h4><ul>
+    <li>"CORS error" in the console usually means a missing origin, a missing method or header in the preflight, or a server 500 with no CORS headers. Look at the OPTIONS request first.</li>
+    <li>A dev proxy (Vite's <code>server.proxy</code>) avoids CORS in development by making requests same-origin. Production still needs the real configuration, or the same origin behind one reverse proxy.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Reading config from the environment and passing it in, rather than hard-coding, is the same idea as dependency inversion. Show a <code>Settings</code> object being injected.</li>
+    <li>Middleware is the chain-of-responsibility pattern: a list of handlers, each calling the next.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Liveness and readiness probes, graceful shutdown (finish in-flight requests on SIGTERM), and rolling deploys all depend on the behaviours in this topic.</li>
+    <li>Scale out with more identical containers behind a load balancer; keep each instance stateless. See <a href="/hld-scaling">scaling</a>.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://fastapi.tiangolo.com/deployment/docker/">FastAPI in Containers - Docker - FastAPI</a><span>The official, current Dockerfile, with the reasoning on workers versus one process per container.</span></li>
+   <li><span class="tag read">Read</span><a href="https://fastapi.tiangolo.com/advanced/settings/">Settings and Environment Variables - FastAPI</a><span>The settings pattern with <code>lru_cache</code>, <code>.env</code> and test overrides.</span></li>
+   <li><span class="tag read">Read</span><a href="https://fastapi.tiangolo.com/tutorial/cors/">CORS (Cross-Origin Resource Sharing) - FastAPI</a><span>Every <code>CORSMiddleware</code> option and its default.</span></li>
+   <li><span class="tag read">Read</span><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS">Cross-Origin Resource Sharing (CORS) - HTTP | MDN</a><span>The browser's side of the story, including simple versus preflighted requests.</span></li>
+   <li><span class="tag read">Read</span><a href="https://fastapi.tiangolo.com/tutorial/handling-errors/">Handling Errors - FastAPI</a><span>Custom exception handlers and overriding the default validation response.</span></li>
+   <li><span class="tag read">Read</span><a href="https://fastapi.tiangolo.com/advanced/lifespan/">Lifespan Dependencies - FastAPI</a><span>Startup and shutdown logic, the lifespan function, and the newer lifespan-scoped dependencies.</span></li>
+   <li><span class="tag read">Read</span><a href="https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/">Configure Liveness, Readiness and Startup Probes | Kubernetes</a><span>What each probe does and when the platform acts on it.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Who is outermost?</h4>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+log = []
+
+class Tag:
+    def __init__(self, app, name):
+        self.app, self.name = app, name
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http":
+            log.append(f"{self.name} in")
+        await self.app(scope, receive, send)
+        if scope["type"] == "http":
+            log.append(f"{self.name} out")
+
+app = FastAPI()
+
+@app.get("/")
+def route():
+    log.append("route")
+
+app.add_middleware(Tag, name="first")
+app.add_middleware(Tag, name="second")
+app.add_middleware(Tag, name="third")
+
+TestClient(app).get("/")
+print(log)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">['third in', 'second in', 'first in', 'route', 'first out', 'second out', 'third out']</pre>
+    <p>Each <code>add_middleware</code> wraps everything added before it, so the last one added is on the outside and sees the request first and the response last. This also means you should add CORS and other "outermost" things <b>last</b> if they need to see everything.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. The unknown origin</h4>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.testclient import TestClient
+
+calls = []
+app = FastAPI()
+app.add_middleware(CORSMiddleware, allow_origins=["https://app.example.com"])
+
+@app.get("/data")
+def data():
+    calls.append("ran")
+    return {"secret": 1}
+
+client = TestClient(app)
+r = client.get("/data", headers={"Origin": "https://evil.example"})
+print(r.status_code, r.json(), calls)
+print("access-control-allow-origin" in r.headers)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">200 {'secret': 1} ['ran']
+False</pre>
+    <p>The server did the work and sent the data. Only the missing <code>access-control-allow-origin</code> header makes a <b>browser</b> hide it from the evil page. CORS controls what pages can read, not who can call you.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Env or argument?</h4>
+<pre><code class="language-python" data-norun>import os
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+os.environ["APP_DEBUG"] = "true"
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="APP_")
+    debug: bool = False
+    workers: int = 1
+
+print(Settings().debug)
+print(Settings(debug=False).debug)
+print(Settings(workers="4").workers + 1)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">True
+False
+5</pre>
+    <p>With nothing passed, the environment wins over the default. Arguments passed to the constructor win over the environment. And values are converted: <code>"4"</code> becomes the integer 4.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Is the lifespan running?</h4>
+<pre><code class="language-python" data-norun>from contextlib import asynccontextmanager
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+log = []
+
+@asynccontextmanager
+async def lifespan(app):
+    log.append("start")
+    yield
+    log.append("stop")
+
+app = FastAPI(lifespan=lifespan)
+
+@app.get("/")
+def home():
+    return "hi"
+
+client = TestClient(app)
+client.get("/")
+print(log)
+with client:
+    client.get("/")
+print(log)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[]
+['start', 'stop']</pre>
+    <p>Making requests with a bare <code>TestClient</code> never starts the lifespan. Entering it as a context manager does, and leaving it runs the shutdown part.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. The preflight that never passes</h4>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+app.add_middleware(CORSMiddleware, allow_origins=["https://app.example.com"])
+
+@app.post("/items")
+def create():
+    return {"ok": True}
+
+client = TestClient(app)
+pre = client.options("/items", headers={
+    "Origin": "https://app.example.com",
+    "Access-Control-Request-Method": "POST",
+    "Access-Control-Request-Headers": "authorization,content-type",
+})
+print(pre.status_code, pre.text)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">400 Disallowed CORS method, headers</pre>
+    <p>The front end wants to POST with an <code>Authorization</code> header, but by default only GET is allowed and no extra headers. The browser sees the 400 and never sends the real request. Allow what you use:</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://app.example.com"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Authorization", "Content-Type"],
+)
+
+@app.post("/items")
+def create():
+    return {"ok": True}
+
+client = TestClient(app)
+pre = client.options("/items", headers={
+    "Origin": "https://app.example.com",
+    "Access-Control-Request-Method": "POST",
+    "Access-Control-Request-Headers": "authorization,content-type",
+})
+print(pre.status_code, pre.headers["access-control-allow-origin"])</code></pre>
+<pre class="out">200 https://app.example.com</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. Credentials for everyone</h4>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=True)
+
+@app.get("/me")
+def me():
+    return {"user": "asha"}
+
+client = TestClient(app)
+r = client.get("/me", headers={"Origin": "https://evil.example"})
+print(r.headers.get("access-control-allow-origin"))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">https://evil.example</pre>
+    <p>The service told an unknown site it may read credentialed responses: any website could read the logged-in user's data from your API. List the origins you trust, ideally from settings:</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://app.example.com"],
+    allow_credentials=True,
+)
+
+@app.get("/me")
+def me():
+    return {"user": "asha"}
+
+client = TestClient(app)
+evil = client.get("/me", headers={"Origin": "https://evil.example"})
+good = client.get("/me", headers={"Origin": "https://app.example.com"})
+print(evil.headers.get("access-control-allow-origin"), good.headers.get("access-control-allow-origin"))</code></pre>
+<pre class="out">None https://app.example.com</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Ready, says a 200</h4>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+db = {"up": False}
+app = FastAPI()
+
+@app.get("/readyz")
+def ready():
+    if not db["up"]:
+        return {"status": "not ready"}
+    return {"status": "ready"}
+
+r = TestClient(app).get("/readyz")
+print(r.status_code, r.json())    # a load balancer only reads the status code
+</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">200 {'status': 'not ready'}</pre>
+    <p>The body says "not ready" but the status is 200, so the platform keeps sending traffic here. Set the status code:</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI, Response
+from fastapi.testclient import TestClient
+
+db = {"up": False}
+app = FastAPI()
+
+@app.get("/readyz")
+def ready(response: Response):
+    if not db["up"]:
+        response.status_code = 503
+        return {"status": "not ready"}
+    return {"status": "ready"}
+
+r = TestClient(app).get("/readyz")
+print(r.status_code, r.json())</code></pre>
+<pre class="out">503 {'status': 'not ready'}</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. Request ids and an access log</h4>
+   <p>Write a middleware that gives each request an id (a simple counter: <code>req-1</code>, <code>req-2</code>, ...), puts it in an <code>X-Request-ID</code> response header, and appends one line to a log: method, path, status and id. No timings, so the output is predictable.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python" data-norun>import itertools
+from fastapi import FastAPI, HTTPException
+from fastapi.testclient import TestClient
+
+counter = itertools.count(1)
+access_log = []
+
+app = FastAPI()
+
+@app.middleware("http")
+async def request_id(request, call_next):
+    rid = f"req-{next(counter)}"
+    response = await call_next(request)
+    response.headers["X-Request-ID"] = rid
+    access_log.append(f"{request.method} {request.url.path} {response.status_code} {rid}")
+    return response
+
+@app.get("/ok")
+def ok():
+    return "fine"
+
+@app.get("/missing")
+def missing():
+    raise HTTPException(status_code=404, detail="gone")
+
+client = TestClient(app)
+print(client.get("/ok").headers["x-request-id"])
+client.get("/missing")
+client.get("/nowhere")
+print(*access_log, sep="\n")</code></pre>
+<pre class="out">req-1
+GET /ok 200 req-1
+GET /missing 404 req-2
+GET /nowhere 404 req-3</pre>
+    <p>Because the middleware wraps everything, it sees the 404 for a route that doesn't exist too. In real services, also read an incoming <code>X-Request-ID</code> if the proxy sent one, and put the id in every log line, so one request can be followed across services.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. A small production-shaped app</h4>
+   <p>Combine the pieces: a <code>Settings</code> class (from environment variables) with <code>app_name</code> and <code>max_items</code>; a lifespan that stores a "store" dict on <code>app.state</code>; a custom <code>LimitReached</code> exception with a handler returning 409; and a <code>/readyz</code> that returns 503 until the lifespan has run.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python" data-norun>import os
+from contextlib import asynccontextmanager
+from functools import lru_cache
+from typing import Annotated
+from fastapi import Depends, FastAPI, Request, Response
+from fastapi.responses import JSONResponse
+from fastapi.testclient import TestClient
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+os.environ["SHOP_MAX_ITEMS"] = "2"
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="SHOP_")
+    app_name: str = "shop"
+    max_items: int = 5
+
+@lru_cache
+def get_settings():
+    return Settings()
+
+class LimitReached(Exception):
+    pass
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    app.state.store = []
+    yield
+    app.state.store = None
+
+app = FastAPI(lifespan=lifespan)
+
+@app.exception_handler(LimitReached)
+async def limit_reached(request: Request, exc: LimitReached):
+    return JSONResponse(status_code=409, content={"error": "limit_reached"})
+
+@app.post("/items/{name}", status_code=201)
+def add(name: str, request: Request, settings: Annotated[Settings, Depends(get_settings)]):
+    store = request.app.state.store
+    if len(store) &gt;= settings.max_items:
+        raise LimitReached()
+    store.append(name)
+    return {"count": len(store)}
+
+@app.get("/readyz")
+def ready(request: Request, response: Response):
+    if getattr(request.app.state, "store", None) is None:
+        response.status_code = 503
+        return {"status": "starting"}
+    return {"status": "ready"}
+
+client = TestClient(app)
+print(client.get("/readyz").status_code)
+with client:
+    print(client.get("/readyz").json())
+    print([client.post(f"/items/{n}").status_code for n in "abc"])
+    print(client.post("/items/d").json())</code></pre>
+<pre class="out">503
+{'status': 'ready'}
+[201, 201, 409]
+{'error': 'limit_reached'}
+</pre>
+    <p>Before the lifespan runs there is no store, so readiness says 503; inside <code>with client</code> the app is started and ready. Settings come from the environment (<code>SHOP_MAX_ITEMS</code>), so the limit changes per deployment without touching code. Note that the store lives in one process, so with several workers each would have its own: a real app would use a database.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>How do you manage configuration and secrets in a FastAPI app?</h4>
+   <div class="say"><b>Say this:</b> "From environment variables, loaded into a pydantic-settings class. It validates and converts types at startup, so a missing value fails fast. I expose it through a cached dependency so tests can override it. A .env file is for local development only, and secrets come from the platform's secret store, never from git or the image."</div>
+   <p class="fu"><b>Follow-up:</b> "Why cache it?" Reading and validating the environment on every request is wasteful, and <code>lru_cache</code> gives one shared instance.</p></div>
+  <div class="qa"><h4>What is CORS and what is a preflight request?</h4>
+   <div class="say"><b>Say this:</b> "CORS is a browser rule: a page from one origin can't read responses from another unless the server allows it with headers. For non-simple requests, like JSON with an Authorization header, the browser first sends an OPTIONS preflight asking if the method and headers are allowed. In FastAPI, CORSMiddleware answers that. I list exact origins, and it's not a security control for the API itself."</div>
+   <p class="fu"><b>Follow-up:</b> "Why does curl work when the browser fails?" CORS is enforced by the browser only. The server still receives the request; the browser just refuses to hand the response to the page.</p></div>
+  <div class="qa"><h4>What does middleware do, and in what order does it run?</h4>
+   <div class="say"><b>Say this:</b> "It wraps every request and response, so it's where cross-cutting things go: request ids, logging, headers, compression, CORS. They form layers, and the last one added is the outermost, so it sees the request first and the response last. For auth I prefer dependencies, because they know about the route."</div></div>
+  <div class="qa"><h4>What is lifespan used for?</h4>
+   <div class="say"><b>Say this:</b> "Setup and teardown that is shared by the whole app: open a database engine, an HTTP client or load a model at startup, and close them at shutdown. It's an async context manager passed to FastAPI, and it replaces the deprecated startup and shutdown events. Per-request resources still belong in yield dependencies."</div></div>
+  <div class="qa"><h4>How would you run this in production?</h4>
+   <div class="say"><b>Say this:</b> "Package it in a Docker image with the dependencies layer first, run it as a non-root user and start it with fastapi run or uvicorn in exec form. Behind Kubernetes I'd run one process per container and scale by replicas; on a single box I'd use a few workers. I'd add liveness and readiness endpoints, pass config as environment variables, and put a reverse proxy or load balancer in front for TLS."</div>
+   <p class="fu"><b>Follow-up:</b> "What breaks with multiple workers?" Anything held in process memory: caches, counters, sessions. Move shared state to Redis or the database.</p></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

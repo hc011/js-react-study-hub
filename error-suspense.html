@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Error boundaries, Suspense and code splitting (React) · Study hub</title>
+<meta name="description" content="Catching render errors, Suspense, lazy loading routes and components.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/error-suspense">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Error boundaries, Suspense and code splitting (React) · Study hub">
+<meta property="og:description" content="Catching render errors, Suspense, lazy loading routes and components.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/error-suspense">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="error-suspense">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react" open><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready on" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="error-suspense">
+ <div class="crumb">React</div>
+ <h1>Error boundaries, Suspense and code splitting</h1>
+ <p class="hook">One component throws and the whole page goes white, unless you've drawn the walls where the damage should stop.</p>
+ <div class="meta"><span>About 30 min to read, 60 min to practise</span><button class="donebtn" data-done="error-suspense" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>If a component throws while rendering and nothing catches it, React unmounts the whole tree and the user sees a blank page. An error boundary is a class component with <code>getDerivedStateFromError</code> (and optionally <code>componentDidCatch</code> for logging) that catches render errors from everything below it and shows a fallback instead. It doesn't catch errors in event handlers, async code or server rendering. Suspense is the sibling idea for waiting: a component can "suspend" by reading a promise (through <code>lazy</code> or <code>use</code>), and the nearest <code>&lt;Suspense&gt;</code> shows a fallback until it's ready. Together they give you a loading state and an error state at whatever granularity you choose, and <code>lazy</code> lets you split the bundle so users only download the code they need.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: fuse boxes and "back in 5 minutes" signs</h2>
+  <div class="analogy">
+   <p>A house has a <b>fuse box</b> with one fuse per area. If the toaster shorts out, the kitchen fuse trips and the kitchen goes dark, but the bedroom lights stay on. Without fuses, one bad toaster would black out the whole house. An <b>error boundary</b> is a fuse: it decides how far a failure spreads, and what you see in the dark room (a "kitchen unavailable" sign, a retry button).</p>
+   <p>A shop that isn't ready puts a <b>"back in 5 minutes"</b> sign on the door. Customers don't stand there wondering if the shop is broken, and the shop doesn't have to tell each customer personally. <b>Suspense</b> is that sign: any component that isn't ready can say "I'm waiting", and the nearest sign above it is shown until everything below is ready.</p>
+   <p>Notice the two are opposites with the same shape. One handles "this broke", the other handles "this isn't ready yet". You wrap sections of the page in them, and you can nest them.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>An <b>error boundary</b> is a class component that defines <code>static getDerivedStateFromError(error)</code> and/or <code>componentDidCatch(error, info)</code>. When any component below it throws during rendering, React stops rendering that subtree, calls these methods, and renders the boundary again with whatever fallback you chose.</p>
+  <p><b>Suspense</b> is a built-in component, <code>&lt;Suspense fallback={...}&gt;</code>. If a child suspends, React shows the fallback in its place, then swaps the real content in when it's ready. A component suspends when it uses <code>lazy()</code> for its code, or reads a promise with <code>use()</code>. Suspense does not detect data fetched inside an effect or an event handler.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th></th><th>Error boundary</th><th>Suspense</th></tr></thead>
+   <tbody>
+    <tr><td>Handles</td><td>A render that threw</td><td>A render that has to wait</td></tr>
+    <tr><td>You write</td><td>A class (or use the <code>react-error-boundary</code> package)</td><td><code>&lt;Suspense fallback&gt;</code>, built in</td></tr>
+    <tr><td>Triggered by</td><td><code>throw</code> in render, lifecycle or constructor of a child</td><td><code>lazy()</code> or <code>use(promise)</code> that isn't resolved</td></tr>
+    <tr><td>Recovers by</td><td>Resetting its state, or remounting with a new <code>key</code></td><td>Automatically, when the promise resolves</td></tr>
+   </tbody>
+  </table></div>
+  <p><b>Code splitting</b> means shipping your JavaScript in several files (chunks) instead of one. You mark a split point with a dynamic <code>import()</code>, the bundler puts that module in its own chunk, and the browser downloads it only when needed. <code>lazy()</code> is how React waits for such a chunk.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>React renders by calling your components as functions. If one throws halfway through, React can't produce a consistent tree. Showing half a page with a broken hole is worse than showing nothing, and keeping stale UI on screen would be lying. So the default is: <b>unmount everything</b>. That's drastic, which is why you put boundaries around sections that can fail independently, such as a widget, a route or a list item, rather than relying on one at the very top.</p>
+  <p>Why classes? Catching an error needs two phases: a pure one that turns the error into state (<code>getDerivedStateFromError</code>), and a side-effect one for logging (<code>componentDidCatch</code>). React has no hook equivalent for these yet, so you either write the small class once or use <code>react-error-boundary</code>.</p>
+  <p>Suspense exists because "show a spinner while waiting" was being repeated in every component, as <code>if (loading) return ...</code>. With Suspense the component just assumes its data exists, and the <b>boundary above</b> decides what to show while it isn't. That moves the loading UI up to where the layout is decided, and lets one fallback cover many children.</p>
+  <p>Why you should care: error boundaries are a standard "what happens when this crashes in production?" question, and Suspense plus <code>lazy</code> is how most apps keep their first load small. Both come up when you talk about <a href="/performance">performance</a> and about <a href="/data-fetching">data fetching</a>. If you know how <a href="/react-rendering">rendering</a> works, both are natural: boundaries catch errors in the <b>render phase</b>, and Suspense pauses it.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. An error boundary catches a render error and shows a fallback</h3>
+<pre><code class="language-jsx">import { Component } from "react";
+
+class ErrorBoundary extends Component {
+  state = { error: null };
+
+  static getDerivedStateFromError(error) {
+    return { error };                       // runs in the render phase: just return state
+  }
+
+  componentDidCatch(error, info) {
+    console.log("logged:", error.message);  // side effects go here (send to a logging service)
+  }
+
+  render() {
+    if (this.state.error) return &lt;p&gt;Something broke: {this.state.error.message}&lt;/p&gt;;
+    return this.props.children;
+  }
+}
+
+function Bomb() {
+  throw new Error("boom");
+}
+
+render(
+  &lt;div&gt;
+    &lt;ErrorBoundary&gt;&lt;Bomb /&gt;&lt;/ErrorBoundary&gt;
+    &lt;p&gt;I am a sibling&lt;/p&gt;
+  &lt;/div&gt;
+);
+console.log(text());</code></pre>
+<pre class="out">logged: boom
+Something broke: boomI am a sibling</pre>
+  <p>The sibling survives. Only the subtree under the boundary is replaced. Without the boundary, this render would throw all the way out and React would unmount the whole root. The order matters: <code>getDerivedStateFromError</code> runs first, during rendering, so it must be pure. <code>componentDidCatch</code> runs afterwards, in the commit phase, so it's the place for logging. In real apps you'd send <code>error</code> and <code>info.componentStack</code> to a service such as Sentry.</p>
+<pre class="diagram">      App
+       │
+  ┌────┴─────────────┐
+  │                  │
+ Header       ┌──────────────┐
+              │ ErrorBoundary│  ◄── catches, renders fallback
+              └──────┬───────┘
+                     │
+                  Widget
+                     │
+                  Chart  ◄── throws during render
+
+ Header and everything outside the boundary keeps working.</pre>
+
+  <h3>2. What boundaries do not catch</h3>
+  <p>Boundaries only catch errors thrown <b>while React is rendering</b> (render, lifecycle methods, constructors of the children). They don't catch:</p>
+  <ul>
+   <li>errors in <b>event handlers</b> (React isn't rendering when a click handler runs);</li>
+   <li>errors in <b>async code</b> such as <code>setTimeout</code> or a <code>.then</code> callback;</li>
+   <li>errors in <b>server-side rendering</b>;</li>
+   <li>errors thrown <b>by the boundary itself</b>, rather than its children. That bubbles up to the next boundary above.</li>
+  </ul>
+<pre><code class="language-jsx">import { Component, useState } from "react";
+
+class ErrorBoundary extends Component {
+  state = { error: null };
+  static getDerivedStateFromError(error) { return { error }; }
+  render() {
+    return this.state.error ? &lt;p&gt;Caught: {this.state.error.message}&lt;/p&gt; : this.props.children;
+  }
+}
+
+function Clicker() {
+  return &lt;button onClick={() =&gt; { throw new Error("handler broke"); }}&gt;plain&lt;/button&gt;;
+}
+
+function Rethrower() {
+  const [, setState] = useState();
+  return (
+    &lt;button
+      onClick={() =&gt; {
+        try {
+          throw new Error("handler broke too");
+        } catch (e) {
+          setState(() =&gt; { throw e; });   // rethrow during render, so a boundary sees it
+        }
+      }}
+    &gt;
+      rethrow
+    &lt;/button&gt;
+  );
+}
+
+render(&lt;div&gt;&lt;ErrorBoundary&gt;&lt;Clicker /&gt;&lt;/ErrorBoundary&gt;&lt;ErrorBoundary&gt;&lt;Rethrower /&gt;&lt;/ErrorBoundary&gt;&lt;/div&gt;);
+click("plain");
+console.log(text());
+click("rethrow");
+console.log(text());</code></pre>
+<pre class="out">Uncaught Error: handler broke
+plainrethrow
+plainCaught: handler broke too</pre>
+  <p>For handler and async errors, the normal answer is plain <code>try/catch</code> that sets an error state and renders it: the same loading/error/success pattern from <a href="/data-fetching">data fetching</a>, and the same thinking as <a href="/py-errors">exception handling in Python</a>: catch where you can do something useful. The <code>setState(() => { throw e })</code> trick is a known way to push an error into the render phase so a boundary can handle it, but use it deliberately. Libraries such as <code>react-error-boundary</code> wrap this as a helper.</p>
+
+  <h3>3. Recovering: reset the boundary</h3>
+  <p>Once a boundary is in its error state, it stays there. To recover, the boundary has to clear its state, usually from a "Try again" button. The fallback is only useful if the thing that failed can work next time.</p>
+<pre><code class="language-jsx">import { Component } from "react";
+
+class ErrorBoundary extends Component {
+  state = { error: null };
+  static getDerivedStateFromError(error) { return { error }; }
+  reset = () =&gt; this.setState({ error: null });
+  render() {
+    if (this.state.error) {
+      return (
+        &lt;div&gt;
+          &lt;p&gt;Failed: {this.state.error.message}&lt;/p&gt;
+          &lt;button onClick={this.reset}&gt;Try again&lt;/button&gt;
+        &lt;/div&gt;
+      );
+    }
+    return this.props.children;
+  }
+}
+
+let broken = true;                 // pretend the backend is down
+function Flaky() {
+  if (broken) throw new Error("service is down");
+  return &lt;p&gt;It worked&lt;/p&gt;;
+}
+
+render(&lt;ErrorBoundary&gt;&lt;Flaky /&gt;&lt;/ErrorBoundary&gt;);
+console.log(text());
+broken = false;                    // the problem goes away
+click("Try again");
+console.log(text());</code></pre>
+<pre class="out">Failed: service is downTry again
+It worked</pre>
+  <p>Another reset trick: give the boundary a <code>key</code> that changes (for example the route or the item id). A new key remounts the boundary with fresh state, the same mechanism as in <a href="/keys-reconciliation">keys and reconciliation</a>. <code>react-error-boundary</code> has <code>resetKeys</code> and <code>onReset</code> for this.</p>
+
+  <h3>4. Suspense with lazy: wait for code</h3>
+  <p><code>lazy(loader)</code> takes a function that returns a promise of a module with a <code>default</code> export. React calls it the first time the component is about to render, and suspends until the promise resolves. The loader is called once, and the result is remembered.</p>
+<pre><code class="language-jsx">import { lazy, Suspense } from "react";
+
+let downloads = 0;
+
+// stands in for: lazy(() =&gt; import("./Chart"))
+const Chart = lazy(() =&gt; {
+  downloads++;
+  return new Promise((resolve) =&gt;
+    setTimeout(() =&gt; resolve({ default: () =&gt; &lt;p&gt;Chart ready&lt;/p&gt; }), 150)
+  );
+});
+
+function App() {
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;Report&lt;/h2&gt;
+      &lt;Suspense fallback={&lt;p&gt;Loading chart...&lt;/p&gt;}&gt;
+        &lt;Chart /&gt;
+      &lt;/Suspense&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+console.log(text());
+await wait(300);
+console.log(text());
+render(&lt;App /&gt;);
+console.log(text(), "| downloads:", downloads);</code></pre>
+<pre class="out">ReportLoading chart...
+ReportChart ready
+ReportChart ready | downloads: 1</pre>
+  <p>The heading renders straight away. Only the part under <code>Suspense</code> is replaced by the fallback. On the remount the component is already resolved, so there's no second download and no fallback.</p>
+<pre class="diagram">  render ──► Chart suspends (code not here yet)
+               │
+               ▼
+        nearest Suspense shows fallback ──► "Loading chart..."
+               │
+     promise resolves (chunk arrived)
+               │
+               ▼
+        React retries rendering Chart ──► "Chart ready"</pre>
+
+  <h3>5. Suspense with use: wait for data</h3>
+  <p><code>use(promise)</code> reads a promise during render. If it's pending, the component suspends. If it resolved, you get the value. If it rejected, the error is thrown to the nearest <b>error boundary</b>. That's the neat part: <b>Suspense handles the waiting, the boundary handles the failure</b>, and the component itself only contains the happy path.</p>
+  <p>There's one strict rule: the promise must be <b>stable across renders</b>. If you create it inside the component, every retry creates a new pending promise and it suspends forever. Create it outside render (in a route loader, an event handler, a Server Component) or keep it in a cache.</p>
+<pre><code class="language-jsx">import { Component, Suspense, use } from "react";
+
+class ErrorBoundary extends Component {
+  state = { error: null };
+  static getDerivedStateFromError(error) { return { error }; }
+  render() {
+    return this.state.error ? &lt;p&gt;Error: {this.state.error.message}&lt;/p&gt; : this.props.children;
+  }
+}
+
+const cache = new Map();
+function getUser(id) {                       // same id returns the SAME promise
+  if (!cache.has(id)) {
+    cache.set(id, new Promise((resolve, reject) =&gt;
+      setTimeout(() =&gt; (id === 0 ? reject(new Error("no such user")) : resolve("User " + id)), 150)
+    ));
+  }
+  return cache.get(id);
+}
+
+function Profile({ id }) {
+  const name = use(getUser(id));
+  return &lt;p&gt;{name}&lt;/p&gt;;
+}
+
+function Panel({ id }) {
+  return (
+    &lt;ErrorBoundary&gt;
+      &lt;Suspense fallback={&lt;p&gt;Loading...&lt;/p&gt;}&gt;
+        &lt;Profile id={id} /&gt;
+      &lt;/Suspense&gt;
+    &lt;/ErrorBoundary&gt;
+  );
+}
+
+// In a real app you just render. This demo harness needs the async act()
+// wrapper so React notices that the render suspended.
+await act(async () =&gt; { render(&lt;Panel id={1} /&gt;); });
+console.log(text());
+await wait(300);
+console.log(text());
+
+await act(async () =&gt; { render(&lt;Panel id={0} /&gt;); });
+console.log(text());
+await wait(300);
+console.log(text());</code></pre>
+<pre class="out">Loading...
+User 1
+Loading...
+Error: no such user</pre>
+  <p>Note the nesting: boundary outside, Suspense inside. Both orders work, but the boundary should wrap the Suspense so that a failed load replaces the loading UI with the error UI. This example uses a module-level cache to keep the promise stable. In real code that job belongs to a data library or the framework, which is one more reason people don't write this by hand. Compare it with the effect version in <a href="/data-fetching">data fetching</a>.</p>
+
+  <h3>6. Transitions: keep the old screen instead of the fallback</h3>
+  <p>When content that's already on screen suspends again, React shows the fallback again, which means a spinner replacing a perfectly good page. If the update happens inside a <b>transition</b> (<code>startTransition</code> or <code>useTransition</code>), React keeps the old UI and prepares the new one in the background instead. You can show a subtle "pending" indicator from the <code>isPending</code> flag.</p>
+<pre><code class="language-jsx">import { Suspense, use, useState, useTransition } from "react";
+
+const cache = new Map();
+function getTab(name) {
+  if (!cache.has(name)) {
+    cache.set(name, new Promise((r) =&gt; setTimeout(() =&gt; r("Content of " + name), 150)));
+  }
+  return cache.get(name);
+}
+
+function Content({ tab }) {
+  return &lt;p className="content"&gt;{use(getTab(tab))}&lt;/p&gt;;
+}
+
+function Plain() {
+  const [tab, setTab] = useState("A");
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setTab("B")}&gt;plain B&lt;/button&gt;
+      &lt;Suspense fallback={&lt;p className="fb"&gt;Loading...&lt;/p&gt;}&gt;&lt;Content tab={tab} /&gt;&lt;/Suspense&gt;
+    &lt;/div&gt;
+  );
+}
+
+function Smooth() {
+  const [tab, setTab] = useState("C");
+  const [isPending, startTransition] = useTransition();
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; startTransition(() =&gt; setTab("D"))}&gt;smooth D&lt;/button&gt;
+      &lt;Suspense fallback={&lt;p className="fb"&gt;Loading...&lt;/p&gt;}&gt;&lt;Content tab={tab} /&gt;&lt;/Suspense&gt;
+      &lt;span className="flag"&gt;{isPending ? "pending" : "idle"}&lt;/span&gt;
+    &lt;/div&gt;
+  );
+}
+
+const fallbackShown = () =&gt; html().includes("Loading...");
+
+await act(async () =&gt; { render(&lt;Plain /&gt;); });
+await wait(300);
+await act(async () =&gt; { click("plain B"); });
+console.log("plain: fallback shown?", fallbackShown());
+await wait(300);
+console.log("plain:", text(".content"), "| fallback shown?", fallbackShown());
+
+await act(async () =&gt; { render(&lt;Smooth /&gt;); });
+await wait(300);
+await act(async () =&gt; { click("smooth D"); });
+console.log("smooth: fallback shown?", fallbackShown(), "|", text(".content"), "|", text(".flag"));
+await wait(300);
+console.log("smooth:", text(".content"), "|", text(".flag"));</code></pre>
+<pre class="out">plain: fallback shown? true
+plain: Content of B | fallback shown? false
+smooth: fallback shown? false | Content of C | pending
+smooth: Content of D | idle</pre>
+  <p>With the plain update the user sees the page replaced by "Loading...". With the transition, the old tab stays, <code>isPending</code> is true, and the new tab swaps in when ready. This is why router libraries wrap navigation in transitions. <code>useDeferredValue</code> gives the same "keep showing the old thing" behaviour for a single value. When the fallback does show, React keeps the old content in the DOM, hidden, so its state survives. (The <code>act(async ...)</code> wrappers are only for this demo harness, so it can see the render suspend. In an app you just render and click.)</p>
+
+  <h3>7. Code splitting in a real app</h3>
+  <p>In a bundled app, <code>lazy</code> goes together with a dynamic <code>import()</code>. Bundlers such as Vite and webpack see the <code>import()</code> and emit that module (and the things only it uses) as a separate file.</p>
+<pre><code class="language-jsx" data-norun>import { lazy, Suspense } from "react";
+import { Routes, Route } from "react-router-dom";
+
+// Each page becomes its own chunk, downloaded on first visit
+const Dashboard = lazy(() =&gt; import("./pages/Dashboard"));
+const Settings = lazy(() =&gt; import("./pages/Settings"));
+
+// lazy() needs a default export. For a named export, re-map it:
+const Chart = lazy(() =&gt; import("./Chart").then((m) =&gt; ({ default: m.Chart })));
+
+export default function App() {
+  return (
+    &lt;ErrorBoundary fallback={&lt;p&gt;Could not load this page.&lt;/p&gt;}&gt;
+      &lt;Suspense fallback={&lt;p&gt;Loading...&lt;/p&gt;}&gt;
+        &lt;Routes&gt;
+          &lt;Route path="/" element={&lt;Dashboard /&gt;} /&gt;
+          &lt;Route path="/settings" element={&lt;Settings /&gt;} /&gt;
+        &lt;/Routes&gt;
+      &lt;/Suspense&gt;
+    &lt;/ErrorBoundary&gt;
+  );
+}</code></pre>
+  <p>Notice that the boundary here also covers <b>chunk load failures</b>: if the user is offline, or a new deploy has removed the old chunk file, the <code>import()</code> promise rejects, and with <code>lazy</code> that rejection surfaces as a render error. Without a boundary, a failed chunk blanks the whole page.</p>
+  <p>What to split: <b>routes</b> first (users rarely visit every page in one session), then heavy things that aren't needed on first paint (a rich text editor, a chart library, a modal that opens on click). What not to split: small components, or anything the first screen needs, because the extra request costs more than it saves.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Boundaries don't catch event handlers or async errors</h4>
+    <p>A <code>throw</code> inside <code>onClick</code>, a <code>setTimeout</code> or a <code>.then</code> never reaches a boundary. Catch it yourself and set error state, or rethrow into render deliberately. Exercise 5.</p></div>
+   <div class="g"><h4>A boundary can't catch its own error</h4>
+    <p>If the boundary's fallback or its own render throws, the error goes to the next boundary above. Keep fallbacks dumb and almost impossible to fail, and have one boundary at the top as a last resort.</p></div>
+   <div class="g"><h4>The boundary stays broken until you reset it</h4>
+    <p>After catching, it keeps showing the fallback even if the cause has gone, such as navigating to a different item. Give it a changing <code>key</code>, or use <code>resetKeys</code>, or offer a retry button. Exercise 7.</p></div>
+   <div class="g"><h4>A new promise on every render suspends forever</h4>
+    <p><code>use(fetch(...))</code> or <code>use(new Promise(...))</code> inside a component creates a fresh pending promise every time React retries, so it never gets past the fallback. Keep the promise stable with a cache, a loader or a parent. Exercise 6.</p></div>
+   <div class="g"><h4>One giant Suspense at the top</h4>
+    <p>A single boundary means any slow child hides the whole page behind one spinner, and a late one can swap the entire screen back to a fallback. Put boundaries around independent sections so fast parts show first. Exercise 3.</p></div>
+   <div class="g"><h4>Lazy chunks can fail to load</h4>
+    <p>Offline users, flaky networks, and deploys that delete old files all make <code>import()</code> reject. Wrap lazy routes in an error boundary, and offer "reload the page" as the retry, because an old chunk name may be gone for good.</p></div>
+   <div class="g"><h4>Splitting too much, or the wrong things</h4>
+    <p>Every chunk is another request, and a lazy component the first screen needs just delays it. Split routes and heavy, rarely used features. Leave small shared components in the main bundle.</p></div>
+   <div class="g"><h4>StrictMode and error logs in development</h4>
+    <p>In development React may render twice and still prints caught errors to the console, and the dev overlay may show them even though your boundary handled them. That's normal. Test the fallback in a production build to see what users see.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In React apps</h4><ul>
+    <li>A boundary at the root as a last resort, one per route, and one around risky widgets (charts, embeds, user-generated content).</li>
+    <li>Router libraries wrap each route in Suspense plus a boundary, and navigate inside transitions.</li>
+    <li><code>React.lazy</code> for routes, modals and heavy editors; Next.js and similar frameworks do route splitting for you.</li>
+    <li>Error logging from <code>componentDidCatch</code> or <code>onError</code> into Sentry or similar.</li>
+   </ul></div>
+   <div class="w"><h4>In Python and FastAPI</h4><ul>
+    <li>An error boundary is the UI version of an exception handler: catch at a level where you can show something useful, and log the rest. Compare <a href="/py-errors">exceptions and error handling</a>.</li>
+    <li>A FastAPI exception handler that turns errors into JSON with a status code is what the client's <code>queryFn</code> then throws on, and what the boundary eventually shows.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>"What happens if this widget crashes?" is a common follow-up. A per-widget boundary with a retry button is the expected answer.</li>
+    <li>Dashboards with independent panels: one Suspense and one boundary per panel, so one slow or failing API doesn't block the others.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Blast radius and graceful degradation are the same idea as a bulkhead in a backend: contain failures to one part and keep the rest serving.</li>
+    <li>Code splitting trades one big download for several small ones, so cache headers and CDN delivery of hashed chunk files matter; see <a href="/web-caching">HTTP caching and CDNs</a>.</li>
+    <li>A deploy that removes old chunk files breaks users with the old page open. That's a real production incident pattern.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://react.dev/reference/react/Suspense">&lt;Suspense&gt; – React</a><span>The official reference. It lists exactly what activates Suspense, and how transitions avoid hiding content you already showed.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/reference/react/Component">Component – React</a><span>The error boundary section: <code>getDerivedStateFromError</code>, <code>componentDidCatch</code>, and the list of what boundaries can't catch.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/reference/react/use">use – React</a><span>Why the promise must be stable, how rejections reach a boundary, and why you can't wrap <code>use</code> in try/catch.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/reference/react/lazy">lazy – React</a><span>Short and exact: the loader runs once, must resolve to a <code>default</code> export, and a rejection goes to the nearest boundary.</span></li>
+   <li><span class="tag read">Read</span><a href="https://github.com/bvaughn/react-error-boundary">react-error-boundary</a><span>The package most teams use instead of writing the class: <code>fallbackRender</code>, <code>onError</code>, <code>resetKeys</code> and <code>useErrorBoundary</code>.</span></li>
+   <li><span class="tag read">Read</span><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/import">import() – MDN</a><span>What dynamic import returns and when it rejects, which is the browser feature code splitting rests on.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. The fallback that fails</h4>
+<pre><code class="language-jsx">import { Component } from "react";
+
+class Boundary extends Component {
+  state = { error: null };
+  static getDerivedStateFromError(error) { return { error }; }
+  render() {
+    return this.state.error ? this.props.fallback(this.state.error) : this.props.children;
+  }
+}
+
+function Bomb() {
+  throw new Error("child failed");
+}
+
+render(
+  &lt;Boundary fallback={(e) =&gt; &lt;p&gt;outer shows: {e.message}&lt;/p&gt;}&gt;
+    &lt;Boundary fallback={() =&gt; { throw new Error("fallback failed"); }}&gt;
+      &lt;Bomb /&gt;
+    &lt;/Boundary&gt;
+  &lt;/Boundary&gt;
+);
+console.log(text());</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">outer shows: fallback failed</pre>
+    <p>The inner boundary catches <code>Bomb</code>'s error, but then its own fallback throws. A boundary can't catch errors from its own render, so the error moves up and the outer boundary handles the second one. The first error is lost, so keep fallbacks trivial.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. How many downloads?</h4>
+<pre><code class="language-jsx">import { lazy, Suspense } from "react";
+
+let downloads = 0;
+const Widget = lazy(() =&gt; {
+  downloads++;
+  return new Promise((r) =&gt; setTimeout(() =&gt; r({ default: () =&gt; &lt;b&gt;w&lt;/b&gt; }), 150));
+});
+
+await act(async () =&gt; {
+  render(
+    &lt;Suspense fallback={&lt;i&gt;...&lt;/i&gt;}&gt;
+      &lt;Widget /&gt;&lt;Widget /&gt;&lt;Widget /&gt;
+    &lt;/Suspense&gt;
+  );
+});
+console.log(text(), downloads);
+await wait(300);
+console.log(text(), downloads);
+unmount();
+await act(async () =&gt; { render(&lt;Suspense fallback={&lt;i&gt;...&lt;/i&gt;}&gt;&lt;Widget /&gt;&lt;/Suspense&gt;); });
+console.log(text(), downloads);</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">... 1
+www 1
+w 1</pre>
+    <p>The loader runs once, however many times the component is rendered, because <code>lazy</code> caches the promise and the result. The three widgets share one fallback and appear together. After unmounting and rendering again there's no fallback at all, because the module is already loaded.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. One Suspense or two?</h4>
+<pre><code class="language-jsx">import { Suspense, use } from "react";
+
+const fast = new Promise((r) =&gt; setTimeout(() =&gt; r("fast"), 100));
+const slow = new Promise((r) =&gt; setTimeout(() =&gt; r("slow"), 400));
+
+const Fast = () =&gt; &lt;p&gt;{use(fast)}&lt;/p&gt;;
+const Slow = () =&gt; &lt;p&gt;{use(slow)}&lt;/p&gt;;
+
+await act(async () =&gt; {
+  render(
+    &lt;Suspense fallback={&lt;i&gt;wait&lt;/i&gt;}&gt;
+      &lt;Fast /&gt;&lt;Slow /&gt;
+    &lt;/Suspense&gt;
+  );
+});
+await wait(250);
+console.log("one boundary, 250ms:", text());
+await wait(350);
+console.log("one boundary, 600ms:", text());
+
+const fast2 = new Promise((r) =&gt; setTimeout(() =&gt; r("fast"), 100));
+const slow2 = new Promise((r) =&gt; setTimeout(() =&gt; r("slow"), 400));
+const Fast2 = () =&gt; &lt;p&gt;{use(fast2)}&lt;/p&gt;;
+const Slow2 = () =&gt; &lt;p&gt;{use(slow2)}&lt;/p&gt;;
+
+await act(async () =&gt; {
+  render(
+    &lt;div&gt;
+      &lt;Suspense fallback={&lt;i&gt;wait1&lt;/i&gt;}&gt;&lt;Fast2 /&gt;&lt;/Suspense&gt;
+      &lt;Suspense fallback={&lt;i&gt;wait2&lt;/i&gt;}&gt;&lt;Slow2 /&gt;&lt;/Suspense&gt;
+    &lt;/div&gt;
+  );
+});
+await wait(250);
+console.log("two boundaries, 250ms:", text());
+await wait(350);
+console.log("two boundaries, 600ms:", text());</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">one boundary, 250ms: wait
+one boundary, 600ms: fastslow
+two boundaries, 250ms: fastwait2
+two boundaries, 600ms: fastslow</pre>
+    <p>A boundary shows its fallback until <b>everything inside it</b> is ready, so with one boundary the fast part is held back by the slow one. With a boundary each, the fast part appears as soon as it can. Choosing where the boundaries go is a design decision: you trade "fewer layout jumps" against "show things sooner".</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Throwing from an event handler</h4>
+<pre><code class="language-jsx">import { Component } from "react";
+
+class Boundary extends Component {
+  state = { error: null };
+  static getDerivedStateFromError(error) { return { error }; }
+  render() {
+    return this.state.error ? &lt;p&gt;boundary: {this.state.error.message}&lt;/p&gt; : this.props.children;
+  }
+}
+
+function Save() {
+  return &lt;button onClick={() =&gt; { throw new Error("save failed"); }}&gt;Save&lt;/button&gt;;
+}
+
+render(&lt;Boundary&gt;&lt;Save /&gt;&lt;/Boundary&gt;);
+click("Save");
+console.log(text());</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">Uncaught Error: save failed
+Save</pre>
+    <p>The error is reported as uncaught, and the boundary never sees it, so the button is still there. React wasn't rendering when the handler ran. You have to catch it and show it yourself, which is exercise 5.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. Save fails silently</h4>
+   <p>Clicking Save should show "Could not save: save failed". Right now the error is thrown and the user sees nothing.</p>
+<pre><code class="language-jsx">import { useState } from "react";
+
+const saveToServer = () =&gt; Promise.reject(new Error("save failed"));
+
+function Save() {
+  const [message, setMessage] = useState("");
+  async function handleClick() {
+    await saveToServer();
+    setMessage("Saved");
+  }
+  return (
+    &lt;div&gt;
+      &lt;button onClick={handleClick}&gt;Save&lt;/button&gt;
+      &lt;p&gt;{message}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Save /&gt;);
+click("Save");
+await wait(20);
+console.log("shown:", text("p"));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">Error: save failed</pre>
+    <p>The rejected promise nobody awaits is an unhandled rejection (this demo harness reports it as <code>Error: save failed</code> and stops). No boundary can see it, and nothing updates the screen. Catch the error in the handler and put it in state:</p>
+<pre><code class="language-jsx">import { useState } from "react";
+
+const saveToServer = () =&gt; Promise.reject(new Error("save failed"));
+
+function Save() {
+  const [message, setMessage] = useState("");
+  async function handleClick() {
+    try {
+      await saveToServer();
+      setMessage("Saved");
+    } catch (e) {
+      setMessage("Could not save: " + e.message);
+    }
+  }
+  return (
+    &lt;div&gt;
+      &lt;button onClick={handleClick}&gt;Save&lt;/button&gt;
+      &lt;p&gt;{message}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Save /&gt;);
+click("Save");
+await wait(20);
+console.log("shown:", text("p"));</code></pre>
+<pre class="out">shown: Could not save: save failed</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. Loading forever</h4>
+<pre><code class="language-jsx">import { Suspense, use } from "react";
+
+const getName = () =&gt; new Promise((r) =&gt; setTimeout(() =&gt; r("Asha"), 20));
+
+function Name() {
+  return &lt;p&gt;{use(getName())}&lt;/p&gt;;
+}
+
+await act(async () =&gt; {
+  render(&lt;Suspense fallback={&lt;i&gt;Loading...&lt;/i&gt;}&gt;&lt;Name /&gt;&lt;/Suspense&gt;);
+});
+await wait(100);
+console.log(text());   // expected: Asha</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">Loading...</pre>
+    <p><code>getName()</code> runs on every render and creates a new pending promise each time. When the first one resolves React retries, the component calls <code>getName()</code> again, gets another pending promise, and suspends again, forever. Create the promise once, outside the component, or cache it by key:</p>
+<pre><code class="language-jsx">import { Suspense, use } from "react";
+
+const namePromise = new Promise((r) =&gt; setTimeout(() =&gt; r("Asha"), 20));   // created once
+
+function Name() {
+  return &lt;p&gt;{use(namePromise)}&lt;/p&gt;;
+}
+
+await act(async () =&gt; {
+  render(&lt;Suspense fallback={&lt;i&gt;Loading...&lt;/i&gt;}&gt;&lt;Name /&gt;&lt;/Suspense&gt;);
+});
+await wait(100);
+console.log(text());</code></pre>
+<pre class="out">Asha</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Stuck on the error screen</h4>
+   <p>Item 1 is broken, item 2 is fine. After clicking "next" the page should show item 2.</p>
+<pre><code class="language-jsx">import { Component, useState } from "react";
+
+class Boundary extends Component {
+  state = { error: null };
+  static getDerivedStateFromError(error) { return { error }; }
+  render() {
+    return this.state.error ? &lt;p&gt;failed: {this.state.error.message}&lt;/p&gt; : this.props.children;
+  }
+}
+
+function Item({ id }) {
+  if (id === 1) throw new Error("item 1 is broken");
+  return &lt;p&gt;item {id}&lt;/p&gt;;
+}
+
+function App() {
+  const [id, setId] = useState(1);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setId(2)}&gt;next&lt;/button&gt;
+      &lt;Boundary&gt;&lt;Item id={id} /&gt;&lt;/Boundary&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+click("next");
+console.log(text("p"));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">failed: item 1 is broken</pre>
+    <p>The boundary keeps its error state, so it never even tries to render item 2. Give it a <code>key</code> tied to what failed. A new key means a new boundary instance with fresh state:</p>
+<pre><code class="language-jsx">import { Component, useState } from "react";
+
+class Boundary extends Component {
+  state = { error: null };
+  static getDerivedStateFromError(error) { return { error }; }
+  render() {
+    return this.state.error ? &lt;p&gt;failed: {this.state.error.message}&lt;/p&gt; : this.props.children;
+  }
+}
+
+function Item({ id }) {
+  if (id === 1) throw new Error("item 1 is broken");
+  return &lt;p&gt;item {id}&lt;/p&gt;;
+}
+
+function App() {
+  const [id, setId] = useState(1);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setId(2)}&gt;next&lt;/button&gt;
+      &lt;Boundary key={id}&gt;&lt;Item id={id} /&gt;&lt;/Boundary&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+click("next");
+console.log(text("p"));</code></pre>
+<pre class="out">item 2</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. A reusable ErrorBoundary</h4>
+   <p>Build <code>ErrorBoundary</code> with props <code>fallbackRender({ error, reset })</code>, <code>onError(error)</code> and <code>resetKeys</code> (an array: when any item changes while in the error state, the boundary resets itself). Test the retry button and the reset by keys.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-jsx">import { Component, useState } from "react";
+
+class ErrorBoundary extends Component {
+  state = { error: null };
+
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+
+  componentDidCatch(error) {
+    if (this.props.onError) this.props.onError(error);
+  }
+
+  componentDidUpdate(prevProps) {
+    const a = prevProps.resetKeys || [];
+    const b = this.props.resetKeys || [];
+    const changed = a.length !== b.length || a.some((x, i) =&gt; !Object.is(x, b[i]));
+    if (this.state.error &amp;&amp; changed) this.reset();
+  }
+
+  reset = () =&gt; this.setState({ error: null });
+
+  render() {
+    if (this.state.error) {
+      return this.props.fallbackRender({ error: this.state.error, reset: this.reset });
+    }
+    return this.props.children;
+  }
+}
+
+const logged = [];
+let down = true;
+
+function Page({ id }) {
+  if (down) throw new Error("backend down");
+  return &lt;p&gt;page {id}&lt;/p&gt;;
+}
+
+function App() {
+  const [id, setId] = useState(1);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setId(id + 1)}&gt;next&lt;/button&gt;
+      &lt;ErrorBoundary
+        resetKeys={[id]}
+        onError={(e) =&gt; logged.push(e.message)}
+        fallbackRender={({ error, reset }) =&gt; (
+          &lt;div&gt;&lt;p&gt;oops: {error.message}&lt;/p&gt;&lt;button onClick={reset}&gt;retry&lt;/button&gt;&lt;/div&gt;
+        )}
+      &gt;
+        &lt;Page id={id} /&gt;
+      &lt;/ErrorBoundary&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+console.log(text());
+click("retry");                        // still down: fails again
+console.log(text());
+down = false;
+click("retry");                        // back up
+console.log(text());
+down = true;
+click("next");                         // new id, but down again: caught again
+console.log(text());
+down = false;
+click("next");                         // resetKeys changed: retries by itself
+console.log(text(), "| logged:", logged.length &gt; 0);</code></pre>
+<pre class="out">nextoops: backend downretry
+nextoops: backend downretry
+nextpage 1
+nextoops: backend downretry
+nextpage 3 | logged: true</pre>
+    <p>Two things matter here. The reset in <code>componentDidUpdate</code> only fires when the boundary is already in the error state, otherwise every key change would do pointless work. And <code>onError</code> goes in <code>componentDidCatch</code>, the commit-phase place for side effects, while the state update stays in <code>getDerivedStateFromError</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. A lazy component you can preload</h4>
+   <p>Write <code>lazyWithPreload(loader)</code> that returns a lazy component with an extra <code>.preload()</code> method. Calling <code>preload()</code> (for example on button hover) starts the download early, so the click shows the content with no fallback. Show that it works with a fake slow loader.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-jsx">import { lazy, Suspense, useState } from "react";
+
+function lazyWithPreload(loader) {
+  let promise = null;
+  const load = () =&gt; (promise ??= loader());     // run the loader at most once
+  const Component = lazy(load);
+  Component.preload = load;
+  return Component;
+}
+
+let downloads = 0;
+const Editor = lazyWithPreload(() =&gt; {
+  downloads++;
+  return new Promise((r) =&gt; setTimeout(() =&gt; r({ default: () =&gt; &lt;p&gt;editor&lt;/p&gt; }), 150));
+});
+
+function App() {
+  const [open, setOpen] = useState(false);
+  return (
+    &lt;div&gt;
+      &lt;button onMouseEnter={Editor.preload} onClick={() =&gt; setOpen(true)}&gt;open&lt;/button&gt;
+      &lt;Suspense fallback={&lt;i&gt;loading&lt;/i&gt;}&gt;{open &amp;&amp; &lt;Editor /&gt;}&lt;/Suspense&gt;
+    &lt;/div&gt;
+  );
+}
+
+// Case 1: click without preloading
+await act(async () =&gt; { render(&lt;App /&gt;); });
+await act(async () =&gt; { click("open"); });
+console.log("no preload:", text());
+await wait(300);
+console.log("later:", text(), "| downloads:", downloads);
+
+// Case 2: preload first (a fresh component, so it starts from scratch)
+const Editor2 = lazyWithPreload(() =&gt; {
+  downloads++;
+  return new Promise((r) =&gt; setTimeout(() =&gt; r({ default: () =&gt; &lt;p&gt;editor&lt;/p&gt; }), 150));
+});
+function App2() {
+  const [open, setOpen] = useState(false);
+  return (
+    &lt;div&gt;
+      &lt;button onMouseEnter={Editor2.preload} onClick={() =&gt; setOpen(true)}&gt;open&lt;/button&gt;
+      &lt;Suspense fallback={&lt;i&gt;loading&lt;/i&gt;}&gt;{open &amp;&amp; &lt;Editor2 /&gt;}&lt;/Suspense&gt;
+    &lt;/div&gt;
+  );
+}
+await act(async () =&gt; { render(&lt;App2 /&gt;); });
+Editor2.preload();                       // what hovering would do
+await wait(300);
+await act(async () =&gt; { click("open"); });
+console.log("with preload:", text(), "| downloads:", downloads);</code></pre>
+<pre class="out">no preload: openloading
+later: openeditor | downloads: 1
+with preload: openeditor | downloads: 2</pre>
+    <p>Because <code>lazy</code> calls the loader through your <code>load</code> function and that function remembers its promise, calling <code>preload()</code> early and rendering later share one download. Real apps wire this to hover, focus, or "the route the user is likely to visit next". Some bundlers can also emit <code>&lt;link rel="modulepreload"&gt;</code> hints.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What is an error boundary and what does it not catch?</h4>
+   <div class="say"><b>Say this:</b> "It's a class component that implements getDerivedStateFromError, and optionally componentDidCatch. When anything below it throws during rendering, React shows the boundary's fallback instead of unmounting the whole app. It doesn't catch errors in event handlers, async code like setTimeout or promises, server-side rendering, or errors thrown by the boundary itself. For those I use try/catch and error state."</div>
+   <p class="fu"><b>Follow-up:</b> "Why a class?" React has no hook for those two lifecycle methods yet, so you write one small class or use <code>react-error-boundary</code>.</p></div>
+
+  <div class="qa"><h4>What happens if a component throws and there's no boundary?</h4>
+   <div class="say"><b>Say this:</b> "React unmounts the entire component tree, so the user sees a blank page. It can't render a half-consistent UI, so it removes all of it. That's why I put a boundary at the root as a last resort, and more around sections that can fail on their own, like a route or a widget."</div></div>
+
+  <div class="qa"><h4>How does Suspense work?</h4>
+   <div class="say"><b>Say this:</b> "A component can suspend while rendering, either because it used lazy and the code isn't loaded, or because it called use on a pending promise. React stops rendering that part, shows the fallback of the nearest Suspense boundary, and retries when the promise settles. The component only writes the happy path, and the boundary above decides the loading UI. If the promise rejects, the error goes to the nearest error boundary."</div>
+   <p class="fu"><b>Follow-up:</b> "Does it detect data fetched in useEffect?" No. Only lazy, <code>use</code> and Suspense-aware libraries or frameworks trigger it. A fetch in an effect is invisible to Suspense.</p></div>
+
+  <div class="qa"><h4>Why does <code>use(fetch(url))</code> inside a component loop forever?</h4>
+   <div class="say"><b>Say this:</b> "Each render calls fetch again and creates a new pending promise. React suspends, the old one resolves, React retries, the component creates yet another pending promise, and so on. The promise must be stable between renders. I create it outside render, in a loader, an event handler or a Server Component, or cache it by key, and pass it down."</div></div>
+
+  <div class="qa"><h4>How do you do code splitting in React, and what do you split?</h4>
+   <div class="say"><b>Say this:</b> "I use lazy with a dynamic import, inside a Suspense boundary, so the bundler puts that module in its own chunk and it downloads on first use. I split by route first, then by heavy features that aren't needed for the first paint, like editors, charts or modals. I wrap it in an error boundary too, because a chunk can fail to load. I don't split tiny components or anything the first screen needs."</div>
+   <p class="fu"><b>Follow-up:</b> "How do you avoid a spinner when the user clicks?" Preload the chunk on hover or when the link is visible, and use transitions so the old screen stays until the new one is ready. See <a href="/performance">profiling and performance</a>.</p></div>
+
+  <div class="qa"><h4>Where would you put error boundaries and Suspense boundaries in an app?</h4>
+   <div class="say"><b>Say this:</b> "One error boundary at the root so nothing ever shows a white screen, one per route so a broken page doesn't take the navigation down, and small ones around risky independent widgets. Suspense goes around parts that can load separately, so fast sections show first. The deciding question is: if this part fails or is slow, what should the rest of the page do?"</div>
+   <p class="fu"><b>Follow-up:</b> "How does the user recover?" A retry button that resets the boundary, or a key or resetKeys tied to the route so navigating away clears it.</p></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

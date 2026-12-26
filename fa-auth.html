@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auth: hashing, JWT and OAuth2 (FastAPI) · Study hub</title>
+<meta name="description" content="Password hashing, OAuth2 password flow, JWT access and refresh tokens, and protecting routes with dependencies.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/fa-auth">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Auth: hashing, JWT and OAuth2 (FastAPI) · Study hub">
+<meta property="og:description" content="Password hashing, OAuth2 password flow, JWT access and refresh tokens, and protecting routes with dependencies.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/fa-auth">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="fa-auth">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa" open><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready on" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="fa-auth">
+ <div class="crumb">FastAPI</div>
+ <h1>Auth: hashing, JWT and OAuth2</h1>
+ <p class="hook">Hash passwords so a leaked database is boring, sign tokens so the server can forget you, and never mix up 401 with 403.</p>
+ <div class="meta"><span>About 35 min to read, 70 min to practise</span><button class="donebtn" data-done="fa-auth" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>I never store passwords, only salted hashes made with a slow algorithm like Argon2 or bcrypt, through a library such as pwdlib. On login I verify the password and issue a short-lived JWT access token, signed with a server secret, plus a longer-lived refresh token that I rotate on every use. A FastAPI dependency (<code>OAuth2PasswordBearer</code> plus a decode step) reads the bearer token on each request and gives the route a user, and a second dependency checks the role. A missing or bad token is 401 (I don't know who you are); a valid user without permission is 403 (I know who you are, and no).</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: the wristband at a festival</h2>
+  <div class="analogy">
+   <p>At the gate you show your ticket and ID once. That's <b>login</b>. The staff don't write your details on a list at every stall. They snap a <b>wristband</b> on you, stamped with an expiry time and a tamper-proof seal.</p>
+   <p>At each stall, a guard looks at the band: is the seal genuine, has it expired, which area does it say you can enter? Nobody phones the gate. That's a <b>JWT</b>: the proof travels with you, and any guard who knows how to check the seal can verify it alone.</p>
+   <p>Two things the analogy also tells you. A band can be worn by anyone who steals it, so make it expire soon. And the gate keeps a <b>locked ticket box</b> that can only check tickets, never read them back. That's the <b>password hash</b>.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>Four separate pieces, often blurred together in interviews:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Piece</th><th>What it does</th><th>In this topic</th></tr></thead>
+   <tbody>
+    <tr><td><b>Password hashing</b></td><td>Stores a one-way, slow, salted fingerprint of the password</td><td>pwdlib (Argon2 or bcrypt)</td></tr>
+    <tr><td><b>OAuth2 password flow</b></td><td>A standard shape: POST username and password as a form, get <code>{"access_token", "token_type": "bearer"}</code> back</td><td><code>OAuth2PasswordRequestForm</code></td></tr>
+    <tr><td><b>Bearer token (JWT)</b></td><td>The client sends <code>Authorization: Bearer &lt;token&gt;</code>; the server verifies the signature and reads claims</td><td>PyJWT, <code>OAuth2PasswordBearer</code></td></tr>
+    <tr><td><b>Authorisation</b></td><td>Decides what an identified user may do (roles, ownership)</td><td>dependencies, 403</td></tr>
+   </tbody>
+  </table></div>
+  <p>A <b>JWT</b> (JSON Web Token) is three base64url parts joined by dots: a header (the algorithm), a payload of <b>claims</b>, and a signature over the first two. The standard claims you'll use are <code>sub</code> (who), <code>exp</code> (expiry), <code>iat</code> (issued at), plus optional <code>aud</code> (who it's for) and <code>jti</code> (a unique id). The payload is <b>encoded, not encrypted</b>: anyone holding the token can read it. The signature only proves nobody changed it.</p>
+  <p><b>Authentication</b> answers "who are you?". <b>Authorisation</b> answers "what may you do?". 401 and 403 map onto those two questions, and Gotcha 1 comes back to them.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p><b>Why slow hashes?</b> If your database leaks, the attacker tries guesses offline, billions per second against a fast hash like SHA-256. Argon2 and bcrypt are deliberately expensive (CPU, and memory for Argon2), so each guess costs real time. A random <b>salt</b> per password means two users with the same password get different hashes and precomputed tables are useless. Encryption is the wrong tool: it's reversible, and then the key is the single point of failure.</p>
+  <p><b>Why stateless tokens?</b> A session id has to be looked up in a store on every request. A signed JWT carries its own proof, so any server instance can check it with just the secret. That's convenient when you run several instances. The price is that you can't easily take a token back before it expires. So access tokens are short (minutes) and a longer-lived <b>refresh token</b> gets you new ones. The refresh token is checked against stored state, which is where revocation lives.</p>
+  <p>Why you should care: auth is in nearly every backend interview, and "401 vs 403", "where do you store the token", "how do you log out with JWT" and "how do you hash passwords" are standard questions. See <a href="/web-auth">how auth works on the web</a> for cookies versus headers and <a href="/sec-auth-pitfalls">token and password mistakes</a> for the attacks. This page is the FastAPI implementation, built on <a href="/fa-depends">dependency injection</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. Hash passwords with pwdlib</h3>
+  <p><code>pwdlib</code> is a small wrapper over Argon2 and bcrypt, and is what the FastAPI docs use now. The first hasher in the list creates new hashes; the others are kept so old hashes still verify.</p>
+<pre><code class="language-python" data-norun>from pwdlib import PasswordHash
+from pwdlib.hashers.argon2 import Argon2Hasher
+from pwdlib.hashers.bcrypt import BcryptHasher
+
+ph = PasswordHash((Argon2Hasher(), BcryptHasher()))   # first one is used for new hashes
+h1 = ph.hash("correct horse")
+h2 = ph.hash("correct horse")
+print(h1 == h2)                       # salted: same password, different hash
+print(h1.startswith("$argon2id$"))    # the hash names its own algorithm
+print(ph.verify("correct horse", h1), ph.verify("wrong", h1))
+
+old = BcryptHasher().hash("correct horse")     # pretend this came from an old database
+print(old.startswith("$2"))
+ok, new_hash = ph.verify_and_update("correct horse", old)
+print(ok, new_hash.startswith("$argon2id$"))   # right password, hash upgraded
+ok, new_hash = ph.verify_and_update("correct horse", h1)
+print(ok, new_hash)                            # already current: nothing to update</code></pre>
+<pre class="out">False
+True
+True False
+True
+True True
+True None</pre>
+  <p>The hash string holds the algorithm, its cost settings and the salt, so <code>verify</code> needs only the password and the stored string. <code>PasswordHash.recommended()</code> gives you Argon2id with sensible defaults. I don't print real hashes here, and you shouldn't log them either. <code>verify_and_update</code> is how you move users from bcrypt to Argon2 silently: on a successful login, if it returns a new hash, save it.</p>
+
+  <h3>2. A JWT is signed claims</h3>
+<pre><code class="language-python" data-norun>import time, jwt     # PyJWT
+
+SECRET = "dev-only-secret-that-is-long-enough-32b"
+now = int(time.time())
+token = jwt.encode(
+    {"sub": "42", "role": "user", "iat": now, "exp": now + 900},   # 15 minutes
+    SECRET, algorithm="HS256",
+)
+print(token.count("."))                           # header.payload.signature
+claims = jwt.decode(token, SECRET, algorithms=["HS256"])
+print(claims["sub"], claims["role"], claims["exp"] - claims["iat"])
+print(jwt.get_unverified_header(token))</code></pre>
+<pre class="out">2
+42 user 900
+{'alg': 'HS256', 'typ': 'JWT'}</pre>
+<pre class="diagram">  eyJhbGciOi...   .   eyJzdWIiOiI0Mi...   .   kT9x...
+  ┌─────────────┐     ┌───────────────┐     ┌───────────────┐
+  │   header    │     │    payload    │     │   signature   │
+  │ alg: HS256  │     │ sub, role,exp │     │ HMAC(secret,  │
+  │             │     │               │     │  header.pay)  │
+  └─────────────┘     └───────────────┘     └───────────────┘
+   readable by anyone   readable by anyone    needs the secret</pre>
+  <p class="cap">HS256 means one shared secret both signs and verifies. RS256 or ES256 use a private key to sign and a public key to verify, which suits several services that must verify but not issue.</p>
+  <p>Always pass <code>algorithms=[...]</code> to <code>decode</code>. It's required in current PyJWT, and it stops an attacker choosing the algorithm through the header.</p>
+
+  <h3>3. Verification fails in specific, catchable ways</h3>
+<pre><code class="language-python" data-norun>import base64, json, time, jwt
+
+SECRET = "dev-only-secret-that-is-long-enough-32b"
+now = int(time.time())
+
+def attempt(label, token, **kw):
+    try:
+        jwt.decode(token, SECRET, algorithms=["HS256"], **kw)
+        print(label, "ok")
+    except jwt.PyJWTError as e:
+        print(label, type(e).__name__, "-", e)
+
+good = jwt.encode({"sub": "42", "role": "user", "exp": now + 900}, SECRET, algorithm="HS256")
+attempt("good:", good)
+attempt("expired:", jwt.encode({"sub": "42", "exp": now - 10}, SECRET, algorithm="HS256"))
+attempt("wrong key:", jwt.encode({"sub": "42"}, "another-secret-another-secret-1234", algorithm="HS256"))
+attempt("garbage:", "not-a-token")
+attempt("no exp:", jwt.encode({"sub": "42"}, SECRET, algorithm="HS256"), options={"require": ["exp"]})
+attempt("wrong audience:", jwt.encode({"sub": "42", "aud": "mobile"}, SECRET, algorithm="HS256"), audience="web")
+attempt("alg none:", jwt.encode({"sub": "1"}, None, algorithm="none"))
+
+# forge: change the payload to role=admin but keep the old signature
+head, payload, sig = good.split(".")
+evil = base64.urlsafe_b64encode(json.dumps({"sub": "42", "role": "admin", "exp": now + 900}).encode()).rstrip(b"=").decode()
+attempt("forged payload:", f"{head}.{evil}.{sig}")</code></pre>
+<pre class="out">good: ok
+expired: ExpiredSignatureError - Signature has expired
+wrong key: InvalidSignatureError - Signature verification failed
+garbage: DecodeError - Not enough segments
+no exp: MissingRequiredClaimError - Token is missing the "exp" claim
+wrong audience: InvalidAudienceError - Audience doesn't match
+alg none: InvalidAlgorithmError - The specified alg value is not allowed
+forged payload: InvalidSignatureError - Signature verification failed</pre>
+  <p>All of these inherit from <code>jwt.PyJWTError</code>, so one <code>except</code> catches them. Notice that a token with <b>no</b> <code>exp</code> is accepted by default: <code>exp</code> is checked only if it's present. Use <code>options={"require": ["exp", "sub"]}</code> so a token that never expires can't sneak in.</p>
+
+  <h3>4. Login and a protected route</h3>
+  <p><code>OAuth2PasswordRequestForm</code> reads <code>username</code> and <code>password</code> from a form body (that's the OAuth2 spec, not JSON). <code>OAuth2PasswordBearer(tokenUrl="login")</code> is a dependency that pulls the token out of the <code>Authorization</code> header, and returns 401 itself if it's missing. It also makes the "Authorize" button appear in <code>/docs</code>.</p>
+<pre><code class="language-python" data-norun>import time, jwt
+from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from fastapi.testclient import TestClient
+from pwdlib import PasswordHash
+
+SECRET = "dev-only-secret-that-is-long-enough-32b"
+ph = PasswordHash.recommended()
+USERS = {"asha": {"hash": ph.hash("pw-asha"), "role": "user"}}
+
+app = FastAPI()
+oauth2 = OAuth2PasswordBearer(tokenUrl="login")
+
+def unauthorized(detail):
+    return HTTPException(status.HTTP_401_UNAUTHORIZED, detail, headers={"WWW-Authenticate": "Bearer"})
+
+@app.post("/login")
+def login(form: OAuth2PasswordRequestForm = Depends()):
+    user = USERS.get(form.username)
+    if not user or not ph.verify(form.password, user["hash"]):
+        raise unauthorized("Wrong username or password")
+    now = int(time.time())
+    token = jwt.encode({"sub": form.username, "role": user["role"], "iat": now, "exp": now + 900},
+                       SECRET, algorithm="HS256")
+    return {"access_token": token, "token_type": "bearer"}
+
+def current_user(token: str = Depends(oauth2)):
+    try:
+        claims = jwt.decode(token, SECRET, algorithms=["HS256"], options={"require": ["exp", "sub"]})
+    except jwt.PyJWTError:
+        raise unauthorized("Invalid or expired token")
+    return {"name": claims["sub"], "role": claims["role"]}
+
+@app.get("/me")
+def me(user=Depends(current_user)):
+    return user
+
+client = TestClient(app)
+r = client.get("/me")
+print(r.status_code, r.json(), r.headers["www-authenticate"])
+r = client.post("/login", data={"username": "asha", "password": "nope"})
+print(r.status_code, r.json())
+r = client.post("/login", data={"username": "asha", "password": "pw-asha"})
+print(r.status_code, r.json()["token_type"])
+token = r.json()["access_token"]
+r = client.get("/me", headers={"Authorization": f"Bearer {token}"})
+print(r.status_code, r.json())
+r = client.get("/me", headers={"Authorization": "Bearer junk"})
+print(r.status_code, r.json())</code></pre>
+<pre class="out">401 {'detail': 'Not authenticated'} Bearer
+401 {'detail': 'Wrong username or password'}
+200 bearer
+200 {'name': 'asha', 'role': 'user'}
+401 {'detail': 'Invalid or expired token'}</pre>
+  <p>The token travels through one dependency, <code>current_user</code>. Every protected route just declares <code>user=Depends(current_user)</code>, and tests can swap that dependency out (see <a href="/fa-testing">testing FastAPI apps</a>). The <code>WWW-Authenticate: Bearer</code> header is part of how a 401 is supposed to look.</p>
+  <p class="cap">The real flow: only <code>/login</code> sees the password. After that, the client sends the token and the password never moves again.</p>
+<pre class="diagram">  client                         server
+    │  POST /login (form)          │
+    │ ───────────────────────────► │ verify(password, stored_hash)
+    │  {access_token, bearer}      │ sign JWT (sub, role, exp)
+    │ ◄─────────────────────────── │
+    │  GET /me                     │
+    │  Authorization: Bearer xxx   │
+    │ ───────────────────────────► │ decode: signature, exp
+    │  200 {name, role}            │ no database lookup needed
+    │ ◄─────────────────────────── │</pre>
+
+  <h3>5. Roles, and 401 vs 403</h3>
+  <p>A role check is a dependency that depends on the user dependency. Use a small factory so each route says what it needs. The two failures mean different things:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Status</th><th>Meaning</th><th>Typical cause</th><th>Client should</th></tr></thead>
+   <tbody>
+    <tr><td><b>401</b> Unauthorized</td><td>I don't know who you are</td><td>no token, bad signature, expired</td><td>log in again or refresh</td></tr>
+    <tr><td><b>403</b> Forbidden</td><td>I know who you are; you can't do this</td><td>wrong role, not the owner</td><td>show "no access"; logging in again won't help</td></tr>
+   </tbody>
+  </table></div>
+  <p>(The name "Unauthorized" for 401 is a historical misnomer. It really means unauthenticated.) The next block adds roles and the refresh flow, so it's the whole app in one piece.</p>
+
+  <h3>6. Refresh tokens and rotation</h3>
+  <p>An access token should die in minutes, but nobody wants to log in every 15 minutes. So login also returns a <b>refresh token</b>: a longer-lived token whose only job is to be exchanged for a new pair. Two rules make it safe enough:</p>
+  <ul>
+   <li><b>Keep it server-side too.</b> Store its <code>jti</code> (a unique id) in the database. A refresh token not in the store is dead. That's your revocation switch, and your "log out everywhere".</li>
+   <li><b>Rotate on every use.</b> Each refresh invalidates the old token and issues a new one. If an old, already-used token shows up again, someone copied it, so you revoke the whole <b>family</b> (every token descended from that login) and force a fresh login.</li>
+  </ul>
+<pre><code class="language-python" data-norun>import time, uuid
+import jwt
+from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from fastapi.testclient import TestClient
+from pydantic import BaseModel
+from pwdlib import PasswordHash
+
+SECRET = "dev-only-secret-that-is-long-enough-32b"
+ph = PasswordHash.recommended()
+USERS = {
+    "asha": {"hash": ph.hash("pw-asha"), "role": "user"},
+    "root": {"hash": ph.hash("pw-root"), "role": "admin"},
+}
+REFRESH = {}          # jti -&gt; {"user", "family", "used"}   (a real app: a database table)
+
+app = FastAPI()
+oauth2 = OAuth2PasswordBearer(tokenUrl="login")
+
+def make_token(sub, kind, minutes, **extra):
+    now = int(time.time())
+    claims = {"sub": sub, "type": kind, "iat": now, "exp": now + minutes * 60, **extra}
+    return jwt.encode(claims, SECRET, algorithm="HS256")
+
+def unauthorized(detail="Invalid or expired token"):
+    return HTTPException(status.HTTP_401_UNAUTHORIZED, detail, headers={"WWW-Authenticate": "Bearer"})
+
+def issue_pair(username, family=None):
+    jti = uuid.uuid4().hex
+    REFRESH[jti] = {"user": username, "family": family or jti, "used": False}
+    return {"access_token": make_token(username, "access", 15, role=USERS[username]["role"]),
+            "refresh_token": make_token(username, "refresh", 60 * 24 * 7, jti=jti),
+            "token_type": "bearer"}
+
+@app.post("/login")
+def login(form: OAuth2PasswordRequestForm = Depends()):
+    user = USERS.get(form.username)
+    if not user or not ph.verify(form.password, user["hash"]):
+        raise unauthorized("Wrong username or password")
+    return issue_pair(form.username)
+
+def current_user(token: str = Depends(oauth2)):
+    try:
+        claims = jwt.decode(token, SECRET, algorithms=["HS256"], options={"require": ["exp", "sub"]})
+    except jwt.PyJWTError:
+        raise unauthorized()
+    if claims.get("type") != "access":          # a refresh token is not an access token
+        raise unauthorized()
+    return {"name": claims["sub"], "role": claims["role"]}
+
+def require_role(*roles):
+    def check(user=Depends(current_user)):
+        if user["role"] not in roles:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "Not allowed for your role")
+        return user
+    return check
+
+@app.get("/me")
+def me(user=Depends(current_user)):
+    return user
+
+@app.get("/admin/stats")
+def stats(user=Depends(require_role("admin"))):
+    return {"users": len(USERS)}
+
+class RefreshIn(BaseModel):
+    refresh_token: str
+
+@app.post("/refresh")
+def refresh(body: RefreshIn):
+    try:
+        c = jwt.decode(body.refresh_token, SECRET, algorithms=["HS256"], options={"require": ["exp", "jti"]})
+    except jwt.PyJWTError:
+        raise unauthorized()
+    rec = REFRESH.get(c["jti"])
+    if c.get("type") != "refresh" or rec is None:
+        raise unauthorized()
+    if rec["used"]:                              # an old token came back: assume theft
+        for r in REFRESH.values():
+            if r["family"] == rec["family"]:
+                r["used"] = True                 # kill the whole family
+        raise unauthorized("Refresh token reuse detected")
+    rec["used"] = True
+    return issue_pair(rec["user"], rec["family"])
+
+client = TestClient(app)
+def login_as(u): return client.post("/login", data={"username": u, "password": "pw-" + u}).json()
+def bearer(t): return {"Authorization": f"Bearer {t}"}
+
+asha, root = login_as("asha"), login_as("root")
+print(client.get("/me", headers=bearer(asha["access_token"])).json())
+r = client.get("/admin/stats", headers=bearer(asha["access_token"])); print("user  -&gt;", r.status_code, r.json())
+r = client.get("/admin/stats", headers=bearer(root["access_token"])); print("admin -&gt;", r.status_code, r.json())
+r = client.get("/admin/stats"); print("none  -&gt;", r.status_code)
+print("refresh token as access:", client.get("/me", headers=bearer(asha["refresh_token"])).status_code)
+
+r1 = client.post("/refresh", json={"refresh_token": asha["refresh_token"]})
+print("first refresh:", r1.status_code)
+r2 = client.post("/refresh", json={"refresh_token": asha["refresh_token"]})
+print("replay old:", r2.status_code, r2.json())
+r3 = client.post("/refresh", json={"refresh_token": r1.json()["refresh_token"]})
+print("newest, after replay:", r3.status_code, r3.json())</code></pre>
+<pre class="out">{'name': 'asha', 'role': 'user'}
+user  -&gt; 403 {'detail': 'Not allowed for your role'}
+admin -&gt; 200 {'users': 2}
+none  -&gt; 401
+refresh token as access: 401
+first refresh: 200
+replay old: 401 {'detail': 'Refresh token reuse detected'}
+newest, after replay: 401 {'detail': 'Refresh token reuse detected'}</pre>
+<pre class="diagram">  login ─► R1 ─refresh─► R2 ─refresh─► R3        one "family"
+           used         used          live
+
+  R1 shown again ──► reuse detected ──► mark R1, R2, R3 dead
+                                        user must log in again</pre>
+  <p>The legitimate user and the thief both hold a token from the same family. Whoever refreshes second gets caught by the reuse check, and the whole family dies. It's a bit harsh on the real user, who has to log in again, and that's the point.</p>
+
+  <h3>7. Where the tokens live on the client</h3>
+  <p>This is a design choice, not a FastAPI feature. Keeping the access token in memory and the refresh token in an <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite</code> cookie is a common safe setup: JavaScript can't read the refresh token, so an XSS bug can't steal it. A token in <code>localStorage</code> is readable by any script on the page. Cookies bring CSRF concerns instead. The trade-offs are covered in <a href="/web-auth">how auth works on the web</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Using 403 for "not logged in" (or 401 for "not allowed")</h4>
+    <p>Frontends react to these codes: 401 triggers refresh or a redirect to login, 403 shows an access-denied page. Mixing them up causes redirect loops. Exercise 6.</p></div>
+   <div class="g"><h4>The JWT payload is not secret</h4>
+    <p>Anyone can base64-decode it. Never put passwords, card numbers or personal data in claims. Put an id and a role, and fetch the rest from the database.</p></div>
+   <div class="g"><h4>Trusting claims without verifying the signature</h4>
+    <p><code>options={"verify_signature": False}</code>, or the old <code>verify=False</code> habit, turns a token into a text box the client fills in. Always decode with the key and an explicit <code>algorithms</code> list. Exercise 5.</p></div>
+   <div class="g"><h4>A token that never expires, or an access token that lives for days</h4>
+    <p>A stolen token works until <code>exp</code>. Require <code>exp</code> and keep access tokens short. Without the <code>require</code> option, a token minted with no <code>exp</code> passes verification.</p></div>
+   <div class="g"><h4>Accepting a refresh token as an access token</h4>
+    <p>Both are signed with the same key, so both verify. Put a <code>type</code> claim in and check it, or sign them with different keys. Exercise 7.</p></div>
+   <div class="g"><h4>Leaking whether a username exists</h4>
+    <p>"No such user" and "wrong password" should return the same message and status, or an attacker can list valid usernames. Also log failed logins, and rate-limit the endpoint. Exercise 8.</p></div>
+   <div class="g"><h4>Hard-coded or short secrets</h4>
+    <p>An HS256 secret should be long and random, loaded from the environment (see <a href="/fa-deploy">settings and deployment</a>), never committed. Anyone with it can mint admin tokens. The strings in this page are demo values only.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>Almost every FastAPI backend has this shape: <code>/login</code>, <code>/refresh</code>, a <code>current_user</code> dependency and role dependencies.</li>
+    <li>Pair it with <a href="/fa-db">database sessions</a>: <code>current_user</code> usually loads the user row by <code>sub</code> to check it's still active.</li>
+    <li>Many companies use a provider (Auth0, Cognito, Keycloak, Clerk) and your API only verifies their tokens, often with RS256 and a public key.</li>
+   </ul></div>
+   <div class="w"><h4>In interviews</h4><ul>
+    <li>"How do you store passwords?" and "401 vs 403" are near-certain.</li>
+    <li>"How do you log out with JWT?" Short expiry plus a server-side refresh store, and optionally a small denylist of revoked <code>jti</code> values.</li>
+    <li>"JWT vs sessions": see the HLD note below and <a href="/web-auth">web auth</a>.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Login systems and rate limiters appear in machine-coding rounds. A clean split: a <code>PasswordHasher</code>, a <code>TokenService</code>, and an <code>AuthService</code> that uses both.</li>
+    <li>Keep the hasher and token service behind small interfaces so tests can swap them.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Stateless tokens let any instance behind the load balancer verify requests without a shared session store.</li>
+    <li>With several services, an auth service signs with a private key and the others verify with the public key.</li>
+    <li>The refresh store is the stateful part; it needs a database or Redis and cleanup of expired rows.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/">OAuth2 with Password (and hashing), Bearer with JWT tokens (FastAPI docs)</a><span>The official walkthrough of exactly this stack: pwdlib, PyJWT and the password flow.</span></li>
+   <li><span class="tag read">Read</span><a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">Password Storage (OWASP Cheat Sheet Series)</a><span>What to use for hashing and which Argon2id settings to start from.</span></li>
+   <li><span class="tag read">Read</span><a href="https://pyjwt.readthedocs.io/en/stable/usage.html">Usage Examples (PyJWT docs)</a><span>Every claim check and exception shown above, with the options to tune them.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.rfc-editor.org/rfc/rfc8725">RFC 8725: JSON Web Token Best Current Practices</a><span>The standards body's list of known JWT attacks and how to avoid each one.</span></li>
+   <li><span class="tag read">Read</span><a href="https://auth0.com/docs/secure/tokens/refresh-tokens/refresh-token-rotation">Refresh Token Rotation (Auth0 docs)</a><span>Rotation and automatic reuse detection explained by a major identity provider.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Same password, two hashes</h4>
+<pre><code class="language-python" data-norun>from pwdlib import PasswordHash
+
+ph = PasswordHash.recommended()
+a = ph.hash("hunter2")
+b = ph.hash("hunter2")
+print(a == b)
+print(ph.verify("hunter2", a), ph.verify("hunter2", b))
+print(ph.verify("Hunter2", a))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">False
+True True
+False</pre>
+    <p>Each hash gets its own random salt, so the strings differ. Both still verify, because the salt is stored inside the hash string. Verification is case-sensitive.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Which exception?</h4>
+<pre><code class="language-python" data-norun>import time, jwt
+
+key = "dev-only-secret-that-is-long-enough-32b"
+t = jwt.encode({"sub": "1", "exp": int(time.time()) - 5}, key, algorithm="HS256")
+for algs, k in [(["HS256"], key), (["HS256"], "x" * 32), (["HS512"], key)]:
+    try:
+        jwt.decode(t, k, algorithms=algs)
+    except jwt.PyJWTError as e:
+        print(type(e).__name__)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">ExpiredSignatureError
+InvalidSignatureError
+InvalidAlgorithmError</pre>
+    <p>With the right key and algorithm, the signature is fine and the expiry fails. With the wrong key, the signature check fails first. With an algorithm list that doesn't include the token's HS256, it's rejected before any signature check. Expiry is only reached once the signature passes.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. 401 or 403?</h4>
+<pre><code class="language-python" data-norun>from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+ROLES = {"t-user": "user", "t-admin": "admin"}
+
+def current_role(authorization: str = Header(default="")):
+    role = ROLES.get(authorization.removeprefix("Bearer "))
+    if role is None:
+        raise HTTPException(401, "who are you?")
+    return role
+
+@app.delete("/users/1")
+def delete_user(role: str = Depends(current_role)):
+    if role != "admin":
+        raise HTTPException(403, "admins only")
+    return {"deleted": 1}
+
+c = TestClient(app)
+for h in [{}, {"Authorization": "Bearer t-wrong"}, {"Authorization": "Bearer t-user"}, {"Authorization": "Bearer t-admin"}]:
+    print(c.delete("/users/1", headers=h).status_code)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">401
+401
+403
+200</pre>
+    <p>No header and an unknown token both mean "unidentified": 401. A known user without the admin role is identified but not allowed: 403. The admin gets through.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. The token that never expires</h4>
+<pre><code class="language-python" data-norun>import jwt
+
+key = "dev-only-secret-that-is-long-enough-32b"
+t = jwt.encode({"sub": "1"}, key, algorithm="HS256")
+print(jwt.decode(t, key, algorithms=["HS256"]))
+try:
+    jwt.decode(t, key, algorithms=["HS256"], options={"require": ["exp"]})
+except jwt.MissingRequiredClaimError as e:
+    print("rejected:", e)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">{'sub': '1'}
+rejected: Token is missing the "exp" claim</pre>
+    <p>PyJWT checks <code>exp</code> only when the claim exists. A token without one is valid forever unless you say <code>require</code>.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. Anyone is an admin</h4>
+   <p>The route decodes the token without checking the signature. The attacker below builds their own token with the wrong key.</p>
+<pre><code class="language-python" data-norun>import jwt
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.security import OAuth2PasswordBearer
+from fastapi.testclient import TestClient
+
+SECRET = "dev-only-secret-that-is-long-enough-32b"
+app = FastAPI()
+oauth2 = OAuth2PasswordBearer(tokenUrl="login")
+
+def current_role(token: str = Depends(oauth2)):
+    claims = jwt.decode(token, options={"verify_signature": False})
+    return claims.get("role")
+
+@app.get("/admin")
+def admin(role=Depends(current_role)):
+    if role != "admin":
+        raise HTTPException(403)
+    return {"secret": "admin data"}
+
+forged = jwt.encode({"sub": "mallory", "role": "admin"}, "attacker-key-attacker-key-attacker", algorithm="HS256")
+r = TestClient(app).get("/admin", headers={"Authorization": f"Bearer {forged}"})
+print(r.status_code, r.json())   # expected 401</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">200 {'secret': 'admin data'}</pre>
+    <p>Skipping verification means the server believes whatever the token says. Verify with the secret and an explicit algorithm list, and turn a failure into a 401:</p>
+<pre><code class="language-python" data-norun>import jwt
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.security import OAuth2PasswordBearer
+from fastapi.testclient import TestClient
+
+SECRET = "dev-only-secret-that-is-long-enough-32b"
+app = FastAPI()
+oauth2 = OAuth2PasswordBearer(tokenUrl="login")
+
+def current_role(token: str = Depends(oauth2)):
+    try:
+        claims = jwt.decode(token, SECRET, algorithms=["HS256"])
+    except jwt.PyJWTError:
+        raise HTTPException(401, "Invalid token", headers={"WWW-Authenticate": "Bearer"})
+    return claims.get("role")
+
+@app.get("/admin")
+def admin(role=Depends(current_role)):
+    if role != "admin":
+        raise HTTPException(403)
+    return {"secret": "admin data"}
+
+forged = jwt.encode({"sub": "mallory", "role": "admin"}, "attacker-key-attacker-key-attacker", algorithm="HS256")
+r = TestClient(app).get("/admin", headers={"Authorization": f"Bearer {forged}"})
+print(r.status_code, r.json())</code></pre>
+<pre class="out">401 {'detail': 'Invalid token'}</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. Logged-out users get "Forbidden"</h4>
+   <p>The frontend is meant to redirect to the login page on 401 but it never does. Why?</p>
+<pre><code class="language-python" data-norun>from fastapi import Depends, FastAPI, HTTPException
+from fastapi.security import OAuth2PasswordBearer
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+oauth2 = OAuth2PasswordBearer(tokenUrl="login", auto_error=False)
+
+def current_user(token: str | None = Depends(oauth2)):
+    if token != "good":
+        raise HTTPException(403, "Forbidden")
+    return "asha"
+
+@app.get("/me")
+def me(user=Depends(current_user)):
+    return user
+
+c = TestClient(app)
+print(c.get("/me").status_code, c.get("/me", headers={"Authorization": "Bearer good"}).status_code)
+# expected 401 200
+</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">403 200</pre>
+    <p>The dependency raises 403 for a missing token, so the frontend sees "forbidden" and shows an access-denied page. No token means unauthenticated, which is 401 with a <code>WWW-Authenticate</code> header. Reserve 403 for identified users who lack permission:</p>
+<pre><code class="language-python" data-norun>from fastapi import Depends, FastAPI, HTTPException
+from fastapi.security import OAuth2PasswordBearer
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+oauth2 = OAuth2PasswordBearer(tokenUrl="login", auto_error=False)
+
+def current_user(token: str | None = Depends(oauth2)):
+    if token != "good":
+        raise HTTPException(401, "Not authenticated", headers={"WWW-Authenticate": "Bearer"})
+    return "asha"
+
+@app.get("/me")
+def me(user=Depends(current_user)):
+    return user
+
+c = TestClient(app)
+print(c.get("/me").status_code, c.get("/me", headers={"Authorization": "Bearer good"}).status_code)</code></pre>
+<pre class="out">401 200</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>7. The refresh token opens the API</h4>
+   <p>A leaked refresh token should not work as an access token. Here it does.</p>
+<pre><code class="language-python" data-norun>import time, jwt
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.security import OAuth2PasswordBearer
+from fastapi.testclient import TestClient
+
+SECRET = "dev-only-secret-that-is-long-enough-32b"
+app = FastAPI()
+oauth2 = OAuth2PasswordBearer(tokenUrl="login")
+
+def make(kind, seconds):
+    return jwt.encode({"sub": "asha", "type": kind, "exp": int(time.time()) + seconds}, SECRET, algorithm="HS256")
+
+def current_user(token: str = Depends(oauth2)):
+    try:
+        return jwt.decode(token, SECRET, algorithms=["HS256"])["sub"]
+    except jwt.PyJWTError:
+        raise HTTPException(401)
+
+@app.get("/me")
+def me(user=Depends(current_user)):
+    return user
+
+c = TestClient(app)
+print(c.get("/me", headers={"Authorization": f"Bearer {make('refresh', 3600)}"}).status_code)   # expected 401</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">200</pre>
+    <p>Both tokens are signed with the same key, so both verify. Check the <code>type</code> claim in <code>current_user</code> (or use a different key per type):</p>
+<pre><code class="language-python" data-norun>import time, jwt
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.security import OAuth2PasswordBearer
+from fastapi.testclient import TestClient
+
+SECRET = "dev-only-secret-that-is-long-enough-32b"
+app = FastAPI()
+oauth2 = OAuth2PasswordBearer(tokenUrl="login")
+
+def make(kind, seconds):
+    return jwt.encode({"sub": "asha", "type": kind, "exp": int(time.time()) + seconds}, SECRET, algorithm="HS256")
+
+def current_user(token: str = Depends(oauth2)):
+    try:
+        claims = jwt.decode(token, SECRET, algorithms=["HS256"])
+    except jwt.PyJWTError:
+        raise HTTPException(401)
+    if claims.get("type") != "access":
+        raise HTTPException(401)
+    return claims["sub"]
+
+@app.get("/me")
+def me(user=Depends(current_user)):
+    return user
+
+c = TestClient(app)
+print(c.get("/me", headers={"Authorization": f"Bearer {make('refresh', 3600)}"}).status_code)
+print(c.get("/me", headers={"Authorization": f"Bearer {make('access', 60)}"}).status_code)</code></pre>
+<pre class="out">401
+200</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>8. The login that lists your users</h4>
+   <p>An attacker tries three usernames. What can they learn from the responses?</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI, Form, HTTPException
+from fastapi.testclient import TestClient
+from pwdlib import PasswordHash
+
+ph = PasswordHash.recommended()
+USERS = {"asha": ph.hash("pw-asha")}
+app = FastAPI()
+
+@app.post("/login")
+def login(username: str = Form(), password: str = Form()):
+    if username not in USERS:
+        raise HTTPException(404, "No such user")
+    if not ph.verify(password, USERS[username]):
+        raise HTTPException(401, "Wrong password")
+    return {"ok": True}
+
+c = TestClient(app)
+for u in ["asha", "bob", "carol"]:
+    r = c.post("/login", data={"username": u, "password": "guess"})
+    print(u, r.status_code, r.json()["detail"])</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">asha 401 Wrong password
+bob 404 No such user
+carol 404 No such user
+</pre>
+    <p>The status code and message tell the attacker which usernames exist. Return the same answer for both cases. Also verify against a dummy hash when the user is missing, so the response time doesn't give it away either:</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI, Form, HTTPException
+from fastapi.testclient import TestClient
+from pwdlib import PasswordHash
+
+ph = PasswordHash.recommended()
+USERS = {"asha": ph.hash("pw-asha")}
+DUMMY = ph.hash("not-a-real-password")      # same cost as a real hash
+app = FastAPI()
+
+@app.post("/login")
+def login(username: str = Form(), password: str = Form()):
+    stored = USERS.get(username, DUMMY)
+    ok = ph.verify(password, stored)
+    if username not in USERS or not ok:
+        raise HTTPException(401, "Wrong username or password")
+    return {"ok": True}
+
+c = TestClient(app)
+for u in ["asha", "bob", "carol"]:
+    r = c.post("/login", data={"username": u, "password": "guess"})
+    print(u, r.status_code, r.json()["detail"])</code></pre>
+<pre class="out">asha 401 Wrong username or password
+bob 401 Wrong username or password
+carol 401 Wrong username or password</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>9. "Log out everywhere" with a token version</h4>
+   <p>Add a <code>token_version</code> per user. Put it in the access token. When the user logs out everywhere, bump the version, and every older token should stop working at once. Show that an old token gets 401 after the bump.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python" data-norun>import time, jwt
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.security import OAuth2PasswordBearer
+from fastapi.testclient import TestClient
+
+SECRET = "dev-only-secret-that-is-long-enough-32b"
+USERS = {"asha": {"token_version": 1}}        # a real app: a column on the users table
+app = FastAPI()
+oauth2 = OAuth2PasswordBearer(tokenUrl="login")
+
+def issue(name):
+    claims = {"sub": name, "ver": USERS[name]["token_version"], "exp": int(time.time()) + 900}
+    return jwt.encode(claims, SECRET, algorithm="HS256")
+
+def current_user(token: str = Depends(oauth2)):
+    try:
+        claims = jwt.decode(token, SECRET, algorithms=["HS256"], options={"require": ["exp", "sub", "ver"]})
+    except jwt.PyJWTError:
+        raise HTTPException(401, "Invalid token")
+    user = USERS.get(claims["sub"])
+    if user is None or claims["ver"] != user["token_version"]:
+        raise HTTPException(401, "Token revoked")
+    return claims["sub"]
+
+@app.get("/me")
+def me(name=Depends(current_user)):
+    return {"name": name}
+
+@app.post("/logout-all")
+def logout_all(name=Depends(current_user)):
+    USERS[name]["token_version"] += 1
+    return {"ok": True}
+
+c = TestClient(app)
+old = {"Authorization": f"Bearer {issue('asha')}"}
+print(c.get("/me", headers=old).status_code)
+print(c.post("/logout-all", headers=old).status_code)
+print(c.get("/me", headers=old).status_code, c.get("/me", headers=old).json())
+new = {"Authorization": f"Bearer {issue('asha')}"}
+print(c.get("/me", headers=new).status_code)</code></pre>
+<pre class="out">200
+200
+401 {'detail': 'Token revoked'}
+200</pre>
+    <p>This costs one lookup per request, which gives up some of the "stateless" benefit. It's the usual trade: you get instant revocation only by checking something stored. Many apps accept that for access tokens that live 5–15 minutes and revoke only refresh tokens.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>10. Upgrade old hashes on login</h4>
+   <p>Users in your table still have bcrypt hashes. Write <code>login(username, password)</code> that verifies, and silently replaces the stored hash with an Argon2 one when pwdlib says it's outdated. Show that the stored hash changes once and then stays.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python" data-norun>from pwdlib import PasswordHash
+from pwdlib.hashers.argon2 import Argon2Hasher
+from pwdlib.hashers.bcrypt import BcryptHasher
+
+ph = PasswordHash((Argon2Hasher(), BcryptHasher()))
+DB = {"asha": BcryptHasher().hash("pw-asha")}    # legacy row
+
+def kind(h):
+    return "argon2" if h.startswith("$argon2") else "bcrypt"
+
+def login(username, password):
+    stored = DB.get(username)
+    if stored is None:
+        return False
+    ok, new_hash = ph.verify_and_update(password, stored)
+    if ok and new_hash:
+        DB[username] = new_hash               # save the upgraded hash
+    return ok
+
+print(kind(DB["asha"]))
+print(login("asha", "wrong"), kind(DB["asha"]))
+print(login("asha", "pw-asha"), kind(DB["asha"]))
+before = DB["asha"]
+print(login("asha", "pw-asha"), DB["asha"] == before)</code></pre>
+<pre class="out">bcrypt
+False bcrypt
+True argon2
+True True
+</pre>
+    <p><code>verify_and_update</code> returns a new hash only when the stored one uses an older algorithm or weaker settings. You can only do this on login, because that's the one moment you have the plain password.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>How do you store passwords?</h4>
+   <div class="say"><b>Say this:</b> "Never in plain text and never with plain SHA or encryption. I use a slow, salted password hash, Argon2id or bcrypt, through a library like pwdlib. The salt and cost settings live inside the hash string, so verify only needs the password and the stored value. Slow and salted means a leaked database is expensive to crack and rainbow tables are useless. I can also upgrade old hashes on login."</div>
+   <p class="fu"><b>Follow-up:</b> "Why not SHA-256?" It's built to be fast, so an attacker can try billions of guesses per second. Argon2 and bcrypt are tunable and slow on purpose, and Argon2 also needs lots of memory, which hurts GPU cracking.</p></div>
+  <div class="qa"><h4>What's the difference between 401 and 403?</h4>
+   <div class="say"><b>Say this:</b> "401 means unauthenticated: no token, a bad one, or an expired one, so I don't know who you are, and I send a WWW-Authenticate header. 403 means I know exactly who you are, and you're not allowed to do this. The client reacts differently: on 401 it refreshes the token or sends you to login, on 403 it shows an access-denied message."</div>
+   <p class="fu"><b>Follow-up:</b> "Should you return 404 instead of 403 sometimes?" Yes, for resources whose existence is itself private (someone else's order), 404 avoids confirming the id exists.</p></div>
+  <div class="qa"><h4>How does JWT authentication work in FastAPI?</h4>
+   <div class="say"><b>Say this:</b> "The client posts credentials to a login route, I verify the password hash, and I return a signed token with the user id and an expiry. After that the client sends it as a bearer header. <code>OAuth2PasswordBearer</code> extracts it, and a <code>current_user</code> dependency decodes it, checks signature and expiry, and returns the user. Routes declare that dependency, and role checks are another dependency stacked on top."</div>
+   <p class="fu"><b>Follow-up:</b> "Is the payload encrypted?" No, it's just base64url. The signature stops tampering, not reading, so I keep secrets out of claims.</p></div>
+  <div class="qa"><h4>Why use refresh tokens, and how do you rotate them?</h4>
+   <div class="say"><b>Say this:</b> "Access tokens must be short-lived because I can't easily revoke a stateless token. A refresh token lets the user stay logged in without a long-lived access token. I store its id server-side, and on every refresh I mark it used and issue a new pair. If a used token comes back, someone copied it, so I revoke the whole family and force a new login."</div>
+   <p class="fu"><b>Follow-up:</b> "Where do you keep it in the browser?" An HttpOnly, Secure, SameSite cookie, so scripts can't read it, with CSRF protection on the refresh endpoint. See <a href="/web-auth">how auth works on the web</a>.</p></div>
+  <div class="qa"><h4>How do you log a user out if JWTs are stateless?</h4>
+   <div class="say"><b>Say this:</b> "The client throws its tokens away, but that doesn't stop a copied one. So the real logout deletes the refresh token on the server, which stops new access tokens, and the existing access token dies within minutes. If I need it instant, I add a token version on the user, or a small denylist of revoked token ids, and accept one lookup per request."</div></div>
+  <div class="qa"><h4>HS256 or RS256?</h4>
+   <div class="say"><b>Say this:</b> "HS256 uses one shared secret to sign and verify, which is fine when a single service does both. RS256 signs with a private key and verifies with a public key, so many services can verify tokens without being able to make them. That's what identity providers use, and it's what I'd pick with several services."</div>
+   <p class="fu"><b>Follow-up:</b> "What's the alg none attack?" A library that trusts the token's header may accept an unsigned token. The fix is to always pass an explicit allowed <code>algorithms</code> list, as in the examples here, and see <a href="/sec-auth-pitfalls">token and password mistakes</a>.</p></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

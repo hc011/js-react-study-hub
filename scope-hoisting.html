@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scope, hoisting and the TDZ (JavaScript) · Study hub</title>
+<meta name="description" content="How JavaScript registers declarations before running, var vs let vs const, block scope, the scope chain and the temporal dead zone.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/scope-hoisting">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Scope, hoisting and the TDZ (JavaScript) · Study hub">
+<meta property="og:description" content="How JavaScript registers declarations before running, var vs let vs const, block scope, the scope chain and the temporal dead zone.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/scope-hoisting">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="scope-hoisting">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready on" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="scope-hoisting">
+ <div class="crumb">JavaScript core</div>
+ <h1>Scope, hoisting and the TDZ</h1>
+ <p class="hook">Why can you call a function before you've written it, but touching a <code>let</code> early blows up?</p>
+ <div class="meta"><span>About 25 min to read, 45 min to practise</span><button class="donebtn" data-done="scope-hoisting" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>Before a scope runs, JavaScript registers every declaration in it. Function declarations are ready to call straight away, <code>var</code> starts as <code>undefined</code>, and <code>let</code>, <code>const</code> and <code>class</code> exist but stay locked until their line runs. That locked window is the temporal dead zone. Scope itself is lexical: you can tell what a function can see just by reading where it's written.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: the stage manager's walk-through</h2>
+  <div class="analogy">
+   <p>Before the curtain goes up, the stage manager walks through the script and puts a name card on a seat for every character in the scene. That walk-through is the <b>creation phase</b>, and putting out the name cards is <b>hoisting</b>.</p>
+   <p>A <b>function declaration</b> is an actor already sitting in their seat, in costume. You can call on them from the first line.</p>
+   <p>A <b>var</b> gets a name card on an empty seat. Ask for them early and you get an empty seat: <code>undefined</code>.</p>
+   <p>A <b>let, const or class</b> gets a seat that's roped off until their entrance line. Try to sit there early and security throws you out with a <code>ReferenceError</code>. That roped-off stretch is the <b>temporal dead zone</b>.</p>
+   <p>And scope? Every function and every <code>{ }</code> block is a room with one-way glass. From inside you can see out into the rooms around you, but nobody outside can see in.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p><b>Scope</b> is the part of your code where a name is visible. JavaScript's scope is <b>lexical</b>: it's fixed by where code is written, not by where a function is called from. There are four kinds: global, module (each ES module file), function, and block (any <code>{ }</code>, for <code>let</code>, <code>const</code> and <code>class</code>).</p>
+  <p>When you use a name, the engine looks in the current scope, then the one around it, and so on out to global. That path is the <b>scope chain</b>. If the name isn't anywhere on it, you get <code>ReferenceError: x is not defined</code>.</p>
+  <p><b>Hoisting</b> means every declaration in a scope is registered before any of that scope's code runs. What each one starts as depends on how you declared it:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Declaration</th><th>Scope</th><th>Used before its line</th><th>Redeclare in same scope</th></tr></thead>
+   <tbody>
+    <tr><td><code>function f() {}</code></td><td>Function (block in strict mode)</td><td>Works, it's fully ready</td><td>Allowed, last one wins</td></tr>
+    <tr><td><code>var x</code></td><td>Function</td><td>Gives <code>undefined</code></td><td>Allowed</td></tr>
+    <tr><td><code>let x</code></td><td>Block</td><td>ReferenceError (TDZ)</td><td>SyntaxError</td></tr>
+    <tr><td><code>const x</code></td><td>Block</td><td>ReferenceError (TDZ)</td><td>SyntaxError</td></tr>
+    <tr><td><code>class C {}</code></td><td>Block</td><td>ReferenceError (TDZ)</td><td>SyntaxError</td></tr>
+    <tr><td><code>const f = () =&gt; {}</code></td><td>Block</td><td>ReferenceError: it's just a const</td><td>SyntaxError</td></tr>
+   </tbody>
+  </table></div>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Reading before running lets you organise code top-down: main logic first, helper functions at the bottom. It also lets two functions call each other no matter which one is written first.</p>
+  <p><code>var</code>'s quirks (function scope, silently giving <code>undefined</code>) come from JavaScript's 1995 design. <code>let</code> and <code>const</code> arrived in 2015 to fix them. Block scope matches how you read code, and the TDZ turns "used before it was set" from a quiet <code>undefined</code> into a loud error you can't miss.</p>
+  <p>Why you should care: predict-the-output rounds love this topic, and real bugs come from it. Values leak out of <code>if</code> blocks, loop variables get shared by callbacks, and a missing keyword quietly creates a global.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. The engine reads before it runs</h3>
+<pre><code class="language-js">greet();             // works: function declarations are ready
+console.log(a);      // undefined: var exists, no value yet
+console.log(b);      // ReferenceError: b is still locked
+
+var a = 1;
+let b = 2;
+function greet() { console.log("hi"); }</code></pre>
+<pre class="out">hi
+undefined
+ReferenceError: Cannot access 'b' before initialization</pre>
+  <p>Here's the global scope right after the creation phase, before line 1 runs:</p>
+<pre class="diagram">Global scope, after the creation phase
+┌────────────────────────────────────────────
+│ greet → function greet() { ... }   ready
+│ a     → undefined                  var
+│ b     → (uninitialised)            TDZ
+└────────────────────────────────────────────
+Then the code runs top to bottom and fills in values.
+b's TDZ ends only when the line `let b = 2` runs.</pre>
+
+  <h3>2. Looking up a name walks outward</h3>
+<pre><code class="language-js">const app = "shop";
+
+function checkout() {
+  const total = 499;
+
+  function applyCoupon() {
+    const code = "NEW10";
+    console.log(code, total, app);   // finds all three
+  }
+
+  applyCoupon();
+}
+
+checkout();</code></pre>
+<pre class="out">NEW10 499 shop</pre>
+<pre class="diagram">applyCoupon scope   { code }                ← looks here first
+      │ outer
+checkout scope      { total, applyCoupon }
+      │ outer
+global scope        { app, checkout }
+      │ outer
+     null           ← not found anywhere: ReferenceError</pre>
+  <p class="cap">Each "outer" arrow is set when the function is written. Calling <code>applyCoupon</code> from somewhere else wouldn't change it.</p>
+  <div class="note">Hold onto those <b>outer</b> arrows. A closure is nothing more than a function keeping its arrow alive after the outer function has finished. That's the next topic.</div>
+
+  <h3>3. Blocks are scopes too, for let and const</h3>
+<pre><code class="language-js">if (true) {
+  var v = "var leaks out";
+  let l = "let stays in";
+}
+console.log(v);          // "var leaks out"
+console.log(typeof l);   // "undefined": l doesn't exist out here</code></pre>
+<pre class="out">var leaks out
+undefined</pre>
+
+  <h3>4. The TDZ is about time, not position</h3>
+  <p>The dead zone starts when the scope is entered and ends when the declaration line actually runs. You can <i>write</i> code above the declaration that uses the name. It just can't <i>run</i> before that line.</p>
+<pre><code class="language-js">function read() {
+  return value;       // fine to write this
+}
+// read();            // would throw here: value is still locked
+let value = 42;
+console.log(read());  // 42: the let line has run now</code></pre>
+<pre class="out">42</pre>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>An inner let hides the outer one, even above its line</h4>
+<pre><code class="language-js">let x = 1;
+{
+  console.log(x);   // ReferenceError, not 1
+  let x = 2;
+}</code></pre>
+    <p>The inner <code>let x</code> is hoisted to the top of the block, so inside the block every <code>x</code> means the inner one, which is still locked.</p></div>
+   <div class="g"><h4>Function expressions aren't hoisted as functions</h4>
+<pre><code class="language-js">sayHi();   // TypeError: sayHi is not a function
+var sayHi = function () { console.log("hi"); };</code></pre>
+    <p><code>sayHi</code> is just a <code>var</code>, so it's <code>undefined</code> at that point, and calling <code>undefined</code> is a TypeError. With <code>const</code> you'd get a ReferenceError instead.</p></div>
+   <div class="g"><h4>Forgetting the keyword creates a global</h4>
+    <p>In sloppy mode, <code>count = 0</code> inside a function with no declaration creates a global variable. Strict mode throws instead. ES modules and class bodies are always strict, which is one more reason modern code rarely hits this.</p></div>
+   <div class="g"><h4>const locks the name, not the object</h4>
+<pre><code class="language-js">const user = { name: "Asha" };
+user.name = "Ravi";   // fine: the object can change
+user = {};            // TypeError: Assignment to constant variable.</code></pre></div>
+   <div class="g"><h4>typeof isn't safe in the dead zone</h4>
+    <p><code>typeof somethingUndeclared</code> returns <code>"undefined"</code>, but <code>typeof x</code> before <code>let x</code> throws a ReferenceError.</p></div>
+   <div class="g"><h4>Top-level var lands on window</h4>
+    <p>In a classic browser script, <code>var x = 1</code> at the top level creates <code>window.x</code>. <code>let</code> and <code>const</code> don't, and in ES modules neither does.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>Linters ban <code>var</code> and flag use-before-define. Modern code uses <code>const</code> by default and <code>let</code> only when it reassigns.</li>
+    <li>ES modules give every file its own scope, so imports don't clash and nothing leaks onto <code>window</code>.</li>
+    <li>In React, each render is a fresh call of your component, so props, state and handlers are new <code>const</code>s in a new scope every time. That's the root of stale-closure bugs.</li>
+    <li>In a Node server, module-level variables are shared by every request in the process. Per-request data kept there leaks between users.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Write <code>solve()</code> first and helper function declarations below it. Hoisting makes that legal.</li>
+    <li>Use <code>let</code> in every loop so nested loops and callbacks don't share a counter.</li>
+    <li>Declare <code>visited</code>, <code>memo</code> or <code>result</code> in the outer function, and an inner <code>dfs</code> sees them through the scope chain without extra parameters.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Give state the smallest scope that works: inside the function, module or class that owns it. That's encapsulation at the language level.</li>
+    <li>One module per class or entity keeps names from colliding as the design grows.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Mostly a language topic. The real link: module scope means per process. An in-memory map at module level is a cache on one server only, and other instances behind the load balancer can't see it. That's why shared state moves to Redis or a database.</li>
+   </ul></div>
+  </div>
+  <div class="links">Connects to <a href="/closures">Closures</a><a href="/this-keyword">this</a><a href="/react-rendering" class="soon">How React renders</a></div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=Fnlnw8uY6jo">Namaste JavaScript, Ep. 3: Hoisting</a><span>Steps through the creation phase in the browser debugger, so you watch <code>undefined</code> vs "not defined" happen live.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=BNC6slYCj50">Namaste JavaScript, Ep. 8: let, const and the temporal dead zone</a><span>Short and focused on exactly the dead-zone cases interviewers ask about.</span></li>
+   <li><span class="tag read">Read</span><a href="https://javascript.info/var">javascript.info: The old "var"</a><span>Precise on function scope, hoisting, and why IIFEs used to exist. Has tasks at the end.</span></li>
+   <li><span class="tag read">Read</span><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/let#temporal_dead_zone_tdz">MDN: let, the temporal dead zone</a><span>The exact rules, including the edge cases with <code>typeof</code>, default parameters and <code>switch</code> blocks.</span></li>
+   <li><span class="tag read">Read</span><a href="https://github.com/getify/You-Dont-Know-JS/tree/2nd-ed/scope-closures">You Don't Know JS Yet: Scope &amp; Closures, ch. 1–5</a><span>The deepest free treatment of how the engine handles scope. <em>Read after the exercises here.</em></span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. The shadowed var</h4>
+<pre><code class="language-js">var a = 1;
+function f() {
+  console.log(a);
+  var a = 2;
+}
+f();</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">undefined</pre>
+    <p>Not <code>1</code>. The <code>var a</code> inside <code>f</code> is hoisted to the top of <code>f</code>, so the <code>a</code> in the log is the local one, which is <code>undefined</code> at that point. The global <code>a</code> is hidden.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Expression vs declaration</h4>
+<pre><code class="language-js">console.log(typeof foo);
+console.log(typeof bar);
+var foo = function () {};
+function bar() {}</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">undefined
+function</pre>
+    <p><code>foo</code> is a <code>var</code> that hasn't been assigned yet. <code>bar</code> is a function declaration, so it's ready from the start.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Outer or inner?</h4>
+<pre><code class="language-js">let x = "outer";
+function test() {
+  console.log(x);
+  let x = "inner";
+}
+test();</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">ReferenceError: Cannot access 'x' before initialization</pre>
+    <p>The inner <code>let x</code> is hoisted to the top of <code>test</code>, so it shadows the outer <code>x</code> for the whole function. At the log it's still in its dead zone. This is the proof that <code>let</code> is hoisted.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Loop counters</h4>
+<pre><code class="language-js">for (var i = 0; i &lt; 3; i++) {}
+console.log(i);
+for (let j = 0; j &lt; 3; j++) {}
+console.log(typeof j);</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">3
+undefined</pre>
+    <p><code>var i</code> belongs to the surrounding function or global scope, so it survives the loop at its final value. <code>let j</code> only exists inside the loop.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>5. Same name, function and var</h4>
+<pre><code class="language-js">console.log(typeof thing);
+var thing = 5;
+function thing() {}
+console.log(typeof thing);</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">function
+number</pre>
+    <p>In the creation phase, the function declaration sets <code>thing</code> to the function, and a bare <code>var thing</code> doesn't overwrite it. Then the code runs and <code>thing = 5</code> replaces it.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>6. The NaN invoice</h4>
+   <p>Premium users get 20% off. Non-premium totals come out as <code>NaN</code>. Why, and what's the cleanest fix?</p>
+<pre><code class="language-js">function total(prices, isPremium) {
+  if (isPremium) {
+    var discount = 0.2;
+  }
+  const sum = prices.reduce((s, p) =&gt; s + p, 0);
+  return sum * (1 - discount);
+}
+
+console.log(total([100, 200], true));   // 240
+console.log(total([100, 200], false));  // expected 300</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">240
+NaN</pre>
+    <p><code>var discount</code> is hoisted to the top of the function, so it exists on both paths, but it's only assigned when <code>isPremium</code> is true. Otherwise it's <code>undefined</code>, and <code>1 - undefined</code> is <code>NaN</code>. Give it a value on every path:</p>
+<pre><code class="language-js">function total(prices, isPremium) {
+  const discount = isPremium ? 0.2 : 0;
+  const sum = prices.reduce((s, p) =&gt; s + p, 0);
+  return sum * (1 - discount);
+}
+
+console.log(total([100, 200], true));
+console.log(total([100, 200], false));</code></pre>
+<pre class="out">240
+300</pre>
+    <p>If you'd written <code>let discount</code> inside the <code>if</code>, you'd get a ReferenceError instead of a silent <code>NaN</code>. A loud bug is a better bug.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Two counters that aren't</h4>
+<pre><code class="language-js">function makeCounter() {
+  count = 0;
+  return () =&gt; ++count;
+}
+const a = makeCounter();
+const b = makeCounter();
+a();
+a();
+console.log(b()); // expected 1</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">3</pre>
+    <p>No keyword, so in sloppy mode <code>count</code> becomes one global shared by both counters. Each <code>makeCounter()</code> resets it, then <code>a</code> takes it to 2 and <code>b</code> to 3. Declare it so each call gets its own:</p>
+<pre><code class="language-js">function makeCounter() {
+  let count = 0;
+  return () =&gt; ++count;
+}
+const a = makeCounter();
+const b = makeCounter();
+a();
+a();
+console.log(b());</code></pre>
+<pre class="out">1</pre>
+    <p>With <code>"use strict"</code> at the top, the original would have thrown <code>ReferenceError: count is not defined</code> straight away.</p>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. Build the scope chain yourself</h4>
+   <p>Write <code>createScope(parent)</code> that returns an object with:</p>
+   <ul>
+    <li><code>declare(name, kind)</code>: <code>"var"</code> starts as <code>undefined</code>, <code>"let"</code> starts locked.</li>
+    <li><code>init(name, value)</code>: runs when the declaration line executes and unlocks it.</li>
+    <li><code>get(name)</code>: walks up the chain. Throws <code>"x is not defined"</code> if it's nowhere, and <code>"Cannot access 'x' before initialization"</code> if it's found but locked.</li>
+   </ul>
+   <p>Building the engine's model yourself is the fastest way to stop guessing.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">const LOCKED = Symbol("tdz");
+
+function createScope(parent = null) {
+  const vars = new Map();
+  return {
+    declare(name, kind) {
+      vars.set(name, kind === "var" ? undefined : LOCKED);
+    },
+    init(name, value) {
+      if (!vars.has(name)) throw new Error(`${name} was never declared here`);
+      vars.set(name, value);
+    },
+    get(name) {
+      if (vars.has(name)) {
+        const value = vars.get(name);
+        if (value === LOCKED) {
+          throw new ReferenceError(`Cannot access '${name}' before initialization`);
+        }
+        return value;
+      }
+      if (parent) return parent.get(name);
+      throw new ReferenceError(`${name} is not defined`);
+    },
+  };
+}
+
+// tests
+const root = createScope();
+root.declare("app", "let");
+root.init("app", "shop");
+
+const fn = createScope(root);
+fn.declare("a", "var");
+fn.declare("b", "let");
+
+console.log(fn.get("app"));                                // found in parent
+console.log(fn.get("a"));                                  // var: undefined
+try { fn.get("b"); } catch (e) { console.log(e.message); } // locked
+try { fn.get("zzz"); } catch (e) { console.log(e.message); }
+fn.init("b", 2);
+console.log(fn.get("b"));</code></pre>
+<pre class="out">shop
+undefined
+Cannot access 'b' before initialization
+zzz is not defined
+2</pre>
+    <p>Notice it gets shadowing right for free: if a scope has its own locked <code>x</code>, <code>get</code> throws there and never looks at the parent's <code>x</code>. That's exactly predict-the-output question 3.</p>
+    <p><b>Stretch:</b> add <code>set(name, value)</code> that walks the chain to find where the name lives, and throws if it's nowhere (strict mode) or creates it on the root (sloppy mode).</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. Shrink the scopes</h4>
+   <p>This works once, then gives wrong results on the second call. Refactor it with <code>const</code>/<code>let</code> so every variable has the smallest scope that works.</p>
+<pre><code class="language-js">var results = [];
+function process(orders) {
+  for (var i = 0; i &lt; orders.length; i++) {
+    var order = orders[i];
+    if (order.paid) {
+      var amount = order.qty * order.price;
+      results.push(amount);
+    }
+  }
+  return results;
+}</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p><code>results</code> lives outside the function, so every call keeps appending to the same array. <code>i</code>, <code>order</code> and <code>amount</code> all leak to function scope too.</p>
+<pre><code class="language-js">function processOrders(orders) {
+  const results = [];
+  for (const order of orders) {
+    if (!order.paid) continue;
+    results.push(order.qty * order.price);
+  }
+  return results;
+}
+
+const orders = [
+  { paid: true, qty: 2, price: 50 },
+  { paid: false, qty: 1, price: 99 },
+];
+console.log(processOrders(orders));
+console.log(processOrders(orders));</code></pre>
+<pre class="out">[ 100 ]
+[ 100 ]</pre>
+    <p>The rename matters too: <code>process</code> is a global in Node, and shadowing it is asking for trouble.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What is hoisting?</h4>
+   <div class="say"><b>Say this:</b> "Before a scope runs, the engine registers every declaration in it. Function declarations are created fully, so you can call them early. <code>var</code> is created and set to <code>undefined</code>. <code>let</code>, <code>const</code> and <code>class</code> are created but stay uninitialised until their line runs, so touching them early throws. That gap is the temporal dead zone."</div>
+   <p class="fu"><b>Follow-up:</b> "So are let and const hoisted?" Yes. The proof is that an inner <code>let x</code> makes the outer <code>x</code> unreachable from the top of that block. If it weren't hoisted, you'd see the outer one.</p></div>
+  <div class="qa"><h4>var vs let vs const?</h4>
+   <div class="say"><b>Say this:</b> "Three differences. Scope: <code>var</code> is function-scoped, <code>let</code> and <code>const</code> are block-scoped. Before the declaration: <code>var</code> gives <code>undefined</code>, the others throw. Redeclaring: allowed for <code>var</code>, a SyntaxError for the others. <code>const</code> also can't be reassigned, though the object it points to can still change. I default to <code>const</code>, use <code>let</code> when I reassign, and don't use <code>var</code>."</div></div>
+  <div class="qa"><h4>What's the difference between "x is not defined" and "Cannot access 'x' before initialization"?</h4>
+   <div class="say"><b>Say this:</b> "The first means the name doesn't exist anywhere on the scope chain. The second means it does exist in that scope, because it was hoisted, but its <code>let</code> or <code>const</code> line hasn't run yet."</div></div>
+  <div class="qa"><h4>What is lexical scope?</h4>
+   <div class="say"><b>Say this:</b> "Scope is decided by where code is written, not where it's called from. A function looks up variables through the scopes around its definition. That's what makes closures possible."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

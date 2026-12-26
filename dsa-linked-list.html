@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linked lists (DSA in Python) · Study hub</title>
+<meta name="description" content="Reversal, dummy nodes, fast and slow pointers, and merging.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/dsa-linked-list">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Linked lists (DSA in Python) · Study hub">
+<meta property="og:description" content="Reversal, dummy nodes, fast and slow pointers, and merging.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/dsa-linked-list">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="dsa-linked-list">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa" open><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready on" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="dsa-linked-list">
+ <div class="crumb">DSA patterns (in Python)</div>
+ <h1>Linked lists</h1>
+ <p class="hook">A linked list is just nodes pointing at nodes. Every problem is about moving a few pointers without losing the rest of the chain.</p>
+ <div class="meta"><span>About 35 min to read, 70 min to practise</span><button class="donebtn" data-done="dsa-linked-list" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>A singly linked list is a chain of nodes, each holding a value and a <code>next</code> pointer. You can insert or delete after a node you already hold in O(1), but reaching the k-th item is O(n). Four tools cover almost every interview problem. <b>Reversal</b>: walk with <code>prev</code>, <code>cur</code> and a saved <code>next</code>, flipping one pointer at a time. A <b>dummy node</b> before the head removes the special case for changing the head. <b>Fast and slow pointers</b> find the middle (fast moves two steps per slow step) and detect a cycle (they meet inside it); resetting one pointer to the head then finds where the cycle starts. And a <b>gap of n</b> between two pointers finds the n-th node from the end in one pass. Combine them for merge, remove-nth and reorder-list.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: a treasure hunt</h2>
+  <div class="analogy">
+   <p>In a treasure hunt, each clue tells you where the next clue is. You can't jump to clue number 7: you must follow clues 1 to 6 first. But if you're standing at clue 3 and want to add a new clue after it, you just write the new clue to point at what clue 3 pointed at, then change clue 3 to point at the new one. Nobody else has to move. That's the trade a linked list makes: slow to reach, cheap to rearrange.</p>
+   <p>The danger is the same as in the hunt: if you change where a clue points <i>before</i> writing down where it used to point, the rest of the trail is lost for ever. Nearly every linked list bug is "I overwrote <code>next</code> and forgot the rest". The cure is a habit: <b>save the next pointer first</b>, then rewire.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>A <b>singly linked list</b> is a chain of <b>nodes</b>. Each node holds a value and a reference to the next node. The list is identified by its <b>head</b> (the first node). The last node's <code>next</code> is <code>None</code>. An empty list is just <code>head = None</code>. A <b>doubly linked list</b> also has a <code>prev</code> pointer, so you can walk backwards and remove a node you hold without finding its predecessor.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Operation</th><th>Linked list</th><th>Python <code>list</code> (array)</th></tr></thead>
+   <tbody>
+    <tr><td>Access the i-th item</td><td>O(n): walk from the head</td><td>O(1)</td></tr>
+    <tr><td>Insert or delete at the front</td><td>O(1)</td><td>O(n): everything shifts</td></tr>
+    <tr><td>Insert or delete after a node you hold</td><td>O(1)</td><td>O(n)</td></tr>
+    <tr><td>Search for a value</td><td>O(n)</td><td>O(n)</td></tr>
+    <tr><td>Memory and speed in practice</td><td>One object per node, scattered in memory</td><td>Compact, cache friendly</td></tr>
+   </tbody>
+  </table></div>
+  <p>In real Python you almost never use a hand-made linked list: <code>list</code> and <code>collections.deque</code> are faster. Interviews use them because pointer manipulation is a clean test of careful thinking, and because the idea (nodes and links) is how trees, graphs, hash-table chains and caches are built. Prerequisite: <a href="/dsa-complexity">Big-O and analysing your code</a>.</p>
+  <div class="note"><b>How to recognise it:</b> the problem hands you a head node and says "in place" or "O(1) extra space". Look for: reverse, middle, cycle, merge, remove the n-th, reorder. The same shape of problem on arrays is usually <a href="/dsa-two-pointers">two pointers</a>.</div>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Pointers are cheap to redirect. Inserting into the middle of an array moves half the array, but in a list it changes two pointers. That's the reason a linked list exists, and it's why the <a href="/lld-lru">LRU cache</a> pairs a hash map (to jump straight to a node) with a doubly linked list (to move that node to the front in O(1)).</p>
+  <p>The price is that there are no shortcuts: no index, no length unless you store one, and no way to go back. So the algorithms are about getting information in <b>one pass</b>, using a few extra pointers instead of extra memory. Fast and slow pointers get the middle in one pass without knowing the length. A pointer that starts n steps ahead finds "n-th from the end" without knowing the length either. Reversal rewires the list in place with O(1) space.</p>
+  <p>Why you should care: linked list questions are common in screening rounds because they're short, have many edge cases (empty, one node, head changes) and are hard to fake. They also build the pointer habits you need for <a href="/dsa-trees">trees</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. A node class, and two helpers you'll reuse</h3>
+  <p>Every example below includes these two helpers. <code>build</code> turns a Python list into a chain of nodes, and <code>show</code> prints a chain as <code>1 -> 2 -> 3</code>. The <code>limit</code> in <code>show</code> stops it running for ever if you accidentally create a cycle, which will happen to you while debugging.</p>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+def build(vals):
+    dummy = ListNode()
+    cur = dummy
+    for v in vals:
+        cur.next = ListNode(v)
+        cur = cur.next
+    return dummy.next                       # None for an empty list
+
+def show(head, limit=20):
+    parts = []
+    while head and len(parts) &lt; limit:
+        parts.append(str(head.val))
+        head = head.next
+    if head:
+        parts.append("...")                 # more nodes (or a cycle)
+    return " -&gt; ".join(parts) if parts else "(empty)"
+
+head = build([1, 2, 3])
+print(show(head), "|", show(build([])), "|", show(build([7])))
+
+# insert after a node you already hold: O(1)
+node = head                                 # the node with value 1
+node.next = ListNode(9, node.next)          # new node points at the old next FIRST
+print(show(head))
+
+# delete the node after a node you hold: O(1)
+node.next = node.next.next
+print(show(head))
+
+# prepend: O(1)
+head = ListNode(0, head)
+print(show(head))
+
+# the i-th item costs O(i)
+def at(head, i):
+    for _ in range(i):
+        head = head.next
+    return head.val
+print(at(head, 2))</code></pre>
+<pre class="out">1 -&gt; 2 -&gt; 3 | (empty) | 7
+1 -&gt; 9 -&gt; 2 -&gt; 3
+1 -&gt; 2 -&gt; 3
+0 -&gt; 1 -&gt; 2 -&gt; 3
+2</pre>
+<pre class="diagram"> node = ListNode(9, node.next)        insert after "1"
+
+   before:   1 ──► 2 ──► 3
+   step 1:   1 ──► 2 ──► 3          new 9 ──► 2   (copy the old next)
+   step 2:   1 ──► 9 ──► 2 ──► 3    1.next = 9    (then redirect)
+
+ doing step 2 first loses "2 ──► 3" for good.</pre>
+
+  <h3>2. Reverse a list, iteratively</h3>
+  <p>Walk down the list with three names: <code>prev</code> (the part already reversed), <code>cur</code> (the node you're fixing) and <code>nxt</code> (the saved rest). At each node: save <code>cur.next</code>, point <code>cur</code> back at <code>prev</code>, then shift both names forward.</p>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val, self.next = val, next
+
+def build(vals):
+    dummy = ListNode()
+    cur = dummy
+    for v in vals:
+        cur.next = ListNode(v)
+        cur = cur.next
+    return dummy.next
+
+def show(head, limit=20):
+    parts = []
+    while head and len(parts) &lt; limit:
+        parts.append(str(head.val))
+        head = head.next
+    if head:
+        parts.append("...")
+    return " -&gt; ".join(parts) if parts else "(empty)"
+
+def reverse(head):
+    prev, cur = None, head
+    while cur:
+        nxt = cur.next            # 1. save the rest
+        cur.next = prev           # 2. flip this pointer
+        prev = cur                # 3. advance both
+        cur = nxt
+        print("  reversed:", show(prev), "| rest:", show(cur))
+    return prev                   # prev is the new head
+
+print(show(reverse(build([1, 2, 3, 4]))))
+print(show(reverse(build([5]))), show(reverse(None)))</code></pre>
+<pre class="out">  reversed: 1 | rest: 2 -&gt; 3 -&gt; 4
+  reversed: 2 -&gt; 1 | rest: 3 -&gt; 4
+  reversed: 3 -&gt; 2 -&gt; 1 | rest: 4
+  reversed: 4 -&gt; 3 -&gt; 2 -&gt; 1 | rest: (empty)
+4 -&gt; 3 -&gt; 2 -&gt; 1
+  reversed: 5 | rest: (empty)
+5 (empty)</pre>
+<pre class="diagram">reverse 1 → 2 → 3 → 4          (prev | cur | rest)
+
+ start     None │ 1 → 2 → 3 → 4
+ after 1   1 → None │ 2 → 3 → 4          1.next = None
+ after 2   2 → 1 → None │ 3 → 4          2.next = 1
+ after 3   3 → 2 → 1 → None │ 4
+ after 4   4 → 3 → 2 → 1 → None │ (end)  return prev</pre>
+  <p>O(n) time, O(1) extra space. The empty list and the one-node list work without special cases: the loop doesn't run, or runs once. The most common bug is to write <code>cur.next = prev</code> <i>before</i> saving <code>nxt</code>, and lose the tail (Exercise 5).</p>
+
+  <h3>3. Reverse a list, recursively</h3>
+  <p>Trust the recursion: assume <code>reverse_rec(head.next)</code> already reverses everything after the head and returns the new head. All that's left is to attach the old head to the end of that reversed part, which is <code>head.next</code> (it has been the tail of the reversed part this whole time).</p>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val, self.next = val, next
+
+def build(vals):
+    dummy = ListNode()
+    cur = dummy
+    for v in vals:
+        cur.next = ListNode(v)
+        cur = cur.next
+    return dummy.next
+
+def show(head, limit=20):
+    parts = []
+    while head and len(parts) &lt; limit:
+        parts.append(str(head.val))
+        head = head.next
+    if head:
+        parts.append("...")
+    return " -&gt; ".join(parts) if parts else "(empty)"
+
+def reverse_rec(head):
+    if head is None or head.next is None:      # base case: empty or one node
+        return head
+    new_head = reverse_rec(head.next)          # reverses 2.. and returns its new head
+    head.next.next = head                      # node 2 now points back at node 1
+    head.next = None                           # node 1 is the new tail
+    return new_head
+
+def reverse_iter(head):
+    prev = None
+    while head:
+        head.next, prev, head = prev, head, head.next
+    return prev
+
+print(show(reverse_rec(build([1, 2, 3, 4]))))
+print(show(reverse_rec(None)), show(reverse_rec(build([8]))))
+
+big = build(range(5000))
+try:
+    reverse_rec(big)
+except RecursionError:
+    print("recursive: RecursionError")
+print("iterative: new head is", reverse_iter(big).val)</code></pre>
+<pre class="out">4 -&gt; 3 -&gt; 2 -&gt; 1
+(empty) 8
+recursive: RecursionError
+iterative: new head is 4999</pre>
+  <p>Recursion costs O(n) call-stack space, and on a long list it hits Python's recursion limit (see <a href="/dsa-stack">Stacks</a>). Interviewers like to see both, and to hear you say the iterative one is safer for long lists.</p>
+
+  <h3>4. The dummy node</h3>
+  <p>Deleting a node needs the node <i>before</i> it. But the head has no node before it, so "delete from the front" is a special case in every loop. A <b>dummy node</b> (also called a sentinel) is a fake node placed before the head, so every real node has a predecessor. You work with <code>dummy.next</code> and return it at the end.</p>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val, self.next = val, next
+
+def build(vals):
+    dummy = ListNode()
+    cur = dummy
+    for v in vals:
+        cur.next = ListNode(v)
+        cur = cur.next
+    return dummy.next
+
+def show(head, limit=20):
+    parts = []
+    while head and len(parts) &lt; limit:
+        parts.append(str(head.val))
+        head = head.next
+    if head:
+        parts.append("...")
+    return " -&gt; ".join(parts) if parts else "(empty)"
+
+def remove_all(head, target):
+    dummy = ListNode(0, head)            # the head is now just "dummy.next"
+    cur = dummy
+    while cur.next:
+        if cur.next.val == target:
+            cur.next = cur.next.next     # unlink; stay on cur, the new next is unchecked
+        else:
+            cur = cur.next
+    return dummy.next
+
+print(show(remove_all(build([1, 2, 6, 3, 4, 5, 6]), 6)))
+print(show(remove_all(build([7, 7, 7]), 7)))
+print(show(remove_all(build([]), 1)), "|", show(remove_all(build([1]), 2)))</code></pre>
+<pre class="out">1 -&gt; 2 -&gt; 3 -&gt; 4 -&gt; 5
+(empty)
+(empty) | 1</pre>
+  <p>Without the dummy you'd write a separate loop first to drop leading 6s (<code>while head and head.val == target: head = head.next</code>), and then the main loop. Notice that after an unlink we <i>don't</i> advance <code>cur</code>, because the new <code>cur.next</code> might also need removing (the <code>[7, 7, 7]</code> case). Use a dummy whenever the head itself can change: deleting, inserting at the front, merging, partitioning.</p>
+
+  <h3>5. Fast and slow pointers: the middle</h3>
+  <p>Two pointers start at the head. <code>slow</code> moves one step and <code>fast</code> moves two. When <code>fast</code> runs off the end, <code>slow</code> is halfway, because it has travelled half as far. With an even number of nodes there are two middles. The loop condition decides which one you get.</p>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val, self.next = val, next
+
+def build(vals):
+    dummy = ListNode()
+    cur = dummy
+    for v in vals:
+        cur.next = ListNode(v)
+        cur = cur.next
+    return dummy.next
+
+def show(head, limit=20):
+    parts = []
+    while head and len(parts) &lt; limit:
+        parts.append(str(head.val))
+        head = head.next
+    if head:
+        parts.append("...")
+    return " -&gt; ".join(parts) if parts else "(empty)"
+
+def middle_second(head):                 # for even length: the second of the two middles
+    slow = fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+    return slow
+
+def middle_first(head):                  # for even length: the first of the two middles
+    if not head:
+        return None
+    slow, fast = head, head
+    while fast.next and fast.next.next:
+        slow = slow.next
+        fast = fast.next.next
+    return slow
+
+for n in range(1, 7):
+    h = build(range(1, n + 1))
+    print(n, "nodes:", show(h), "| second middle:", middle_second(h).val, "| first middle:", middle_first(h).val)
+print(middle_second(None), middle_first(None))</code></pre>
+<pre class="out">1 nodes: 1 | second middle: 1 | first middle: 1
+2 nodes: 1 -&gt; 2 | second middle: 2 | first middle: 1
+3 nodes: 1 -&gt; 2 -&gt; 3 | second middle: 2 | first middle: 2
+4 nodes: 1 -&gt; 2 -&gt; 3 -&gt; 4 | second middle: 3 | first middle: 2
+5 nodes: 1 -&gt; 2 -&gt; 3 -&gt; 4 -&gt; 5 | second middle: 3 | first middle: 3
+6 nodes: 1 -&gt; 2 -&gt; 3 -&gt; 4 -&gt; 5 -&gt; 6 | second middle: 4 | first middle: 3
+None None</pre>
+  <p>Use the second-middle version when you want to split a list and hand the second half to something else (it leaves the first half the same size or one shorter). Use the first-middle version when you want to cut after the middle, as in merge sort on lists and palindrome checks. Say which one you picked.</p>
+
+  <h3>6. Cycle detection and finding where it starts (Floyd)</h3>
+  <p>If a list has a cycle, <code>fast</code> never reaches the end. Once both pointers are inside the loop, <code>fast</code> gains one step per round on <code>slow</code>, so the gap shrinks by one every time and they must meet, like two runners at different speeds on a circular track. No visited set is needed, so space is O(1).</p>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val, self.next = val, next
+
+def build(vals):
+    dummy = ListNode()
+    cur = dummy
+    for v in vals:
+        cur.next = ListNode(v)
+        cur = cur.next
+    return dummy.next
+
+def show(head, limit=20):
+    parts = []
+    while head and len(parts) &lt; limit:
+        parts.append(str(head.val))
+        head = head.next
+    if head:
+        parts.append("...")
+    return " -&gt; ".join(parts) if parts else "(empty)"
+
+def make_cycle(head, pos):
+    """Point the tail at the node at index pos (pos = -1: no cycle)."""
+    if pos &lt; 0:
+        return head
+    tail, target, i = head, None, 0
+    while True:
+        if i == pos:
+            target = tail
+        if not tail.next:
+            break
+        tail, i = tail.next, i + 1
+    tail.next = target
+    return head
+
+def detect(head):
+    """Return (start node of the cycle or None, cycle length)."""
+    slow = fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+        if slow is fast:                       # they met inside the cycle
+            length, probe = 1, slow.next
+            while probe is not slow:
+                probe = probe.next
+                length += 1
+            slow = head                        # reset one pointer to the head
+            while slow is not fast:            # now move both ONE step at a time
+                slow = slow.next
+                fast = fast.next
+            return slow, length
+    return None, 0
+
+for vals, pos in [([3, 2, 0, -4], 1), ([1], 0), ([1, 2], -1), ([1, 2], 0), ([1, 2, 3, 4, 5, 6], 3), ([], -1)]:
+    start, length = detect(make_cycle(build(vals), pos))
+    print(vals, "pos", pos, "-&gt;", "no cycle" if start is None else f"starts at {start.val}, length {length}")</code></pre>
+<pre class="out">[3, 2, 0, -4] pos 1 -&gt; starts at 2, length 3
+[1] pos 0 -&gt; starts at 1, length 1
+[1, 2] pos -1 -&gt; no cycle
+[1, 2] pos 0 -&gt; starts at 1, length 2
+[1, 2, 3, 4, 5, 6] pos 3 -&gt; starts at 4, length 3
+[] pos -1 -&gt; no cycle</pre>
+  <p>Why does resetting one pointer to the head find the start? Let <code>F</code> be the number of steps from the head to the cycle's start, and <code>C</code> the cycle's length. When they meet, <code>slow</code> has walked <code>F + a</code> steps, where <code>a</code> is how far past the start it is inside the loop. <code>fast</code> has walked twice that, and it's at the same node, so the extra <code>F + a</code> steps were whole laps: <code>F + a = k × C</code> for some whole k. Rearranged, <code>F = k × C − a</code>. From the meeting point, walking <code>F</code> more steps means walking "k laps minus a", which ends exactly at the start. A pointer from the head also needs <code>F</code> steps to reach the start, so the two meet there.</p>
+<pre class="diagram"> head ─► ○ ─► ○ ─► [S] ─► ○ ─► ○
+                    ▲           │
+                    │           ▼
+                    ○ ◄─ ○ ◄─ [M]
+
+ S = cycle start, M = where slow and fast meet.
+ From head, F steps reach S. From M, F steps (whole laps minus a)
+ also reach S. Moving both one step at a time, they meet at S.</pre>
+  <p>Complexity: O(n) time, O(1) space. Detection alone is the first loop. A set of visited nodes also detects a cycle, but costs O(n) space. Mention it first in an interview, then improve on it.</p>
+
+  <h3>7. Merge two sorted lists</h3>
+  <p>Use a dummy node and a <code>cur</code> tail pointer. At each step, take the smaller head, link it onto the tail, and advance. When one list runs out, attach the whole rest of the other one in a single step. No new nodes are created: you just re-wire the existing ones.</p>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val, self.next = val, next
+
+def build(vals):
+    dummy = ListNode()
+    cur = dummy
+    for v in vals:
+        cur.next = ListNode(v)
+        cur = cur.next
+    return dummy.next
+
+def show(head, limit=20):
+    parts = []
+    while head and len(parts) &lt; limit:
+        parts.append(str(head.val))
+        head = head.next
+    if head:
+        parts.append("...")
+    return " -&gt; ".join(parts) if parts else "(empty)"
+
+def merge(a, b):
+    dummy = ListNode()
+    cur = dummy
+    while a and b:
+        if a.val &lt;= b.val:                # &lt;= keeps it stable: ties come from a
+            cur.next, a = a, a.next
+        else:
+            cur.next, b = b, b.next
+        cur = cur.next
+    cur.next = a or b                     # one of them is None: attach the other
+    return dummy.next
+
+print(show(merge(build([1, 2, 4]), build([1, 3, 4]))))
+print(show(merge(build([]), build([]))), "|", show(merge(build([]), build([0]))), "|", show(merge(build([5, 6]), build([]))))
+print(show(merge(build([1, 2, 3]), build([7, 8]))))</code></pre>
+<pre class="out">1 -&gt; 1 -&gt; 2 -&gt; 3 -&gt; 4 -&gt; 4
+(empty) | 0 | 5 -&gt; 6
+1 -&gt; 2 -&gt; 3 -&gt; 7 -&gt; 8</pre>
+  <p>O(n + m) time, O(1) extra space. It's the same merge as for arrays in <a href="/dsa-two-pointers">Two pointers</a>, except you re-link nodes instead of copying values. Merging k sorted lists uses a heap (<a href="/dsa-heaps">Heaps and top-K</a>).</p>
+
+  <h3>8. Remove the n-th node from the end, in one pass</h3>
+  <p>You can't count back from the end of a singly linked list. But if one pointer is <b>n steps ahead</b> of another, then when the front pointer reaches the end, the back one is n from the end. The gap stays fixed while both walk. Start both on a dummy, so that removing the head works.</p>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val, self.next = val, next
+
+def build(vals):
+    dummy = ListNode()
+    cur = dummy
+    for v in vals:
+        cur.next = ListNode(v)
+        cur = cur.next
+    return dummy.next
+
+def show(head, limit=20):
+    parts = []
+    while head and len(parts) &lt; limit:
+        parts.append(str(head.val))
+        head = head.next
+    if head:
+        parts.append("...")
+    return " -&gt; ".join(parts) if parts else "(empty)"
+
+def remove_nth_from_end(head, n):
+    dummy = ListNode(0, head)
+    fast = slow = dummy
+    for _ in range(n):                    # open a gap of n between them
+        fast = fast.next
+    while fast.next:                      # walk until fast is on the LAST node
+        fast = fast.next
+        slow = slow.next
+    slow.next = slow.next.next            # slow is just before the node to remove
+    return dummy.next
+
+print(show(remove_nth_from_end(build([1, 2, 3, 4, 5]), 2)))
+print(show(remove_nth_from_end(build([1]), 1)))
+print(show(remove_nth_from_end(build([1, 2]), 1)), "|", show(remove_nth_from_end(build([1, 2]), 2)))
+print(show(remove_nth_from_end(build([1, 2, 3, 4, 5]), 5)))</code></pre>
+<pre class="out">1 -&gt; 2 -&gt; 3 -&gt; 5
+(empty)
+1 | 2
+2 -&gt; 3 -&gt; 4 -&gt; 5</pre>
+<pre class="diagram">remove the 2nd from the end of 1 → 2 → 3 → 4 → 5
+
+ D → 1 → 2 → 3 → 4 → 5 → None       D is the dummy
+ ▲        ▲
+ slow     fast        after the gap: fast moved n = 2 steps
+
+ D → 1 → 2 → 3 → 4 → 5
+              ▲        ▲
+              slow     fast (on the last node: stop)
+
+ slow.next is 4, the 2nd from the end: slow.next = slow.next.next</pre>
+  <p>One pass, O(n) time, O(1) space, and removing the head works because <code>slow</code> can stand on the dummy. The two-pass version (count the length, then walk) is also fine to mention first. Assume <code>n</code> is valid, and say so, or check it.</p>
+
+  <h3>9. Putting it together: reorder list</h3>
+  <p>Rearrange <code>L0 → L1 → ... → Ln</code> into <code>L0 → Ln → L1 → Ln-1 → L2 → ...</code> in place. It combines three of the tools above: find the middle, reverse the second half, and interleave the two halves.</p>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val, self.next = val, next
+
+def build(vals):
+    dummy = ListNode()
+    cur = dummy
+    for v in vals:
+        cur.next = ListNode(v)
+        cur = cur.next
+    return dummy.next
+
+def show(head, limit=20):
+    parts = []
+    while head and len(parts) &lt; limit:
+        parts.append(str(head.val))
+        head = head.next
+    if head:
+        parts.append("...")
+    return " -&gt; ".join(parts) if parts else "(empty)"
+
+def reorder(head):
+    if not head or not head.next:
+        return
+    slow = fast = head                    # 1. first middle: the first half is the longer one
+    while fast.next and fast.next.next:
+        slow, fast = slow.next, fast.next.next
+    second, slow.next = slow.next, None   # cut the list in two
+    prev = None                           # 2. reverse the second half
+    while second:
+        second.next, prev, second = prev, second, second.next
+    first, second = head, prev            # 3. interleave
+    while second:
+        f_next, s_next = first.next, second.next
+        first.next = second
+        second.next = f_next
+        first, second = f_next, s_next
+
+for vals in ([1, 2, 3, 4], [1, 2, 3, 4, 5], [1, 2], [1], []):
+    h = build(vals)
+    reorder(h)
+    print(show(h))</code></pre>
+<pre class="out">1 -&gt; 4 -&gt; 2 -&gt; 3
+1 -&gt; 5 -&gt; 2 -&gt; 4 -&gt; 3
+1 -&gt; 2
+1
+(empty)</pre>
+<pre class="diagram">1 → 2 → 3 → 4 → 5
+
+ split:      1 → 2 → 3          4 → 5
+ reverse:    1 → 2 → 3          5 → 4
+ interleave: 1 → 5 → 2 → 4 → 3</pre>
+  <p>O(n) time, O(1) extra space. Each step on its own is a classic problem, and "reorder list", "palindrome linked list" (Exercise 9) and "sort list" are all built from the same few parts.</p>
+
+  <h3>10. Which tool, and problems to practise</h3>
+  <div class="flow">
+   <div class="fs"><div class="q"><b>Could the head change (delete, insert at front, merge)?</b></div><div class="a">Add a dummy node, return <code>dummy.next</code>.</div></div>
+   <div class="fs"><div class="q"><b>Do I need the middle, or to know if there is a loop?</b></div><div class="a">Fast and slow pointers.</div></div>
+   <div class="fs"><div class="q"><b>Do I need "n-th from the end"?</b></div><div class="a">Open a gap of n, then move both together.</div></div>
+   <div class="fs"><div class="q"><b>Do I need the list backwards, or compare halves?</b></div><div class="a">Reverse (all of it, or the second half), in place.</div></div>
+   <div class="fs"><div class="q"><b>Am I combining two lists?</b></div><div class="a">Dummy plus a tail pointer, and attach the leftover in one go.</div></div>
+  </div>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Problem</th><th>Tool</th><th>Complexity</th></tr></thead>
+   <tbody>
+    <tr><td><a href="https://leetcode.com/problems/reverse-linked-list/">Reverse Linked List</a></td><td><code>prev</code>, <code>cur</code>, saved <code>next</code></td><td>O(n) time, O(1) space</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/merge-two-sorted-lists/">Merge Two Sorted Lists</a></td><td>Dummy and tail</td><td>O(n + m) time, O(1) space</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/linked-list-cycle/">Linked List Cycle</a></td><td>Fast and slow</td><td>O(n) time, O(1) space</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/linked-list-cycle-ii/">Linked List Cycle II</a></td><td>Floyd, reset one pointer</td><td>O(n) time, O(1) space</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/remove-nth-node-from-end-of-list/">Remove Nth Node From End of List</a></td><td>Gap of n, dummy</td><td>O(n) time, one pass</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/reorder-list/">Reorder List</a></td><td>Middle, reverse, interleave</td><td>O(n) time, O(1) space</td></tr>
+   </tbody>
+  </table></div>
+  <p><b>Edge cases to say out loud:</b> empty list (<code>head is None</code>); one node; two nodes; the node to change is the head; the node to change is the tail; even versus odd length; <code>n</code> equal to the length; a cycle that includes the head, or a one-node cycle; two lists of different lengths; the output list's last <code>next</code> must be <code>None</code>, or you leave a cycle behind.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Overwriting <code>next</code> before saving it</h4>
+    <p>Setting <code>cur.next = prev</code> without first doing <code>nxt = cur.next</code> loses everything after <code>cur</code>. Save first, rewire second. Exercise 5.</p></div>
+   <div class="g"><h4>Forgetting the head can change</h4>
+    <p>Removing or inserting at the front breaks code that only handles "a node with a predecessor". A dummy node removes the case. Exercise 6.</p></div>
+   <div class="g"><h4>Unintended cycles</h4>
+    <p>If you re-link nodes but leave an old pointer in place, for example the new tail still pointing to a former next, <code>show</code> or a loop will run for ever. Set the new tail's <code>next = None</code>. A print helper with a limit saves your terminal.</p></div>
+   <div class="g"><h4><code>None</code> checks in the wrong order</h4>
+    <p><code>while fast.next and fast</code> crashes on an empty list, because <code>fast.next</code> is read first. Put the check for <code>fast</code> first: <code>while fast and fast.next</code>. And <code>fast.next.next</code> needs both to exist. Exercise 7 has a related bug.</p></div>
+   <div class="g"><h4>Comparing values when you mean nodes</h4>
+    <p>For cycle detection use <code>is</code>, not <code>==</code> on values: duplicates are common, and a list like <code>1 → 1 → 1</code> has equal values but no cycle.</p></div>
+   <div class="g"><h4>Mixing up the two middles</h4>
+    <p>For even lengths the loop condition decides if you land on the first or second middle. A palindrome check or merge sort wants the first, finding "the middle node" usually wants the second. Test with lengths 2 and 4.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li><code>collections.deque</code> is a doubly linked list of small blocks, which is why it is O(1) at both ends. A plain linked list of single nodes is rare in Python code.</li>
+    <li>Hash tables that handle collisions by <b>chaining</b> keep a short linked list per bucket.</li>
+    <li>Memory allocators keep free lists, and the Linux kernel uses intrusive linked lists everywhere.</li>
+    <li>Undo history, playlists and browser tabs are naturally "move along neighbours" structures.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Reverse (whole list, a sublist, in groups of k), merge, merge k lists, sort list (merge sort).</li>
+    <li>Cycle detection, cycle start, the n-th from the end, middle, intersection of two lists.</li>
+    <li>Palindrome list, reorder list, add two numbers stored as digit lists (Exercise 8).</li>
+    <li>The pointer habits carry straight into <a href="/dsa-trees">trees</a>, which are lists with two <code>next</code> pointers.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li><b>LRU cache</b>: a hash map from key to node plus a doubly linked list ordered by recency. Moving a node to the front, and evicting the tail, are O(1) pointer changes. See <a href="/lld-lru">LRU cache</a>.</li>
+    <li>Browser history, an editor's undo stack, a music playlist with next and previous.</li>
+    <li>A doubly linked list with dummy head and tail nodes means no "is this the first node?" special cases.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>A queue of work implemented as a linked structure, and the free-list and chain ideas inside caches and allocators.</li>
+    <li>Not usually a design topic by itself. When a design needs O(1) eviction order, the answer is the LRU pattern above.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://www.hellointerview.com/learn/code/linked-list/overview">Linked List Overview | Hello Interview</a><span>Covers traversal, deleting nodes, fast and slow pointers, reversal, merging and dummy nodes, with practice problems.</span></li>
+   <li><span class="tag play">Try</span><a href="https://visualgo.net/en/list">Linked List (Single, Doubly), Stack, Queue, Deque - VisuAlgo</a><span>Step through insert, delete and search on a list, so you can see the pointers move.</span></li>
+   <li><span class="tag play">Practice</span><a href="https://leetcode.com/problems/reverse-linked-list/">Reverse Linked List</a><span>Do it iteratively and recursively before anything else.</span></li>
+   <li><span class="tag play">Practice</span><a href="https://leetcode.com/problems/linked-list-cycle-ii/">Linked List Cycle II</a><span>Floyd's algorithm with the second phase: the best test of whether you understand why it works.</span></li>
+  </ul>
+ </section>
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Unlink, but keep a name</h4>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val, self.next = val, next
+
+def build(vals):
+    dummy = ListNode()
+    cur = dummy
+    for v in vals:
+        cur.next = ListNode(v)
+        cur = cur.next
+    return dummy.next
+
+def show(head, limit=20):
+    parts = []
+    while head and len(parts) &lt; limit:
+        parts.append(str(head.val))
+        head = head.next
+    if head:
+        parts.append("...")
+    return " -&gt; ".join(parts) if parts else "(empty)"
+
+head = build([1, 2, 3, 4])
+a = head.next                  # the node holding 2
+head.next = a.next
+print(show(head))
+print(a.val, "|", show(a))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">1 -&gt; 3 -&gt; 4
+2 | 2 -&gt; 3 -&gt; 4</pre>
+    <p>The list skips 2, but the node itself still exists (we hold <code>a</code>) and still points at 3. Unlinking a node doesn't clear its own <code>next</code>. That's fine in Python (garbage collection), but it matters if you reuse the node.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Halfway through a reversal</h4>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val, self.next = val, next
+
+def build(vals):
+    dummy = ListNode()
+    cur = dummy
+    for v in vals:
+        cur.next = ListNode(v)
+        cur = cur.next
+    return dummy.next
+
+def show(head, limit=20):
+    parts = []
+    while head and len(parts) &lt; limit:
+        parts.append(str(head.val))
+        head = head.next
+    if head:
+        parts.append("...")
+    return " -&gt; ".join(parts) if parts else "(empty)"
+
+prev, cur = None, build([1, 2, 3, 4])
+for _ in range(2):
+    nxt = cur.next
+    cur.next = prev
+    prev, cur = cur, nxt
+print(show(prev), "|", show(cur))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">2 -&gt; 1 | 3 -&gt; 4</pre>
+    <p>After two rounds, 1 and 2 have been flipped and sit in <code>prev</code> as <code>2 → 1</code>, and the unprocessed rest is <code>3 → 4</code>. The two parts aren't connected: node 1's <code>next</code> is <code>None</code>, not 3.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Which middle?</h4>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val, self.next = val, next
+
+def build(vals):
+    dummy = ListNode()
+    cur = dummy
+    for v in vals:
+        cur.next = ListNode(v)
+        cur = cur.next
+    return dummy.next
+
+def show(head, limit=20):
+    parts = []
+    while head and len(parts) &lt; limit:
+        parts.append(str(head.val))
+        head = head.next
+    if head:
+        parts.append("...")
+    return " -&gt; ".join(parts) if parts else "(empty)"
+
+head = build([1, 2, 3, 4])
+
+s = f = head
+while f and f.next:
+    s, f = s.next, f.next.next
+
+s2 = f2 = head
+while f2.next and f2.next.next:
+    s2, f2 = s2.next, f2.next.next
+
+print(s.val, s2.val)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">3 2</pre>
+    <p>With four nodes, the first loop stops once <code>f</code> has gone off the end, and <code>s</code> has moved twice: it's on 3, the second middle. The second loop stops when <code>f2</code> is on the last node, one step earlier, so <code>s2</code> has moved once and is on 2, the first middle.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Where do they meet?</h4>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val, self.next = val, next
+
+def build(vals):
+    dummy = ListNode()
+    cur = dummy
+    for v in vals:
+        cur.next = ListNode(v)
+        cur = cur.next
+    return dummy.next
+
+def show(head, limit=20):
+    parts = []
+    while head and len(parts) &lt; limit:
+        parts.append(str(head.val))
+        head = head.next
+    if head:
+        parts.append("...")
+    return " -&gt; ".join(parts) if parts else "(empty)"
+
+head = build([1, 2, 3, 4, 5])
+tail = head
+while tail.next:
+    tail = tail.next
+target = head.next.next          # the node holding 3
+tail.next = target               # 5 now points back to 3
+
+slow = fast = head
+rounds = 0
+while fast and fast.next:
+    slow, fast = slow.next, fast.next.next
+    rounds += 1
+    if slow is fast:
+        break
+print(slow.val, rounds)
+print(show(head, limit=8))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">4 3
+1 -&gt; 2 -&gt; 3 -&gt; 4 -&gt; 5 -&gt; 3 -&gt; 4 -&gt; 5 -&gt; ...</pre>
+    <p>The list is 1, 2, then a cycle 3 → 4 → 5 → 3. After round 1: slow on 2, fast on 3. Round 2: slow on 3, fast on 5. Round 3: slow on 4, fast on 4 (from 5 it goes 3, then 4). They meet at 4. Not at the cycle's start: the meeting point is usually somewhere inside the loop. That's why finding the start needs the second phase. <code>show</code> prints "..." when it hits its limit, which is a sign of a cycle.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. The reversal that forgets the rest</h4>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val, self.next = val, next
+
+def build(vals):
+    dummy = ListNode()
+    cur = dummy
+    for v in vals:
+        cur.next = ListNode(v)
+        cur = cur.next
+    return dummy.next
+
+def show(head, limit=20):
+    parts = []
+    while head and len(parts) &lt; limit:
+        parts.append(str(head.val))
+        head = head.next
+    if head:
+        parts.append("...")
+    return " -&gt; ".join(parts) if parts else "(empty)"
+
+def reverse(head):
+    prev, cur = None, head
+    while cur:
+        cur.next = prev
+        prev = cur
+        cur = cur.next           # BUG
+    return prev
+
+print(show(reverse(build([1, 2, 3]))))    # expected 3 -&gt; 2 -&gt; 1</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">1</pre>
+    <p>After <code>cur.next = prev</code> and <code>prev = cur</code>, the line <code>cur = cur.next</code> reads the pointer we just overwrote, so it moves <code>cur</code> to <code>None</code> and the loop ends after one node. Save <code>nxt = cur.next</code> before changing anything:</p>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val, self.next = val, next
+
+def build(vals):
+    dummy = ListNode()
+    cur = dummy
+    for v in vals:
+        cur.next = ListNode(v)
+        cur = cur.next
+    return dummy.next
+
+def show(head, limit=20):
+    parts = []
+    while head and len(parts) &lt; limit:
+        parts.append(str(head.val))
+        head = head.next
+    if head:
+        parts.append("...")
+    return " -&gt; ".join(parts) if parts else "(empty)"
+
+def reverse(head):
+    prev, cur = None, head
+    while cur:
+        nxt = cur.next           # save first
+        cur.next = prev
+        prev = cur
+        cur = nxt
+    return prev
+
+print(show(reverse(build([1, 2, 3]))))</code></pre>
+<pre class="out">3 -&gt; 2 -&gt; 1</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. Remove the n-th from the end, when it's the head</h4>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val, self.next = val, next
+
+def build(vals):
+    dummy = ListNode()
+    cur = dummy
+    for v in vals:
+        cur.next = ListNode(v)
+        cur = cur.next
+    return dummy.next
+
+def show(head, limit=20):
+    parts = []
+    while head and len(parts) &lt; limit:
+        parts.append(str(head.val))
+        head = head.next
+    if head:
+        parts.append("...")
+    return " -&gt; ".join(parts) if parts else "(empty)"
+
+def remove_nth_from_end(head, n):
+    fast = slow = head
+    for _ in range(n):
+        fast = fast.next
+    while fast.next:
+        fast, slow = fast.next, slow.next
+    slow.next = slow.next.next
+    return head
+
+print(show(remove_nth_from_end(build([1, 2, 3]), 1)))
+try:
+    print(show(remove_nth_from_end(build([1, 2, 3]), 3)))     # remove the head
+except AttributeError as e:
+    print("AttributeError:", e)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">1 -&gt; 2
+AttributeError: 'NoneType' object has no attribute 'next'</pre>
+    <p>When <code>n</code> equals the length, the gap pushes <code>fast</code> off the end and the head itself must go, and a head has no predecessor. Start both pointers on a dummy node in front of the head, and return <code>dummy.next</code>:</p>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val, self.next = val, next
+
+def build(vals):
+    dummy = ListNode()
+    cur = dummy
+    for v in vals:
+        cur.next = ListNode(v)
+        cur = cur.next
+    return dummy.next
+
+def show(head, limit=20):
+    parts = []
+    while head and len(parts) &lt; limit:
+        parts.append(str(head.val))
+        head = head.next
+    if head:
+        parts.append("...")
+    return " -&gt; ".join(parts) if parts else "(empty)"
+
+def remove_nth_from_end(head, n):
+    dummy = ListNode(0, head)
+    fast = slow = dummy
+    for _ in range(n):
+        fast = fast.next
+    while fast.next:
+        fast, slow = fast.next, slow.next
+    slow.next = slow.next.next
+    return dummy.next
+
+print(show(remove_nth_from_end(build([1, 2, 3]), 1)))
+print(show(remove_nth_from_end(build([1, 2, 3]), 3)))</code></pre>
+<pre class="out">1 -&gt; 2
+2 -&gt; 3</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Cycle detection that always says yes</h4>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val, self.next = val, next
+
+def build(vals):
+    dummy = ListNode()
+    cur = dummy
+    for v in vals:
+        cur.next = ListNode(v)
+        cur = cur.next
+    return dummy.next
+
+def show(head, limit=20):
+    parts = []
+    while head and len(parts) &lt; limit:
+        parts.append(str(head.val))
+        head = head.next
+    if head:
+        parts.append("...")
+    return " -&gt; ".join(parts) if parts else "(empty)"
+
+def has_cycle(head):
+    slow = fast = head
+    while fast and fast.next:
+        if slow is fast:
+            return True
+        slow = slow.next
+        fast = fast.next.next
+    return False
+
+print(has_cycle(build([1, 2, 3])))    # expected False</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">True</pre>
+    <p>Both pointers start on the same node, so the very first check <code>slow is fast</code> is true. Move first, then compare:</p>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val, self.next = val, next
+
+def build(vals):
+    dummy = ListNode()
+    cur = dummy
+    for v in vals:
+        cur.next = ListNode(v)
+        cur = cur.next
+    return dummy.next
+
+def show(head, limit=20):
+    parts = []
+    while head and len(parts) &lt; limit:
+        parts.append(str(head.val))
+        head = head.next
+    if head:
+        parts.append("...")
+    return " -&gt; ".join(parts) if parts else "(empty)"
+
+def has_cycle(head):
+    slow = fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+        if slow is fast:
+            return True
+    return False
+
+loop = build([1, 2, 3])
+loop.next.next.next = loop.next          # 3 points back to 2
+print(has_cycle(build([1, 2, 3])), has_cycle(loop), has_cycle(None), has_cycle(build([1, 1, 1])))</code></pre>
+<pre class="out">False True False False</pre>
+    <p>The <code>[1, 1, 1]</code> case also shows why you compare nodes with <code>is</code>, not values.</p>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. Add two numbers stored as lists</h4>
+   <p>Each list holds the digits of a non-negative number in <b>reverse</b> order (the head is the ones digit): <code>2 → 4 → 3</code> is 342. Return the sum as a list in the same format.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val, self.next = val, next
+
+def build(vals):
+    dummy = ListNode()
+    cur = dummy
+    for v in vals:
+        cur.next = ListNode(v)
+        cur = cur.next
+    return dummy.next
+
+def show(head, limit=20):
+    parts = []
+    while head and len(parts) &lt; limit:
+        parts.append(str(head.val))
+        head = head.next
+    if head:
+        parts.append("...")
+    return " -&gt; ".join(parts) if parts else "(empty)"
+
+def add_two(a, b):
+    dummy = ListNode()
+    cur, carry = dummy, 0
+    while a or b or carry:                # keep going while a digit or a carry remains
+        total = carry
+        if a:
+            total += a.val
+            a = a.next
+        if b:
+            total += b.val
+            b = b.next
+        carry, digit = divmod(total, 10)
+        cur.next = ListNode(digit)
+        cur = cur.next
+    return dummy.next
+
+print(show(add_two(build([2, 4, 3]), build([5, 6, 4]))))     # 342 + 465 = 807
+print(show(add_two(build([9, 9, 9, 9]), build([1]))))        # 9999 + 1 = 10000
+print(show(add_two(build([0]), build([0]))))</code></pre>
+<pre class="out">7 -&gt; 0 -&gt; 8
+0 -&gt; 0 -&gt; 0 -&gt; 0 -&gt; 1
+0</pre>
+    <p>Reverse order is what makes this easy: the heads are the ones digits, so you add from the left, exactly like pencil-and-paper addition. The loop condition includes <code>carry</code>, so <code>9999 + 1</code> grows an extra node. O(max(n, m)) time. Python integers could do this with <code>int()</code> in one line, but the point is the pointer work, and it also works for numbers too big for an int in other languages.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. Palindrome linked list in O(1) space</h4>
+   <p>Is the list the same forwards and backwards? Don't copy the values into a Python list: use O(1) extra space, and put the list back as you found it.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val, self.next = val, next
+
+def build(vals):
+    dummy = ListNode()
+    cur = dummy
+    for v in vals:
+        cur.next = ListNode(v)
+        cur = cur.next
+    return dummy.next
+
+def show(head, limit=20):
+    parts = []
+    while head and len(parts) &lt; limit:
+        parts.append(str(head.val))
+        head = head.next
+    if head:
+        parts.append("...")
+    return " -&gt; ".join(parts) if parts else "(empty)"
+
+def reverse(head):
+    prev = None
+    while head:
+        nxt = head.next
+        head.next = prev
+        prev, head = head, nxt
+    return prev
+
+def is_palindrome(head):
+    if not head or not head.next:
+        return True
+    slow = fast = head                       # first middle
+    while fast.next and fast.next.next:
+        slow, fast = slow.next, fast.next.next
+    second = reverse(slow.next)              # reverse the second half
+    a, b, ok = head, second, True
+    while b:                                 # the second half is the same size or shorter
+        if a.val != b.val:
+            ok = False
+            break
+        a, b = a.next, b.next
+    slow.next = reverse(second)              # restore the list
+    return ok
+
+for vals in ([1, 2, 2, 1], [1, 2, 3, 2, 1], [1, 2], [1], [], [1, 2, 3, 1]):
+    h = build(vals)
+    print(vals, is_palindrome(h), "| list afterwards:", show(h))</code></pre>
+<pre class="out">[1, 2, 2, 1] True | list afterwards: 1 -&gt; 2 -&gt; 2 -&gt; 1
+[1, 2, 3, 2, 1] True | list afterwards: 1 -&gt; 2 -&gt; 3 -&gt; 2 -&gt; 1
+[1, 2] False | list afterwards: 1 -&gt; 2
+[1] True | list afterwards: 1
+[] True | list afterwards: (empty)
+[1, 2, 3, 1] False | list afterwards: 1 -&gt; 2 -&gt; 3 -&gt; 1</pre>
+    <p>Find the middle, reverse the second half, compare the two halves, then reverse the second half again to restore. Restoring matters if the caller still uses the list. O(n) time, O(1) space, against O(n) space for the "copy to an array" answer. Mention that one first, then improve it.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>10. Reverse a sublist</h4>
+   <p>Reverse the nodes from position <code>left</code> to position <code>right</code> (1-indexed, inclusive) in one pass and in place.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val, self.next = val, next
+
+def build(vals):
+    dummy = ListNode()
+    cur = dummy
+    for v in vals:
+        cur.next = ListNode(v)
+        cur = cur.next
+    return dummy.next
+
+def show(head, limit=20):
+    parts = []
+    while head and len(parts) &lt; limit:
+        parts.append(str(head.val))
+        head = head.next
+    if head:
+        parts.append("...")
+    return " -&gt; ".join(parts) if parts else "(empty)"
+
+def reverse_between(head, left, right):
+    dummy = ListNode(0, head)
+    prev = dummy
+    for _ in range(left - 1):                # stop just before the sublist
+        prev = prev.next
+    cur = prev.next                          # the first node of the sublist: it will end up last
+    for _ in range(right - left):
+        nxt = cur.next                       # take the node after cur ...
+        cur.next = nxt.next
+        nxt.next = prev.next                 # ... and move it to the front of the sublist
+        prev.next = nxt
+    return dummy.next
+
+print(show(reverse_between(build([1, 2, 3, 4, 5]), 2, 4)))
+print(show(reverse_between(build([1, 2, 3, 4, 5]), 1, 5)))
+print(show(reverse_between(build([3, 5]), 1, 2)))
+print(show(reverse_between(build([5]), 1, 1)))
+print(show(reverse_between(build([1, 2, 3]), 2, 2)))</code></pre>
+<pre class="out">1 -&gt; 4 -&gt; 3 -&gt; 2 -&gt; 5
+5 -&gt; 4 -&gt; 3 -&gt; 2 -&gt; 1
+5 -&gt; 3
+5
+1 -&gt; 2 -&gt; 3</pre>
+    <p>The dummy handles <code>left = 1</code>. <code>cur</code> stays on the sublist's first node while the next node is plucked out and pushed to the front of the sublist, <code>right - left</code> times. Each pluck changes three pointers, in this order: <code>cur.next</code> first (so the node after <code>nxt</code> isn't lost), then <code>nxt.next</code>, then <code>prev.next</code>. A single pass, O(n) time, O(1) space.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>Reverse a linked list. Do it iteratively and recursively.</h4>
+   <div class="say"><b>Say this:</b> "Iteratively I keep <code>prev</code>, <code>cur</code> and a saved <code>next</code>. For each node I save the next pointer, point the node back at <code>prev</code>, then move both forward, and at the end <code>prev</code> is the new head. That's O(n) time and O(1) space. Recursively I assume the rest of the list is already reversed, so the old second node is now the tail of that reversed part: I set <code>head.next.next = head</code> and <code>head.next = None</code>. Same O(n) time, but O(n) call-stack space, so on a very long list it can hit the recursion limit."</div></div>
+  <div class="qa"><h4>How do you detect a cycle, and how do you find where it starts?</h4>
+   <div class="say"><b>Say this:</b> "The simple way is a set of visited nodes, O(n) space. For O(1) space I use Floyd's two pointers: slow moves one step and fast moves two. If there's a cycle, fast gains one step per round once both are inside it, so they must meet. To find the start, I leave one pointer at the meeting point and move the other back to the head. Moving both one step at a time, they meet at the cycle's start. That works because the distance from the head to the start equals a whole number of laps minus the distance the slow pointer is past the start."</div>
+   <p class="fu"><b>Follow-up:</b> "Why does fast gain exactly one step each round?" Fast moves 2 and slow moves 1, so the gap shrinks by 1 per round. A gap that shrinks by one can't jump over zero. If fast moved 3, the gap shrinks by 2 and could skip past in some cycle lengths, so you'd need an argument for why it still meets.</p></div>
+  <div class="qa"><h4>What is a dummy node and why use it?</h4>
+   <div class="say"><b>Say this:</b> "It's a fake node placed before the real head, so the real head has a predecessor like every other node. Then inserting or deleting at the front uses the same code as anywhere else, and I return <code>dummy.next</code> at the end. I use it whenever the head can change: removing nodes, merging two lists, removing the n-th from the end, partitioning. It costs one extra node and removes a whole class of None bugs."</div></div>
+  <div class="qa"><h4>How do you remove the n-th node from the end in one pass?</h4>
+   <div class="say"><b>Say this:</b> "I put both pointers on a dummy node, move the fast one n steps ahead, then move both together until the fast one is on the last node. At that point the slow one is just before the node to remove, so I do <code>slow.next = slow.next.next</code>. The dummy means removing the head works with no special case. It's one pass, O(n) time and O(1) space. The two-pass alternative counts the length first, which is also fine but slower in practice."</div>
+   <p class="fu"><b>Follow-up:</b> "What if n is larger than the list?" Decide with the interviewer: return the list unchanged, or raise an error. Either way, check it, because the gap loop would walk off the end.</p></div>
+  <div class="qa"><h4>When would you pick a linked list over an array, and how does Python's <code>list</code> compare?</h4>
+   <div class="say"><b>Say this:</b> "A linked list wins when I insert or delete in the middle at a position I already hold, or at the front, because that's O(1) pointer changes instead of shifting elements. It loses on random access and on cache locality: nodes are scattered in memory and each one is a separate object, so in practice arrays are faster even for many inserts. Python's list is a dynamic array, and for a queue I'd use <code>collections.deque</code>. I'd really use a linked list inside something like an LRU cache, where a hash map gives me the node and a doubly linked list gives me O(1) removal and reordering."</div></div>
+  <div class="qa"><h4>Reorder list, or "palindrome linked list": how do you approach it?</h4>
+   <div class="say"><b>Say this:</b> "Both are three small tools in a row. Find the middle with fast and slow pointers, reverse the second half in place, and then walk the two halves together: compare them for the palindrome check, or interleave them for reorder. It's O(n) time and O(1) space. I'd mention that for the palindrome check I'd reverse the second half back afterwards, so I don't leave the caller's list damaged."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

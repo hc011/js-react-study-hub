@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Context managers and with (Python) · Study hub</title>
+<meta name="description" content="What with does, __enter__/__exit__, contextlib.contextmanager, and cleanup that always runs.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/py-context-managers">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Context managers and with (Python) · Study hub">
+<meta property="og:description" content="What with does, __enter__/__exit__, contextlib.contextmanager, and cleanup that always runs.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/py-context-managers">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="py-context-managers">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready on" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="py-context-managers">
+ <div class="crumb">Python</div>
+ <h1>Context managers and with</h1>
+ <p class="hook">A <code>with</code> block is a promise: whatever happens inside, the cleanup on the way out will run.</p>
+ <div class="meta"><span>About 25 min to read, 50 min to practise</span><button class="donebtn" data-done="py-context-managers" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p><code>with</code> runs setup, runs your block, then always runs cleanup, even if the block raised, returned or broke out of a loop. Underneath, an object with <code>__enter__</code> and <code>__exit__</code> is a context manager: <code>__enter__</code>'s return value becomes the <code>as</code> variable, and <code>__exit__</code> receives the exception details (or three <code>None</code>s) and can suppress the error by returning a truthy value. The easy way to write one is <code>@contextlib.contextmanager</code> on a generator with a single <code>yield</code>, with <code>try/finally</code> around it. Use it for files, locks, database transactions and anything you must release. <code>ExitStack</code> handles a dynamic number of them.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: the hotel key card</h2>
+  <div class="analogy">
+   <p>You check in (<b>enter</b>), get a key card, and use the room. However the stay goes, whether you leave happily, storm out, or the fire alarm goes off, you <b>hand the key back at the desk on the way out</b>. The desk doesn't care how you left, only that you did.</p>
+   <p>A context manager is that desk. <code>with</code> is the rule that you always pass it on the way out. And if something went wrong in the room, the desk is told what happened (that's the exception passed to <code>__exit__</code>) and can decide to deal with it quietly or let it carry on out the door.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>A <b>context manager</b> is any object with two methods: <code>__enter__(self)</code> and <code>__exit__(self, exc_type, exc, tb)</code>. The statement:</p>
+<pre><code class="language-python" data-norun>with open("a.txt") as f:
+    data = f.read()</code></pre>
+  <p>means roughly: call <code>open(...)</code> to get the manager, call its <code>__enter__()</code> and bind the result to <code>f</code>, run the block, and then <b>always</b> call <code>__exit__</code>. It's the tidy version of <code>try/finally</code>.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Piece</th><th>When it runs</th><th>What it can do</th></tr></thead>
+   <tbody>
+    <tr><td><code>__enter__</code></td><td>Before the block</td><td>Acquire the resource; its return value is the <code>as</code> target</td></tr>
+    <tr><td>The block</td><td>Between</td><td>Your code</td></tr>
+    <tr><td><code>__exit__</code></td><td>After the block, always</td><td>Release the resource; inspect or suppress an exception</td></tr>
+   </tbody>
+  </table></div>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Cleanup code is easy to forget and easy to skip: an early <code>return</code>, a <code>continue</code>, or an exception can jump past it. Writing <code>f.close()</code> at the bottom of a function only works if nothing goes wrong before it. <code>try/finally</code> fixes that but pushes setup and cleanup far apart. A context manager puts them in one place, defined once, and every caller gets correct cleanup for free.</p>
+  <p>Why you should care: files, locks, database sessions and transactions, temporary directories and HTTP clients all need release. Leaking a connection or leaving a lock held is a real production bug. Interviewers ask "what does <code>with</code> do?" and "write a timer or transaction context manager" often, and it builds on <a href="/py-decorators">decorators and closures</a> (the <code>@contextmanager</code> trick) and <a href="/py-errors">exceptions</a> (what <code>__exit__</code> receives).</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+
+  <h3>1. The order of events</h3>
+<pre><code class="language-python">class Demo:
+    def __enter__(self):
+        print("enter")
+        return "the resource"
+
+    def __exit__(self, exc_type, exc, tb):
+        print("exit", exc_type)
+
+with Demo() as r:
+    print("inside with", r)
+print("after")</code></pre>
+<pre class="out">enter
+inside with the resource
+exit None
+after</pre>
+<pre class="diagram">   with Demo() as r:
+        │
+        ▼
+   __enter__() ──► returns value ──► bound to r
+        │
+        ▼
+   ┌─────────┐
+   │  block  │  (may finish, raise, return, break, continue)
+   └─────────┘
+        │
+        ▼
+   __exit__(exc_type, exc, tb)    always runs</pre>
+
+  <h3>2. Cleanup runs even when the block raises</h3>
+<pre><code class="language-python">class Demo:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        print("cleanup, saw:", exc_type.__name__ if exc_type else None)
+
+def work():
+    with Demo():
+        return "early return"      # exit still runs
+
+print(work())
+try:
+    with Demo():
+        raise ValueError("boom")
+except ValueError as e:
+    print("caught outside:", e)</code></pre>
+<pre class="out">cleanup, saw: None
+early return
+cleanup, saw: ValueError
+caught outside: boom</pre>
+  <p>If the block raises, <code>__exit__</code> gets the exception type, the exception, and the traceback. If <code>__exit__</code> returns something falsy (the default, <code>None</code>), the exception carries on after cleanup.</p>
+
+  <h3>3. Returning <code>True</code> suppresses the exception</h3>
+<pre><code class="language-python">class IgnoreKeyErrors:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        return exc_type is KeyError       # True = "I handled it"
+
+d = {}
+with IgnoreKeyErrors():
+    d["missing"]
+    print("never printed")
+print("kept going")
+
+try:
+    with IgnoreKeyErrors():
+        1 / 0                             # not a KeyError: not suppressed
+except ZeroDivisionError:
+    print("ZeroDivisionError got through")</code></pre>
+<pre class="out">kept going
+ZeroDivisionError got through</pre>
+  <p>Suppression is powerful and dangerous: a <code>__exit__</code> that always returns <code>True</code> silently eats every bug. Return <code>True</code> only for the specific exceptions you mean to handle. Don't raise from <code>__exit__</code> to re-raise the same exception; just return a falsy value.</p>
+
+  <h3>4. <code>@contextmanager</code>: write one as a generator</h3>
+<pre><code class="language-python">from contextlib import contextmanager
+
+@contextmanager
+def tag(name):
+    print(f"&lt;{name}&gt;")          # setup: before the yield
+    try:
+        yield name              # the block runs here; value goes to `as`
+    finally:
+        print(f"&lt;/{name}&gt;")     # cleanup: always runs
+
+with tag("p") as t:
+    print("hello from", t)
+
+try:
+    with tag("b"):
+        raise RuntimeError("oops")
+except RuntimeError:
+    print("error passed through")</code></pre>
+<pre class="out">&lt;p&gt;
+hello from p
+&lt;/p&gt;
+&lt;b&gt;
+&lt;/b&gt;
+error passed through</pre>
+  <p>Code before <code>yield</code> is <code>__enter__</code>, the yielded value is the <code>as</code> value, and code after is <code>__exit__</code>. If the block raises, the exception is thrown into the generator at the <code>yield</code> line. That's why the <code>try/finally</code> matters: without it, an exception skips the cleanup lines. This builds on <a href="/py-iterators">generators</a>.</p>
+
+  <h3>5. A timer and a transaction, the two classic examples</h3>
+<pre><code class="language-python">from contextlib import contextmanager
+
+class FakeDB:
+    def __init__(self):
+        self.rows, self._pending = [], []
+    def insert(self, row):
+        self._pending.append(row)
+    def commit(self):
+        self.rows += self._pending
+        self._pending = []
+    def rollback(self):
+        self._pending = []
+
+@contextmanager
+def transaction(db):
+    try:
+        yield db
+        db.commit()              # only reached if the block succeeded
+    except Exception:
+        db.rollback()
+        raise                    # tell the caller; don't hide the error
+
+db = FakeDB()
+with transaction(db) as t:
+    t.insert("a")
+    t.insert("b")
+
+try:
+    with transaction(db) as t:
+        t.insert("c")
+        raise ValueError("fail halfway")
+except ValueError:
+    pass
+print(db.rows)</code></pre>
+<pre class="out">['a', 'b']</pre>
+  <p>Commit on success, roll back on error, re-raise so the caller knows. Database libraries do exactly this, which is why <a href="/db-transactions">transactions</a> read as <code>with</code> blocks.</p>
+
+  <h3>6. <code>ExitStack</code>: a variable number of managers</h3>
+<pre><code class="language-python">from contextlib import ExitStack, contextmanager
+
+@contextmanager
+def resource(name):
+    print("open", name)
+    try:
+        yield name
+    finally:
+        print("close", name)
+
+with ExitStack() as stack:
+    names = ["a", "b", "c"]
+    opened = [stack.enter_context(resource(n)) for n in names]
+    stack.callback(print, "custom cleanup")      # any function, run on exit
+    print("working with", opened)</code></pre>
+<pre class="out">open a
+open b
+open c
+working with ['a', 'b', 'c']
+custom cleanup
+close c
+close b
+close a</pre>
+  <p>Cleanups run in reverse order, last in first out, like unwinding nested <code>with</code> blocks. Use it when you don't know how many resources you'll open until runtime, or when you want to register arbitrary cleanup functions.</p>
+
+  <h3>7. Handy ones from <code>contextlib</code></h3>
+<pre><code class="language-python">from contextlib import suppress, closing, nullcontext, redirect_stdout
+import io
+
+with suppress(FileNotFoundError):       # ignore just this error
+    open("/no/such/file")
+print("still here")
+
+class Conn:
+    def close(self):
+        print("conn closed")
+    def ping(self):
+        return "pong"
+
+with closing(Conn()) as c:              # calls c.close() on exit
+    print(c.ping())
+
+buf = io.StringIO()
+with redirect_stdout(buf):              # capture print output
+    print("captured")
+print(repr(buf.getvalue()))
+
+def get(path=None):
+    with (open(path) if path else nullcontext("default")) as f:
+        return f
+print(get())</code></pre>
+<pre class="out">still here
+pong
+conn closed
+'captured\n'
+default</pre>
+  <p><code>suppress</code> is the clean way to say "this error is fine". <code>closing</code> wraps anything with a <code>.close()</code> method. <code>nullcontext</code> is a do-nothing manager for optional setups.</p>
+
+  <h3>8. Async context managers, briefly</h3>
+<pre><code class="language-python" data-norun>import asyncio
+from contextlib import asynccontextmanager
+
+@asynccontextmanager
+async def connection():
+    print("connect")
+    try:
+        yield "conn"
+    finally:
+        print("disconnect")      # can await here too
+
+async def main():
+    async with connection() as c:
+        await asyncio.sleep(0)
+        print("using", c)
+
+asyncio.run(main())</code></pre>
+<pre class="out">connect
+using conn
+disconnect</pre>
+  <p>Same idea with <code>async with</code>, <code>__aenter__</code> and <code>__aexit__</code>, so setup and cleanup can <code>await</code> (opening a network connection, say). You'll meet it with HTTP clients and async database sessions. More in <a href="/py-asyncio">asyncio</a>.</p>
+
+  <h3>9. The same shape in FastAPI and React</h3>
+<pre><code class="language-python" data-norun>from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+log = []
+
+def get_session():
+    log.append("open")
+    try:
+        yield "session"            # FastAPI injects this into the endpoint
+    finally:
+        log.append("close")        # runs after the response is handled
+
+@app.get("/items")
+def items(s: str = Depends(get_session)):
+    log.append("using " + s)
+    return {"ok": True}
+
+client = TestClient(app)
+print(client.get("/items").json())
+print(log)</code></pre>
+<pre class="out">{'ok': True}
+['open', 'using session', 'close']</pre>
+  <p>A dependency with <code>yield</code> is a context manager in spirit: code before the <code>yield</code> sets up, code after cleans up, and FastAPI drives it. That's how a database session gets closed after every request, see <a href="/fa-depends">dependency injection</a> and <a href="/fa-db">databases in FastAPI</a>. React's <a href="/use-effect"><code>useEffect</code></a> cleanup function is the same promise: set something up, return the function that undoes it, and React runs it when the effect ends. The difference is that Python's version is enforced by syntax around a block; in React it's a convention you have to follow yourself.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>No <code>try/finally</code> in <code>@contextmanager</code></h4>
+    <p>If the block raises, the exception appears at the <code>yield</code>. Cleanup lines placed after a bare <code>yield</code> never run. Always wrap the <code>yield</code> in <code>try/finally</code>. Exercise 5.</p></div>
+   <div class="g"><h4>Using the object after the block</h4>
+    <p>The file is closed after <code>with open(...) as f</code>, but the name <code>f</code> is still there. Reading from it raises <code>ValueError: I/O operation on closed file</code>. Read what you need inside the block.</p></div>
+   <div class="g"><h4>A manager used twice</h4>
+    <p>Generator-based managers are one-use: entering the same object a second time fails. Call the function again to get a fresh one. Exercise 3.</p></div>
+   <div class="g"><h4>Returning <code>True</code> from <code>__exit__</code> by accident</h4>
+    <p>Any truthy return value swallows the exception. A stray <code>return self.close()</code> that returns <code>True</code> hides every error. Return nothing unless you mean to suppress. Exercise 6.</p></div>
+   <div class="g"><h4>Return inside <code>finally</code></h4>
+    <p>A <code>return</code> in a <code>finally</code> block (or in cleanup code) cancels any exception that was in flight. The error disappears with no trace.</p></div>
+   <div class="g"><h4>Forgetting that <code>as</code> is optional</h4>
+    <p><code>with lock:</code> has no <code>as</code> because <code>__enter__</code> returns nothing useful. And <code>__enter__</code> often returns something other than <code>self</code> (a cursor, a connection), so always check what <code>as</code> gives you.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li><code>with open(...)</code> for files, <code>with lock:</code> for threading locks, <code>tempfile.TemporaryDirectory()</code> for scratch space, <code>httpx.Client()</code> for connection pools.</li>
+    <li>Database sessions and transactions: <code>with Session(engine) as s:</code> and <code>with s.begin():</code> in SQLAlchemy commit or roll back for you. See <a href="/db-transactions">transactions</a>.</li>
+    <li>Tests: <code>pytest.raises(...)</code> and <code>unittest.mock.patch(...)</code> are context managers.</li>
+    <li>Timing and logging helpers, temporarily changing a setting or environment variable, then restoring it.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Little direct use. A context manager can wrap a solution to time it, and file reading in contests is often <code>with open(...)</code>.</li>
+    <li>Backtracking has the same "do, recurse, undo" shape, and some people write the undo step in a <code>finally</code>.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Resource-owning classes (connection pool, lock manager, file handler) expose <code>__enter__</code> and <code>__exit__</code> so users can't forget to release.</li>
+    <li>A unit-of-work or transaction object is a context manager: commit on clean exit, rollback on exception.</li>
+    <li>A rate limiter or semaphore guard: acquire in enter, release in exit.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Connection pools, distributed locks and leases all have the "acquire, use, always release" shape. Leaks under error paths are a classic outage cause. A lock with an expiry covers the case where cleanup can't run at all (process killed).</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://docs.python.org/3/library/contextlib.html">contextlib: Utilities for with-statement contexts</a><span>The official reference for <code>contextmanager</code>, <code>ExitStack</code>, <code>suppress</code>, <code>closing</code> and the async versions, with clear examples.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.python.org/3/reference/compound_stmts.html#the-with-statement">Python reference: The with statement</a><span>The exact step-by-step meaning of <code>with</code>, including what happens to exceptions in <code>__exit__</code>.</span></li>
+   <li><span class="tag read">Read</span><a href="https://realpython.com/python-with-statement/">Python's with Statement: Manage External Resources Safely (Real Python)</a><span>A friendly tutorial with file, lock and custom manager examples. A free account may be needed to read it all.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Does the error survive?</h4>
+<pre><code class="language-python">class Quiet:
+    def __enter__(self):
+        print("in")
+    def __exit__(self, t, e, tb):
+        print("out", t.__name__ if t else None)
+        return True
+
+with Quiet():
+    print("a")
+    raise ValueError("x")
+    print("b")
+print("c")</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">in
+a
+out ValueError
+c</pre>
+    <p>The error jumps straight to <code>__exit__</code>, so <code>b</code> is skipped. <code>__exit__</code> returns <code>True</code>, so the exception is swallowed and the program carries on after the block.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Nested blocks</h4>
+<pre><code class="language-python">from contextlib import contextmanager
+
+@contextmanager
+def m(name):
+    print("enter", name)
+    try:
+        yield
+    finally:
+        print("exit", name)
+
+with m("A"), m("B"):
+    print("body")</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">enter A
+enter B
+body
+exit B
+exit A</pre>
+    <p><code>with a, b:</code> is a nested <code>with a: with b:</code>. They exit in reverse order, like a stack.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Using the same manager twice</h4>
+<pre><code class="language-python">from contextlib import contextmanager
+
+@contextmanager
+def once():
+    yield "hi"
+
+cm = once()
+with cm as a:
+    print(a)
+try:
+    with cm as b:
+        print(b)
+except Exception:
+    print("second use failed")</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">hi
+second use failed</pre>
+    <p>The object returned by <code>once()</code> wraps one generator, and that generator is finished after the first use. Call <code>once()</code> again for each <code>with</code>. The exact exception type you get from the second use is an implementation detail and a confusing one, so don't rely on it.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. <code>with</code> inside a loop</h4>
+<pre><code class="language-python">class Guard:
+    def __init__(self, i):
+        self.i = i
+    def __enter__(self):
+        print("lock", self.i)
+    def __exit__(self, *exc):
+        print("unlock", self.i)
+
+for i in range(3):
+    with Guard(i):
+        if i == 0:
+            continue
+        if i == 1:
+            break
+        print("never")
+print("done")</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">lock 0
+unlock 0
+lock 1
+unlock 1
+done</pre>
+    <p><code>continue</code> and <code>break</code> leave the block, and cleanup still runs each time. The same goes for <code>return</code>.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. The lock that never unlocks</h4>
+<pre><code class="language-python">from contextlib import contextmanager
+
+held = []
+
+@contextmanager
+def lock(name):
+    held.append(name)
+    yield
+    held.remove(name)        # cleanup
+
+try:
+    with lock("db"):
+        raise RuntimeError("crash")
+except RuntimeError:
+    pass
+print(held)                  # expected []</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">['db']</pre>
+    <p>The exception is raised at the <code>yield</code>, so the line after it never runs and the lock stays held. Put the cleanup in <code>finally</code>:</p>
+<pre><code class="language-python">from contextlib import contextmanager
+
+held = []
+
+@contextmanager
+def lock(name):
+    held.append(name)
+    try:
+        yield
+    finally:
+        held.remove(name)
+
+try:
+    with lock("db"):
+        raise RuntimeError("crash")
+except RuntimeError:
+    pass
+print(held)</code></pre>
+<pre class="out">[]</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. Errors that vanish</h4>
+<pre><code class="language-python">class Resource:
+    def __enter__(self):
+        return self
+    def close(self):
+        print("closed")
+        return True
+    def __exit__(self, *exc):
+        return self.close()
+
+with Resource():
+    1 / 0
+print("finished normally?")</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">closed
+finished normally?</pre>
+    <p><code>close()</code> returns <code>True</code>, and <code>__exit__</code> passes that on, so the <code>ZeroDivisionError</code> is silently swallowed. Don't return the cleanup's result:</p>
+<pre><code class="language-python">class Resource:
+    def __enter__(self):
+        return self
+    def close(self):
+        print("closed")
+        return True
+    def __exit__(self, *exc):
+        self.close()          # no return: exceptions propagate
+
+try:
+    with Resource():
+        1 / 0
+except ZeroDivisionError:
+    print("error visible")</code></pre>
+<pre class="out">closed
+error visible</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Reading after the block</h4>
+<pre><code class="language-python">import io
+
+with io.StringIO("hello") as f:
+    pass
+try:
+    print(f.read())
+except ValueError as e:
+    print("ValueError:", e)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">ValueError: I/O operation on closed file</pre>
+    <p>Leaving the block closed the file. Do the reading inside it:</p>
+<pre><code class="language-python">import io
+
+with io.StringIO("hello") as f:
+    data = f.read()
+print(data)</code></pre>
+<pre class="out">hello</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. A Timer that works as a context manager</h4>
+   <p>Write a class-based <code>Timer</code> that records elapsed time (use a fake clock so the output is stable) and still records it if the block raises.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">import time
+
+class Timer:
+    def __init__(self, clock=time.perf_counter):
+        self.clock = clock
+        self.elapsed = None
+
+    def __enter__(self):
+        self.start = self.clock()
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        self.elapsed = self.clock() - self.start   # runs on error too
+        # no return: exceptions propagate
+
+ticks = iter([10.0, 12.5, 20.0, 21.0])
+fake = lambda: next(ticks)
+
+with Timer(fake) as t:
+    pass
+print(t.elapsed)
+
+t2 = Timer(fake)
+try:
+    with t2:
+        raise ValueError("slow and broken")
+except ValueError:
+    pass
+print(t2.elapsed)</code></pre>
+<pre class="out">2.5
+1.0</pre>
+    <p>Taking the clock as a parameter makes it testable. In real use you'd leave the default and print <code>t.elapsed</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. Temporarily override something</h4>
+   <p>Write <code>override(obj, name, value)</code> as a <code>@contextmanager</code> that sets an attribute and always restores the original, even on error. Like <code>mock.patch.object</code>.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">from contextlib import contextmanager
+
+@contextmanager
+def override(obj, name, value):
+    old = getattr(obj, name)
+    setattr(obj, name, value)
+    try:
+        yield obj
+    finally:
+        setattr(obj, name, old)
+
+class Config:
+    debug = False
+
+print(Config.debug)
+with override(Config, "debug", True):
+    print(Config.debug)
+try:
+    with override(Config, "debug", "temp"):
+        raise RuntimeError("fail")
+except RuntimeError:
+    pass
+print(Config.debug)</code></pre>
+<pre class="out">False
+True
+False</pre>
+    <p>Save the old value before changing anything, and restore in <code>finally</code>. This is how test tooling swaps settings and then puts them back.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>10. A unit of work</h4>
+   <p>Build a class-based <code>UnitOfWork</code> that collects operations, applies them all on a clean exit, and discards them if the block raises. It should not hide the error.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">class UnitOfWork:
+    def __init__(self, store):
+        self.store = store
+        self.pending = []
+
+    def __enter__(self):
+        return self
+
+    def add(self, key, value):
+        self.pending.append((key, value))
+
+    def __exit__(self, exc_type, exc, tb):
+        if exc_type is None:
+            for k, v in self.pending:
+                self.store[k] = v
+        self.pending.clear()
+        return False                 # never suppress
+
+store = {}
+with UnitOfWork(store) as uow:
+    uow.add("a", 1)
+    uow.add("b", 2)
+print(store)
+
+try:
+    with UnitOfWork(store) as uow:
+        uow.add("c", 3)
+        raise RuntimeError("abort")
+except RuntimeError as e:
+    print("error:", e)
+print(store)</code></pre>
+<pre class="out">{'a': 1, 'b': 2}
+error: abort
+{'a': 1, 'b': 2}</pre>
+    <p>All-or-nothing: either every operation lands or none does. A real one would talk to a database, but the shape is the same as <a href="/db-transactions">a transaction</a>.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What does the <code>with</code> statement do?</h4>
+   <div class="say"><b>Say this:</b> "It calls <code>__enter__</code> on a context manager, binds the result to the <code>as</code> name, runs the block, and then always calls <code>__exit__</code>, whether the block finished normally, raised, returned or hit <code>break</code>. It's a clean version of <code>try/finally</code> for setup and cleanup, so files, locks and connections can't leak."</div></div>
+  <div class="qa"><h4>What are the arguments to <code>__exit__</code>, and how do you suppress an exception?</h4>
+   <div class="say"><b>Say this:</b> "It gets the exception type, the exception instance and the traceback, or three <code>None</code>s if the block succeeded. If <code>__exit__</code> returns a truthy value, the exception is swallowed and execution continues after the block. Returning <code>None</code> or <code>False</code> lets it propagate. I only suppress specific errors, because swallowing everything hides bugs."</div></div>
+  <div class="qa"><h4>How would you write a context manager without a class?</h4>
+   <div class="say"><b>Say this:</b> "Use <code>@contextlib.contextmanager</code> on a generator with exactly one <code>yield</code>. Code before the <code>yield</code> is setup, the yielded value is what <code>as</code> receives, and code after is cleanup. I wrap the <code>yield</code> in <code>try/finally</code> so cleanup runs when the block raises, because the exception is thrown in at the <code>yield</code>."</div>
+   <p class="fu"><b>Follow-up:</b> "What if you need several managers, and you don't know how many?" Use <code>ExitStack</code>, which enters them one at a time and unwinds them in reverse.</p></div>
+  <div class="qa"><h4>How does a database transaction relate to <code>with</code>?</h4>
+   <div class="say"><b>Say this:</b> "A transaction context manager commits if the block ends cleanly and rolls back and re-raises if it throws. That's exactly the success or exception split <code>__exit__</code> can see. SQLAlchemy sessions and psycopg connections work this way, and FastAPI <code>yield</code> dependencies give the same guarantee per request."</div></div>
+  <div class="qa"><h4>How is this like cleanup in React's <code>useEffect</code>?</h4>
+   <div class="say"><b>Say this:</b> "Both pair setup with guaranteed teardown. In an effect you return a cleanup function that React calls before re-running the effect and on unmount. In Python the language enforces it around a block. The difference is that React's cleanup is a convention you can forget to write, while <code>with</code> makes the cleanup part of the object."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

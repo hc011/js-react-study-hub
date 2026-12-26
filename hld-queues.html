@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Queues, Kafka and async processing (System design) · Study hub</title>
+<meta name="description" content="Why queues, Kafka topics and partitions, consumer groups, at-least-once delivery and retries.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/hld-queues">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Queues, Kafka and async processing (System design) · Study hub">
+<meta property="og:description" content="Why queues, Kafka topics and partitions, consumer groups, at-least-once delivery and retries.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/hld-queues">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="hld-queues">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld" open><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready on" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="hld-queues">
+ <div class="crumb">System design (HLD)</div>
+ <h1>Queues, Kafka and async processing</h1>
+ <p class="hook">A queue lets the part of your system that's fast stop waiting for the part that's slow.</p>
+ <div class="meta"><span>About 30 min to read, 60 min to practise</span><button class="donebtn" data-done="hld-queues" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>A queue decouples a producer from a consumer: the producer hands off work and moves on, the consumer processes at its own pace, and spikes get absorbed instead of crashing things. A classic queue (SQS, RabbitMQ) deletes a message once it's acknowledged; a log like Kafka keeps messages for a retention period and lets each consumer group track its own offset. Kafka splits a topic into partitions, and order is guaranteed only within one partition, so I key messages by the entity whose order matters. Delivery is realistically at-least-once, so consumers must be idempotent, and failures go through bounded retries and then a dead-letter queue. "Exactly-once" only holds inside Kafka's own read-process-write loop, never across a side effect like sending an email.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: the order spike and the kitchen pass</h2>
+  <div class="analogy">
+   <p>A restaurant takes orders at the counter and cooks them in the kitchen. If the cashier had to wait for each dish to be cooked before taking the next order, the line would stretch out of the door. Instead the cashier clips a ticket on the <b>rail</b> and takes the next customer. The cooks pull tickets when they're ready. A busy Friday doesn't break the cashier, it just makes the rail longer.</p>
+   <p>A <b>classic queue</b> is a rail where a ticket is thrown away once a cook finishes it. A <b>log</b> like Kafka is a ledger: tickets stay in the book for a week, in order, and every station (kitchen, billing, the owner's sales report) keeps its own bookmark and reads at its own speed. Add more cooks and you split the book into several <b>partitions</b>, so each ticket book has one cook reading it and order is kept within a book.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>A <b>message queue</b> (or broker) sits between <b>producers</b> that send messages and <b>consumers</b> that process them. Three reasons to add one:</p>
+  <ul>
+   <li><b>Decouple.</b> The sender doesn't need the receiver to be up, fast or even known. Signup doesn't fail because the email service is down.</li>
+   <li><b>Smooth load.</b> A traffic spike fills the queue instead of overloading the database. Consumers drain it steadily.</li>
+   <li><b>Fan out and retry.</b> One event can feed many independent consumers, and failed work can be retried later without the user waiting.</li>
+  </ul>
+  <p>The price is real: eventual results, duplicates, ordering questions, one more system to run, and harder debugging. Don't add a queue when a direct call is simple and fast enough.</p>
+  <p>Two families, with different mental models:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th></th><th>Queue (SQS, RabbitMQ)</th><th>Log (Kafka)</th></tr></thead>
+   <tbody>
+    <tr><td>After consumption</td><td>Message is acknowledged and deleted</td><td>Message stays until retention expires</td></tr>
+    <tr><td>Who tracks progress</td><td>The broker (acks, visibility timeout)</td><td>The consumer group (an offset per partition)</td></tr>
+    <tr><td>Several independent readers</td><td>Needs a queue per reader (fan-out via exchange or SNS)</td><td>Free: each group reads the same log</td></tr>
+    <tr><td>Replay old messages</td><td>No</td><td>Yes: reset the offset</td></tr>
+    <tr><td>Ordering</td><td>Best effort (SQS standard), per group (SQS FIFO)</td><td>Strict inside one partition</td></tr>
+    <tr><td>Best at</td><td>Task queues: "send this email", "resize this image"</td><td>Event streams, many consumers, replay, very high throughput</td></tr>
+   </tbody>
+  </table></div>
+  <p>A good shorthand: a queue is a <b>to-do list</b> (work to be done once), a log is a <b>history</b> (things that happened, readable by anyone, any time).</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Kafka's design comes from one observation: appending to the end of a file is about the fastest thing a disk can do, and reading it in order is nearly as fast. So a topic is just an <b>append-only log</b>, and consuming is "read from position N". The broker doesn't track who has read what per message; a consumer remembers one number, its <b>offset</b>. That makes the broker simple, fast, and able to serve many consumers and replays cheaply.</p>
+  <p>Splitting a topic into <b>partitions</b> is how it scales: each partition is its own log on its own broker, so writes and reads spread across machines. The cost is that there is no order <i>between</i> partitions, only inside each one.</p>
+  <p>It builds on the ideas in <a href="/hld-scaling">Scaling: load balancers and stateless services</a>: stateless workers are easy to add, so putting a queue in front of them lets you scale each side on its own.</p>
+  <p>Why you should care: queues show up in nearly every design round (notifications, order pipelines, feeds, analytics), and "what happens on a duplicate, a crash or a poison message?" is the standard probe for whether you've actually run one. Next to <a href="/hld-consistency">consistency</a>, it's the other half of how distributed systems keep working when parts fail.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+
+  <h3>1. Topics, partitions, offsets, and keys</h3>
+  <p>A <b>topic</b> is a named stream, such as <code>orders</code>. It has a fixed number of <b>partitions</b>. Every message appended to a partition gets the next <b>offset</b> (0, 1, 2, ...). A message with a <b>key</b> goes to <code>hash(key) % partitions</code>, so the same key always lands in the same partition. Kafka's default partitioner uses a murmur2 hash; the demo uses md5, the idea is identical.</p>
+<pre><code class="language-python">import hashlib
+
+class Topic:
+    def __init__(self, partitions):
+        self.parts = [[] for _ in range(partitions)]
+
+    def send(self, key, value):
+        p = int(hashlib.md5(key.encode()).hexdigest(), 16) % len(self.parts)
+        self.parts[p].append((key, value))      # the offset is the list index
+        return p
+
+orders = Topic(3)
+for key, event in [("u1", "created"), ("u2", "created"), ("u1", "paid"),
+                   ("u3", "created"), ("u1", "shipped"), ("u2", "paid")]:
+    orders.send(key, event)
+
+for p, log in enumerate(orders.parts):
+    print(f"partition {p}:", [f"{k}:{v}" for k, v in log])</code></pre>
+<pre class="out">partition 0: ['u3:created']
+partition 1: ['u1:created', 'u1:paid', 'u1:shipped']
+partition 2: ['u2:created', 'u2:paid']</pre>
+  <p>Read each partition top to bottom: <code>u1</code>'s events are created, paid, shipped, in order, all in one partition. Across partitions there is no defined order, and nothing says <code>u2:created</code> happened before <code>u3:created</code> as far as a consumer can tell. That is the contract: <b>order per partition, none between partitions</b>. So pick the key as the thing whose events must stay in order: the order id, the user id, the account id. A message with no key is spread across partitions for balance, and gives up ordering.</p>
+  <pre class="diagram">  topic "orders" (3 partitions)
+
+  P0  [u1:created][u1:paid][u1:shipped]  ◄── same key, same partition
+        offset 0     1        2
+  P1  [u2:created][u2:paid]
+        offset 0     1
+  P2  [u3:created]
+        offset 0
+
+  producers append at the right end; each consumer group keeps one
+  bookmark (offset) per partition</pre>
+
+  <h3>2. Consumer groups and rebalancing</h3>
+  <p>A <b>consumer group</b> is a set of consumers that share a topic's work. The rule: <b>each partition is read by at most one consumer in the group</b>. So the group's parallelism is capped by the partition count: with 3 partitions, a fourth consumer sits idle. Two different groups (say <code>billing</code> and <code>analytics</code>) each read the whole topic independently.</p>
+  <p>When a consumer joins, leaves or crashes, the group <b>rebalances</b>: partitions are reassigned, and the new owner resumes from the group's last <b>committed offset</b> for that partition. Here is the idea in a tiny simulation:</p>
+<pre><code class="language-python">class Group:
+    def __init__(self, partitions):
+        self.n = partitions
+        self.committed = {p: 0 for p in range(partitions)}   # the group's bookmarks
+        self.members = []
+        self.assign = {}
+
+    def rebalance(self, members):
+        self.members = sorted(members)
+        self.assign = {m: [] for m in self.members}
+        for p in range(self.n):                              # round-robin
+            self.assign[self.members[p % len(self.members)]].append(p)
+        print("assignment:", self.assign)
+
+    def poll(self, member, logs, limit=2):
+        out = []
+        for p in self.assign[member]:
+            start = self.committed[p]
+            batch = logs[p][start:start + limit]
+            out += [(p, start + i, m) for i, m in enumerate(batch)]
+        return out
+
+    def commit(self, p, offset):
+        self.committed[p] = offset + 1
+
+logs = {0: ["a0", "a1", "a2"], 1: ["b0", "b1"], 2: ["c0"], 3: ["d0", "d1"]}
+g = Group(4)
+g.rebalance(["c1", "c2"])
+for member in ["c1", "c2"]:
+    for p, off, msg in g.poll(member, logs):
+        g.commit(p, off)
+print("committed:", g.committed)
+
+g.rebalance(["c1", "c2", "c3"])        # c3 joins: partitions move
+g.rebalance(["c1", "c3"])              # c2 crashes: its partitions move again
+print("c1 resumes with:", g.poll("c1", logs))</code></pre>
+<pre class="out">assignment: {'c1': [0, 2], 'c2': [1, 3]}
+committed: {0: 2, 1: 2, 2: 1, 3: 2}
+assignment: {'c1': [0, 3], 'c2': [1], 'c3': [2]}
+assignment: {'c1': [0, 2], 'c3': [1, 3]}
+c1 resumes with: [(0, 2, 'a2')]</pre>
+  <p>Notice that after each reassignment, the next owner picks up from <code>committed</code>, not from the start. That's why offset commits are the heart of the delivery guarantees in step 4. Real Kafka also has a few subtleties: the classic protocol briefly pauses the whole group during a rebalance ("stop the world"), cooperative rebalancing and static membership reduce that, and Kafka 4.0 made the newer consumer-group protocol (KIP-848) generally available, where the broker coordinates assignment and rebalances are much less disruptive. Consumers opt in by setting <code>group.protocol=consumer</code>. Don't tie the story to the protocol version in an interview; the model above is what matters.</p>
+
+  <h3>3. Replication and durability in Kafka</h3>
+  <p>Each partition has a <b>leader</b> broker plus follower replicas (the <b>replication factor</b>, commonly 3). Producers write to the leader; followers copy it. The <b>in-sync replicas</b> (ISR) are the followers that are caught up. With <code>acks=all</code> the leader confirms a write only when all in-sync replicas have it, and <code>min.insync.replicas=2</code> makes it refuse writes if fewer than 2 are in sync. This is the same trade-off as replication in <a href="/hld-data">Databases at scale</a>: safer writes cost latency and availability. Current Kafka producers default to <code>acks=all</code> and to the idempotent producer (<code>enable.idempotence=true</code>), which stops a producer's own retries from creating duplicates in the log. Kafka 4.0 also finished the removal of ZooKeeper: clusters now run on <b>KRaft</b>, Kafka's own Raft-based metadata quorum, and you no longer deploy a separate ZooKeeper ensemble.</p>
+
+  <h3>4. Delivery semantics: at-most-once, at-least-once, "exactly-once"</h3>
+  <p>After a consumer processes a message, it must tell the broker (commit the offset, or ack). The <b>order of "do the work" and "record that it's done"</b> decides what a crash between them costs:</p>
+<pre><code class="language-python">def run(order, crash_after_first_step):
+    log = ["m1", "m2"]
+    committed, done = 0, []
+    # first attempt
+    for i in range(committed, len(log)):
+        if order == "commit_first":
+            committed = i + 1              # step 1: tell the broker
+            if crash_after_first_step and i == 0:
+                break                       # crash before doing the work
+            done.append(log[i])            # step 2: do the work
+        else:
+            done.append(log[i])            # step 1: do the work
+            if crash_after_first_step and i == 0:
+                break                       # crash before committing
+            committed = i + 1              # step 2: tell the broker
+    # restart: resume from the committed offset
+    for i in range(committed, len(log)):
+        done.append(log[i])
+        committed = i + 1
+    return done
+
+print("commit then work, crash:", run("commit_first", True))
+print("work then commit, crash:", run("work_first", True))
+print("work then commit, no crash:", run("work_first", False))</code></pre>
+<pre class="out">commit then work, crash: ['m2']
+work then commit, crash: ['m1', 'm1', 'm2']
+work then commit, no crash: ['m1', 'm2']</pre>
+  <ul>
+   <li><b>Commit first, then work</b> is <b>at-most-once</b>: a crash loses <code>m1</code>. Fine for metrics you can afford to drop.</li>
+   <li><b>Work first, then commit</b> is <b>at-least-once</b>: a crash redelivers <code>m1</code> and it runs twice. This is the sensible default.</li>
+   <li><b>Exactly-once</b> is what everyone wants. Be careful with the claim. Kafka can do it <i>inside Kafka</i>: the idempotent producer prevents duplicate writes, and <b>transactions</b> let a consumer atomically commit its output messages and its input offsets together, so consuming topic A and producing topic B happens once (readers use <code>isolation.level=read_committed</code>). It does not reach out to the world. If your consumer sends an email or charges a card, a crash after the side effect and before the commit will still repeat it.</li>
+  </ul>
+  <p>The practical answer outside Kafka's own loop is <b>at-least-once delivery plus an idempotent consumer</b>: make processing the same message twice harmless, and you get the effect of exactly-once.</p>
+
+  <h3>5. Idempotent consumers</h3>
+  <p>Give every message a unique id (the producer sets it once, and it stays the same across redeliveries). The consumer records processed ids and skips repeats. The record of "processed" and the effect itself must change <b>in the same transaction</b>, otherwise a crash between them recreates the problem. This is the same idea as the idempotency keys in <a href="/web-api-design">API design</a>, applied to messages. Here with SQLite standing in for your database:</p>
+<pre><code class="language-python">import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE account (id TEXT PRIMARY KEY, balance INTEGER);
+CREATE TABLE processed (event_id TEXT PRIMARY KEY);
+INSERT INTO account VALUES ('acc1', 100);
+""")
+
+def handle(event):
+    try:
+        with db:                                   # one transaction: both or neither
+            db.execute("INSERT INTO processed VALUES (?)", (event["id"],))
+            db.execute("UPDATE account SET balance = balance + ? WHERE id = ?",
+                       (event["amount"], event["account"]))
+        return "applied"
+    except sqlite3.IntegrityError:                 # event id already recorded
+        return "duplicate, skipped"
+
+deposit = {"id": "evt-77", "account": "acc1", "amount": 50}
+print(handle(deposit))
+print(handle(deposit))                             # broker redelivers it
+print(handle(deposit))
+print("balance:", db.execute("SELECT balance FROM account").fetchone()[0])</code></pre>
+<pre class="out">applied
+duplicate, skipped
+duplicate, skipped
+balance: 150</pre>
+  <p>The primary key on <code>processed</code> does the de-duplication atomically, even if two consumers race on the same message. If the effect isn't in your database (an email, a payment provider), pass the message id as that API's own idempotency key. Isolation and unique constraints are covered in <a href="/db-transactions">Transactions, ACID and isolation levels</a>, and row-level races in <a href="/db-locks">Locks</a>.</p>
+
+  <h3>6. Retries, dead-letter queues and poison messages</h3>
+  <p>Some failures are temporary (a downstream timeout), some are permanent (a malformed message that will never parse). A <b>poison message</b> that always fails will, if you retry it forever in place, block its whole partition and everything behind it. The standard pattern: <b>retry a bounded number of times with growing delays</b> (exponential backoff, plus some random jitter in real systems), then move the message to a <b>dead-letter queue (DLQ)</b> and carry on. Humans or a repair job inspect the DLQ later.</p>
+<pre><code class="language-python">def process(msg):
+    if msg == "bad-json":
+        raise ValueError("cannot parse")
+    return f"ok:{msg}"
+
+MAX_ATTEMPTS = 3
+dlq, results, planned_delays = [], [], []
+
+for msg in ["a", "bad-json", "b"]:
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        try:
+            results.append(process(msg))
+            break
+        except ValueError:
+            delay = 2 ** (attempt - 1)               # 1s, 2s, 4s (jitter omitted)
+            planned_delays.append((msg, delay))
+            if attempt == MAX_ATTEMPTS:
+                dlq.append(msg)                      # give up, park it
+
+print("results:", results)
+print("dead letters:", dlq)
+print("backoff plan:", planned_delays)</code></pre>
+<pre class="out">results: ['ok:a', 'ok:b']
+dead letters: ['bad-json']
+backoff plan: [('bad-json', 1), ('bad-json', 2), ('bad-json', 4)]</pre>
+  <p>The good message <code>b</code> was processed even though <code>bad-json</code> failed three times in front of it, which is the point. In SQS you get this by setting a <code>maxReceiveCount</code> on a redrive policy; in RabbitMQ with a dead-letter exchange; in Kafka (which has no built-in DLQ) you publish failures to a separate "retry" or "dead" topic yourself. Monitor DLQ depth, alert on it, and keep the original message plus the error so you can replay it after fixing the bug.</p>
+
+  <h3>7. Back-pressure: don't let the queue hide a problem</h3>
+  <p>If producers are faster than consumers forever, the queue only delays the failure: memory fills, latency grows, and eventually something dies. <b>Back-pressure</b> is a signal that pushes slowness back upstream. Options: a <b>bounded</b> queue so producers wait or get an error, rate limits, scaling consumers up, and dropping or shedding low-priority work. In Kafka, consumer <b>lag</b> (latest offset minus committed offset) is the thing to watch and alert on. In-process, <code>asyncio.Queue(maxsize=n)</code> from <a href="/py-asyncio">asyncio</a> gives you the same behaviour in miniature: <code>put()</code> waits when the queue is full.</p>
+<pre><code class="language-python">import asyncio
+
+async def main():
+    q = asyncio.Queue(maxsize=2)
+    log = []
+
+    async def producer():
+        for i in range(5):
+            log.append(f"put {i} (waits if full)")
+            await q.put(i)
+            log.append(f"put {i} done")
+        await q.put(None)
+
+    async def consumer():
+        while (item := await q.get()) is not None:
+            log.append(f"  got {item}")
+            for _ in range(3):
+                await asyncio.sleep(0)          # pretend the work is slow
+
+    await asyncio.gather(producer(), consumer())
+    print("\n".join(log))
+
+asyncio.run(main())</code></pre>
+<pre class="out">put 0 (waits if full)
+put 0 done
+put 1 (waits if full)
+put 1 done
+put 2 (waits if full)
+  got 0
+put 2 done
+put 3 (waits if full)
+  got 1
+put 3 done
+put 4 (waits if full)
+  got 2
+put 4 done
+  got 3
+  got 4</pre>
+  <p>Read the log: the producer gets ahead by at most two items, then it's forced to wait for the consumer. Without <code>maxsize</code>, it would have queued everything instantly and a real system would run out of memory. The same shape appears in the <a href="/event-loop">event loop</a>'s task queue and in <a href="/fa-realtime">FastAPI background work</a>, where <code>BackgroundTasks</code> is fine for small jobs but lives and dies with the process. Anything that must survive a crash or a deploy needs a real queue.</p>
+
+  <h3>8. Choosing between the options</h3>
+  <div class="flow">
+   <div class="fs"><div class="q"><b>Work to do once, task-style (emails, image resizes)?</b></div><div class="a">SQS or RabbitMQ (or a job library on Redis). Simple acks, retries, DLQ built in.</div></div>
+   <div class="fs"><div class="q"><b>Many independent consumers, replay, or huge throughput?</b></div><div class="a">Kafka: partitioned log, consumer groups, retention.</div></div>
+   <div class="fs"><div class="q"><b>Strict order for one entity?</b></div><div class="a">Key by that entity in Kafka, or an SQS FIFO queue with a message group id.</div></div>
+   <div class="fs"><div class="q"><b>Tiny job, same process, OK to lose on crash?</b></div><div class="a">An in-process queue or <code>BackgroundTasks</code>. No broker needed.</div></div>
+  </div>
+  <p>Kafka also has an answer for task-style queues now: share groups (KIP-932), where several consumers can cooperatively read the same partition and acknowledge messages individually. It was introduced as early access in Kafka 4.0, so treat it as new and check its current status before relying on it.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>More consumers than partitions do nothing</h4>
+    <p>Parallelism in a group is capped by the partition count, so choose it with growth in mind. You can add partitions later, but doing so changes <code>hash(key) % partitions</code>, so keys move and per-key order breaks across the change.</p></div>
+   <div class="g"><h4>No key means no ordering</h4>
+    <p>Messages without a key are spread across partitions. Events for one order can then be processed out of order by different consumers. Key by the entity id.</p></div>
+   <div class="g"><h4>One hot key makes one hot partition</h4>
+    <p>If one customer produces half the traffic, one partition (and one consumer) takes half the load, and adding consumers won't help. Salt the key or split the entity if order for it doesn't have to be total.</p></div>
+   <div class="g"><h4>Processing time longer than the timeout</h4>
+    <p>In Kafka, a consumer that doesn't poll within <code>max.poll.interval.ms</code> is kicked out and the group rebalances, so the slow batch is redelivered to someone else. In SQS, a message whose visibility timeout expires becomes visible again while you're still working on it. Both cause duplicates. Keep batches small and timeouts generous.</p></div>
+   <div class="g"><h4>Retrying a poison message forever</h4>
+    <p>An in-place retry loop stops a partition completely. Bound the attempts and move the message to a DLQ.</p></div>
+   <div class="g"><h4>Saying "Kafka gives exactly-once"</h4>
+    <p>True only for the read-process-write loop within Kafka. For any external effect you need idempotency. Say that and you'll sound like someone who has run it.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>Signup publishes <code>user.created</code>; the email, analytics and CRM services each consume it independently.</li>
+    <li>Celery or RQ workers behind a Redis or RabbitMQ broker for background jobs in a Python backend.</li>
+    <li>Webhook handlers that enqueue the payload and return 200 immediately, then process it with retries.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>A queue is FIFO; a partition is an append-only array indexed by offset.</li>
+    <li>Round-robin partition assignment is just modulo arithmetic; consistent hashing may appear when brokers or consumers change.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>"Design an in-memory pub/sub or message queue" is a classic machine-coding task: topics, subscribers, offsets per subscriber.</li>
+    <li>Producer-consumer with a bounded buffer and worker threads or tasks.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Notifications, order pipelines, feed fan-out, log and metrics ingestion, CDC. See <a href="/hld-chat">Design: chat and notifications</a>.</li>
+    <li>Pairs with the <a href="/hld-consistency">outbox pattern</a>, which gets a database write and a message published atomically.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://kafka.apache.org/intro">Introduction (Apache Kafka)</a><span>The official overview: events, topics, partitions, replication and the core APIs, in a few pages.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.hellointerview.com/learn/system-design/deep-dives/kafka">Kafka Deep Dive for System Design Interviews (Hello Interview)</a><span>Free, interview-focused: partitions, consumer groups, retries, hot partitions and retention.</span></li>
+   <li><span class="tag read">Read</span><a href="https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter">Timeouts, retries, and backoff with jitter (AWS Builder Center)</a><span>Why retries need backoff and jitter, and how retry storms take systems down.</span></li>
+   <li><span class="tag read">Read</span><a href="https://dataintensive.net/">Designing Data-Intensive Applications (Martin Kleppmann)</a><span>The stream-processing chapter covers logs versus queues and delivery guarantees in depth.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Estimate it</h3>
+  <div class="ex"><h4>1. How many partitions, and how much disk?</h4>
+   <p>An events topic receives 40 MB/s at peak. One partition comfortably takes 5 MB/s of writes, and one consumer instance can process 2 MB/s. You keep 3 days of data with replication factor 3. How many partitions, and how much disk across the cluster?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">import math
+
+peak_mb_s = 40
+by_write = math.ceil(peak_mb_s / 5)
+by_consume = math.ceil(peak_mb_s / 2)
+partitions = max(by_write, by_consume)
+print("partitions needed by write:", by_write, "by consumers:", by_consume)
+print("so use at least:", partitions, "(then round up for growth, say 24)")
+
+avg_mb_s = 15                                  # assume the average is below peak
+retained_tb = avg_mb_s * 3 * 86_400 / 1e6      # 3 days
+print(f"retained data: {retained_tb:.1f} TB, on disk with RF 3: {retained_tb * 3:.1f} TB")</code></pre>
+<pre class="out">partitions needed by write: 8 by consumers: 20
+so use at least: 20 (then round up for growth, say 24)
+retained data: 3.9 TB, on disk with RF 3: 11.7 TB</pre>
+    <p>The consumers, not the disks, set the partition count: 20 consumers need at least 20 partitions, so round up to something like 24 for headroom (you can't shrink partitions, and growing them later breaks key order). Disk is about 3.9 TB of unique data and 11.7 TB with three replicas, before compression and overhead. Say the assumptions out loud: peak versus average, and that retention, not throughput, often decides disk size.</p>
+   </div></details></div>
+
+  <h3>Spot the flaw</h3>
+  <div class="ex"><h4>2. Out-of-order order events</h4>
+   <p>An order service publishes <code>order.paid</code> and <code>order.shipped</code> to a topic with 6 partitions and no message key. Sometimes the shipping service sees "shipped" before "paid". Why, and what's the fix?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>With no key, the producer spreads messages across partitions, and Kafka only orders messages <i>within</i> a partition. The two events for the same order can land in different partitions, read by different consumers at different speeds. Fix: use the <code>order_id</code> as the key, so all events for an order go to one partition, in order. If the consumer is multi-threaded, process each partition's messages sequentially, or in per-key order, or the guarantee is thrown away again inside the consumer.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. The "dedupe" that forgets</h4>
+   <p>A team makes their consumer idempotent with <code>seen = set()</code> in memory: skip an id if it's in the set. They deploy during an incident and a few customers are charged twice. Why?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>The set lives in one process's memory. A restart empties it, and the broker redelivers everything after the last committed offset, so those messages look new again. Two consumers after a rebalance don't share the set either. The record of processed ids has to be durable and shared (a table with a unique key), and written in the same transaction as the effect, as in step 5. For the charge itself, also pass the message id as the payment provider's idempotency key.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Commit on receive</h4>
+   <p>A consumer is configured to auto-commit offsets every 5 seconds, and its handler writes to a database. After a crash, some messages are missing from the database and nobody can find them. What happened, and what do you change?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Auto-commit can commit the offset of messages that were polled but whose handler hadn't finished. The crash then restarts from the committed offset, so those messages are skipped: effectively at-most-once, as in step 4. Disable auto-commit and commit manually <b>after</b> the database write succeeds (accepting duplicates on crash), and make the write idempotent. Alert on consumer lag and DLQ size so silent loss doesn't go unnoticed.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>5. One bad message blocks the topic</h4>
+   <p>A consumer retries any failure with <code>while True: try: handle(msg); break; except: sleep(1)</code>. One malformed message arrives, and lag on that partition climbs for two hours. Explain and fix.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>A partition is processed in order, so a message that never succeeds blocks everything behind it (head-of-line blocking). Retry only errors that can heal (timeouts, 503s), a bounded number of times, with exponential backoff and jitter. Then publish the message with its error to a dead-letter topic, commit the offset, and carry on. Alert on DLQ depth and keep tooling to replay messages after the fix. Distinguish permanent errors (validation) from transient ones, and send permanent ones straight to the DLQ.</p>
+   </div></details></div>
+
+  <h3>Design it</h3>
+  <div class="ex"><h4>6. Order events fanning out to several services</h4>
+   <p>When an order is placed, inventory, email, analytics and the fraud team's model all need to react. Checkout must stay fast. Design the messaging.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p><b>Requirements.</b> Checkout returns in under 300 ms regardless of downstream health. Each consumer processes every order, independently. No order event may be lost. Inventory needs per-order ordering (placed, then cancelled). Analytics needs replay when its logic changes.</p>
+    <p><b>Design.</b> The order service writes the order and an outbox row in one database transaction (see <a href="/hld-consistency">the outbox pattern</a>); a relay publishes to a Kafka topic <code>order-events</code>, keyed by <code>order_id</code>, 12 partitions, replication factor 3, <code>acks=all</code>, <code>min.insync.replicas=2</code>. Each service is its own consumer group: <code>inventory</code>, <code>email</code>, <code>analytics</code>, <code>fraud</code>. Retention 7 days.</p>
+    <pre class="diagram">  checkout ─► DB (order + outbox, one txn)
+                 │ relay
+                 ▼
+          topic order-events (key = order_id)
+        ┌────────┬──────────┬─────────┐
+        ▼        ▼          ▼         ▼
+   group:      group:     group:    group:
+   inventory   email      analytics fraud
+      │          │
+      ▼          ▼
+   retry topic ─► DLQ topic (per consumer)</pre>
+    <p><b>Per consumer.</b> At-least-once with manual commits after processing, idempotent on <code>event_id</code> (a processed table, or the downstream API's idempotency key for email). Bounded retries then a DLQ. Alert on consumer lag.</p>
+    <p><b>Trade-offs.</b> Events are eventual, so the confirmation page can't promise "email sent". Adding a consumer means a new group, with no change to the producer. A schema change needs a compatible format (Avro or Protobuf with a registry, or versioned JSON). If you only had email, a plain SQS queue would be simpler; Kafka earns its place from fan-out, replay and volume.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Send 2 million emails without melting anything</h4>
+   <p>A marketing job needs to send 2 million emails over the next two hours using a provider that allows 500 sends per second. Design the pipeline.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p><b>Math.</b> 2,000,000 at 500/s is 4,000 s, about 67 minutes, so the provider limit fits the deadline with room for retries. Don't send faster than the limit and you won't need to be clever.</p>
+    <p><b>Design.</b> A job splits the audience into batches and enqueues one message per recipient (or per small batch) on a queue. A pool of workers pulls messages and calls the provider through a shared rate limiter set to 500/s. This is the back-pressure: the queue absorbs the rest. Each message carries a unique id used as the provider's idempotency key, so a redelivery after a crash doesn't send twice. Transient errors retry with backoff; hard bounces and malformed addresses go to a DLQ and a suppression list. Track sent, failed and queue depth on a dashboard, and make the whole job resumable, because the queue holds the state.</p>
+    <p><b>Trade-off.</b> SQS (or Redis-backed jobs) is enough here: it's a task queue, with no need for replay or many consumer groups.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>Why would you put a queue in this design?</h4>
+   <div class="say"><b>Say this:</b> "To decouple the request from slow or unreliable work, and to absorb spikes. The user gets a quick response, and the queue holds the work until consumers get to it, retrying failures. The cost is eventual results and duplicates, so I'd only do it where the user doesn't need the result immediately."</div>
+   <p class="fu"><b>Follow-up:</b> "What if the queue is down?" The producer needs a plan: retry with a buffer, write an outbox row in the database and publish later, or fail the request, depending on how critical the event is.</p></div>
+  <div class="qa"><h4>Queue versus Kafka: what's the difference?</h4>
+   <div class="say"><b>Say this:</b> "A classic queue deletes a message after it's acknowledged and the broker tracks delivery, so it suits one-off tasks. Kafka is a partitioned append-only log that keeps messages for a retention period. Each consumer group tracks its own offset, so many groups can read the same events and you can replay by resetting the offset. Kafka gives high throughput and order within a partition."</div>
+   <p class="fu"><b>Follow-up:</b> "When would you pick SQS instead?" For simple task queues where I don't need replay or multiple readers, and I'd rather not operate a cluster.</p></div>
+  <div class="qa"><h4>How is ordering guaranteed in Kafka?</h4>
+   <div class="say"><b>Say this:</b> "Only within a partition. Messages with the same key hash to the same partition, so I key by the entity whose order matters, like the order id. There's no ordering across partitions. Parallelism is capped by the number of partitions, and adding partitions later remaps keys."</div></div>
+  <div class="qa"><h4>What delivery guarantees do you get, and what's exactly-once?</h4>
+   <div class="say"><b>Say this:</b> "Realistically at-least-once: process, then commit, so a crash means a redelivery. At-most-once is commit-first and can lose messages. Kafka's exactly-once uses an idempotent producer and transactions so a read-process-write loop within Kafka happens once. It doesn't cover external side effects, so I design consumers to be idempotent with a processed-id table or an idempotency key downstream."</div>
+   <p class="fu"><b>Follow-up:</b> "How do you make a consumer idempotent?" Unique message id, a unique constraint, and the dedup insert in the same transaction as the effect.</p></div>
+  <div class="qa"><h4>What happens when a consumer keeps failing on one message?</h4>
+   <div class="say"><b>Say this:</b> "It blocks the partition if I retry in place forever, so I retry a bounded number of times with exponential backoff and jitter, then send the message to a dead-letter queue and move on. I alert on DLQ depth, keep the original payload and error, and replay after the bug is fixed."</div></div>
+  <div class="qa"><h4>Producers are faster than consumers. What do you do?</h4>
+   <div class="say"><b>Say this:</b> "First measure consumer lag. If it's growing, add consumers up to the partition count, speed up the handler or batch writes. If that isn't enough, apply back-pressure: bounded queues, rate limiting or shedding low-priority work. An unbounded queue only hides the problem until memory or disk runs out."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

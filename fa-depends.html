@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dependency injection with Depends (FastAPI) · Study hub</title>
+<meta name="description" content="How Depends works, yield dependencies for setup and teardown, sub-dependencies, and overriding them in tests.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/fa-depends">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Dependency injection with Depends (FastAPI) · Study hub">
+<meta property="og:description" content="How Depends works, yield dependencies for setup and teardown, sub-dependencies, and overriding them in tests.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/fa-depends">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="fa-depends">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa" open><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready on" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="fa-depends">
+ <div class="crumb">FastAPI</div>
+ <h1>Dependency injection with Depends</h1>
+ <p class="hook">Depends lets a route say what it needs, not how to build it. FastAPI builds it, once per request, and cleans up afterwards.</p>
+ <div class="meta"><span>About 30 min to read, 60 min to practise</span><button class="donebtn" data-done="fa-depends" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p><code>Depends(f)</code> tells FastAPI to call <code>f</code> before your route and pass in the result. The function's own parameters can be query parameters, headers, or further <code>Depends</code>, so dependencies form a tree that FastAPI resolves for each request. If the same dependency appears twice in one request, it runs once and the result is shared. A dependency that uses <code>yield</code> works like a context manager: code before the <code>yield</code> is setup and code after is teardown, which is how you give each request a database session and close it. In tests you swap any dependency with <code>app.dependency_overrides</code>, so you don't need mocks or patching. You can attach dependencies to one route, a router, or the whole app.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: a kitchen with a prep cook</h2>
+  <div class="analogy">
+   <p>A chef (your route function) doesn't go to the market, wash the vegetables and sharpen the knives. They write on the ticket: "I need chopped onions and a clean pan". A <b>prep cook</b> (FastAPI) reads the ticket, sees that clean pans need hot water, and works out the order. Each order gets its own set-up.</p>
+   <p>If two items on the ticket both need hot water, the prep cook boils it <b>once</b> for this order and shares it. And when the order is done, the prep cook <b>washes up in reverse order</b>: the last thing set up is the first thing cleaned.</p>
+   <p>On quiet days you can hand the chef pre-chopped plastic onions for practice. That's a dependency override in a test: the chef's code doesn't change.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p><b>Dependency injection</b> (DI) means a function receives the things it needs from outside instead of creating them itself. In FastAPI, those things are declared with <code>Depends</code>, and any <b>callable</b> can be a dependency: a function, a class, or an object with <code>__call__</code>.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>You write</th><th>FastAPI does</th></tr></thead>
+   <tbody>
+    <tr><td><code>def route(p: Annotated[X, Depends(f)])</code></td><td>Calls <code>f</code> (resolving <code>f</code>'s own parameters first) and passes the result as <code>p</code></td></tr>
+    <tr><td><code>def f(): ... yield thing ...</code></td><td>Runs the setup, passes <code>thing</code>, then runs the code after <code>yield</code> as teardown</td></tr>
+    <tr><td><code>Depends(f, use_cache=False)</code></td><td>Calls <code>f</code> again even if it already ran in this request</td></tr>
+    <tr><td><code>dependencies=[Depends(f)]</code></td><td>Runs <code>f</code> for its side effect (a check), and ignores the value</td></tr>
+    <tr><td><code>app.dependency_overrides[f] = g</code></td><td>Calls <code>g</code> wherever <code>f</code> was declared</td></tr>
+   </tbody>
+  </table></div>
+  <p>It's the same principle as <b>dependency inversion</b> in <a href="/lld-solid">SOLID</a>: high-level code depends on an abstraction ("something that gives me a database session") and not on a concrete thing it builds itself. FastAPI is itself built on decorators, which you met in <a href="/py-decorators">Scope, closures and decorators</a>. Yield dependencies are a cousin of <a href="/py-context-managers">context managers and <code>with</code></a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Without DI, every route that needs a database session creates one, remembers to close it, and checks the auth header by hand. Routes grow long, the same code gets pasted around, and tests have to patch module-level globals.</p>
+  <p>With <code>Depends</code>, shared logic lives in one small function. Routes become a list of what they need. Because FastAPI owns the call, it can do things you couldn't do easily by hand: share one result across several consumers in the same request, run teardown even when the route raises, and let a test replace a piece by key.</p>
+  <p>Why you should care: <code>Depends</code> is how auth, database sessions, pagination, settings and permission checks are done in every real FastAPI codebase, and "explain Depends" is a top interview question. The test story is covered in <a href="/fa-testing">Testing FastAPI apps</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+
+  <h3>1. A function dependency</h3>
+<pre><code class="language-python" data-norun>from typing import Annotated
+from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+def pagination(skip: int = 0, limit: int = 10):
+    return {"skip": skip, "limit": limit}
+
+Page = Annotated[dict, Depends(pagination)]      # reusable alias
+
+@app.get("/items")
+def items(page: Page):
+    return page
+
+@app.get("/users")
+def users(page: Page):
+    return {"users": [], **page}
+
+client = TestClient(app)
+print(client.get("/items?limit=3").json())
+print(client.get("/users").json())</code></pre>
+<pre class="out">{'skip': 0, 'limit': 3}
+{'users': [], 'skip': 0, 'limit': 10}</pre>
+  <p>The dependency's parameters are treated exactly like a route's: <code>skip</code> and <code>limit</code> are query parameters, validated the same way, and they show up in the docs for every route that uses the dependency. Wrapping <code>Annotated[X, Depends(f)]</code> in a name like <code>Page</code> keeps routes short and gives one place to change.</p>
+
+  <h3>2. Sub-dependencies form a graph, resolved per request</h3>
+<pre><code class="language-python" data-norun>from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+
+calls = []
+
+def get_conf():
+    calls.append("conf")
+    return {"env": "dev"}
+
+def get_db(conf=Depends(get_conf)):
+    calls.append("db")
+    return "db"
+
+def get_user(conf=Depends(get_conf), db=Depends(get_db)):
+    calls.append("user")
+    return "user"
+
+app = FastAPI()
+
+@app.get("/")
+def route(user=Depends(get_user)):
+    return calls
+
+client = TestClient(app)
+print(client.get("/").json())
+calls.clear()
+print(client.get("/").json())</code></pre>
+<pre class="out">['conf', 'db', 'user']
+['conf', 'db', 'user']</pre>
+<pre class="diagram">          route
+            │
+        get_user
+        ┌───┴──────┐
+        ▼          ▼
+    get_conf ◄── get_db        get_db also needs get_conf
+        │                      same request: get_conf runs ONCE
+        └──► result cached      next request: starts fresh</pre>
+  <p><code>get_conf</code> is needed by both <code>get_user</code> and <code>get_db</code>, but it ran once per request. FastAPI keeps a cache for the duration of one request, keyed by the dependency function. It's a <b>per-request</b> cache, so nothing is shared between requests. Run it twice and you see the same calls again. This is why a "get the current user" dependency can be used by five other dependencies without hitting the database five times.</p>
+<pre><code class="language-python" data-norun>from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+
+calls = []
+
+def get_conf():
+    calls.append("conf")
+    return 1
+
+def get_db(conf=Depends(get_conf)):
+    calls.append("db")
+    return 1
+
+app = FastAPI()
+
+@app.get("/")
+def route(db=Depends(get_db), conf=Depends(get_conf, use_cache=False)):
+    return calls
+
+print(TestClient(app).get("/").json())</code></pre>
+<pre class="out">['conf', 'db', 'conf']</pre>
+  <p><code>use_cache=False</code> forces a fresh call. Use it when the dependency must return something new each time, like a random id or a timestamp. The default is right for almost everything.</p>
+
+  <h3>3. A dependency can reject the request</h3>
+<pre><code class="language-python" data-norun>from typing import Annotated
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.testclient import TestClient
+
+ITEMS = {1: "pen"}
+
+def item_or_404(item_id: int):
+    if item_id not in ITEMS:
+        raise HTTPException(status_code=404, detail="no item")
+    return ITEMS[item_id]
+
+Item = Annotated[str, Depends(item_or_404)]
+
+app = FastAPI()
+
+@app.get("/items/{item_id}")
+def read(item: Item):
+    return {"item": item}
+
+@app.put("/items/{item_id}")
+def replace(item: Item):
+    return {"replacing": item}
+
+client = TestClient(app)
+print(client.get("/items/1").json())
+print(client.put("/items/2").status_code)</code></pre>
+<pre class="out">{'item': 'pen'}
+404</pre>
+  <p>The dependency also reads <code>item_id</code> straight from the path, and raises <code>HTTPException</code> if the thing doesn't exist. Every route that takes <code>Item</code> now gets the 404 check for free. The same pattern covers "is the caller logged in?" and "is the caller allowed?".</p>
+
+  <h3>4. Class dependencies and configurable ones</h3>
+<pre><code class="language-python" data-norun>from typing import Annotated
+from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.testclient import TestClient
+
+USERS = {"t1": {"name": "asha", "role": "admin"}, "t2": {"name": "ravi", "role": "viewer"}}
+
+def current_user(authorization: Annotated[str | None, Header()] = None):
+    user = USERS.get(authorization or "")
+    if user is None:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    return user
+
+class RequireRole:
+    def __init__(self, role: str):
+        self.role = role
+
+    def __call__(self, user: Annotated[dict, Depends(current_user)]):
+        if user["role"] != self.role:
+            raise HTTPException(status_code=403, detail=f"Needs role {self.role}")
+        return user
+
+class Pager:
+    def __init__(self, skip: int = 0, limit: int = 10):
+        self.skip = skip
+        self.limit = limit
+
+app = FastAPI()
+
+@app.get("/admin")
+def admin(user: Annotated[dict, Depends(RequireRole("admin"))]):
+    return f"hi {user['name']}"
+
+@app.get("/list")
+def listing(p: Annotated[Pager, Depends()]):
+    return vars(p)
+
+client = TestClient(app)
+for token in (None, "t2", "t1"):
+    r = client.get("/admin", headers={"authorization": token} if token else {})
+    print(r.status_code, r.json())
+print(client.get("/list?skip=2").json())</code></pre>
+<pre class="out">401 {'detail': 'Not authenticated'}
+403 {'detail': 'Needs role admin'}
+200 hi asha
+{'skip': 2, 'limit': 10}</pre>
+  <p>A <b>class is a callable</b>: calling it creates an instance. So <code>Depends(Pager)</code> reads <code>__init__</code>'s parameters like a function's. When the hint is the class itself, <code>Depends()</code> with no argument is a shortcut for <code>Depends(Pager)</code>. Give the class a <code>__call__</code> method and an <b>instance</b> becomes a dependency too, which is how you build <b>configurable</b> checks: <code>RequireRole("admin")</code> carries its setting, and <code>__call__</code> does the work. The whole auth story builds on this in <a href="/fa-auth">Auth: hashing, JWT and OAuth2</a>.</p>
+
+  <h3>5. yield dependencies: setup, then teardown</h3>
+<pre><code class="language-python" data-norun>from fastapi import Depends, FastAPI, HTTPException
+from fastapi.testclient import TestClient
+
+log = []
+
+def resource():
+    log.append("setup")
+    try:
+        yield "res"
+    finally:
+        log.append("teardown")
+
+app = FastAPI()
+
+@app.get("/ok")
+def ok(r=Depends(resource)):
+    log.append("handler")
+    return {"r": r}
+
+@app.get("/fail")
+def fail(r=Depends(resource)):
+    log.append("handler")
+    raise HTTPException(status_code=404, detail="nope")
+
+client = TestClient(app)
+client.get("/ok")
+print(log)
+log.clear()
+r = client.get("/fail")
+print(r.status_code, log)</code></pre>
+<pre class="out">['setup', 'handler', 'teardown']
+404 ['setup', 'handler', 'teardown']</pre>
+  <p>Code before <code>yield</code> runs first, the yielded value goes to the route, and the code after <code>yield</code> runs once the route is done. If the route raises, FastAPI throws the exception into the dependency at the <code>yield</code> line, so wrap the <code>yield</code> in <code>try/finally</code> to make sure cleanup runs. This is the standard shape for a database session: open, hand it over, close. See <a href="/fa-db">Database sessions and transactions</a>.</p>
+
+  <h3>6. Several yield dependencies unwind in reverse</h3>
+<pre><code class="language-python" data-norun>from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+
+log = []
+
+def outer():
+    log.append("outer in")
+    yield
+    log.append("outer out")
+
+def inner(x=Depends(outer)):
+    log.append("inner in")
+    yield
+    log.append("inner out")
+
+app = FastAPI()
+
+@app.get("/")
+def route(x=Depends(inner)):
+    log.append("handler")
+
+TestClient(app).get("/")
+print(log)</code></pre>
+<pre class="out">['outer in', 'inner in', 'handler', 'inner out', 'outer out']</pre>
+  <p>Teardown runs in <b>reverse order</b> of setup, like nested <code>with</code> blocks. <code>inner</code> depends on <code>outer</code>, so <code>outer</code> must still be alive while <code>inner</code> cleans up. That's what makes it safe for one dependency to use another's resource, such as a repository built on top of a session.</p>
+
+  <h3>7. When does the teardown run: before or after the response?</h3>
+<pre><code class="language-python" data-norun>from typing import Annotated
+from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+
+log = []
+
+def res():
+    log.append("open")
+    try:
+        yield "r"
+    finally:
+        log.append("close")
+
+app = FastAPI()
+
+@app.get("/request-scope")
+def a(r: Annotated[str, Depends(res)]):
+    log.append("handler")
+    return 1
+
+@app.get("/function-scope")
+def b(r: Annotated[str, Depends(res, scope="function")]):
+    log.append("handler")
+    return 1
+
+async def watched(scope, receive, send):      # tiny ASGI wrapper that notes when the body goes out
+    async def send2(message):
+        if message["type"] == "http.response.body" and not message.get("more_body"):
+            log.append("body sent")
+        await send(message)
+    await app(scope, receive, send2)
+
+client = TestClient(watched)
+client.get("/request-scope")
+print(log)
+log.clear()
+client.get("/function-scope")
+print(log)</code></pre>
+<pre class="out">['open', 'handler', 'body sent', 'close']
+['open', 'handler', 'close', 'body sent']</pre>
+  <p>By default a yield dependency lives for the whole request, so its teardown runs <b>after the response has been sent</b>. That means an error during teardown can't change the response, and a session held open that long stays checked out of the pool a little longer. Passing <code>scope="function"</code> (a newer option, see the official yield page) closes it as soon as the route function returns, <b>before</b> the response goes out. Use it when you want a database session released early. The default is the safer starting point, and the right one if your response model reads lazy-loaded data after the route returns.</p>
+  <div class="note">An exception raised <b>after</b> the response is already sent can't turn into an error response. If you catch an exception in a yield dependency and don't re-raise it, the client gets a 500 and your logs show nothing. Re-raise with a bare <code>raise</code> unless you mean to handle it.</div>
+
+  <h3>8. Attach a dependency to a route, a router or the whole app</h3>
+<pre><code class="language-python" data-norun>from typing import Annotated
+from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException
+from fastapi.testclient import TestClient
+
+log = []
+
+def audit():
+    log.append("audit")
+
+def require_key(x_key: Annotated[str | None, Header()] = None):
+    if x_key != "k":
+        raise HTTPException(status_code=403, detail="forbidden")
+
+admin = APIRouter(prefix="/admin", dependencies=[Depends(require_key)])
+
+@admin.get("/stats")
+def stats():
+    return "ok"
+
+app = FastAPI(dependencies=[Depends(audit)])
+app.include_router(admin)
+
+@app.get("/public")
+def public():
+    return "hello"
+
+client = TestClient(app)
+print(client.get("/public").json(), log)
+print(client.get("/admin/stats").status_code)
+print(client.get("/admin/stats", headers={"x-key": "k"}).json(), log)</code></pre>
+<pre class="out">hello ['audit']
+403
+ok ['audit', 'audit', 'audit']
+</pre>
+  <p>Three levels: <code>@app.get(..., dependencies=[...])</code> for one route, <code>APIRouter(dependencies=[...])</code> for a group, and <code>FastAPI(dependencies=[...])</code> for everything. These run for their side effect (raise to block, or log), and their return value is thrown away. If you need the value, as with the current user, declare it as a normal parameter instead.</p>
+
+  <h3>9. Swap a dependency in a test</h3>
+<pre><code class="language-python" data-norun>from typing import Annotated
+from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.testclient import TestClient
+
+def current_user(token: Annotated[str | None, Header()] = None):
+    if token != "secret":
+        raise HTTPException(status_code=401, detail="bad token")
+    return "real"
+
+app = FastAPI()
+
+@app.get("/me")
+def me(user: Annotated[str, Depends(current_user)]):
+    return {"user": user}
+
+client = TestClient(app)
+print(client.get("/me").status_code)
+
+app.dependency_overrides[current_user] = lambda: "fake"
+print(client.get("/me").json())
+
+app.dependency_overrides.clear()
+print(client.get("/me").status_code)</code></pre>
+<pre class="out">401
+{'user': 'fake'}
+401</pre>
+  <p><code>dependency_overrides</code> is a plain dict from the original function to a replacement. Wherever the original was declared, FastAPI now calls the replacement, with its own parameters resolved as usual. No monkey-patching, no import tricks. Always <b>clear it</b> afterwards, or it leaks into later tests that share the same <code>app</code>. The full testing setup is in <a href="/fa-testing">Testing FastAPI apps</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Depends(f), not Depends(f())</h4>
+    <p>You pass the function itself. If you call it, you hand FastAPI the result, which isn't callable, and it fails. Exercise 5.</p></div>
+   <div class="g"><h4>Overrides stay until you remove them</h4>
+    <p><code>app.dependency_overrides</code> lives on the app object. If one test sets an override and never clears it, every later test sees the fake. Clear it in a fixture or a <code>finally</code>. Exercise 6.</p></div>
+   <div class="g"><h4>Swallowing exceptions in a yield dependency</h4>
+    <p>If you write <code>except Exception:</code> around the <code>yield</code> and don't re-raise, FastAPI can't build the error response and fails with a "Response not awaited" error. Re-raise, or use <code>finally</code> for pure cleanup. Exercise 7.</p></div>
+   <div class="g"><h4>The cache is per request, keyed by function</h4>
+    <p>Two different functions that return the same thing are two dependencies. And a <code>use_cache=False</code> call gives you a second instance, so don't be surprised when two "sessions" differ.</p></div>
+   <div class="g"><h4>Teardown runs after the response by default</h4>
+    <p>A yield dependency's cleanup happens after the client already has the response. Errors there can't change it, and any work you want finished before replying (like a commit that might fail) must happen in the route or a <code>scope="function"</code> dependency.</p></div>
+   <div class="g"><h4>Dependencies are sync or async, like routes</h4>
+    <p>A plain <code>def</code> dependency runs in a thread pool and an <code>async def</code> one runs on the event loop. Mixing them is fine, but a blocking call inside an <code>async def</code> dependency blocks every request. See <a href="/fa-async">async def vs def endpoints</a>.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In FastAPI apps</h4><ul>
+    <li>A <code>get_session</code> yield dependency gives each request its own database session, and closes it afterwards.</li>
+    <li><code>get_current_user</code> reads the token, loads the user and raises 401. Other dependencies build on it for roles and ownership checks.</li>
+    <li>Pagination, filters, settings (<code>get_settings</code>) and the "load or 404" helper are all dependencies.</li>
+   </ul></div>
+   <div class="w"><h4>In tests</h4><ul>
+    <li>Override <code>get_session</code> with a test database, or <code>get_current_user</code> with a fixed user, so tests skip login and hit the real route code.</li>
+    <li>Override an email or payment client with a fake that records calls.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Constructor injection is the same idea: a <code>ParkingLot</code> receives its <code>PricingStrategy</code> instead of creating it. See <a href="/lld-solid">SOLID</a> for dependency inversion.</li>
+    <li>Classes with <code>__init__</code> parameters and a <code>Depends()</code> shortcut make a small, testable service layer.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Cross-cutting checks (auth, rate limiting, audit) belong in one place. App-level dependencies are a simple version of what an API gateway does at scale.</li>
+    <li>Per-request resources, like a connection from a pool, must be returned even on errors. That's the yield-and-finally pattern.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://fastapi.tiangolo.com/tutorial/dependencies/">Dependencies - FastAPI</a><span>The official intro, then follow its sub-dependencies, yield and global dependencies pages in order.</span></li>
+   <li><span class="tag read">Read</span><a href="https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/">Dependencies with yield - FastAPI</a><span>Exactly when exit code runs, how exceptions flow in, and the <code>scope</code> option.</span></li>
+   <li><span class="tag read">Read</span><a href="https://fastapi.tiangolo.com/tutorial/dependencies/sub-dependencies/">Sub-dependencies - FastAPI</a><span>The per-request cache and <code>use_cache=False</code>.</span></li>
+   <li><span class="tag read">Read</span><a href="https://fastapi.tiangolo.com/advanced/testing-dependencies/">Testing Dependencies with Overrides - FastAPI</a><span>The short official page on <code>dependency_overrides</code>.</span></li>
+   <li><span class="tag read">Read</span><a href="https://martinfowler.com/articles/injection.html">Inversion of Control Containers and the Dependency Injection pattern</a><span>Martin Fowler's classic. Older, Java-flavoured, but the clearest statement of why DI exists.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. How many times does it run?</h4>
+<pre><code class="language-python" data-norun>from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+
+calls = []
+
+def counter():
+    calls.append(1)
+    return len(calls)
+
+app = FastAPI()
+
+@app.get("/cached")
+def cached(a=Depends(counter), b=Depends(counter)):
+    return [a, b]
+
+@app.get("/fresh")
+def fresh(a=Depends(counter), b=Depends(counter, use_cache=False)):
+    return [a, b]
+
+client = TestClient(app)
+print(client.get("/cached").json())
+calls.clear()
+print(client.get("/fresh").json())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[1, 1]
+[1, 2]</pre>
+    <p>In <code>/cached</code>, both parameters use the same dependency in the same request, so it runs once and both get <code>1</code>. In <code>/fresh</code>, the second one asks for a new call, so it gets <code>2</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Commit or rollback?</h4>
+<pre><code class="language-python" data-norun>from fastapi import Depends, FastAPI, HTTPException
+from fastapi.testclient import TestClient
+
+log = []
+
+def session():
+    log.append("begin")
+    try:
+        yield "s"
+        log.append("commit")
+    except Exception as e:
+        log.append(f"rollback ({type(e).__name__})")
+        raise
+
+app = FastAPI()
+
+@app.post("/ok")
+def ok(s=Depends(session)):
+    return 1
+
+@app.post("/bad")
+def bad(s=Depends(session)):
+    raise HTTPException(status_code=409, detail="conflict")
+
+client = TestClient(app)
+client.post("/ok")
+print(log)
+log.clear()
+print(client.post("/bad").status_code, log)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">['begin', 'commit']
+409 ['begin', 'rollback (HTTPException)']</pre>
+    <p>When the route returns normally, code after <code>yield</code> runs and commits. When the route raises, the exception is thrown into the dependency at the <code>yield</code>, so the <code>except</code> branch runs, and the bare <code>raise</code> lets the 409 carry on to the client. This commit-or-rollback shape is how a real session dependency works.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Override a sub-dependency</h4>
+<pre><code class="language-python" data-norun>from typing import Annotated
+from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.testclient import TestClient
+
+def current_user(authorization: Annotated[str | None, Header()] = None):
+    if authorization != "t1":
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    return "asha"
+
+class RequireAdmin:
+    def __call__(self, user: Annotated[str, Depends(current_user)]):
+        return f"admin {user}"
+
+app = FastAPI()
+
+@app.get("/admin")
+def admin(who: Annotated[str, Depends(RequireAdmin())]):
+    return who
+
+client = TestClient(app)
+print(client.get("/admin").status_code)
+app.dependency_overrides[current_user] = lambda: "test"
+print(client.get("/admin").json())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">401
+admin test</pre>
+    <p>The override replaces <code>current_user</code> wherever it appears in the graph, including inside <code>RequireAdmin</code>. The admin check itself still runs. That's why overriding the lowest piece (the user, the session) is usually better than overriding the route's own logic.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Which dependency runs first?</h4>
+<pre><code class="language-python" data-norun>from fastapi import APIRouter, Depends, FastAPI
+from fastapi.testclient import TestClient
+
+log = []
+
+def g(): log.append("app")
+def r(): log.append("router")
+def d(): log.append("decorator")
+def p():
+    log.append("param")
+    return 1
+
+router = APIRouter(dependencies=[Depends(r)])
+
+@router.get("/x", dependencies=[Depends(d)])
+def x(v=Depends(p)):
+    log.append("handler")
+    return log
+
+app = FastAPI(dependencies=[Depends(g)])
+app.include_router(router)
+print(TestClient(app).get("/x").json())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">['app', 'router', 'decorator', 'param', 'handler']
+</pre>
+    <p>The outermost level comes first: app, then router, then the route's decorator list, then the parameters. The handler runs last, after everything it needs has been resolved.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. Called too early</h4>
+<pre><code class="language-python" data-norun>from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+
+def get_db():
+    yield "db"
+
+app = FastAPI()
+
+try:
+    @app.get("/x")
+    def x(db=Depends(get_db())):
+        return db
+    print(TestClient(app).get("/x").status_code)
+except TypeError as e:
+    print("TypeError:", str(e).endswith("is not a callable object"))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">TypeError: True</pre>
+    <p><code>get_db()</code> calls the generator function and returns a generator object, which FastAPI can't call. Pass the function itself and let FastAPI call it:</p>
+<pre><code class="language-python" data-norun>from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+
+def get_db():
+    yield "db"
+
+app = FastAPI()
+
+@app.get("/x")
+def x(db=Depends(get_db)):
+    return db
+
+print(TestClient(app).get("/x").json())</code></pre>
+<pre class="out">db</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. The fake that never leaves</h4>
+<pre><code class="language-python" data-norun>from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+
+def get_mode():
+    return "real"
+
+app = FastAPI()
+
+@app.get("/mode")
+def mode(m=Depends(get_mode)):
+    return m
+
+client = TestClient(app)
+
+def test_with_fake():
+    app.dependency_overrides[get_mode] = lambda: "fake"
+    assert client.get("/mode").json() == "fake"
+
+def test_real():
+    return client.get("/mode").json()
+
+test_with_fake()
+print(test_real())     # expected "real"</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">fake</pre>
+    <p>The first test set an override and never removed it, so the second test sees the fake. Clean up in a <code>try/finally</code> (or a pytest fixture that yields):</p>
+<pre><code class="language-python" data-norun>from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+
+def get_mode():
+    return "real"
+
+app = FastAPI()
+
+@app.get("/mode")
+def mode(m=Depends(get_mode)):
+    return m
+
+client = TestClient(app)
+
+def test_with_fake():
+    app.dependency_overrides[get_mode] = lambda: "fake"
+    try:
+        assert client.get("/mode").json() == "fake"
+    finally:
+        app.dependency_overrides.clear()
+
+def test_real():
+    return client.get("/mode").json()
+
+test_with_fake()
+print(test_real())</code></pre>
+<pre class="out">real</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>7. The error that vanished</h4>
+<pre><code class="language-python" data-norun>from fastapi import Depends, FastAPI, HTTPException
+from fastapi.testclient import TestClient
+
+def session():
+    try:
+        yield "s"
+    except Exception:
+        print("rolling back")       # but forgets to re-raise
+
+app = FastAPI()
+
+@app.get("/")
+def route(s=Depends(session)):
+    raise HTTPException(status_code=404, detail="not found")
+
+try:
+    print(TestClient(app).get("/").status_code)
+except Exception as e:
+    print(type(e).__name__)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">rolling back
+FastAPIError</pre>
+    <p>The dependency caught the 404 and didn't raise it again, so there is no response to send. FastAPI reports "Response not awaited" (in production the client would get a 500). Re-raise after cleaning up:</p>
+<pre><code class="language-python" data-norun>from fastapi import Depends, FastAPI, HTTPException
+from fastapi.testclient import TestClient
+
+def session():
+    try:
+        yield "s"
+    except Exception:
+        print("rolling back")
+        raise                        # let the 404 continue
+
+app = FastAPI()
+
+@app.get("/")
+def route(s=Depends(session)):
+    raise HTTPException(status_code=404, detail="not found")
+
+print(TestClient(app).get("/").status_code)</code></pre>
+<pre class="out">rolling back
+404</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. Session, repository and a fake for tests</h4>
+   <p>Build a <code>get_session</code> yield dependency that logs <code>begin</code>, then <code>commit</code> or <code>rollback</code>. Build a <code>UserRepo</code> class that depends on it. Add <code>POST /users/{name}</code> that returns 201, or 409 if the name is taken. Then test it with the real session and with an overridden fake.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python" data-norun>from typing import Annotated
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.testclient import TestClient
+
+LOG = []
+TAKEN = {"asha"}
+
+class Session:
+    def __init__(self):
+        self.added = []
+
+def get_session():
+    s = Session()
+    LOG.append("begin")
+    try:
+        yield s
+        LOG.append(f"commit {s.added}")
+    except Exception as e:
+        LOG.append(f"rollback ({type(e).__name__})")
+        raise
+
+class UserRepo:
+    def __init__(self, session: Annotated[Session, Depends(get_session)]):
+        self.session = session
+
+    def create(self, name: str):
+        if name in TAKEN:
+            raise HTTPException(status_code=409, detail="exists")
+        self.session.added.append(name)
+        return name
+
+app = FastAPI()
+
+@app.post("/users/{name}", status_code=201)
+def create_user(name: str, repo: Annotated[UserRepo, Depends()]):
+    return repo.create(name)
+
+client = TestClient(app)
+print(client.post("/users/ravi").status_code, LOG)
+LOG.clear()
+print(client.post("/users/asha").status_code, LOG)
+LOG.clear()
+
+class FakeSession(Session):
+    pass
+
+app.dependency_overrides[get_session] = lambda: FakeSession()
+print(client.post("/users/maya").status_code, LOG)
+app.dependency_overrides.clear()</code></pre>
+<pre class="out">201 ['begin', "commit ['ravi']"]
+409 ['begin', 'rollback (HTTPException)']
+201 []
+</pre>
+    <p>The repo asks for a session in its <code>__init__</code>, and the route asks for a repo with a bare <code>Depends()</code>. In the third request the fake replaced the session, so the real log stayed empty. The route and repo code didn't change at all.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. A configurable rate limiter</h4>
+   <p>Build a <code>RateLimit(max_calls)</code> class dependency that counts calls per <code>X-Client</code> header and answers 429 after the limit. Attach it to <code>/ping</code> using <code>dependencies=[...]</code>. Show that clients are counted separately, and that a test can switch the limiter off.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python" data-norun>from collections import defaultdict
+from typing import Annotated
+from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.testclient import TestClient
+
+class RateLimit:
+    def __init__(self, max_calls: int):
+        self.max_calls = max_calls
+        self.seen = defaultdict(int)
+
+    def __call__(self, x_client: Annotated[str, Header()]):
+        self.seen[x_client] += 1
+        if self.seen[x_client] &gt; self.max_calls:
+            raise HTTPException(status_code=429, detail="Too many requests")
+
+limit = RateLimit(2)
+app = FastAPI()
+
+@app.get("/ping", dependencies=[Depends(limit)])
+def ping():
+    return "pong"
+
+client = TestClient(app)
+print([client.get("/ping", headers={"x-client": "a"}).status_code for _ in range(3)])
+print(client.get("/ping", headers={"x-client": "b"}).status_code)
+
+app.dependency_overrides[limit] = lambda: None
+print([client.get("/ping", headers={"x-client": "a"}).status_code for _ in range(3)])</code></pre>
+<pre class="out">[200, 200, 429]
+200
+[200, 200, 200]</pre>
+    <p>The instance is created once, so its <code>seen</code> dict is shared by all requests, which is what a counter needs. The header name <code>x_client</code> maps to <code>X-Client</code> automatically. The instance itself is the override key. In production this counter would live in Redis so that every worker shares it: see <a href="/hld-scaling">scaling out</a>.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What is Depends and why use it?</h4>
+   <div class="say"><b>Say this:</b> "It's FastAPI's dependency injection. A route declares what it needs, like a database session or the current user, and FastAPI calls the provider function and passes the result in. It keeps shared logic in one place, removes boilerplate from routes, and makes tests easy because you can override any dependency."</div>
+   <p class="fu"><b>Follow-up:</b> "Can a dependency have dependencies?" Yes. FastAPI resolves the whole tree for each request, and a dependency used twice in the same request is called once and cached.</p></div>
+  <div class="qa"><h4>How do you give every request its own database session?</h4>
+   <div class="say"><b>Say this:</b> "A dependency with yield. It opens the session, yields it to the route, and the code after the yield commits or rolls back and closes it, in a try/finally so cleanup always runs. Each request gets a fresh session, and routes just declare it as a parameter."</div>
+   <p class="fu"><b>Follow-up:</b> "When does the cleanup run?" By default, after the response is sent. With <code>scope="function"</code> it runs right after the route returns, before the response.</p></div>
+  <div class="qa"><h4>How do you test code that uses Depends?</h4>
+   <div class="say"><b>Say this:</b> "I use <code>app.dependency_overrides</code>. It maps the original dependency to a replacement, such as a test database session or a fixed user. The route code doesn't change. I clear the overrides after each test so they don't leak."</div></div>
+  <div class="qa"><h4>Function dependency vs class dependency?</h4>
+   <div class="say"><b>Say this:</b> "Both work, because a dependency just has to be callable. A class's <code>__init__</code> parameters are read like function parameters, and the result is an instance. A class with <code>__call__</code> lets me configure a dependency, like <code>RequireRole('admin')</code>, and reuse it with different settings."</div></div>
+  <div class="qa"><h4>Where would you put an auth check that applies to many routes?</h4>
+   <div class="say"><b>Say this:</b> "As a dependency on the router, with <code>APIRouter(dependencies=[...])</code>, or on the whole app if everything is protected. If the route needs the user object, I also declare a <code>get_current_user</code> dependency on it. FastAPI caches it per request, so it only runs once."</div>
+   <p class="fu"><b>Follow-up:</b> "Does the router-level return value reach the route?" No. Values from <code>dependencies=[...]</code> are discarded, so declare a normal parameter when you need the value.</p></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

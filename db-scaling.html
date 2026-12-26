@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replication, sharding and connection pooling (Postgres and Redis) · Study hub</title>
+<meta name="description" content="Read replicas and lag, partitioning and sharding, connection pools and PgBouncer.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/db-scaling">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Replication, sharding and connection pooling (Postgres and Redis) · Study hub">
+<meta property="og:description" content="Read replicas and lag, partitioning and sharding, connection pools and PgBouncer.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/db-scaling">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="db-scaling">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db" open><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready on" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="db-scaling">
+ <div class="crumb">Postgres and Redis</div>
+ <h1>Replication, sharding and connection pooling</h1>
+ <p class="hook">Most apps never outgrow one Postgres box. The ones that do hit the same four walls in the same order, and each wall has a standard fix.</p>
+ <div class="meta"><span>About 35 min to read, 70 min to practise</span><button class="donebtn" data-done="db-scaling" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>First fix the queries and indexes, then buy a bigger machine; that takes most apps a long way. Next come connection pooling (PgBouncer in transaction mode, because connections are expensive), then read replicas for read-heavy traffic, accepting replication lag and routing read-your-writes traffic to the primary. After that, partition big tables (by time or tenant) so queries touch less data and old data can be dropped cheaply. Shard across machines only when writes or data no longer fit on one primary, because sharding makes joins, transactions and rebalancing hard. A cache like Redis in front of all of this removes load before it ever reaches the database.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: one busy restaurant</h2>
+  <div class="analogy">
+   <p>One kitchen, one head chef. Orders pile up. What do you do, in order?</p>
+   <p>First, make the chef faster: fix the slow recipes (<b>queries and indexes</b>), then buy better stoves (<b>vertical scaling</b>). Then add a <b>host who limits how many tables are seated at once</b>, so the kitchen isn't swamped by a crowd that mostly sits and reads the menu (<b>connection pooling</b>).</p>
+   <p>Still too busy? People who only want to <i>look at</i> the menu get photocopies, which are handy but may be a few minutes out of date (<b>read replicas and lag</b>). A giant order book gets split into one book per month, so finding last Tuesday's order means opening one book, not the whole pile (<b>partitioning</b>). Only when one kitchen truly can't cook enough do you open a second restaurant that handles half the customers, and now no chef can see the other kitchen's orders (<b>sharding</b>).</p>
+   <p>Each step costs more complexity than the last. That ordering is the whole topic.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>"Scaling the database" is a ladder of techniques. Each one removes a specific bottleneck.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Technique</th><th>Bottleneck it fixes</th><th>What it costs you</th></tr></thead>
+   <tbody>
+    <tr><td><b>Vertical scaling</b> (bigger machine)</td><td>CPU, RAM, disk speed</td><td>Money, and a ceiling</td></tr>
+    <tr><td><b>Connection pooling</b></td><td>Too many connections</td><td>Some session features stop working</td></tr>
+    <tr><td><b>Read replicas</b></td><td>Read load on the primary</td><td>Replication lag, stale reads</td></tr>
+    <tr><td><b>Partitioning</b></td><td>One huge table: slow scans, painful deletes and vacuums</td><td>Design the key carefully; some constraints get stricter</td></tr>
+    <tr><td><b>Sharding</b></td><td>Write volume or data size beyond one primary</td><td>No cross-shard joins or transactions, hard rebalancing</td></tr>
+    <tr><td><b>Caching</b></td><td>Repeated reads of the same data</td><td>Invalidation, and stale data</td></tr>
+   </tbody>
+  </table></div>
+  <p>Definitions to keep straight:</p>
+  <ul>
+   <li><b>Replication</b>: keeping copies of the same data on several servers. One <b>primary</b> accepts writes, and <b>replicas</b> (also called standbys or followers) copy its changes.</li>
+   <li><b>Partitioning</b>: splitting one logical table into several physical pieces <i>inside one database</i>.</li>
+   <li><b>Sharding</b>: splitting the data across <i>several separate database servers</i>, each owning a slice. Partitioning is one server and many tables; sharding is many servers.</li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>A single Postgres primary is a very capable machine, and writes are the hard part: every write must go through one place to keep rules like unique constraints and foreign keys honest. Reads are easy to copy, because a copy of the data can answer a read without asking anyone. That is why the ladder goes <b>reads first</b> (replicas, caches) and <b>writes last</b> (sharding).</p>
+  <p>Connections are a separate problem. Postgres gives every connection its own operating-system process, with its own memory. A few hundred busy connections is fine; thousands waste memory and slow everything down, even if most of them are idle. Pooling exists because apps open far more connections than the database can usefully run at once.</p>
+  <p>Why you should care: "how would you scale this?" is in almost every system design round, and the answer people want is the ordered ladder with the trade-off at each rung, not "just shard it". See <a href="/hld-data">Databases at scale</a> and <a href="/hld-scaling">Scaling: load balancers and stateless services</a> for the design-round version.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+
+  <h3>1. Vertical first: it is boring and it works</h3>
+  <p>Before any architecture, check three cheaper things in this order:</p>
+  <ol>
+   <li><b>Queries and indexes</b>. One missing index or one <a href="/db-n-plus-one">N+1</a> can cost more than every other problem combined. See <a href="/db-indexes">Indexes and query plans</a>.</li>
+   <li><b>Memory and config</b>. A database that fits its hot data in RAM is dramatically faster than one reading from disk.</li>
+   <li><b>A bigger instance</b>. Doubling CPU and RAM is one click on a managed service and needs no code change. Modern single servers handle large workloads; plenty of companies serve millions of users from one primary plus replicas.</li>
+  </ol>
+  <p>The catch: there is a ceiling, a bigger machine is a bigger single point of failure, and cost climbs faster than capacity at the top end. That is when you start the ladder below.</p>
+<pre class="diagram">  cost and complexity of each step
+
+  fix queries, indexes      ▏ tiny
+  bigger machine            ▎ small
+  connection pooling        ▍ small
+  cache (Redis)             ▌ medium
+  read replicas             ▋ medium   (lag!)
+  partitioning              ▊ medium   (design the key)
+  sharding                  █ large    (everything gets harder)</pre>
+
+  <h3>2. Connection pooling: the first real wall</h3>
+  <p>Every web worker holds its own pool of connections. The totals multiply fast:</p>
+<pre><code class="language-python" data-norun>pods, workers, pool, overflow = 6, 4, 10, 5
+print("worst case connections:", pods * workers * (pool + overflow))
+print("steady connections:", pods * workers * pool)</code></pre>
+<pre class="out">worst case connections: 360
+steady connections: 240</pre>
+  <p>Six pods with four workers each already want up to 360 connections, and Postgres's default <code>max_connections</code> is only 100. Autoscaling makes it worse: every new pod brings its own pool. The fix is a pooler that sits between the app and the database and multiplexes <b>many client connections onto a few server connections</b>. <b>PgBouncer</b> is the standard one; managed services (RDS Proxy, Supabase's pooler and similar) do the same job.</p>
+  <p>In-app pools like SQLAlchemy's are still useful: they stop your own process opening a connection per query. Two settings matter, <code>pool_size</code> (connections kept open) and <code>max_overflow</code> (extra ones allowed under load). When everything is checked out, the next caller waits, then fails after <code>pool_timeout</code>:</p>
+<pre><code class="language-python" data-norun>import os
+from sqlalchemy import create_engine, text
+from sqlalchemy.exc import TimeoutError as PoolTimeout
+
+url = os.environ["DATABASE_URL"].replace("postgresql://", "postgresql+psycopg://")
+engine = create_engine(url, pool_size=2, max_overflow=0, pool_timeout=0.2)
+
+a = engine.connect()
+b = engine.connect()
+print("two checked out, both fine:", a.execute(text("SELECT 1")).scalar(), b.execute(text("SELECT 2")).scalar())
+try:
+    engine.connect()          # a third caller has to wait for a connection to be returned
+except PoolTimeout as e:
+    print("third caller:", type(e).__name__)
+a.close()                     # returns the connection to the pool, it is NOT closed on the server
+c = engine.connect()
+print("after a was returned:", c.execute(text("SELECT 3")).scalar())
+c.close(); b.close()</code></pre>
+<pre class="out">two checked out, both fine: 1 2
+third caller: TimeoutError
+after a was returned: 3</pre>
+  <p class="cap">A pool is a small bounded queue of connections. Too small and requests queue; too big and the database drowns. Bigger is not better.</p>
+<pre class="diagram">  2,000 app connections          PgBouncer          Postgres
+                               ┌──────────┐
+  pod 1  ── 10 conns ─────────►│          │
+  pod 2  ── 10 conns ─────────►│  pool of │──── 20 server ────► primary
+  pod 3  ── 10 conns ─────────►│  20 real │     connections
+  ...    ── ...  ─────────────►│  conns   │
+                               └──────────┘
+        clients wait their turn; a server connection is lent out
+        only for as long as the client needs it</pre>
+  <p>PgBouncer has three pooling modes, and the choice matters:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Mode</th><th>Server connection is lent for</th><th>Notes</th></tr></thead>
+   <tbody>
+    <tr><td><b>session</b></td><td>The whole client connection</td><td>Everything works, but you save little: an idle client still holds a server connection</td></tr>
+    <tr><td><b>transaction</b></td><td>One transaction, then it goes back to the pool</td><td>The usual choice for web apps; breaks session-level features</td></tr>
+    <tr><td><b>statement</b></td><td>One statement</td><td>No multi-statement transactions at all; rarely used</td></tr>
+   </tbody>
+  </table></div>
+  <p>Transaction mode is where the savings are, because a web request spends most of its life <i>not</i> in a transaction (waiting on other services, rendering). But the next transaction from the same client may land on a <b>different server connection</b>, so anything stored on the connection is unreliable. Here is the problem, simulated with one real connection that two "clients" take turns on:</p>
+<pre><code class="language-python" data-norun>import os
+import psycopg
+
+# One real server connection, lent to client A, then to client B (what transaction mode does).
+server = psycopg.connect(os.environ["DATABASE_URL"], autocommit=True)
+
+# Client A sets a session variable and finishes its "transaction".
+server.execute("SET statement_timeout = '5s'")
+# Client B gets the same server connection next and inherits A's setting.
+print("B sees:", server.execute("SHOW statement_timeout").fetchone()[0])
+
+server.execute("RESET statement_timeout")
+# The safe form: SET LOCAL lasts only until the end of the current transaction.
+with server.transaction():
+    server.execute("SET LOCAL statement_timeout = '5s'")
+    print("inside tx:", server.execute("SHOW statement_timeout").fetchone()[0])
+print("after tx:", server.execute("SHOW statement_timeout").fetchone()[0])
+server.close()</code></pre>
+<pre class="out">B sees: 5s
+inside tx: 5s
+after tx: 0</pre>
+  <p>So in transaction mode, avoid anything that lives on the connection rather than in the transaction: plain <code>SET</code> (use <code>SET LOCAL</code> inside a transaction), <code>LISTEN</code>/<code>NOTIFY</code> (the listener needs a stable connection), session-level advisory locks, temp tables that survive commit, and SQL-level <code>PREPARE</code>. Protocol-level prepared statements (what many drivers use) only work if PgBouncer's <code>max_prepared_statements</code> is set above zero; otherwise turn off driver-side prepared statements (in psycopg, <code>prepare_threshold=None</code>; in asyncpg, <code>statement_cache_size=0</code>). When the app needs those features, give it a direct connection or a small session-mode pool alongside the transaction-mode one.</p>
+
+  <h3>3. Read replicas and replication lag</h3>
+  <p>A <b>read replica</b> is a copy of the primary that applies the primary's changes continuously and serves read-only queries. You send reads (reports, search pages, list endpoints) there and keep writes on the primary. It scales read throughput nearly linearly: five replicas, roughly five times the read capacity.</p>
+  <p>The catch is <b>replication lag</b>. By default Postgres replication is <b>asynchronous</b>: the primary commits and tells the client "done" without waiting for the replica. The replica catches up a moment later, usually well under a second, but under load, long queries on the replica, or network trouble it can be seconds or minutes behind. The user-visible bug is:</p>
+<pre class="diagram">  t=0   user saves profile ──► primary   (committed)
+  t=1   page reloads, read ──► replica   (hasn't applied it yet)
+        user sees the OLD profile and thinks the save failed
+
+  primary  ──log──►  ········►  replica
+                     └ lag ┘</pre>
+  <p>The standard fix is <b>read-your-writes consistency</b>: after a user writes, make sure <i>that user's</i> next reads see the write. Three common ways:</p>
+  <ol>
+   <li><b>Pin to the primary for a short window</b> after a write (say 5 seconds), usually with a flag in the session or a short-lived cookie. Simple, slightly wasteful.</li>
+   <li><b>Track the log position</b>. Remember the primary's write-ahead-log position (an LSN) after the user's write, and only use a replica that has replayed past it; otherwise use the primary. Precise, more plumbing.</li>
+   <li><b>Read from the primary for data the user just touched</b>, such as their own profile, and use replicas for everyone else's data and for lists where staleness doesn't matter.</li>
+  </ol>
+  <p>A tiny simulation of the second approach (a log, a replica that applies it at its own pace, and a router that remembers each user's last write):</p>
+<pre><code class="language-python">class Primary:
+    def __init__(self):
+        self.data, self.log = {}, []
+    def write(self, key, value):
+        self.data[key] = value
+        self.log.append((key, value))
+        return len(self.log)           # position in the log after this write
+
+class Replica:
+    def __init__(self, primary):
+        self.primary, self.data, self.applied = primary, {}, 0
+    def catch_up(self, n):             # apply up to n more log entries
+        for key, value in self.primary.log[self.applied:self.applied + n]:
+            self.data[key] = value
+            self.applied += 1
+
+primary = Primary()
+replica = Replica(primary)
+
+primary.write("bio", "hello")
+print("naive read from replica:", replica.data.get("bio"))
+replica.catch_up(1)
+print("after replica catches up:", replica.data.get("bio"))
+
+class Router:
+    def __init__(self, primary, replica):
+        self.primary, self.replica = primary, replica
+        self.last_write = {}           # user -&gt; log position of their last write
+    def write(self, user, key, value):
+        self.last_write[user] = self.primary.write(key, value)
+    def read(self, user, key):
+        need = self.last_write.get(user, 0)
+        if self.replica.applied &gt;= need:       # replica has reached this user's write
+            return "replica", self.replica.data.get(key)
+        return "primary", self.primary.data.get(key)
+
+r = Router(primary, replica)
+r.write("asha", "bio", "hi, I'm Asha")
+print(r.read("asha", "bio"))   # replica is behind for Asha: use the primary
+print(r.read("ravi", "bio"))   # Ravi never wrote, a slightly stale replica read is fine
+replica.catch_up(5)
+print(r.read("asha", "bio"))   # replica has caught up: back to the replica</code></pre>
+<pre class="out">naive read from replica: None
+after replica catches up: hello
+('primary', "hi, I'm Asha")
+('replica', 'hello')
+('replica', "hi, I'm Asha")</pre>
+  <p>Ravi gets <code>'hello'</code>, which is the older value. That is the deal with replicas: you choose <i>which</i> reads can be stale. Also never send a read that feeds a write (check balance, then decrement) to a replica; that read must be on the primary, inside the transaction. On Postgres you can watch lag with <code>pg_stat_replication</code> on the primary, and managed services show a "replica lag" metric you should alert on.</p>
+  <p>Replicas also give you <b>failover</b>: if the primary dies, promote a replica. With asynchronous replication, the last few commits may be lost on failover. <b>Synchronous replication</b> waits for a replica to confirm before commit returns, which closes that gap but makes every commit slower and means a stuck replica can block writes. It is a durability choice, not a read-scaling one.</p>
+
+  <h3>4. Streaming vs logical replication</h3>
+  <p>Postgres has two built-in replication styles, and interviewers like the difference.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th></th><th>Streaming (physical)</th><th>Logical</th></tr></thead>
+   <tbody>
+    <tr><td>What is shipped</td><td>The write-ahead log: byte-level changes to data files</td><td>Row changes (insert, update, delete) decoded from the log</td></tr>
+    <tr><td>Copy is</td><td>The whole cluster, byte for byte, read-only</td><td>Chosen tables only, and the target is a normal writable database</td></tr>
+    <tr><td>Versions</td><td>Same major version and architecture</td><td>Can differ, so it powers zero-downtime major upgrades</td></tr>
+    <tr><td>Good for</td><td>Read replicas, high availability, failover</td><td>Upgrades, feeding a warehouse or another service, migrating data</td></tr>
+   </tbody>
+  </table></div>
+  <p>Logical replication uses a <b>publish and subscribe</b> model: the source defines a <b>publication</b> (which tables), and the target creates a <b>subscription</b> to it. It does not replicate schema changes (DDL), so you must apply those on both sides yourself. Check the docs for your version on what else is excluded.</p>
+<pre><code class="language-sql" data-norun>-- on the source database (needs wal_level = logical)
+CREATE PUBLICATION orders_pub FOR TABLE orders, order_items;
+
+-- on the target database
+CREATE SUBSCRIPTION orders_sub
+  CONNECTION 'host=source-db dbname=shop user=replicator'
+  PUBLICATION orders_pub;
+
+-- on the primary of a streaming setup: how far behind is each replica?
+SELECT application_name, state, replay_lag FROM pg_stat_replication;</code></pre>
+  <p class="cap">Fragments only: they need two servers, so the editor can't run them. Never put a password in a connection string you commit.</p>
+
+  <h3>5. Partitioning: one big table, many small ones</h3>
+  <p><b>Declarative partitioning</b> lets you declare a table as <code>PARTITION BY</code> a column, then create child tables that each hold one slice. Queries and inserts still talk to the parent; Postgres routes rows to the right child. There are three kinds:</p>
+  <ul>
+   <li><b>Range</b>: by value ranges, almost always by time (one partition per month). Best for logs, events, orders.</li>
+   <li><b>List</b>: by explicit values (region, status).</li>
+   <li><b>Hash</b>: by hash of a column modulo N, to spread rows evenly (for example by tenant id).</li>
+  </ul>
+  <p>Let's build a monthly events table and see what the planner does:</p>
+<pre><code class="language-sql">CREATE TABLE events (
+  id bigint NOT NULL,
+  created_at date NOT NULL,
+  kind text NOT NULL,
+  PRIMARY KEY (id, created_at)
+) PARTITION BY RANGE (created_at);
+
+CREATE TABLE events_2026_11 PARTITION OF events
+  FOR VALUES FROM ('2026-11-01') TO ('2026-12-01');
+CREATE TABLE events_2026_12 PARTITION OF events
+  FOR VALUES FROM ('2026-12-01') TO ('2027-01-01');
+
+INSERT INTO events VALUES
+  (1, '2026-11-03', 'login'), (2, '2026-11-20', 'purchase'),
+  (3, '2026-12-02', 'login'), (4, '2026-12-15', 'login'), (5, '2026-12-16', 'purchase');
+
+SELECT tableoid::regclass AS stored_in, count(*)
+FROM events GROUP BY 1 ORDER BY 1;</code></pre>
+<pre class="out">   stored_in    | count
+----------------+-------
+ events_2026_11 |     2
+ events_2026_12 |     3
+(2 rows)</pre>
+  <p>Rows landed in the right children by themselves. Now the payoff, <b>partition pruning</b>: when the <code>WHERE</code> clause constrains the partition key, the planner skips the children that can't match.</p>
+<pre><code class="language-sql">CREATE TABLE events (
+  id bigint NOT NULL,
+  created_at date NOT NULL,
+  kind text NOT NULL,
+  PRIMARY KEY (id, created_at)
+) PARTITION BY RANGE (created_at);
+CREATE TABLE events_2026_11 PARTITION OF events
+  FOR VALUES FROM ('2026-11-01') TO ('2026-12-01');
+CREATE TABLE events_2026_12 PARTITION OF events
+  FOR VALUES FROM ('2026-12-01') TO ('2027-01-01');
+
+EXPLAIN (COSTS OFF)
+SELECT * FROM events
+WHERE created_at &gt;= '2026-12-01' AND created_at &lt; '2027-01-01';
+
+EXPLAIN (COSTS OFF)
+SELECT * FROM events WHERE kind = 'login';</code></pre>
+<pre class="out">                                           QUERY PLAN
+------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on events_2026_12 events
+   Recheck Cond: ((created_at &gt;= '2026-12-01'::date) AND (created_at &lt; '2027-01-01'::date))
+   -&gt;  Bitmap Index Scan on events_2026_12_pkey
+         Index Cond: ((created_at &gt;= '2026-12-01'::date) AND (created_at &lt; '2027-01-01'::date))
+(4 rows)
+
+                QUERY PLAN
+-------------------------------------------
+ Append
+   -&gt;  Seq Scan on events_2026_11 events_1
+         Filter: (kind = 'login'::text)
+   -&gt;  Seq Scan on events_2026_12 events_2
+         Filter: (kind = 'login'::text)
+(5 rows)</pre>
+  <p>The first query reads only the December child. The second filters on <code>kind</code>, not the partition key, so it has to scan every partition. <b>Partitioning only helps queries that filter on the partition key.</b> The first plan only mentions <code>events_2026_12</code>: November is gone from it entirely. The second plan is an <code>Append</code> over both children. (Each partition has its own indexes, which is why the first plan used December's own primary key index.)</p>
+  <p>Why bother? Three real wins:</p>
+  <ul>
+   <li><b>Pruning</b>: queries over "last 7 days" touch one small partition and its small indexes.</li>
+   <li><b>Cheap retention</b>: dropping a month of old data is <code>DROP TABLE events_2026_11</code> (or <code>DETACH PARTITION</code> first), instantly, instead of a huge <code>DELETE</code> that bloats the table and needs vacuuming.</li>
+   <li><b>Smaller maintenance units</b>: vacuum and index builds work per partition.</li>
+  </ul>
+  <p>And the rules that bite:</p>
+<pre><code class="language-sql">CREATE TABLE bad (id bigint PRIMARY KEY, created_at date NOT NULL)
+  PARTITION BY RANGE (created_at);
+
+CREATE TABLE events (
+  id bigint NOT NULL,
+  created_at date NOT NULL,
+  PRIMARY KEY (id, created_at)
+) PARTITION BY RANGE (created_at);
+CREATE TABLE events_2026_12 PARTITION OF events
+  FOR VALUES FROM ('2026-12-01') TO ('2027-01-01');
+
+INSERT INTO events VALUES (1, '2027-02-01');</code></pre>
+<pre class="out">ERROR:  PRIMARY KEY constraint on partitioned table must include all partitioning columns
+DETAIL:  PRIMARY KEY constraint on table "bad" lacks column "created_at" which is part of the partition key.
+ERROR:  no partition of relation "events" found for row
+DETAIL:  Partition key of the failing row contains (created_at) = (2027-02-01).</pre>
+  <p>Two lessons. Any primary key or unique constraint must <b>include the partition key</b>, so a global "unique id" isn't enforced across partitions by the database. And a row that fits no partition is rejected, so either create partitions ahead of time (a scheduled job, or the <code>pg_partman</code> extension) or add a <code>DEFAULT</code> partition as a safety net. Partitions are also about <i>one server</i>: they do not add write capacity beyond that machine. For that you need sharding.</p>
+
+  <h3>6. Sharding: splitting across servers</h3>
+  <p><b>Sharding</b> puts different rows on different database servers. A <b>shard key</b> (for example <code>user_id</code> or <code>tenant_id</code>) decides which shard owns a row. Reads and writes for one key go to one shard, so write capacity and data size scale with the number of shards.</p>
+  <p>Choosing the shard key is the whole game. A good key has these properties:</p>
+  <ul>
+   <li><b>High cardinality and even spread</b>, so no shard is a <b>hot shard</b>. Sharding by country puts India on one overloaded server.</li>
+   <li><b>Present in most queries</b>, so each query hits one shard instead of fanning out to all of them.</li>
+   <li><b>Groups related data together</b>. Shard a SaaS app by <code>tenant_id</code> and a tenant's users, orders and invoices live side by side, so joins and transactions stay inside one shard.</li>
+  </ul>
+  <p>The simplest routing is <code>hash(key) % N</code>. It is also a trap: change N and almost every key moves. The standard fix is a fixed number of <b>logical buckets</b> (say 64 or 1024) mapped to physical shards by a lookup table. Adding a shard just reassigns some buckets. (Consistent hashing is a related idea.) Compare them:</p>
+<pre><code class="language-python">import hashlib
+from collections import Counter
+
+def h(key):
+    return int(hashlib.md5(key.encode()).hexdigest(), 16)
+
+keys = [f"user{i}" for i in range(10000)]
+print("spread over 4 shards:", sorted(Counter(h(k) % 4 for k in keys).items()))
+
+moved = sum(h(k) % 4 != h(k) % 5 for k in keys)
+print("hash % N, going from 4 to 5 shards:", moved, "of", len(keys), "keys move")
+
+BUCKETS = 64                                   # fixed forever
+bucket_of = lambda k: h(k) % BUCKETS
+before = {b: b % 4 for b in range(BUCKETS)}    # bucket -&gt; shard, 4 shards
+after = dict(before)
+for b in range(BUCKETS):                       # the new shard 4 takes every 5th bucket
+    if b % 5 == 4:
+        after[b] = 4
+moved = sum(before[bucket_of(k)] != after[bucket_of(k)] for k in keys)
+print("64 fixed buckets, adding a 5th shard:", moved, "of", len(keys), "keys move")
+print("every moved key goes to the new shard:",
+      all(after[bucket_of(k)] == 4 for k in keys if before[bucket_of(k)] != after[bucket_of(k)]))</code></pre>
+<pre class="out">spread over 4 shards: [(0, 2486), (1, 2495), (2, 2558), (3, 2461)]
+hash % N, going from 4 to 5 shards: 7973 of 10000 keys move
+64 fixed buckets, adding a 5th shard: 1798 of 10000 keys move
+every moved key goes to the new shard: True</pre>
+  <p>Moving 80% of your data when you add one server is a multi-day outage-shaped project; moving 18%, all of it to the new server, is routine. (The ideal is 1 in 5, which is 20%; the bucket version is close.)</p>
+  <p>What sharding costs you, and why it is last:</p>
+  <ul>
+   <li><b>Cross-shard queries</b>: a join or aggregate across shards means querying all of them and merging in the app (scatter-gather).</li>
+   <li><b>Cross-shard transactions</b>: no simple <code>BEGIN ... COMMIT</code> across servers. You need two-phase commit or sagas, and both are painful.</li>
+   <li><b>Resharding</b>: moving data while serving traffic is hard and risky.</li>
+   <li><b>Operations</b>: N servers to back up, upgrade and monitor, and schema migrations on all of them.</li>
+  </ul>
+  <p>Tools exist so you don't build this by hand: the Citus extension (Postgres), Vitess (MySQL), and databases built to be distributed (CockroachDB, Cassandra, DynamoDB). Even so, the trade-offs above are the same. The usual advice: exhaust everything else first.</p>
+
+  <h3>7. Caching in front of it all</h3>
+  <p>The cheapest query is the one that never reaches the database. A cache (usually <b>Redis</b>) holds hot results in memory, so repeated reads skip Postgres entirely. It takes load off the primary and the replicas alike, but adds the problem of stale data. The next topic covers it properly: <a href="/redis-caching">Redis: data structures and caching</a>, and <a href="/hld-caching">Caching strategies and invalidation</a> for the design view.</p>
+<pre class="diagram">  request ──► app ──► cache hit? ──yes──► return
+                          │ no
+                          ▼
+                    pooler (PgBouncer)
+                     │            │
+                  writes        reads (lag ok)
+                     ▼            ▼
+                 primary ───► replicas
+                     │
+            partitions or shards (big tables)</pre>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Reading your own write from a replica</h4>
+    <p>The classic bug: save, redirect, the page shows old data. Route reads that follow a write to the primary for a short window, or track the log position. Exercise 4.</p></div>
+   <div class="g"><h4>PgBouncer transaction mode and session state</h4>
+    <p>Plain <code>SET</code>, <code>LISTEN</code>, session advisory locks and SQL-level <code>PREPARE</code> misbehave because the next transaction may run on another server connection. Use <code>SET LOCAL</code>, a direct connection for those features, and check how your driver does prepared statements.</p></div>
+   <div class="g"><h4>Bigger pools are not faster</h4>
+    <p>A database can only run about as many queries at once as it has CPU cores and disks to serve them. Past that, extra connections just queue inside Postgres and add memory use. A small pool with waiting callers usually beats a huge one.</p></div>
+   <div class="g"><h4>Partitioning by a column your queries don't filter on</h4>
+    <p>If the queries never mention the partition key, nothing is pruned and you have added overhead for no gain. Pick the key from the hot queries, usually time. Also remember to create future partitions before they are needed. Exercise 5.</p></div>
+   <div class="g"><h4><code>hash(key) % N</code> routing</h4>
+    <p>It looks neat until you add a shard and 80% of keys move. Use fixed logical buckets mapped to shards. And don't use Python's built-in <code>hash()</code> on strings for routing: it is randomised per process, so two app servers would disagree about where a key lives. Use a stable hash such as md5 or a murmur variant.</p></div>
+   <div class="g"><h4>Sharding too early</h4>
+    <p>Most "we need to shard" conversations end with an index, a cache or a bigger instance. Sharding is a one-way door. Say that out loud in interviews.</p></div>
+   <div class="g"><h4>Replicas do not help writes</h4>
+    <p>Adding replicas to a write-bound system changes nothing, and can make it worse: each replica is one more consumer of the primary's log. Know whether you are read-bound or write-bound before you pick a fix.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In FastAPI and SQLAlchemy</h4><ul>
+    <li>The engine's <code>pool_size</code>, <code>max_overflow</code> and <code>pool_timeout</code> are the in-app pool. Multiply by workers and pods to see what Postgres really sees. See <a href="/fa-db">Database sessions and transactions</a>.</li>
+    <li>Two engines, one for the primary and one for a replica, with a dependency that picks one, is the usual way to use replicas.</li>
+    <li>Behind PgBouncer in transaction mode, turn off driver prepared statements unless the pooler supports them.</li>
+   </ul></div>
+   <div class="w"><h4>In real systems</h4><ul>
+    <li>Managed Postgres (RDS, Aurora, Cloud SQL and others) gives you replicas, failover and pooling as settings. Know which lag metric to alert on.</li>
+    <li>Time-series tables (events, logs, audit trails) are partitioned by month or day with old partitions dropped on a schedule.</li>
+    <li>Multi-tenant SaaS shards by tenant id, so one tenant's data stays together.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Consistent hashing is a classic problem; <a href="/dsa-hashing">hashing</a> explains the building blocks.</li>
+    <li>Load-balanced bucket assignment is a greedy or heap problem: always give the next bucket to the least loaded shard.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Almost every design round has a "how does the database scale?" moment. Walk the ladder in order: indexes, vertical, pool, cache, replicas, partition, shard. See <a href="/hld-data">Databases at scale</a>.</li>
+    <li>Say which reads tolerate staleness (feeds, counts) and which don't (balances, own profile).</li>
+    <li>Name the shard key, say why it spreads evenly, and say what queries fan out. See also <a href="/hld-scaling">Scaling: load balancers and stateless services</a>.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://www.postgresql.org/docs/current/ddl-partitioning.html">PostgreSQL docs: Table Partitioning</a><span>The official reference for range, list and hash partitions, pruning, and the constraint rules. Precise and readable.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.pgbouncer.org/features.html">PgBouncer: Features</a><span>The table of which session features break in transaction pooling mode, and how prepared statements are handled.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.postgresql.org/docs/current/warm-standby.html">PostgreSQL docs: Log-Shipping Standby Servers</a><span>How streaming replication, hot standbys and synchronous replication work and what each costs.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.postgresql.org/docs/current/logical-replication.html">PostgreSQL docs: Logical Replication</a><span>Publications, subscriptions and what logical replication is for, including its restrictions.</span></li>
+   <li><span class="tag read">Read</span><a href="https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies">AWS Builders' Library: Caching challenges and strategies</a><span>Practical view of caching in front of a database, written by engineers who run it at scale.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. How many keys move?</h4>
+<pre><code class="language-python">keys = range(12)
+old = {k: k % 3 for k in keys}      # 3 shards
+new = {k: k % 4 for k in keys}      # 4 shards
+moved = [k for k in keys if old[k] != new[k]]
+print(len(moved), moved)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">9 [3, 4, 5, 6, 7, 8, 9, 10, 11]</pre>
+    <p>Only keys 0, 1 and 2 keep their shard; the other nine move. Changing the modulus reshuffles most keys, which is why real systems use fixed buckets instead.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Does this query prune?</h4>
+<pre><code class="language-sql">CREATE TABLE events (
+  id bigint NOT NULL,
+  created_at date NOT NULL,
+  PRIMARY KEY (id, created_at)
+) PARTITION BY RANGE (created_at);
+CREATE TABLE events_2026_11 PARTITION OF events
+  FOR VALUES FROM ('2026-11-01') TO ('2026-12-01');
+CREATE TABLE events_2026_12 PARTITION OF events
+  FOR VALUES FROM ('2026-12-01') TO ('2027-01-01');
+
+EXPLAIN (COSTS OFF)
+SELECT * FROM events WHERE extract(month FROM created_at) = 12;</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">                            QUERY PLAN
+------------------------------------------------------------------
+ Append
+   -&gt;  Seq Scan on events_2026_11 events_1
+         Filter: (EXTRACT(month FROM created_at) = '12'::numeric)
+   -&gt;  Seq Scan on events_2026_12 events_2
+         Filter: (EXTRACT(month FROM created_at) = '12'::numeric)
+(5 rows)</pre>
+    <p>No. Both partitions are scanned. The planner can only prune when the <code>WHERE</code> clause compares the partition key column <i>itself</i> to constants. Wrapping it in <code>extract()</code> hides it. Rewrite as <code>created_at &gt;= '2026-12-01' AND created_at &lt; '2027-01-01'</code> and only December is scanned.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. What does the replica show?</h4>
+<pre><code class="language-python">primary, replica, pending = {}, {}, []
+
+def write(k, v):
+    primary[k] = v
+    pending.append((k, v))      # shipped to the replica later
+
+def replicate(n):
+    for _ in range(min(n, len(pending))):
+        k, v = pending.pop(0)
+        replica[k] = v
+
+write("a", 1)
+write("a", 2)
+write("b", 9)
+replicate(1)
+print(replica)
+replicate(5)
+print(replica, primary == replica)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">{'a': 1}
+{'a': 2, 'b': 9} True</pre>
+    <p>Replication applies changes in order, so the replica passes through the same states the primary did, just later. It never shows <code>b</code> before the older write to <code>a</code>. After it catches up, it matches the primary. "Eventually consistent, but in order" is what asynchronous replicas give you.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>4. Save, then the old value comes back</h4>
+<pre><code class="language-python">primary, replica = {"name": "Asha"}, {"name": "Asha"}   # replica is in sync
+
+def save_name(name):
+    primary["name"] = name            # replica will get it later
+
+def get_name():
+    return replica["name"]            # every read goes to the replica
+
+save_name("Asha K")
+print(get_name())     # expected "Asha K"</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">Asha</pre>
+    <p>The read goes to a replica that hasn't received the write yet. Fix: remember when the user last wrote, and send their reads to the primary for a window afterwards (a clock is passed in, so the code stays testable):</p>
+<pre><code class="language-python">primary, replica = {"name": "Asha"}, {"name": "Asha"}
+last_write_at = {}
+PIN_SECONDS = 5
+
+def save_name(user, name, now):
+    primary["name"] = name
+    last_write_at[user] = now
+
+def get_name(user, now):
+    if now - last_write_at.get(user, -1e9) &lt; PIN_SECONDS:
+        return primary["name"]                # recent writer: read the primary
+    return replica["name"]
+
+save_name("asha", "Asha K", now=100)
+print(get_name("asha", now=101))   # inside the window
+print(get_name("ravi", now=101))   # someone else, replica is fine
+replica["name"] = "Asha K"         # replica catches up
+print(get_name("asha", now=110))   # window over, back on the replica</code></pre>
+<pre class="out">Asha K
+Asha
+Asha K</pre>
+    <p>The window must be longer than your normal worst-case lag. If lag can exceed it, use the log-position approach from step 3.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>5. The insert that has nowhere to go</h4>
+<pre><code class="language-sql">CREATE TABLE logs (
+  id bigint NOT NULL,
+  logged_on date NOT NULL,
+  msg text,
+  PRIMARY KEY (id, logged_on)
+) PARTITION BY RANGE (logged_on);
+CREATE TABLE logs_2026_12 PARTITION OF logs
+  FOR VALUES FROM ('2026-12-01') TO ('2027-01-01');
+
+INSERT INTO logs VALUES (1, '2026-12-31', 'ok');
+INSERT INTO logs VALUES (2, '2027-01-01', 'new year');   -- nobody created January</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">ERROR:  no partition of relation "logs" found for row
+DETAIL:  Partition key of the failing row contains (logged_on) = (2027-01-01).</pre>
+    <p>The second insert fails because no partition covers January. In production that is an outage on the first of the month. Create next month's partition ahead of time with a scheduled job, and add a <code>DEFAULT</code> partition as a safety net so rows are never rejected:</p>
+<pre><code class="language-sql">CREATE TABLE logs (
+  id bigint NOT NULL,
+  logged_on date NOT NULL,
+  msg text,
+  PRIMARY KEY (id, logged_on)
+) PARTITION BY RANGE (logged_on);
+CREATE TABLE logs_2026_12 PARTITION OF logs
+  FOR VALUES FROM ('2026-12-01') TO ('2027-01-01');
+CREATE TABLE logs_default PARTITION OF logs DEFAULT;
+
+INSERT INTO logs VALUES (1, '2026-12-31', 'ok');
+INSERT INTO logs VALUES (2, '2027-01-01', 'new year');
+
+SELECT tableoid::regclass AS stored_in, id FROM logs ORDER BY id;</code></pre>
+<pre class="out">  stored_in   | id
+--------------+----
+ logs_2026_12 |  1
+ logs_default |  2
+(2 rows)</pre>
+    <p>Watch the default partition: if it grows, you forgot to create real ones. It also makes adding a new partition slower, because Postgres must check the default holds no rows that belong in it.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>6. Sharded by the wrong key</h4>
+<pre><code class="language-python">N = 4
+orders = [(oid, oid % 5) for oid in range(1, 21)]   # (order_id, customer_id)
+
+shards = {i: [] for i in range(N)}
+for oid, cust in orders:
+    shards[oid % N].append((oid, cust))             # sharded by order_id
+
+touched = [i for i in range(N) if any(c == 3 for _, c in shards[i])]
+print("shards to query for customer 3:", touched)   # we want just one</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">shards to query for customer 3: [0, 1, 2, 3]</pre>
+    <p>The app's main query is "all orders for a customer", but the key is the order id, so every customer's orders are scattered and every such query fans out to all shards. Shard by <code>customer_id</code> instead:</p>
+<pre><code class="language-python">N = 4
+orders = [(oid, oid % 5) for oid in range(1, 21)]
+
+shards = {i: [] for i in range(N)}
+for oid, cust in orders:
+    shards[cust % N].append((oid, cust))            # sharded by customer_id
+
+touched = [i for i in range(N) if any(c == 3 for _, c in shards[i])]
+print("shards to query for customer 3:", touched)</code></pre>
+<pre class="out">shards to query for customer 3: [3]
+</pre>
+    <p>Now the common query is single-shard. The price: looking up one order by its id alone now needs a lookup table or a fan-out. Choose the key for the hottest access path.</p>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>7. A bucket-based shard map that can add shards</h4>
+   <p>Build a <code>ShardMap</code> with 12 fixed buckets. <code>add_shard()</code> must move as few buckets as possible and leave shard sizes within one of each other.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">import hashlib
+
+class ShardMap:
+    def __init__(self, buckets, shards):
+        self.buckets = buckets
+        self.owner = {b: b % shards for b in range(buckets)}   # bucket -&gt; shard
+        self.shards = shards
+
+    def bucket_of(self, key):
+        return int(hashlib.md5(key.encode()).hexdigest(), 16) % self.buckets
+
+    def shard_for(self, key):
+        return self.owner[self.bucket_of(key)]
+
+    def sizes(self):
+        counts = {s: 0 for s in range(self.shards)}
+        for s in self.owner.values():
+            counts[s] += 1
+        return counts
+
+    def add_shard(self):
+        new = self.shards
+        self.shards += 1
+        target = self.buckets // self.shards
+        moved = []
+        while len([b for b, s in self.owner.items() if s == new]) &lt; target:
+            sizes = self.sizes()
+            donor = max(sizes, key=lambda s: (sizes[s], -s))   # most loaded shard
+            bucket = min(b for b, s in self.owner.items() if s == donor)
+            self.owner[bucket] = new
+            moved.append(bucket)
+        return moved
+
+m = ShardMap(buckets=12, shards=3)
+print("before:", m.sizes())
+moved = m.add_shard()
+print("moved buckets:", moved)
+print("after: ", m.sizes())
+print("a key still routes somewhere valid:", m.shard_for("user42") in range(4))</code></pre>
+<pre class="out">before: {0: 4, 1: 4, 2: 4}
+moved buckets: [0, 1, 2]
+after:  {0: 3, 1: 3, 2: 3, 3: 3}
+a key still routes somewhere valid: True</pre>
+    <p>Only 3 of 12 buckets (25%) move, all to the new shard, and the data in the other buckets is untouched. A real system also copies the moved buckets' rows, then flips the owner entry. That flip is the tricky, careful part.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>8. Monthly partitions with cheap retention</h4>
+   <p>Create a table partitioned by month with three months of data, then remove the oldest month without a <code>DELETE</code>, and show the remaining counts.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-sql">CREATE TABLE audit (
+  id bigint NOT NULL,
+  at date NOT NULL,
+  action text NOT NULL,
+  PRIMARY KEY (id, at)
+) PARTITION BY RANGE (at);
+CREATE TABLE audit_2026_10 PARTITION OF audit FOR VALUES FROM ('2026-10-01') TO ('2026-11-01');
+CREATE TABLE audit_2026_11 PARTITION OF audit FOR VALUES FROM ('2026-11-01') TO ('2026-12-01');
+CREATE TABLE audit_2026_12 PARTITION OF audit FOR VALUES FROM ('2026-12-01') TO ('2027-01-01');
+
+INSERT INTO audit VALUES
+  (1, '2026-10-05', 'login'), (2, '2026-10-20', 'edit'),
+  (3, '2026-11-11', 'login'), (4, '2026-12-01', 'edit'), (5, '2026-12-09', 'login');
+
+SELECT tableoid::regclass AS part, count(*) FROM audit GROUP BY 1 ORDER BY 1;
+
+ALTER TABLE audit DETACH PARTITION audit_2026_10;   -- instant: no rows are touched
+DROP TABLE audit_2026_10;                            -- or archive it first
+
+SELECT tableoid::regclass AS part, count(*) FROM audit GROUP BY 1 ORDER BY 1;</code></pre>
+<pre class="out">     part      | count
+---------------+-------
+ audit_2026_10 |     2
+ audit_2026_11 |     1
+ audit_2026_12 |     2
+(3 rows)
+
+     part      | count
+---------------+-------
+ audit_2026_11 |     1
+ audit_2026_12 |     2
+(2 rows)</pre>
+    <p>Detaching first lets you dump or archive the old month before dropping it. A plain <code>DELETE</code> of the same rows would write every row again as a dead tuple and leave vacuum a big job.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>The database is the bottleneck. What do you do?</h4>
+   <div class="say"><b>Say this:</b> "First I find out why: is it reads or writes, CPU or I/O or connections, and which queries. I fix the queries and indexes, then scale vertically, because that's cheap and needs no code changes. Next a connection pooler, a cache for hot reads, and read replicas if it's read-heavy. For a very large table I'd partition by time or tenant. I'd only shard when write volume or data size no longer fits one primary, because it makes joins, transactions and resharding hard."</div>
+   <p class="fu"><b>Follow-up:</b> "Why not shard straight away?" Because sharding is a one-way door with a permanent operational cost, and most bottlenecks are fixed by an index or a bigger box.</p></div>
+
+  <div class="qa"><h4>What is replication lag and how do you deal with it?</h4>
+   <div class="say"><b>Say this:</b> "Replicas apply the primary's changes asynchronously, so they trail it by milliseconds normally and more under load. A user can write and then read stale data from a replica. I deal with it by deciding which reads can be stale, and sending the rest to the primary: reads right after the user's own write, reads that feed a write, and anything money-related. For precision I track the log position of the user's write and only use a replica that has passed it."</div>
+   <p class="fu"><b>Follow-up:</b> "Could you make replication synchronous?" Yes, but every commit then waits for the replica, so writes get slower and a sick replica can stall them. It is a durability tool more than a read-scaling one.</p></div>
+
+  <div class="qa"><h4>Partitioning vs sharding?</h4>
+   <div class="say"><b>Say this:</b> "Partitioning splits one table into pieces inside one database server. It helps with query speed through pruning and with cheap data retention, but it doesn't add machines. Sharding splits data across several servers, so it adds write capacity and storage, but joins and transactions across shards become hard. I'd partition first, shard last."</div>
+   <p class="fu"><b>Follow-up:</b> "How do you choose a shard key?" High cardinality and even spread to avoid hot shards, present in most queries so they hit one shard, and keeping related rows together. Tenant id for SaaS is the textbook answer.</p></div>
+
+  <div class="qa"><h4>Why use PgBouncer, and what breaks in transaction mode?</h4>
+   <div class="say"><b>Say this:</b> "Each Postgres connection is a process, so thousands of app connections waste memory even when idle. PgBouncer multiplexes many client connections onto a small number of server connections. In transaction mode a server connection is only held for the length of a transaction, which is where the big saving is. The downside is that session state doesn't stick: plain <code>SET</code>, <code>LISTEN</code>, session advisory locks and SQL-level prepared statements break, so I use <code>SET LOCAL</code> and check the driver's prepared statement settings."</div>
+   <p class="fu"><b>Follow-up:</b> "How big should the pool be?" Surprisingly small, roughly a small multiple of the database's CPU cores; then measure. More connections than the database can run just queue up.</p></div>
+
+  <div class="qa"><h4>Streaming vs logical replication?</h4>
+   <div class="say"><b>Say this:</b> "Streaming replication ships the write-ahead log, so the replica is a byte-for-byte read-only copy of the whole cluster on the same major version. I use it for read replicas and failover. Logical replication ships decoded row changes for chosen tables using publish and subscribe, and the target is a normal writable database, possibly on a newer version. I use it for zero-downtime upgrades or feeding another system. It doesn't carry schema changes."</div></div>
+
+  <div class="qa"><h4>How would you shard a multi-tenant app, and what goes wrong?</h4>
+   <div class="say"><b>Say this:</b> "Shard by tenant id with a fixed set of logical buckets mapped to physical shards, so adding a server just moves some buckets. A tenant's data stays together, so most queries and transactions are single-shard. What goes wrong is one huge tenant making a hot shard, which I'd handle by giving that tenant its own shard, and cross-tenant reporting, which I'd push to a warehouse."</div>
+   <p class="fu"><b>Follow-up:</b> "Where does a cache fit?" In front of all of it, for hot reads; see <a href="/redis-caching">Redis caching</a>. It cuts load, but you then own invalidation.</p></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

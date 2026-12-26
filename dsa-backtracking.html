@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backtracking (DSA in Python) · Study hub</title>
+<meta name="description" content="The choose, explore, undo template, subsets, permutations and pruning.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/dsa-backtracking">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Backtracking (DSA in Python) · Study hub">
+<meta property="og:description" content="The choose, explore, undo template, subsets, permutations and pruning.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/dsa-backtracking">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="dsa-backtracking">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa" open><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready on" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="dsa-backtracking">
+ <div class="crumb">DSA patterns (in Python)</div>
+ <h1>Backtracking</h1>
+ <p class="hook">Backtracking is a depth-first search through every possible answer, where you undo each choice on the way back so the next branch starts clean.</p>
+ <div class="meta"><span>About 35 min to read, 70 min to practise</span><button class="donebtn" data-done="dsa-backtracking" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>Backtracking builds an answer one choice at a time with recursion. At each step you <b>choose</b> an option, <b>explore</b> by recursing, then <b>un-choose</b> (undo it) so the next option starts from the same state. When the partial answer is complete you save a <i>copy</i> of it. It's brute force over a decision tree, so it's exponential (2ⁿ for subsets, n! for permutations), and the way to make it practical is <b>pruning</b>: stop a branch the moment it can't lead to a valid answer. Use it when the question says "all", "every", "list all" or "can you place", and the input is small.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: walking a maze with chalk</h2>
+  <div class="analogy">
+   <p>You're in a maze of corridors with a piece of chalk. At every junction you pick a corridor and write your choice on the floor. You walk down it. If you hit a dead end, or find the exit and write the route down, you walk back to the junction, <b>rub out your chalk mark</b> and try the next corridor.</p>
+   <p>Rubbing out the mark is the important part. If you left it there, the next corridor would start with a wrong history. Backtracking is exactly this: one shared "current route" that grows when you step forward and shrinks when you step back.</p>
+   <p>The maze is a <b>decision tree</b>. Each junction is a decision, each corridor is an option, and each leaf is either a finished answer or a dead end. You never build the whole tree in memory. You only ever hold the one path from the entrance to where you are now.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p><b>Backtracking</b> is depth-first search over a tree of partial answers. You build a candidate step by step, and when a step leads nowhere (or you're done with it) you undo it and try the next option. Every backtracking solution has the same three moves:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Move</th><th>What you do</th><th>In code</th></tr></thead>
+   <tbody>
+    <tr><td><b>Choose</b></td><td>Add one option to the current partial answer</td><td><code>path.append(x)</code></td></tr>
+    <tr><td><b>Explore</b></td><td>Recurse to decide everything that comes after</td><td><code>dfs(next_state)</code></td></tr>
+    <tr><td><b>Un-choose</b></td><td>Remove the option so the state is as it was</td><td><code>path.pop()</code></td></tr>
+   </tbody>
+  </table></div>
+  <p>Around those three moves you need a <b>base case</b> (when is the partial answer finished, so I save it?) and a <b>list of options</b> at each step (what can I choose now?). The problems in this topic differ only in those two things:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Problem</th><th>Options at each step</th><th>Answer is saved when</th></tr></thead>
+   <tbody>
+    <tr><td>Subsets</td><td>Any element from index <code>start</code> onwards</td><td>Every node (each path is a subset)</td></tr>
+    <tr><td>Permutations</td><td>Any element not yet used</td><td>Path has length n</td></tr>
+    <tr><td>Combinations</td><td>Elements from <code>start</code> onwards (never go back)</td><td>Path has length k</td></tr>
+    <tr><td>Combination sum</td><td>Elements from <code>start</code> onwards, reuse allowed</td><td>Remaining target is 0</td></tr>
+    <tr><td>N-Queens</td><td>Columns in this row that are not attacked</td><td>All n rows filled</td></tr>
+    <tr><td>Word search</td><td>The four neighbours that match the next letter</td><td>All letters matched</td></tr>
+   </tbody>
+  </table></div>
+  <div class="note"><b>How to recognise it:</b> the question asks for <i>all</i> solutions, or whether <i>some</i> arrangement exists, and the input is small (n up to about 10–20). Words like "generate", "list all", "every way", "place", "fill". If it asks for a count or a best value and the same sub-situation keeps repeating, it's probably <a href="/dsa-dp">dynamic programming</a> instead.</div>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Brute force means trying every possibility. Plain loops can't do that when the number of choices isn't known up front (how many nested loops do you write for "every subset of n items"?). Recursion solves it: each call handles one decision and calls itself for the rest, so the call stack <i>is</i> the nest of loops.</p>
+  <p>Undoing the choice is what lets all the branches share <b>one</b> path list. Without it you'd copy the whole path at every step, which costs O(n) per node. With it, choose and un-choose are O(1), and the only copy is when you save a finished answer.</p>
+  <p>Why it's fast enough sometimes: <b>pruning</b>. A tree with 8 queens has 8⁸ (about 16 million) ways to put one in each row, but most are ruled out the moment two queens clash, long before you reach the bottom. Cutting a branch early removes the whole subtree under it.</p>
+  <p>Why you should care: backtracking is a staple of interview rounds (subsets, permutations, combination sum, N-Queens, word search), and the template also explains how sudoku solvers, regex engines and route planners work. Prerequisite: <a href="/dsa-trees">Trees: DFS and BFS</a>, because this is a DFS on an implicit tree. Next: <a href="/dsa-dp">Dynamic programming</a>, which is backtracking plus remembering.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. The template: subsets</h3>
+  <p>A set of n items has 2ⁿ subsets. Build them by deciding, for each item in turn, whether it goes in. The usual way to write it: at each call, <i>every</i> remaining element is an option for "the next element of the subset", and every node is itself a finished subset.</p>
+<pre><code class="language-python">def subsets(nums):
+    result = []
+    path = []
+
+    def dfs(start):
+        result.append(path[:])          # every node is a valid subset
+        for i in range(start, len(nums)):
+            path.append(nums[i])        # choose
+            dfs(i + 1)                  # explore (only look right)
+            path.pop()                  # un-choose
+
+    dfs(0)
+    return result
+
+print(subsets([1, 2, 3]))</code></pre>
+<pre class="out">[[], [1], [1, 2], [1, 2, 3], [1, 3], [2], [2, 3], [3]]</pre>
+  <p><code>dfs(i + 1)</code> is what stops you producing <code>[2, 1]</code> as well as <code>[1, 2]</code>: after choosing an element you only consider elements to its right. <code>start</code> is the "don't look back" pointer.</p>
+
+  <h3>2. The recursion tree</h3>
+  <p>Every call is a node. Each edge is a choice. Reading the tree top to bottom, left to right is the order the output came out in.</p>
+<pre class="diagram">                         []                  dfs(0)
+              ┌──────────┼──────────┐
+            [1]         [2]        [3]       dfs(1) dfs(2) dfs(3)
+          ┌───┴───┐       │
+       [1,2]    [1,3]   [2,3]                dfs(2) dfs(3) dfs(3)
+          │
+      [1,2,3]                                dfs(3)
+
+  Walk: [] → [1] → [1,2] → [1,2,3] ⟵ back (pop 3) ⟵ back (pop 2)
+        → [1,3] ⟵ back (pop 3) ⟵ back (pop 1) → [2] → [2,3] → [3]</pre>
+  <p class="cap">Eight nodes for three items: 2³. The "back" arrows are the un-choose step.</p>
+  <p>Two numbers describe any backtracking run: the <b>depth</b> (how long the path gets, here at most 3) and the <b>branching</b> (how many options per node). Work done is roughly the number of nodes times the cost per node.</p>
+
+  <h3>3. Why you must save a copy of the path</h3>
+  <p>The path list is one object that keeps being changed. If you save <code>path</code> itself, you save a second name for that same list (see <a href="/py-references">Names, references and mutability</a>), and by the end it has been popped back to empty.</p>
+<pre><code class="language-python">def subsets_bug(nums):
+    result, path = [], []
+    def dfs(start):
+        result.append(path)             # BUG: same list every time
+        for i in range(start, len(nums)):
+            path.append(nums[i])
+            dfs(i + 1)
+            path.pop()
+    dfs(0)
+    return result
+
+print(subsets_bug([1, 2, 3]))</code></pre>
+<pre class="out">[[], [], [], [], [], [], [], []]</pre>
+  <p>Eight references to one empty list. The fix is <code>path[:]</code>, <code>list(path)</code> or <code>path.copy()</code>. Copying costs O(length), which is fine because you only copy answers, and an answer has to be written out anyway. (Passing a new list down, as in <code>dfs(path + [x])</code>, also works and needs no pop, but it copies at every node.)</p>
+
+  <h3>4. Permutations: "which items are still free?"</h3>
+  <p>Order matters now, so any unused element can come next, from the whole input, not just to the right. Track used items with a set of indexes (or a boolean list). The answer is saved only when the path is full.</p>
+<pre><code class="language-python">def permutations(nums):
+    result, path, used = [], [], set()
+
+    def dfs():
+        if len(path) == len(nums):
+            result.append(path[:])
+            return
+        for i in range(len(nums)):
+            if i in used:
+                continue
+            used.add(i)                 # choose
+            path.append(nums[i])
+            dfs()                       # explore
+            path.pop()                  # un-choose (both pieces of state)
+            used.remove(i)
+
+    dfs()
+    return result
+
+for p in permutations([1, 2, 3]):
+    print(p)</code></pre>
+<pre class="out">[1, 2, 3]
+[1, 3, 2]
+[2, 1, 3]
+[2, 3, 1]
+[3, 1, 2]
+[3, 2, 1]</pre>
+  <p>Remember: <b>everything you changed when choosing, you must change back when un-choosing.</b> Here that's two things, the path and the used set.</p>
+<pre class="diagram">                          []
+            ┌─────────────┼─────────────┐
+          [1]           [2]           [3]
+        ┌──┴──┐        ┌──┴──┐        ┌──┴──┐
+     [1,2]  [1,3]   [2,1]  [2,3]   [3,1]  [3,2]
+        │      │       │      │       │      │
+    [1,2,3][1,3,2] [2,1,3][2,3,1] [3,1,2][3,2,1]</pre>
+  <p class="cap">3 × 2 × 1 = 3! = 6 leaves. n items give n! leaves, so n = 10 is already 3.6 million.</p>
+
+  <h3>5. Combinations and combination sum: a start index plus a target</h3>
+  <p>Combinations don't care about order, so use the <code>start</code> pointer again. "Choose k from n" saves the path when its length hits k. Combination sum (<i>candidates can be reused</i>, find all that add to a target) tracks the remaining target and recurses with the <i>same</i> index so an element can repeat.</p>
+<pre><code class="language-python">def combine(n, k):
+    result, path = [], []
+    def dfs(start):
+        if len(path) == k:
+            result.append(path[:])
+            return
+        for x in range(start, n + 1):
+            path.append(x)
+            dfs(x + 1)
+            path.pop()
+    dfs(1)
+    return result
+
+def combination_sum(candidates, target):
+    result, path = [], []
+    def dfs(start, remaining):
+        if remaining == 0:
+            result.append(path[:])
+            return
+        for i in range(start, len(candidates)):
+            if candidates[i] &gt; remaining:
+                continue                 # too big (pruned properly in step 9)
+            path.append(candidates[i])
+            dfs(i, remaining - candidates[i])   # i, not i + 1: reuse allowed
+            path.pop()
+    dfs(0, target)
+    return result
+
+print(combine(4, 2))
+print(combination_sum([2, 3, 6, 7], 7))</code></pre>
+<pre class="out">[[1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]]
+[[2, 2, 3], [7]]</pre>
+  <p>The difference between "can reuse" and "use each once" is one character: <code>dfs(i, ...)</code> versus <code>dfs(i + 1, ...)</code>.</p>
+
+  <h3>6. Duplicates: sort, then skip repeats at the same level</h3>
+  <p>With input <code>[1, 2, 2]</code> the plain subsets code gives <code>[1, 2]</code> twice, because the two 2s are different indexes. The fix has two parts: <b>sort</b> so equal values sit together, then inside the loop skip a value if it equals the one just before it <i>and</i> that earlier one was skipped at this same level.</p>
+<pre><code class="language-python">def subsets_with_dup(nums):
+    nums = sorted(nums)
+    result, path = [], []
+
+    def dfs(start):
+        result.append(path[:])
+        for i in range(start, len(nums)):
+            if i &gt; start and nums[i] == nums[i - 1]:
+                continue                # same value already tried at this level
+            path.append(nums[i])
+            dfs(i + 1)
+            path.pop()
+
+    dfs(0)
+    return result
+
+print(subsets_with_dup([2, 1, 2]))</code></pre>
+<pre class="out">[[], [1], [1, 2], [1, 2, 2], [2], [2, 2]]</pre>
+  <p>The condition is <code>i > start</code>, not <code>i > 0</code>. <code>i > start</code> means "I'm not the first option at this level", so a repeat of the previous option is a duplicate branch. But going <i>deeper</i> into a second 2 after taking the first 2 (that's <code>[2, 2]</code>) is legitimate, and there <code>i == start</code> so it isn't skipped. Exercise 6 breaks this on purpose.</p>
+  <p>For permutations with duplicates the same idea needs one more condition: skip <code>nums[i]</code> if it equals <code>nums[i - 1]</code> and <code>i - 1</code> is <i>not</i> currently used (it was undone, so you'd be repeating that branch). Another route that avoids the subtlety: iterate over a <code>Counter</code> of values instead of indexes.</p>
+
+  <h3>7. N-Queens: choose a column per row, prune on conflict</h3>
+  <p>Place n queens on an n×n board so none attack each other. One queen per row is forced, so the decision at row <code>r</code> is "which column?". A queen at <code>(r, c)</code> blocks column <code>c</code>, the diagonal where <code>r - c</code> is constant, and the anti-diagonal where <code>r + c</code> is constant. Three sets give O(1) conflict checks.</p>
+<pre><code class="language-python">def solve_n_queens(n):
+    solutions = []
+    cols, diag, anti = set(), set(), set()
+    placed = []                          # placed[r] = column of the queen in row r
+
+    def dfs(r):
+        if r == n:
+            solutions.append(["." * c + "Q" + "." * (n - c - 1) for c in placed])
+            return
+        for c in range(n):
+            if c in cols or (r - c) in diag or (r + c) in anti:
+                continue                 # prune: this square is attacked
+            cols.add(c); diag.add(r - c); anti.add(r + c)    # choose
+            placed.append(c)
+            dfs(r + 1)                                       # explore
+            placed.pop()                                     # un-choose
+            cols.remove(c); diag.remove(r - c); anti.remove(r + c)
+
+    dfs(0)
+    return solutions
+
+sols = solve_n_queens(4)
+print(len(sols))
+for row in sols[0]:
+    print(row)
+print([len(solve_n_queens(n)) for n in range(1, 9)])</code></pre>
+<pre class="out">2
+.Q..
+...Q
+Q...
+..Q.
+[1, 0, 0, 2, 10, 4, 40, 92]</pre>
+  <p>Notice that choosing here changes <i>four</i> things (three sets and the placed list), and un-choosing reverses all four. Forgetting one is the most common N-Queens bug. Exercise 7.</p>
+
+  <h3>8. Word search: backtracking on a grid</h3>
+  <p>Does a word appear in a grid by moving up, down, left or right, without using a cell twice? Start a search from every cell. At each step the "choice" is moving to a neighbour that holds the next letter. To avoid reusing a cell, mark it visited when you step on it and <b>unmark it when you leave</b>. A neat trick is to overwrite the cell with a placeholder and restore it afterwards, so you need no separate visited set.</p>
+<pre><code class="language-python">def exist(board, word):
+    rows, cols = len(board), len(board[0])
+
+    def dfs(r, c, i):
+        if i == len(word):
+            return True
+        if not (0 &lt;= r &lt; rows and 0 &lt;= c &lt; cols) or board[r][c] != word[i]:
+            return False
+        saved = board[r][c]
+        board[r][c] = "#"                # choose: mark as used
+        found = (dfs(r + 1, c, i + 1) or dfs(r - 1, c, i + 1) or
+                 dfs(r, c + 1, i + 1) or dfs(r, c - 1, i + 1))
+        board[r][c] = saved              # un-choose: restore
+        return found
+
+    return any(dfs(r, c, 0) for r in range(rows) for c in range(cols))
+
+grid = [list("ABCE"), list("SFCS"), list("ADEE")]
+print(exist(grid, "ABCCED"), exist(grid, "SEE"), exist(grid, "ABCB"))
+print(grid)</code></pre>
+<pre class="out">True True False
+[['A', 'B', 'C', 'E'], ['S', 'F', 'C', 'S'], ['A', 'D', 'E', 'E']]</pre>
+  <p>The printed grid is back to the original: that's the un-choose working. This version returns a yes/no and stops at the first success, because <code>or</code> short-circuits. "Find one" and "find all" differ here: to find all, don't return early, keep going and collect. Word search II (many words at once) is where a <a href="/dsa-tries">trie</a> helps, so you search the grid once for all words together.</p>
+
+  <h3>9. Pruning: the difference between slow and usable</h3>
+  <p>Pruning means detecting early that a branch can never succeed. Common forms: a running sum already over the target; not enough elements left to reach length k; a square that's attacked; a letter that doesn't match. Here's "choose k from n" with and without the check "are there enough numbers left to fill the path?". We count recursive calls.</p>
+<pre><code class="language-python">def count_calls(n, k, prune):
+    calls = 0
+    path = []
+
+    def dfs(start):
+        nonlocal calls
+        calls += 1
+        if len(path) == k:
+            return
+        need = k - len(path)
+        # with pruning: stop when fewer than `need` numbers remain
+        last = n - need + 1 if prune else n
+        for x in range(start, last + 1):
+            path.append(x)
+            dfs(x + 1)
+            path.pop()
+
+    dfs(1)
+    return calls
+
+print("no pruning:  ", count_calls(20, 15, prune=False))
+print("with pruning:", count_calls(20, 15, prune=True))</code></pre>
+<pre class="out">no pruning:   1042380
+with pruning: 54264</pre>
+  <p>The pruned version never walks into a branch that is already doomed (say, a path of length 2 whose next number is 19 when you need 15 numbers). Same answers, about 5% of the calls. For combination sum the equivalent trick is to sort the candidates and <code>break</code> as soon as one is bigger than the remaining target, since all later ones are bigger too.</p>
+
+  <h3>10. Complexity, and which tool to reach for</h3>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Problem</th><th>Leaves (answers)</th><th>Time</th></tr></thead>
+   <tbody>
+    <tr><td>Subsets of n</td><td>2ⁿ</td><td>O(n · 2ⁿ): each answer is copied</td></tr>
+    <tr><td>Permutations of n</td><td>n!</td><td>O(n · n!)</td></tr>
+    <tr><td>Combinations C(n, k)</td><td>n! / (k! (n−k)!)</td><td>O(k · C(n, k))</td></tr>
+    <tr><td>N-Queens</td><td>Far fewer than n! thanks to pruning</td><td>No tidy formula; roughly O(n!) as an upper bound</td></tr>
+    <tr><td>Word search</td><td>-</td><td>O(m · n · 3^L): about 3 onward choices per step (not 4, you just came from one), word length L</td></tr>
+   </tbody>
+  </table></div>
+  <p>Space is O(depth) for the recursion and path, plus the output. If you notice the same <i>state</i> reached by many different paths (for example "remaining target 5 with items from index 3 on"), that's the signal to remember results instead of recomputing: <a href="/dsa-dp">dynamic programming</a>.</p>
+  <div class="flow">
+   <div class="fs"><div class="q"><b>Order irrelevant, pick any subset?</b></div><div class="a">Subsets or combinations: loop from <code>start</code>, recurse with <code>i + 1</code>.</div></div>
+   <div class="fs"><div class="q"><b>Order matters, use each item once?</b></div><div class="a">Permutations: loop over everything, skip used ones.</div></div>
+   <div class="fs"><div class="q"><b>Reuse allowed?</b></div><div class="a">Recurse with <code>i</code>, not <code>i + 1</code>.</div></div>
+   <div class="fs"><div class="q"><b>Duplicates in the input?</b></div><div class="a">Sort, and skip <code>nums[i] == nums[i-1]</code> when <code>i > start</code>.</div></div>
+   <div class="fs"><div class="q"><b>Only need a count or a best value?</b></div><div class="a">Try <a href="/dsa-dp">DP</a> before enumerating.</div></div>
+  </div>
+  <div class="tbl"><table class="stack"><thead><tr><th>Problem</th><th>Shape</th><th>Complexity</th></tr></thead><tbody>
+    <tr><td><a href="https://leetcode.com/problems/subsets/">Subsets</a></td><td>Start index, save at every node</td><td>O(n · 2ⁿ)</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/permutations/">Permutations</a></td><td>Used set, save at full length</td><td>O(n · n!)</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/combination-sum/">Combination Sum</a></td><td>Start index, reuse, remaining target</td><td>Exponential, pruned by sorting</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/subsets-ii/">Subsets II</a></td><td>Sort, skip repeats at the same level</td><td>O(n · 2ⁿ)</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/n-queens/">N-Queens</a></td><td>Row by row, three conflict sets</td><td>Pruned, about O(n!) worst case</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/word-search/">Word Search</a></td><td>Grid DFS, mark and restore</td><td>O(m · n · 3^L)</td></tr>
+  </tbody></table></div>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Saving the path instead of a copy</h4>
+    <p>You end up with many names for one list that finishes empty. Always <code>result.append(path[:])</code> (or <code>list(path)</code>). Step 3 shows the output. This is the single most common backtracking bug.</p></div>
+   <div class="g"><h4>Forgetting to undo part of the state</h4>
+    <p>If choosing changes three things (path, used set, a running sum), un-choosing must reverse all three. A missed undo doesn't crash. It silently makes later branches see a "used" item that isn't, and you get missing answers. Exercises 5 and 7.</p></div>
+   <div class="g"><h4>Wrong duplicate check</h4>
+    <p><code>i > 0</code> where you need <code>i > start</code> throws away valid answers like <code>[2, 2]</code>. The rule: skip only when you're a repeat <i>at the same level of the tree</i>. Exercise 6.</p></div>
+   <div class="g"><h4>start vs i + 1 vs i</h4>
+    <p>Subsets and combinations recurse with <code>i + 1</code> (no reuse, no going back). Combination sum with unlimited reuse recurses with <code>i</code>. Permutations don't use <code>start</code> at all. Mixing these up gives duplicates (<code>[1,2]</code> and <code>[2,1]</code> as "subsets") or missing answers.</p></div>
+   <div class="g"><h4>Recursion depth on big inputs</h4>
+    <p>Python's default limit is about 1000 frames. Backtracking depth is usually the input length, so n in the dozens is fine. A flood-fill on a 1000×1000 grid is not: use an explicit stack, see <a href="/dsa-stack">Stacks</a>.</p></div>
+   <div class="g"><h4>Using it where DP is needed</h4>
+    <p>"How many ways to climb 50 stairs" by enumerating paths takes forever. When all you need is a count or a best value and the same sub-problem repeats, memoise it. See <a href="/dsa-dp">Dynamic programming</a>.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>Sudoku and constraint solvers: try a digit, recurse, undo on contradiction. Scheduling and timetabling tools use the same search with smarter pruning.</li>
+    <li>Regex engines that support backreferences, and parsers that try one grammar rule then fall back to another, backtrack when a match fails.</li>
+    <li>Generating test cases: all combinations of a few feature flags or parameters (Python's <code>itertools.product</code> and <code>permutations</code> do the simple versions).</li>
+    <li>Undo in a recursive tree walk: mutate shared state going down, restore it coming up. You may already do this with a path array when building breadcrumbs.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Subsets, permutations, combinations, combination sum, palindrome partitioning, generate parentheses, letter combinations of a phone number.</li>
+    <li>N-Queens, sudoku solver, word search (and <a href="/dsa-tries">word search II with a trie</a>).</li>
+    <li>It's DFS on an implicit tree, so it builds directly on <a href="/dsa-trees">trees</a>. Adding a memo table turns many of these into <a href="/dsa-dp">DP</a>.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Sudoku solver and similar board puzzles are classic machine coding tasks. Keep the board, the choices and the validity check as separate small methods.</li>
+    <li>Rule or constraint engines ("assign people to shifts under these rules") are backtracking with the rules as the prune check.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Rarely directly. The idea that matters: exhaustive search doesn't scale, so real schedulers and planners use heuristics, constraint solvers or approximation once the search space is large.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://www.hellointerview.com/learn/code/backtracking/overview">Backtracking Overview | Hello Interview</a><span>DFS that explores every path and prunes dead ends, shown on a tree problem first so the template is clear.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=REOH22Xwdkk">NeetCode: Subsets - Backtracking - Leetcode 78</a><span>The decision tree drawn out, and why each node is an answer.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=GBKI9VSKdGg">NeetCode: Combination Sum - Backtracking - Leetcode 39 - Python</a><span>The reuse-or-move-on tree, and how the target prunes it.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=Ph95IHmRp5M">NeetCode: N-Queens - Backtracking - Leetcode 51 - Python</a><span>The three conflict sets (column and two diagonals) explained well.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=pfiQ_PS1g8E">NeetCode: Word Search - Backtracking - Leetcode 79 - Python</a><span>Grid backtracking with mark-and-restore.</span></li>
+   <li><span class="tag read">Read</span><a href="https://neetcode.io/solutions/n-queens">NeetCode: N-Queens solution</a><span>Four versions of the same search, from plain column checks to bit masks.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Choose and undo, in order</h4>
+<pre><code class="language-python">path = []
+
+def dfs(start, nums):
+    for i in range(start, len(nums)):
+        path.append(nums[i])
+        print("choose", nums[i], path)
+        dfs(i + 1, nums)
+        path.pop()
+        print("undo  ", nums[i], path)
+
+dfs(0, [1, 2])</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">choose 1 [1]
+choose 2 [1, 2]
+undo   2 [1]
+undo   1 []
+choose 2 [2]
+undo   2 []</pre>
+    <p>It goes down the left branch to the end, then undoes on the way back up before starting the next branch. The path is empty again between top-level choices, which is why one shared list works.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Use each number once</h4>
+<pre><code class="language-python">def combo_once(cands, target):
+    out, path = [], []
+    def dfs(start, remaining):
+        if remaining == 0:
+            out.append(path[:])
+            return
+        for i in range(start, len(cands)):
+            if cands[i] &gt; remaining:
+                continue
+            path.append(cands[i])
+            dfs(i + 1, remaining - cands[i])
+            path.pop()
+    dfs(0, target)
+    return out
+
+print(combo_once([2, 3, 4, 5], 9))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[[2, 3, 4], [4, 5]]</pre>
+    <p><code>i + 1</code> means no reuse, so <code>[3, 3, 3]</code> or <code>[2, 2, 5]</code> can't appear. The only sets summing to 9 are 2+3+4 and 4+5.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Permutations of a word with a repeated letter</h4>
+<pre><code class="language-python">from itertools import permutations
+
+words = ["".join(p) for p in permutations("aab")]
+print(len(words), len(set(words)))
+print(sorted(set(words)))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">6 3
+['aab', 'aba', 'baa']</pre>
+    <p>Permutations treat positions as distinct, so the two <code>a</code>s swap places and produce the same word twice. 3! = 6 arrangements, but only 3 distinct words. Backtracking by hand fixes this with the sort-and-skip rule from step 6.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Does this need a pop?</h4>
+<pre><code class="language-python">def subsets(nums):
+    result = []
+    def dfs(start, path):
+        result.append(path)
+        for i in range(start, len(nums)):
+            dfs(i + 1, path + [nums[i]])
+    dfs(0, [])
+    return result
+
+print(subsets([1, 2, 3]))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[[], [1], [1, 2], [1, 2, 3], [1, 3], [2], [2, 3], [3]]</pre>
+    <p>It works, and there's no undo and no copy at the save point. <code>path + [x]</code> builds a <i>new</i> list for each child, so nothing is shared. The cost is an O(length) copy at every node instead of only at answers. Fine for small inputs; the in-place version is the one to learn because it's cheaper, and it's what you need when the state is a big board.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. Only one permutation</h4>
+<pre><code class="language-python">def permutations(nums):
+    result, path, used = [], [], set()
+    def dfs():
+        if len(path) == len(nums):
+            result.append(path[:])
+            return
+        for i in range(len(nums)):
+            if i in used:
+                continue
+            used.add(i)
+            path.append(nums[i])
+            dfs()
+            path.pop()
+    dfs()
+    return result
+
+print(permutations([1, 2, 3]))</code></pre>
+<pre class="out">[[1, 2, 3]]</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>The used set is never cleared. After the first leaf, every index is still marked used, so no other branch has any options. Choosing changed two things (<code>used</code> and <code>path</code>), so un-choosing must undo both: add <code>used.remove(i)</code> after <code>path.pop()</code>.</p>
+<pre><code class="language-python">def permutations(nums):
+    result, path, used = [], [], set()
+    def dfs():
+        if len(path) == len(nums):
+            result.append(path[:])
+            return
+        for i in range(len(nums)):
+            if i in used:
+                continue
+            used.add(i)
+            path.append(nums[i])
+            dfs()
+            path.pop()
+            used.remove(i)         # the missing undo
+    dfs()
+    return result
+
+print(permutations([1, 2, 3]))</code></pre>
+<pre class="out">[[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. The [2, 2] subset has vanished</h4>
+<pre><code class="language-python">def subsets_with_dup(nums):
+    nums = sorted(nums)
+    result, path = [], []
+    def dfs(start):
+        result.append(path[:])
+        for i in range(start, len(nums)):
+            if i &gt; 0 and nums[i] == nums[i - 1]:
+                continue
+            path.append(nums[i])
+            dfs(i + 1)
+            path.pop()
+    dfs(0)
+    return result
+
+print(subsets_with_dup([1, 2, 2]))</code></pre>
+<pre class="out">[[], [1], [1, 2], [2]]</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Both <code>[1, 2, 2]</code> and <code>[2, 2]</code> are missing. <code>i > 0</code> skips the second 2 everywhere, even when the first 2 is already in the path and the second is the legitimate next element. The skip is only for duplicates <i>at the same level</i>, meaning not the first option of this call: <code>i > start</code>.</p>
+<pre><code class="language-python">def subsets_with_dup(nums):
+    nums = sorted(nums)
+    result, path = [], []
+    def dfs(start):
+        result.append(path[:])
+        for i in range(start, len(nums)):
+            if i &gt; start and nums[i] == nums[i - 1]:
+                continue
+            path.append(nums[i])
+            dfs(i + 1)
+            path.pop()
+    dfs(0)
+    return result
+
+print(subsets_with_dup([1, 2, 2]))</code></pre>
+<pre class="out">[[], [1], [1, 2], [1, 2, 2], [2], [2, 2]]</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>7. N-Queens finds nothing</h4>
+<pre><code class="language-python">def count_queens(n):
+    count = 0
+    cols, diag, anti = set(), set(), set()
+    def dfs(r):
+        nonlocal count
+        if r == n:
+            count += 1
+            return
+        for c in range(n):
+            if c in cols or (r - c) in diag or (r + c) in anti:
+                continue
+            cols.add(c); diag.add(r - c); anti.add(r + c)
+            dfs(r + 1)
+            cols.remove(c); anti.remove(r + c)
+    dfs(0)
+    return count
+
+print(count_queens(6))</code></pre>
+<pre class="out">0</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>The diagonal <code>r - c</code> is added but never removed. Once a queen has used a diagonal, later branches think it's still attacked, so the search starves. (The answer for n = 6 should be 4.) Un-choose all three sets.</p>
+<pre><code class="language-python">def count_queens(n):
+    count = 0
+    cols, diag, anti = set(), set(), set()
+    def dfs(r):
+        nonlocal count
+        if r == n:
+            count += 1
+            return
+        for c in range(n):
+            if c in cols or (r - c) in diag or (r + c) in anti:
+                continue
+            cols.add(c); diag.add(r - c); anti.add(r + c)
+            dfs(r + 1)
+            cols.remove(c); diag.remove(r - c); anti.remove(r + c)
+    dfs(0)
+    return count
+
+print(count_queens(6))</code></pre>
+<pre class="out">4</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. Generate parentheses</h4>
+   <p>Return every well-formed string of n pairs of brackets. Hint: you can add <code>(</code> while you've used fewer than n, and <code>)</code> only while there are more opens than closes. That rule is the pruning.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">def generate_parentheses(n):
+    result, path = [], []
+    def dfs(opened, closed):
+        if len(path) == 2 * n:
+            result.append("".join(path))
+            return
+        if opened &lt; n:
+            path.append("(")
+            dfs(opened + 1, closed)
+            path.pop()
+        if closed &lt; opened:
+            path.append(")")
+            dfs(opened, closed + 1)
+            path.pop()
+    dfs(0, 0)
+    return result
+
+print(generate_parentheses(3))
+print(len(generate_parentheses(4)))</code></pre>
+<pre class="out">['((()))', '(()())', '(())()', '()(())', '()()()']
+14
+</pre>
+    <p>The number of valid strings is the Catalan number: 5 for n = 3, 14 for n = 4. Without the two rules you'd generate all 2<sup>2n</sup> strings and filter. With them, you never build an invalid prefix.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. Combination Sum II (each number once, input has duplicates)</h4>
+   <p>Given <code>[10, 1, 2, 7, 6, 1, 5]</code> and target 8, return every unique combination that sums to the target, using each element at most once. Combine two ideas from this topic.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Sort, recurse with <code>i + 1</code> (no reuse), skip same-level duplicates with <code>i > start</code>, and <code>break</code> once a candidate exceeds the remaining target (sorted, so the rest are bigger).</p>
+<pre><code class="language-python">def combination_sum2(candidates, target):
+    candidates = sorted(candidates)
+    result, path = [], []
+    def dfs(start, remaining):
+        if remaining == 0:
+            result.append(path[:])
+            return
+        for i in range(start, len(candidates)):
+            if i &gt; start and candidates[i] == candidates[i - 1]:
+                continue
+            if candidates[i] &gt; remaining:
+                break
+            path.append(candidates[i])
+            dfs(i + 1, remaining - candidates[i])
+            path.pop()
+    dfs(0, target)
+    return result
+
+print(combination_sum2([10, 1, 2, 7, 6, 1, 5], 8))</code></pre>
+<pre class="out">[[1, 1, 6], [1, 2, 5], [1, 7], [2, 6]]</pre>
+    <p>Note <code>[1, 1, 6]</code> is allowed: two different 1s from the input are used. What's blocked is trying "the first 1" and "the second 1" as the <i>same</i> first choice, which would produce <code>[1, 7]</code> twice.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>Explain backtracking. How is it different from plain recursion or DFS?</h4>
+   <div class="say"><b>Say this:</b> "Backtracking is depth-first search over the space of partial solutions. I choose an option, recurse to handle the rest, then undo the choice so the next option starts from the same state. It's DFS on an implicit decision tree, with two extras: shared mutable state that I restore on the way back, and pruning, where I abandon a branch as soon as it can't produce a valid answer. Plain recursion just calls itself. Backtracking is recursion that explores alternatives."</div>
+   <p class="fu"><b>Follow-up:</b> "How is it different from DP?" Backtracking enumerates paths. DP is for when different paths reach the same sub-problem, so you store its result. If the question wants every solution listed, you must enumerate. If it wants a count or best value, try DP first.</p></div>
+
+  <div class="qa"><h4>Walk me through generating all subsets. What's the time complexity?</h4>
+   <div class="say"><b>Say this:</b> "I keep a path and a start index. Every call records a copy of the path, because every node is a valid subset. Then for each index from start, I append the element, recurse from the next index, and pop. That's 2ⁿ subsets, and each copy costs up to n, so O(n · 2ⁿ) time. Space beyond the output is O(n) for the recursion depth and the path."</div>
+   <p class="fu"><b>Follow-up:</b> "How do you handle duplicates in the input?" Sort first, then in the loop skip an element equal to the previous one when <code>i > start</code>, so the same value isn't used as the first pick of a level twice.</p></div>
+
+  <div class="qa"><h4>Why do you append <code>path[:]</code> and not <code>path</code>?</h4>
+   <div class="say"><b>Say this:</b> "Because the path is one list I keep mutating. Appending it just stores another reference to the same list, so when the recursion unwinds and pops everything, all my saved answers become empty. A copy takes a snapshot at that moment. The copy costs O(n) but only happens at answers, which is much cheaper than copying at every step."</div></div>
+
+  <div class="qa"><h4>Solve N-Queens. How do you check for conflicts quickly?</h4>
+   <div class="say"><b>Say this:</b> "I place one queen per row, so I only choose a column. A queen attacks its column and two diagonals. On one diagonal, row minus column is constant, on the other, row plus column is. So I keep three sets and each check is O(1). I add to all three when I place, recurse to the next row, then remove from all three. If the row has no safe column, the loop ends and the call returns, which is the backtrack."</div>
+   <p class="fu"><b>Follow-up:</b> "Can you go faster?" Use bit masks for the three sets, or exploit symmetry (only try the left half of the first row and double the count). The complexity is still exponential, but the pruning makes n = 12 or so practical.</p></div>
+
+  <div class="qa"><h4>What is pruning, and give me an example.</h4>
+   <div class="say"><b>Say this:</b> "Pruning is cutting off a branch before exploring it because I can prove it can't lead to a valid answer. In combination sum I sort the numbers and break as soon as one exceeds the remaining target. In generate parentheses I only add a closing bracket if there are more opens than closes. Each cut removes a whole subtree, so it can turn an impossible search into a fast one without changing the answers."</div></div>
+
+  <div class="qa"><h4>When would you not use backtracking?</h4>
+   <div class="say"><b>Say this:</b> "When the input is large, or when I only need a count or an optimum instead of the list of solutions. Backtracking is exponential in the worst case. If sub-problems repeat, I'd add memoisation and call it DP. If there's a greedy rule that's provably correct, or a graph algorithm like shortest path, I'd use that. Backtracking is for small inputs and for 'list everything' questions."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

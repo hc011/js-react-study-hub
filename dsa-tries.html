@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tries (DSA in Python) · Study hub</title>
+<meta name="description" content="Insert and search, prefix matching, and word search problems.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/dsa-tries">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Tries (DSA in Python) · Study hub">
+<meta property="og:description" content="Insert and search, prefix matching, and word search problems.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/dsa-tries">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="dsa-tries">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa" open><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready on" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="dsa-tries">
+ <div class="crumb">DSA patterns (in Python)</div>
+ <h1>Tries</h1>
+ <p class="hook">A trie stores words letter by letter along shared paths, so "everything that starts with <code>ca</code>" is one walk down two nodes.</p>
+ <div class="meta"><span>About 30 min to read, 60 min to practise</span><button class="donebtn" data-done="dsa-tries" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>A <b>trie</b> (prefix tree) is a tree where each edge is one character and each path from the root spells a prefix. Each node has a dict of children and a flag saying "a word ends here". Insert, search and prefix check all cost O(L), where L is the length of the word, no matter how many words are stored. That makes it the natural structure for autocomplete, "does any word start with this?" and searching a grid for many words at once, where it lets you stop a search the moment no word can match. The price is memory: one node per distinct prefix character, each holding a dict.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: a dictionary's thumb index</h2>
+  <div class="analogy">
+   <p>Think of a paper dictionary. You don't read it from page one. You jump to the <b>C</b> tab, then to <b>CA</b>, then to <b>CAR</b>. Every step throws away most of the book. Words that start the same way live in the same place, and you only ever pay for the letters you type.</p>
+   <p>A trie is that, as a data structure. The root is the whole dictionary. Its children are the first letters. Below <b>c</b> are the second letters, and so on. <i>car</i>, <i>cart</i> and <i>cat</i> all share the first two nodes, <b>c</b> and <b>a</b>, and only split after that.</p>
+   <p>A hash set of words can tell you whether <i>cart</i> is a word. It can't tell you what starts with <i>ca</i> without checking every word. The trie answers that by walking two nodes.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>A <b>trie</b> (say "try", from re<i>trie</i>val; also called a <b>prefix tree</b>) has a root node that represents the empty string. Every node represents the prefix you get by following the edges from the root. A node holds two things:</p>
+  <ul>
+   <li><b>children</b>: a map from a character to the child node (a Python dict is the easy choice);</li>
+   <li><b>an end flag</b>: True if a stored word finishes exactly at this node.</li>
+  </ul>
+  <pre class="diagram">          (root)
+         ┌──┴───┐
+         c      d
+         │      │
+         a      o
+       ┌─┴─┐    │
+       r*  t*   g*        * = a word ends here
+       │
+       t*</pre>
+  <p class="cap">Words stored: car, cart, cat, dog. The path c-a-r is a word (car) <i>and</i> a prefix of cart.</p>
+  <p>The operations and their costs, where L is the length of the word or prefix:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Operation</th><th>What it does</th><th>Cost</th></tr></thead>
+   <tbody>
+    <tr><td><code>insert(word)</code></td><td>Walk down, creating missing nodes, set the end flag</td><td>O(L)</td></tr>
+    <tr><td><code>search(word)</code></td><td>Walk down; True only if you arrive at a node whose flag is set</td><td>O(L)</td></tr>
+    <tr><td><code>starts_with(prefix)</code></td><td>Walk down; True if you can arrive at all</td><td>O(L)</td></tr>
+    <tr><td>List words under a prefix</td><td>Walk to the prefix node, then DFS below it</td><td>O(L + size of that subtree)</td></tr>
+   </tbody>
+  </table></div>
+  <div class="note"><b>How to recognise it:</b> many strings, and questions about <i>prefixes</i> (autocomplete, "does any word start with...", longest common prefix), or a search that builds a string one character at a time and must stop as soon as no stored word can continue (word search on a grid, boggle).</div>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>A hash set gives O(1) average lookups, but the hash of <code>"cart"</code> tells you nothing about <code>"car"</code>. Prefix questions would need a scan over every word, O(N · L). A sorted list with binary search can find the range of words with a given prefix, but inserting into it is O(N).</p>
+  <p>The trie gets prefix structure for free by storing the words <i>as paths</i>. Two words that begin the same way share their first nodes, so common prefixes are stored once and "what's under this prefix" is a subtree you can reach in O(L).</p>
+  <p>Notice what the cost doesn't depend on: the number of words. Look-ups are O(L) with 10 words or 10 million. (A hash lookup is also O(L) in practice, since hashing a string reads all of it. The trie's real win is the prefix queries.)</p>
+  <p>Why you should care: tries come up as "implement a trie" (a favourite warm-up), autocomplete in design discussions, and word search II, which is a famously hard problem that becomes manageable once you see the trie as a pruning tool for <a href="/dsa-backtracking">backtracking</a>. Prerequisite: <a href="/dsa-trees">Trees: DFS and BFS</a>, as a trie is a tree whose edges are characters.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. Insert, search and starts_with</h3>
+<pre><code class="language-python">class TrieNode:
+    def __init__(self):
+        self.children = {}        # char -&gt; TrieNode
+        self.is_end = False       # does a word finish here?
+
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()
+
+    def insert(self, word):
+        node = self.root
+        for ch in word:
+            if ch not in node.children:
+                node.children[ch] = TrieNode()
+            node = node.children[ch]
+        node.is_end = True
+
+    def _walk(self, text):
+        """Follow text from the root. Return the node, or None if the path breaks."""
+        node = self.root
+        for ch in text:
+            node = node.children.get(ch)
+            if node is None:
+                return None
+        return node
+
+    def search(self, word):
+        node = self._walk(word)
+        return node is not None and node.is_end
+
+    def starts_with(self, prefix):
+        return self._walk(prefix) is not None
+
+t = Trie()
+for w in ["car", "cart", "cat", "dog"]:
+    t.insert(w)
+
+print(t.search("car"), t.search("ca"), t.search("cars"))
+print(t.starts_with("ca"), t.starts_with("do"), t.starts_with("x"))</code></pre>
+<pre class="out">True False False
+True True False</pre>
+  <p><code>search</code> and <code>starts_with</code> share one helper, <code>_walk</code>. They differ in a single check: <code>search</code> also needs the end flag. That's the whole interview question, and the difference between the two is what interviewers look for.</p>
+
+  <h3>2. Why the end flag exists</h3>
+  <p>Without it you couldn't tell <code>car</code> (a word) from <code>ca</code> (just a prefix of other words). A node being <i>reachable</i> only means "some word starts with this". It's the flag that says "this exact string was inserted".</p>
+<pre><code class="language-python">class TrieNode:                      # same class as step 1, shortened
+    def __init__(self):
+        self.children, self.is_end = {}, False
+
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()
+
+    def insert(self, word):
+        node = self.root
+        for ch in word:
+            node = node.children.setdefault(ch, TrieNode())
+        node.is_end = True
+
+    def _walk(self, text):
+        node = self.root
+        for ch in text:
+            node = node.children.get(ch)
+            if node is None:
+                return None
+        return node
+
+    def search(self, word):
+        node = self._walk(word)
+        return node is not None and node.is_end
+
+    def starts_with(self, prefix):
+        return self._walk(prefix) is not None
+
+t = Trie()
+t.insert("cart")
+print(t.search("car"), t.starts_with("car"))   # prefix only
+t.insert("car")
+print(t.search("car"))                         # now it's a word too</code></pre>
+<pre class="out">False True
+True</pre>
+
+  <h3>3. A shorter version with nested dicts</h3>
+  <p>In an interview, or when you don't want a class, a trie can be nested dicts with a special key for the end marker. It's the same thing with less ceremony.</p>
+<pre><code class="language-python">END = "$"            # can't clash with a lowercase letter
+
+def add(root, word):
+    node = root
+    for ch in word:
+        node = node.setdefault(ch, {})
+    node[END] = True
+
+def has_prefix(root, prefix):
+    node = root
+    for ch in prefix:
+        if ch not in node:
+            return False
+        node = node[ch]
+    return True
+
+root = {}
+for w in ["car", "cart", "cat"]:
+    add(root, w)
+
+print(root)
+print(has_prefix(root, "ca"), has_prefix(root, "cb"))</code></pre>
+<pre class="out">{'c': {'a': {'r': {'$': True, 't': {'$': True}}, 't': {'$': True}}}}
+True False</pre>
+  <p>The printed dict is the diagram from above, written as data. It's good for speed of writing; the class version is clearer when nodes carry extra fields (counts, the word itself).</p>
+
+  <h3>4. Autocomplete: all words under a prefix</h3>
+  <p>Walk to the prefix node, then DFS below it, building the word as you go. If you visit children in sorted order, the words come out alphabetically, and you can stop as soon as you have <code>k</code>.</p>
+<pre><code class="language-python">class TrieNode:                      # same class as step 1, shortened
+    def __init__(self):
+        self.children, self.is_end = {}, False
+
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()
+
+    def insert(self, word):
+        node = self.root
+        for ch in word:
+            node = node.children.setdefault(ch, TrieNode())
+        node.is_end = True
+
+    def _walk(self, text):
+        node = self.root
+        for ch in text:
+            node = node.children.get(ch)
+            if node is None:
+                return None
+        return node
+
+    def search(self, word):
+        node = self._walk(word)
+        return node is not None and node.is_end
+
+    def starts_with(self, prefix):
+        return self._walk(prefix) is not None
+
+def suggestions(trie, prefix, k):
+    node = trie._walk(prefix)
+    if node is None:
+        return []
+    out = []
+
+    def dfs(node, path):
+        if len(out) == k:
+            return                          # enough: stop early
+        if node.is_end:
+            out.append(prefix + "".join(path))
+        for ch in sorted(node.children):
+            path.append(ch)                 # choose
+            dfs(node.children[ch], path)
+            path.pop()                      # un-choose
+            if len(out) == k:
+                return
+
+    dfs(node, [])
+    return out
+
+t = Trie()
+for w in ["car", "card", "care", "cart", "cat", "cattle", "dog"]:
+    t.insert(w)
+
+print(suggestions(t, "car", 3))
+print(suggestions(t, "ca", 10))
+print(suggestions(t, "z", 3))</code></pre>
+<pre class="out">['car', 'card', 'care']
+['car', 'card', 'care', 'cart', 'cat', 'cattle']
+[]</pre>
+  <p>That's backtracking on a tree: the same choose, explore, un-choose shape as in <a href="/dsa-backtracking">Backtracking</a>.</p>
+
+  <h3>5. Top suggestions by popularity</h3>
+  <p>A search box should show the <i>most popular</i> completions, not the alphabetical first. Store a count at each word's end node, collect every word under the prefix, and take the top k with a heap (<a href="/py-stdlib-dsa"><code>heapq</code></a>). Sort by count descending, and break ties alphabetically.</p>
+<pre><code class="language-python">import heapq
+
+class CountingNode:
+    def __init__(self):
+        self.children = {}
+        self.count = 0              # 0 means "not a word"
+
+class Autocomplete:
+    def __init__(self):
+        self.root = CountingNode()
+
+    def record(self, word, times=1):
+        node = self.root
+        for ch in word:
+            node = node.children.setdefault(ch, CountingNode())
+        node.count += times
+
+    def top(self, prefix, k):
+        node = self.root
+        for ch in prefix:
+            node = node.children.get(ch)
+            if node is None:
+                return []
+        found = []                                  # (word, count)
+        stack = [(node, prefix)]
+        while stack:
+            cur, word = stack.pop()
+            if cur.count:
+                found.append((word, cur.count))
+            for ch, child in cur.children.items():
+                stack.append((child, word + ch))
+        best = heapq.nsmallest(k, found, key=lambda wc: (-wc[1], wc[0]))
+        return [w for w, _ in best]
+
+ac = Autocomplete()
+for word, n in [("car", 5), ("card", 9), ("care", 2), ("cart", 9), ("cat", 7)]:
+    ac.record(word, n)
+
+print(ac.top("ca", 3))
+print(ac.top("car", 2))</code></pre>
+<pre class="out">['card', 'cart', 'cat']
+['card', 'cart']</pre>
+  <p>This collects the whole subtree on every query, which is fine for small ones. It gets slow for a prefix like <code>a</code> in a huge dictionary. Real systems precompute: each node stores its own top-k list (updated on insert), so a query is O(L). It's a trade of memory and write cost for read speed, which is the right way round for a search box. A box that queries on every keystroke is also why you <a href="/debounce-throttle">debounce</a> it in the browser.</p>
+
+  <h3>6. Replace words (shortest root wins)</h3>
+  <p>Given a dictionary of roots like <code>["cat", "bat", "rat"]</code>, replace every word in a sentence with the shortest root that is a prefix of it. A trie of the roots lets each word walk down and stop at the first end flag.</p>
+<pre><code class="language-python">class TrieNode:                      # same class as step 1, shortened
+    def __init__(self):
+        self.children, self.is_end = {}, False
+
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()
+
+    def insert(self, word):
+        node = self.root
+        for ch in word:
+            node = node.children.setdefault(ch, TrieNode())
+        node.is_end = True
+
+    def _walk(self, text):
+        node = self.root
+        for ch in text:
+            node = node.children.get(ch)
+            if node is None:
+                return None
+        return node
+
+    def search(self, word):
+        node = self._walk(word)
+        return node is not None and node.is_end
+
+    def starts_with(self, prefix):
+        return self._walk(prefix) is not None
+
+def replace_words(roots, sentence):
+    trie = Trie()
+    for r in roots:
+        trie.insert(r)
+
+    def shortest_root(word):
+        node = trie.root
+        for i, ch in enumerate(word):
+            node = node.children.get(ch)
+            if node is None:
+                return word                 # no root fits: keep the word
+            if node.is_end:
+                return word[:i + 1]         # first (shortest) root found
+        return word
+
+    return " ".join(shortest_root(w) for w in sentence.split())
+
+print(replace_words(["cat", "bat", "rat"], "the cattle was rattled by the battery"))
+print(replace_words(["a", "aa"], "aaa aab bab"))</code></pre>
+<pre class="out">the cat was rat by the bat
+a a bab</pre>
+  <p>Cost O(total characters in the roots + sentence). The "stop at the first end flag" line is what gives <i>shortest</i>.</p>
+
+  <h3>7. Word search II: a trie as a pruning tool</h3>
+  <p>Find every word from a list that can be traced in a grid (adjacent cells, no cell reused). Running word search once per word means starting over for each. Instead build a trie of all the words, and DFS the grid <i>once</i>, walking down the trie as you walk across the grid. If the current path isn't a prefix of any word, the trie has no child for that letter and you stop immediately. That's the same <i>pruning</i> idea as in <a href="/dsa-backtracking">backtracking</a>, with the trie answering "is this still a prefix of anything?".</p>
+<pre><code class="language-python">def find_words(board, words):
+    root = {}
+    for w in words:
+        node = root
+        for ch in w:
+            node = node.setdefault(ch, {})
+        node["$"] = w                          # store the whole word at its end
+
+    rows, cols = len(board), len(board[0])
+    found = []
+
+    def dfs(r, c, parent):
+        ch = board[r][c]
+        node = parent[ch]
+        if "$" in node:
+            found.append(node.pop("$"))        # pop so we report each word once
+        board[r][c] = "#"                      # choose
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nr, nc = r + dr, c + dc
+            if 0 &lt;= nr &lt; rows and 0 &lt;= nc &lt; cols and board[nr][nc] in node:
+                dfs(nr, nc, node)
+        board[r][c] = ch                       # un-choose
+        if not node:                           # nothing left below: prune this leaf
+            del parent[ch]
+
+    for r in range(rows):
+        for c in range(cols):
+            if board[r][c] in root:
+                dfs(r, c, root)
+    return sorted(found)
+
+grid = [list("oaan"), list("etae"), list("ihkr"), list("iflv")]
+print(find_words(grid, ["oath", "pea", "eat", "rain"]))
+print(grid[0])</code></pre>
+<pre class="out">['eat', 'oath']
+['o', 'a', 'a', 'n']</pre>
+  <p>Three things make this fast. The trie lets one traversal serve all the words. Each cell is marked while it's on the current path and restored afterwards. And once a word is found and a branch has nothing left, it's deleted from the trie, so later searches never walk it again. The grid is back to normal at the end, which is the un-choose working.</p>
+
+  <h3>8. Memory trade-offs</h3>
+  <p>Tries save time on prefix work and cost memory. Every distinct prefix needs a node, and a Python object with a dict is heavy (hundreds of bytes). Sharing prefixes helps a lot when words overlap, and not at all when they don't.</p>
+<pre><code class="language-python">def count_nodes(words):
+    root = {}
+    nodes = 0
+    for w in words:
+        node = root
+        for ch in w:
+            if ch not in node:
+                node[ch] = {}
+                nodes += 1
+            node = node[ch]
+    return nodes
+
+overlapping = ["internet", "interval", "internal", "interior", "interact"]
+unrelated = ["apple", "banana", "cherry", "date", "elder"]
+for name, ws in [("overlapping", overlapping), ("unrelated", unrelated)]:
+    print(name, "characters:", sum(map(len, ws)), "trie nodes:", count_nodes(ws))</code></pre>
+<pre class="out">overlapping characters: 40 trie nodes: 19
+unrelated characters: 26 trie nodes: 26</pre>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Choice</th><th>Good for</th><th>Cost</th></tr></thead>
+   <tbody>
+    <tr><td>Dict children</td><td>Any alphabet (unicode, digits, symbols); only stores what exists</td><td>Dict overhead per node</td></tr>
+    <tr><td>Array of 26 children</td><td>Lowercase letters only; fast index <code>ord(ch) - 97</code></td><td>26 slots per node even if most are empty</td></tr>
+    <tr><td>Compressed (radix) trie</td><td>Long chains with no branching are merged into one edge holding a string</td><td>More complex insert (splitting edges)</td></tr>
+    <tr><td>Sorted list + <code>bisect</code></td><td>Static word list, prefix range by two binary searches, tiny memory</td><td>Inserts are O(N)</td></tr>
+    <tr><td>Set of every prefix</td><td>Only need "is this a prefix?" and "is this a word?"</td><td>O(L²) characters per word</td></tr>
+   </tbody>
+  </table></div>
+  <p>The set-of-prefixes trick is a useful interview shortcut for word search II when you're short on time, but it uses far more memory than a trie, and a trie is what people expect to see.</p>
+
+  <h3>9. Which tool, and problems to practise</h3>
+  <div class="flow">
+   <div class="fs"><div class="q"><b>Only exact lookups (is this a word)?</b></div><div class="a">A set. A trie is overkill.</div></div>
+   <div class="fs"><div class="q"><b>Prefix queries over a changing set of strings?</b></div><div class="a">A trie.</div></div>
+   <div class="fs"><div class="q"><b>Prefix queries over a fixed sorted list?</b></div><div class="a"><code>bisect</code> on the list is simpler and smaller.</div></div>
+   <div class="fs"><div class="q"><b>Many words searched in a grid at once?</b></div><div class="a">Trie plus backtracking, with pruning.</div></div>
+   <div class="fs"><div class="q"><b>Need the "top k" under a prefix fast?</b></div><div class="a">Store the top-k on each node.</div></div>
+  </div>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Problem</th><th>Shape</th><th>Complexity</th></tr></thead>
+   <tbody>
+    <tr><td><a href="https://leetcode.com/problems/implement-trie-prefix-tree/">Implement Trie (Prefix Tree)</a></td><td>Insert, search, starts_with</td><td>O(L) each</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/design-add-and-search-words-data-structure/">Design Add and Search Words</a></td><td>Trie plus DFS on <code>.</code> wildcards</td><td>O(L) insert, up to O(26^L) search</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/replace-words/">Replace Words</a></td><td>Stop at the first end flag</td><td>O(total characters)</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/word-search-ii/">Word Search II</a></td><td>Trie plus grid backtracking, prune</td><td>O(m·n·3^L) worst case, far less in practice</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/longest-common-prefix/">Longest Common Prefix</a></td><td>Walk down while a node has one child</td><td>O(total characters)</td></tr>
+   </tbody>
+  </table></div>
+  <p><b>Edge cases to say out loud:</b> an empty string (is it a word? does <code>starts_with("")</code> return True?), a word that is a prefix of another (the end flag), duplicates inserted twice, characters outside your assumed alphabet, and whether matching is case sensitive.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Search that forgets the end flag</h4>
+    <p>If <code>search</code> only checks that the path exists, then <code>search("ca")</code> is True when only <code>cart</code> was inserted. The path existing is "prefix". The flag is "word". Exercise 6.</p></div>
+   <div class="g"><h4>Children dict defined on the class</h4>
+    <p><code>children = {}</code> written in the class body (instead of in <code>__init__</code>) is one dict shared by every node. Every node would then be the same node. Same cause as the mutable default argument bug in <a href="/py-references">Names, references and mutability</a>. Exercise 5.</p></div>
+   <div class="g"><h4>Memory surprises</h4>
+    <p>A node object with a dict costs far more than the character it stores. A million words can mean millions of nodes. If the words don't share prefixes, a trie is bigger <i>and</i> slower than a set. Measure before you assume it's the right tool.</p></div>
+   <div class="g"><h4>Collecting a huge subtree for autocomplete</h4>
+    <p>Gathering every word under <code>"a"</code> to return 5 of them wastes work. Stop early with a limit, or store top-k per node.</p></div>
+   <div class="g"><h4>Word search II details</h4>
+    <p>Not restoring the cell after a path loses words that need that cell later (exercise 7). Not removing a found word reports it again when another path spells it. Not pruning exhausted trie branches turns it into repeated wasted work on big boards.</p></div>
+   <div class="g"><h4>Assuming the alphabet</h4>
+    <p>An array of 26 children breaks on capitals, digits or unicode. A dict handles anything. Ask what characters can appear, and say whether you lower-case.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li><b>Autocomplete and search-as-you-type</b> boxes (search bars, command palettes, address fields), where each keystroke is a prefix lookup. The browser side of that is debounced, see <a href="/debounce-throttle">Debounce and throttle</a>.</li>
+    <li><b>URL routers.</b> Matching <code>/users/42/posts</code> against thousands of route patterns is a prefix walk over path segments. Several Go routers, such as <code>httprouter</code>, use a compressed (radix) trie for this.</li>
+    <li><b>IP routing.</b> Routers pick the route with the longest matching address prefix, which is a walk down a binary trie where each edge is a bit.</li>
+    <li>Spell-checkers, T9 phone keyboards, and filtering or blocklists by prefix.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Implement Trie, Add and Search Words, Replace Words, Longest Common Prefix, Word Search II, Palindrome Pairs, and Maximum XOR of Two Numbers (a binary trie).</li>
+    <li>Builds on <a href="/dsa-trees">trees</a> and pairs with <a href="/dsa-backtracking">backtracking</a>.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>"Design an autocomplete system", "design a file-path or route matcher", "in-memory key-value store with prefix scan". The trie is the core, with a clean class around it (<code>record</code>, <code>top</code>).</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Typeahead is a classic design question. A trie (or a sorted index) holds popular queries, top-k lists are precomputed per prefix, results are cached and the trie is rebuilt offline from search logs. At scale the trie is sharded by prefix. See <a href="/hld-caching">caching at system scale</a>.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://www.hellointerview.com/learn/code/trie/overview">Trie Overview | Hello Interview</a><span>What a trie is, how the nodes are laid out, and the insert, search and delete costs.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=oobqoCJlHA0">NeetCode: Implement Trie (Prefix Tree) - Leetcode 208</a><span>The standard first trie problem, built step by step.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=asbcE9mZz_U">NeetCode: Word Search II - Backtracking Trie - Leetcode 212 - Python</a><span>How the trie turns many grid searches into one, plus the pruning.</span></li>
+   <li><span class="tag play">Practice</span><a href="https://leetcode.com/problems/implement-trie-prefix-tree/">Implement Trie (Prefix Tree)</a><span>Do this one first; everything else is a variation.</span></li>
+   <li><span class="tag play">Practice</span><a href="https://leetcode.com/problems/word-search-ii/">Word Search II</a><span>The classic hard problem for the pattern.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. The nested dict</h4>
+<pre><code class="language-python">root = {}
+for word in ["a", "ab"]:
+    node = root
+    for ch in word:
+        node = node.setdefault(ch, {})
+    node["$"] = True
+print(root)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">{'a': {'$': True, 'b': {'$': True}}}</pre>
+    <p><code>a</code> is both a word (it has a <code>$</code> marker) and a prefix of <code>ab</code> (it has a child <code>b</code>). That's the case the end marker exists for.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Word or prefix?</h4>
+<pre><code class="language-python">words = {"apple"}
+prefixes = {w[:i] for w in words for i in range(1, len(w) + 1)}
+for q in ["app", "apple", "apples", "a"]:
+    print(q, q in words, q in prefixes)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">app False True
+apple True True
+apples False False
+a False True</pre>
+    <p>The same truth table a trie gives: <code>search</code> is the second column and <code>starts_with</code> is the third. "apple" is both. "apples" is neither because nothing longer was inserted.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. How many nodes?</h4>
+<pre><code class="language-python">words = ["to", "tea", "ted", "ten", "in", "inn"]
+root = {}
+nodes = 0
+for w in words:
+    node = root
+    for ch in w:
+        if ch not in node:
+            node[ch] = {}
+            nodes += 1
+        node = node[ch]
+print(sum(map(len, words)), nodes)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">16 9</pre>
+    <p>16 characters in total, but only 9 nodes: <code>t, o, e, a, d, n, i, n, n</code>. <code>to</code>, <code>tea</code>, <code>ted</code> and <code>ten</code> share <code>t</code>, and the three <code>te*</code> words share <code>te</code>. Shared prefixes are stored once.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. What does this walk compute?</h4>
+<pre><code class="language-python">def mystery(words):
+    root = {}
+    for w in words:
+        node = root
+        for ch in w:
+            node = node.setdefault(ch, {})
+    prefix = ""
+    node = root
+    while len(node) == 1:
+        ch = next(iter(node))
+        prefix += ch
+        node = node[ch]
+    return prefix
+
+print(mystery(["flower", "flow", "flight"]))
+print(repr(mystery(["dog", "racecar"])), mystery(["same"]))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">fl
+'' same</pre>
+    <p>The longest common prefix. The trie only has a single path until the words diverge: <code>f-l</code>, then <code>o</code> and <code>i</code> branch. <code>dog</code> and <code>racecar</code> split at the root, so the prefix is the empty string (<code>''</code>). With one word, the single path runs to the end. (This version has no end marker, so a word that is a prefix of another, like <code>flow</code>, wouldn't stop the walk by itself. Here it still works because <code>flight</code> branches earlier.)</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. Every trie shares one dict</h4>
+<pre><code class="language-python">class Node:
+    children = {}
+    is_end = False
+
+a = Node()
+b = Node()
+a.children["x"] = Node()
+print(list(b.children))</code></pre>
+<pre class="out">['x']</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p><code>b</code> should have no children. The dict is a class attribute, so there is exactly one, shared by every <code>Node</code>. Create it in <code>__init__</code> so each node gets its own.</p>
+<pre><code class="language-python">class Node:
+    def __init__(self):
+        self.children = {}
+        self.is_end = False
+
+a = Node()
+b = Node()
+a.children["x"] = Node()
+print(list(b.children))</code></pre>
+<pre class="out">[]</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. "ca" is a word?</h4>
+<pre><code class="language-python">class Trie:
+    def __init__(self):
+        self.root = {}
+
+    def insert(self, word):
+        node = self.root
+        for ch in word:
+            node = node.setdefault(ch, {})
+        node["$"] = True
+
+    def search(self, word):
+        node = self.root
+        for ch in word:
+            if ch not in node:
+                return False
+            node = node[ch]
+        return True
+
+t = Trie()
+t.insert("cart")
+print(t.search("cart"), t.search("ca"))</code></pre>
+<pre class="out">True True</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p><code>search("ca")</code> should be False, since only <code>cart</code> was inserted. The method is really <code>starts_with</code>: it never checks the end marker. The last line should be <code>return "$" in node</code>.</p>
+<pre><code class="language-python">class Trie:
+    def __init__(self):
+        self.root = {}
+
+    def insert(self, word):
+        node = self.root
+        for ch in word:
+            node = node.setdefault(ch, {})
+        node["$"] = True
+
+    def search(self, word):
+        node = self.root
+        for ch in word:
+            if ch not in node:
+                return False
+            node = node[ch]
+        return "$" in node
+
+t = Trie()
+t.insert("cart")
+print(t.search("cart"), t.search("ca"))</code></pre>
+<pre class="out">True False</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>7. The grid search that forgot to restore</h4>
+<pre><code class="language-python">def find_words(board, words):
+    root = {}
+    for w in words:
+        node = root
+        for ch in w:
+            node = node.setdefault(ch, {})
+        node["$"] = w
+    rows, cols = len(board), len(board[0])
+    found = set()
+
+    def dfs(r, c, node):
+        ch = board[r][c]
+        if ch not in node:
+            return
+        node = node[ch]
+        if "$" in node:
+            found.add(node["$"])
+        board[r][c] = "#"
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nr, nc = r + dr, c + dc
+            if 0 &lt;= nr &lt; rows and 0 &lt;= nc &lt; cols:
+                dfs(nr, nc, node)
+
+    for r in range(rows):
+        for c in range(cols):
+            dfs(r, c, root)
+    return sorted(found)
+
+print(find_words([list("abc")], ["ab", "cb"]))</code></pre>
+<pre class="out">['ab']</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Both <code>ab</code> and <code>cb</code> are on the board. The search from <code>a</code> marks <code>a</code> and <code>b</code> as <code>#</code> and never puts them back, so when the search later starts at <code>c</code>, the <code>b</code> next to it is gone. Un-choose: restore <code>board[r][c] = ch</code> after the loop.</p>
+<pre><code class="language-python">def find_words(board, words):
+    root = {}
+    for w in words:
+        node = root
+        for ch in w:
+            node = node.setdefault(ch, {})
+        node["$"] = w
+    rows, cols = len(board), len(board[0])
+    found = set()
+
+    def dfs(r, c, node):
+        ch = board[r][c]
+        if ch not in node:
+            return
+        node = node[ch]
+        if "$" in node:
+            found.add(node["$"])
+        board[r][c] = "#"
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nr, nc = r + dr, c + dc
+            if 0 &lt;= nr &lt; rows and 0 &lt;= nc &lt; cols:
+                dfs(nr, nc, node)
+        board[r][c] = ch                   # the missing un-choose
+
+    for r in range(rows):
+        for c in range(cols):
+            dfs(r, c, root)
+    return sorted(found)
+
+print(find_words([list("abc")], ["ab", "cb"]))</code></pre>
+<pre class="out">['ab', 'cb']</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. Add and search words with a <code>.</code> wildcard</h4>
+   <p>Design <code>WordDictionary</code> with <code>add_word(word)</code> and <code>search(pattern)</code>, where <code>.</code> in the pattern matches any one letter.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>A normal trie, but when the pattern character is <code>.</code> you try every child and succeed if any of them works. That's backtracking on the trie.</p>
+<pre><code class="language-python">class WordDictionary:
+    def __init__(self):
+        self.root = {}
+
+    def add_word(self, word):
+        node = self.root
+        for ch in word:
+            node = node.setdefault(ch, {})
+        node["$"] = True
+
+    def search(self, pattern):
+        def dfs(i, node):
+            if i == len(pattern):
+                return "$" in node
+            ch = pattern[i]
+            if ch == ".":
+                return any(dfs(i + 1, child)
+                           for key, child in node.items() if key != "$")
+            return ch in node and dfs(i + 1, node[ch])
+        return dfs(0, self.root)
+
+d = WordDictionary()
+for w in ["bad", "dad", "mad"]:
+    d.add_word(w)
+print(d.search("pad"), d.search("bad"), d.search(".ad"), d.search("b.."), d.search("b."))</code></pre>
+<pre class="out">False True True True False</pre>
+    <p>The <code>key != "$"</code> check stops a <code>.</code> from matching the end marker. A pattern of only dots is the worst case: it visits the whole trie.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. Count words with a given prefix</h4>
+   <p>Support <code>insert(word)</code> and <code>count_prefix(prefix)</code> (how many inserted words start with it), where <code>count_prefix</code> must be O(L), not a scan.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Store a <code>passes</code> counter on each node: how many inserted words went through it. The prefix count is the counter at the prefix's last node.</p>
+<pre><code class="language-python">class PrefixCounter:
+    def __init__(self):
+        self.root = {"passes": 0, "kids": {}}
+
+    def insert(self, word):
+        node = self.root
+        for ch in word:
+            node = node["kids"].setdefault(ch, {"passes": 0, "kids": {}})
+            node["passes"] += 1
+
+    def count_prefix(self, prefix):
+        node = self.root
+        for ch in prefix:
+            node = node["kids"].get(ch)
+            if node is None:
+                return 0
+        return node["passes"]
+
+pc = PrefixCounter()
+for w in ["apple", "app", "apply", "ape", "bat"]:
+    pc.insert(w)
+print(pc.count_prefix("ap"), pc.count_prefix("app"), pc.count_prefix("appl"), pc.count_prefix("z"))</code></pre>
+<pre class="out">4 3 2 0</pre>
+    <p>Augmenting nodes with extra data (counts, top-k lists, the word itself) is the usual way to adapt a trie. Inserting the same word twice counts twice here; say whether that's what you want. (Also, <code>count_prefix("")</code> returns 0 as the root's counter is never incremented: another edge case to name.)</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What is a trie and when would you use one over a hash set?</h4>
+   <div class="say"><b>Say this:</b> "A trie is a tree where each edge is a character, so each path from the root spells a prefix, and a flag marks where words end. Insert, search and prefix checks are all O(L) in the word length, regardless of how many words are stored. A hash set is great for 'is this exact word present', but it can't answer prefix questions without scanning everything. So I'd use a trie for autocomplete, prefix counts, longest common prefix, or searching a grid for many words at once."</div>
+   <p class="fu"><b>Follow-up:</b> "What's the downside?" Memory. Every distinct prefix is a node, and a node with a dict is heavy. Words that don't share prefixes get no benefit.</p></div>
+
+  <div class="qa"><h4>Implement a trie. What's the difference between search and starts_with?</h4>
+   <div class="say"><b>Say this:</b> "Each node has a dict of children and an is_end flag. Insert walks the word, creating missing children, and sets the flag on the last node. Both search and starts_with walk down the same way and return False if a character is missing. The difference is the end: starts_with returns True if the walk completes, search also needs the flag to be set. That's how 'car' can be a prefix of 'cart' without being a stored word."</div></div>
+
+  <div class="qa"><h4>Design autocomplete that returns the top 5 suggestions.</h4>
+   <div class="say"><b>Say this:</b> "Build a trie of queries with a count at each word's end. For a prefix, I walk to its node, then gather the words below and take the top 5 by count. That's fine for a small dictionary. For something real I'd store the top five list on each node when I insert or update, so a query is just O(L) to walk and read. That costs memory and slower writes, but searches are far more frequent than updates. In production the trie would be rebuilt offline from logs, cached, and split by prefix across servers."</div>
+   <p class="fu"><b>Follow-up:</b> "How do you keep it fresh?" Rebuild periodically from aggregated logs and swap atomically, and optionally blend in a small real-time layer for trending queries.</p></div>
+
+  <div class="qa"><h4>How does a trie help in Word Search II?</h4>
+   <div class="say"><b>Say this:</b> "Running word search once per word repeats the same grid walks. With a trie of all the words, I search the grid once. As I extend a path cell by cell, I move down the trie at the same time. If the trie has no child for the next letter, no word can continue, so I stop that branch right away. That's pruning. When I find a word I record it and remove it so it isn't reported twice, and I delete empty branches so the search gets cheaper as it goes."</div>
+   <p class="fu"><b>Follow-up:</b> "What's the complexity?" In the worst case it's about O(m·n·3^L) for word length L, but pruning makes it far smaller in practice. The trie adds O(total characters) of space.</p></div>
+
+  <div class="qa"><h4>Dict children or an array of 26?</h4>
+   <div class="say"><b>Say this:</b> "An array gives O(1) indexing with <code>ord(ch) - ord('a')</code> and is compact in languages with small ints, but every node reserves 26 slots even if it has one child, and it only works for a known alphabet. A dict only stores real children, handles any characters, and is shorter to write, at the cost of per-node hash overhead. In Python I use a dict. If memory really mattered I'd move to a compressed radix trie, or use a sorted list and <code>bisect</code> for a static word list."</div></div>
+
+  <div class="qa"><h4>How would you match an IP address to a route?</h4>
+   <div class="say"><b>Say this:</b> "Routers want the longest prefix that matches. I'd use a binary trie where each level is one bit of the address. I walk down following the address bits and remember the last node on the way that had a route attached. When I run out of bits or children, that remembered node is the longest match. Real routers compress these tries and use hardware, but the idea is the same."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing FastAPI apps (FastAPI) · Study hub</title>
+<meta name="description" content="TestClient and httpx, dependency overrides, a test database, and testing auth.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/fa-testing">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Testing FastAPI apps (FastAPI) · Study hub">
+<meta property="og:description" content="TestClient and httpx, dependency overrides, a test database, and testing auth.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/fa-testing">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="fa-testing">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa" open><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready on" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="fa-testing">
+ <div class="crumb">FastAPI</div>
+ <h1>Testing FastAPI apps</h1>
+ <p class="hook">A FastAPI test is a real request into your real app, with no server and no network. The trick is swapping the parts that touch the outside world.</p>
+ <div class="meta"><span>About 30 min to read, 60 min to practise</span><button class="donebtn" data-done="fa-testing" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>I test FastAPI through <code>TestClient</code>, which calls the app in-process and gives back a real <code>httpx</code> response, so I assert on status codes and JSON. For async tests I use <code>httpx.AsyncClient</code> with <code>ASGITransport</code>, and I remember that neither path runs lifespan events unless I use <code>with TestClient(app)</code> or a lifespan manager. I replace anything that touches the outside world with <code>app.dependency_overrides</code>: the current user, an external API client, or the database session. For the database I either build a fresh in-memory SQLite per test (with <code>StaticPool</code>) or run each test inside a transaction that I roll back at the end. Shared setup lives in <code>conftest.py</code> fixtures, and I always clear the overrides afterwards. I cover the error paths too: 401 vs 403, 404, 409 and the 422 validation shape.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: a crash-test rig</h2>
+  <div class="analogy">
+   <p>Car makers don't test airbags by driving customers into walls. They bolt the real car to a rig, replace the driver with a dummy, and fire the crash. The car is real. The driver, the road and the wall are controlled.</p>
+   <p>A FastAPI test is the same. Your <b>app is the real car</b>: real routing, real validation, real serialisation. <code>TestClient</code> is the rig that fires requests at it without a network. <b>Dependency overrides are the dummies</b>: a fake logged-in user, a fake payment client, a throwaway database. And the <b>fixtures</b> are the lab assistant who sets up the rig before each crash and resets it afterwards, so one test never leaves wreckage for the next.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>Testing a FastAPI app means sending requests to it from pytest and asserting on the responses. You don't start uvicorn. FastAPI apps are ASGI applications, which are just callables, so a test client can call the app directly in the same process. If pytest itself is new, read <a href="/py-testing">Testing with pytest</a> first. This page is the FastAPI-specific layer on top of it.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Tool</th><th>Use it for</th><th>Notes</th></tr></thead>
+   <tbody>
+    <tr><td><b><code>TestClient</code></b></td><td>Almost every test</td><td>Sync API, built on <code>httpx</code>. Works with <code>def</code> and <code>async def</code> routes. Keeps cookies between calls.</td></tr>
+    <tr><td><b><code>httpx.AsyncClient</code> + <code>ASGITransport</code></b></td><td>Tests that must <code>await</code> things themselves (an async DB check, an async fixture)</td><td>The test itself is <code>async def</code> and needs pytest-asyncio or anyio.</td></tr>
+    <tr><td><b><code>app.dependency_overrides</code></b></td><td>Replacing the user, the DB session, external clients</td><td>A dict from original function to replacement. Clear it after each test.</td></tr>
+    <tr><td><b>Fixtures + <code>conftest.py</code></b></td><td>Shared setup and teardown</td><td>The <code>client</code>, <code>db</code> and <code>auth_headers</code> fixtures that most tests use.</td></tr>
+   </tbody>
+  </table></div>
+  <p>The test pyramid still applies. Most of your logic should be testable as plain functions. API tests then check the wiring: the right status codes, the right JSON shape, the right errors, auth in place. Keep them fast enough to run on every commit (see <a href="/ops-cicd">CI/CD with GitHub Actions</a>). The frontend equivalent is <a href="/testing">Testing: RTL and Playwright</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Two design choices make FastAPI easy to test.</p>
+  <p><b>ASGI apps are plain callables.</b> A request is a dict of scope plus two async functions for receiving and sending. So the test client doesn't need sockets: it builds the scope, calls the app, and collects what the app sends back. No port clashes, no start-up wait, and tracebacks land straight in your test.</p>
+  <p><b>Dependencies are declared, not imported.</b> A route says <code>db: Session = Depends(get_db)</code>. FastAPI looks up the function in a table at request time, so a test can change the table. That is why you rarely need <code>unittest.mock.patch</code> in FastAPI: you override at the seam the framework already gives you. It is the same dependency-inversion idea as in <a href="/lld-solid">SOLID and the patterns that matter</a>, and it is why <a href="/fa-depends">Depends</a> is worth learning properly.</p>
+  <p><b>Why you should care.</b> "How do you test your API?" is a common round for backend and full-stack roles. A good answer names the client, the override mechanism, how you isolate the database, and what you do about auth. Vague answers ("I use Postman") don't land.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+
+  <h3>1. TestClient: requests in, responses out</h3>
+  <p>Create a <code>TestClient(app)</code>, call <code>.get</code>, <code>.post</code> and friends like <code>httpx</code> or <code>requests</code>, and assert on <code>status_code</code>, <code>.json()</code> and <code>.headers</code>. Test the happy path and the failure paths: a missing item and a bad path parameter are one test each.</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI, HTTPException
+from fastapi.testclient import TestClient
+from pydantic import BaseModel
+
+app = FastAPI()
+ITEMS = {1: "pen", 2: "book"}
+
+class NewItem(BaseModel):
+    name: str
+
+@app.get("/items/{item_id}")
+def read_item(item_id: int):
+    if item_id not in ITEMS:
+        raise HTTPException(status_code=404, detail="Item not found")
+    return {"id": item_id, "name": ITEMS[item_id]}
+
+@app.post("/items", status_code=201)
+def create_item(item: NewItem):
+    new_id = max(ITEMS) + 1
+    ITEMS[new_id] = item.name
+    return {"id": new_id, "name": item.name}
+
+client = TestClient(app)
+
+def test_read_item():
+    r = client.get("/items/1")
+    assert r.status_code == 200
+    assert r.json() == {"id": 1, "name": "pen"}
+
+def test_missing_item_is_404():
+    r = client.get("/items/99")
+    assert r.status_code == 404
+    assert r.json() == {"detail": "Item not found"}
+
+def test_bad_id_is_422():
+    r = client.get("/items/abc")
+    assert r.status_code == 422
+    assert r.json()["detail"][0]["loc"] == ["path", "item_id"]
+
+def test_create_returns_201():
+    r = client.post("/items", json={"name": "lamp"})
+    assert r.status_code == 201
+    assert r.json()["name"] == "lamp"</code></pre>
+<pre class="out">....                                                                     [100%]
+4 passed in 0.00s</pre>
+  <p class="cap">Four tests, no server. The 422 test checks <code>loc</code>, which tells you which part of the request was wrong (see <a href="/fa-basics">Routes, parameters and Pydantic models</a>).</p>
+  <p>A route that raises <code>HTTPException</code> gives a normal response. A route that raises anything else is different: by default <code>TestClient</code> re-raises that error inside your test, so a bug in a route fails the test with the real traceback (step 7 shows both modes).</p>
+
+  <h3>2. Async tests: httpx.AsyncClient with ASGITransport</h3>
+  <p><code>TestClient</code> is sync, but it works fine with <code>async def</code> routes: it runs the app on its own event loop in a background thread. You only need an async client when the <em>test</em> must await something, for example checking an async database in the same event loop as the app. Then you build an <code>httpx.AsyncClient</code> whose transport is <code>ASGITransport(app=app)</code>.</p>
+<pre><code class="language-python" data-norun>import httpx
+import pytest
+from fastapi import FastAPI
+
+app = FastAPI()
+
+@app.get("/ping")
+async def ping():
+    return {"pong": True}
+
+@pytest.mark.asyncio
+async def test_ping_with_async_client():
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as ac:
+        r = await ac.get("/ping")
+    assert r.status_code == 200
+    assert r.json() == {"pong": True}</code></pre>
+<pre class="out">.                                                                        [100%]
+1 passed in 0.00s</pre>
+  <p class="cap">The mark is needed in pytest-asyncio's default strict mode. Set <code>asyncio_mode = "auto"</code> in the pytest config and you can drop it. See <a href="/py-testing">Testing with pytest</a> and <a href="/py-asyncio">asyncio and the event loop</a>.</p>
+  <p>The FastAPI docs write the same test with <code>@pytest.mark.anyio</code> instead, which uses the anyio pytest plugin. Either works. Pick one per project and don't mix them.</p>
+
+  <h3>3. Lifespan events don't run unless you ask</h3>
+  <p>Startup and shutdown code (opening a pool, loading a model) lives in a <b>lifespan</b> function. Two traps: <code>TestClient(app)</code> used without <code>with</code> does not run it, and <code>ASGITransport</code> never does. The tests below show all three cases (the full lifespan story is in <a href="/fa-deploy">Settings, middleware, CORS and deployment</a>).</p>
+<pre><code class="language-python" data-norun>from contextlib import asynccontextmanager
+import httpx
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+started = []
+
+@asynccontextmanager
+async def lifespan(app):
+    started.append("startup")
+    app.state.ready = True
+    yield
+    started.append("shutdown")
+
+app = FastAPI(lifespan=lifespan)
+
+@app.get("/ready")
+def ready():
+    return {"ready": getattr(app.state, "ready", False)}
+
+def test_without_with_lifespan_does_not_run():
+    client = TestClient(app)
+    assert client.get("/ready").json() == {"ready": False}
+    assert started == []
+
+def test_with_block_runs_lifespan():
+    with TestClient(app) as client:
+        assert client.get("/ready").json() == {"ready": True}
+    assert started == ["startup", "shutdown"]
+
+@pytest.mark.asyncio
+async def test_asgitransport_skips_lifespan():
+    app.state.ready = False
+    started.clear()
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as ac:
+        r = await ac.get("/ready")
+    assert r.json() == {"ready": False}
+    assert started == []</code></pre>
+<pre class="out">...                                                                      [100%]
+3 passed in 0.00s</pre>
+  <p class="cap">Rule: use <code>with TestClient(app) as client</code> (usually inside a fixture) whenever the app has a lifespan. With <code>AsyncClient</code>, wrap it in a lifespan manager such as the <code>asgi-lifespan</code> package, as the FastAPI async-tests page suggests.</p>
+
+  <h3>4. Dependency overrides: swap the dummies in</h3>
+  <p><code>app.dependency_overrides[original] = replacement</code> makes FastAPI call the replacement wherever the original was declared. The replacement can be a lambda, a plain function, or a function with its own dependencies. The one rule: <b>clear it afterwards</b>. The dict lives on the app object, which is shared by every test in the process. Put the cleanup in a fixture so you can't forget it.</p>
+<pre><code class="language-python" data-norun>import pytest
+from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+def get_greeting_source():
+    return "real database"
+
+@app.get("/who")
+def who(source: str = Depends(get_greeting_source)):
+    return {"source": source}
+
+@pytest.fixture
+def client():
+    with TestClient(app) as c:
+        yield c
+    app.dependency_overrides.clear()   # always clean up
+
+def test_real_dependency(client):
+    assert client.get("/who").json() == {"source": "real database"}
+
+def test_overridden_dependency(client):
+    app.dependency_overrides[get_greeting_source] = lambda: "fake"
+    assert client.get("/who").json() == {"source": "fake"}
+
+def test_override_was_cleared(client):
+    assert client.get("/who").json() == {"source": "real database"}</code></pre>
+<pre class="out">...                                                                      [100%]
+3 passed in 0.00s</pre>
+  <p class="cap">The third test is the proof that nothing leaked. If the fixture forgot to clear, it would fail (practice exercise 1 shows exactly that).</p>
+  <pre class="diagram">
+  test code                       app                       outside world
+  ─────────                       ───                       ─────────────
+  overrides[get_user] = fake ──►  route
+                                   │ Depends(get_user)
+                                   ▼
+                         lookup in overrides?
+                          yes ─► fake user           (no real login)
+                          no  ─► real get_user ───►  (token check, DB)
+  </pre>
+  <p class="cap">One dict lookup per dependency, per request. That is the whole mechanism.</p>
+
+  <h3>5. A test database: a fresh SQLite per test</h3>
+  <p>The usual approach is to override the <code>get_db</code> dependency so routes use a test engine. Two details trip people up. An in-memory SQLite database lives <em>inside one connection</em>, so every connection must be the same one: use <code>poolclass=StaticPool</code>. And FastAPI runs sync routes in a thread pool, so also pass <code>check_same_thread=False</code>. Build the tables in the fixture, and each test gets an empty database.</p>
+<pre><code class="language-python" data-norun>import pytest
+from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+from sqlalchemy import String, create_engine, select
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
+from sqlalchemy.pool import StaticPool
+
+class Base(DeclarativeBase):
+    pass
+
+class Note(Base):
+    __tablename__ = "notes"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    text: Mapped[str] = mapped_column(String(100))
+
+# production code: the engine, session factory and dependency
+prod_engine = create_engine("sqlite:///prod.db")
+SessionLocal = sessionmaker(prod_engine)
+
+def get_db():
+    with SessionLocal() as db:
+        yield db
+
+app = FastAPI()
+
+@app.post("/notes", status_code=201)
+def add_note(text: str, db: Session = Depends(get_db)):
+    note = Note(text=text)
+    db.add(note)
+    db.commit()
+    return {"id": note.id, "text": note.text}
+
+@app.get("/notes")
+def list_notes(db: Session = Depends(get_db)):
+    return [n.text for n in db.scalars(select(Note).order_by(Note.id))]
+
+# test code: one throwaway in-memory database per test
+@pytest.fixture
+def client():
+    engine = create_engine(
+        "sqlite://",                      # in memory
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,             # every connection is the SAME one
+    )
+    Base.metadata.create_all(engine)
+    TestSession = sessionmaker(engine)
+
+    def override_get_db():
+        with TestSession() as db:
+            yield db
+
+    app.dependency_overrides[get_db] = override_get_db
+    with TestClient(app) as c:
+        yield c
+    app.dependency_overrides.clear()
+    engine.dispose()
+
+def test_starts_empty(client):
+    assert client.get("/notes").json() == []
+
+def test_create_then_list(client):
+    assert client.post("/notes", params={"text": "hello"}).status_code == 201
+    assert client.get("/notes").json() == ["hello"]
+
+def test_no_leftovers_from_previous_test(client):
+    assert client.get("/notes").json() == []</code></pre>
+<pre class="out">...                                                                      [100%]
+3 passed in 0.00s</pre>
+  <p class="cap">Fast and simple. The catch: SQLite is not Postgres. Differences in types, locking and JSON show up in production, not in these tests. If that matters, run the same fixture against a Postgres container (the same code, with a different URL), and see <a href="/fa-db">Database sessions and transactions</a> for the models and sessions.</p>
+
+  <h3>6. A test database: roll back instead of rebuilding</h3>
+  <p>Creating tables for every test gets slow on a big schema. The other approach: create the schema once per session, and wrap each test in an outer transaction that you roll back at the end. SQLAlchemy 2.x supports this directly: bind a <code>Session</code> to an existing connection, and choose how it treats that transaction with <code>join_transaction_mode</code>. With <code>"rollback_only"</code>, the app's <code>session.commit()</code> does not commit the outer transaction, but <code>rollback</code> still undoes everything.</p>
+<pre><code class="language-python" data-norun>import pytest
+from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+from sqlalchemy import String, create_engine, select
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
+from sqlalchemy.pool import StaticPool
+
+class Base(DeclarativeBase):
+    pass
+
+class Note(Base):
+    __tablename__ = "notes"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    text: Mapped[str] = mapped_column(String(100))
+
+def get_db():
+    raise RuntimeError("replaced in tests")
+
+app = FastAPI()
+
+@app.post("/notes", status_code=201)
+def add_note(text: str, db: Session = Depends(get_db)):
+    note = Note(text=text)
+    db.add(note)
+    db.commit()                      # the app really calls commit
+    return {"id": note.id}
+
+@app.get("/notes")
+def list_notes(db: Session = Depends(get_db)):
+    return [n.text for n in db.scalars(select(Note).order_by(Note.id))]
+
+@pytest.fixture(scope="session")
+def engine():
+    # created once; tables built once
+    eng = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    Base.metadata.create_all(eng)
+    return eng
+
+@pytest.fixture
+def db(engine):
+    connection = engine.connect()
+    outer = connection.begin()                       # outer transaction
+    session = Session(bind=connection, join_transaction_mode="rollback_only")
+    yield session
+    session.close()
+    outer.rollback()                                 # undo everything the test did
+    connection.close()
+
+@pytest.fixture
+def client(db):
+    app.dependency_overrides[get_db] = lambda: db    # the route uses the test's session
+    with TestClient(app) as c:
+        yield c
+    app.dependency_overrides.clear()
+
+def test_commit_inside_the_app(client):
+    client.post("/notes", params={"text": "one"})
+    assert client.get("/notes").json() == ["one"]
+
+def test_rolled_back_afterwards(client):
+    assert client.get("/notes").json() == []</code></pre>
+<pre class="out">..                                                                       [100%]
+2 passed in 0.00s</pre>
+  <p class="cap">The route really calls <code>commit()</code>, and the next test still starts empty. In SQLAlchemy 2.x, <code>"create_savepoint"</code> is the other option, which keeps real commit semantics inside a savepoint. SQLite's driver needs extra setup for savepoints, so check the SQLAlchemy docs before using it there. Transactions in general: <a href="/db-transactions">Transactions, ACID and isolation levels</a>.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th></th><th>Fresh DB per test</th><th>Rollback per test</th></tr></thead>
+   <tbody>
+    <tr><td><b>Isolation</b></td><td>Total, nothing shared</td><td>Good, but code that opens a second connection won't see the data</td></tr>
+    <tr><td><b>Speed</b></td><td>Slower as the schema grows</td><td>Fast, schema built once</td></tr>
+    <tr><td><b>Real commits tested?</b></td><td>Yes</td><td>Not really (rolled back, or a savepoint)</td></tr>
+    <tr><td><b>Complexity</b></td><td>Low</td><td>Medium</td></tr>
+   </tbody>
+  </table></div>
+
+  <h3>7. Testing auth and the error paths</h3>
+  <p>There are two ways to test a protected route. One: go through the real dependency, send a header, and check what comes back. That tests the actual check. Two: override the current-user dependency and skip auth entirely, which is right when the test is about something else. Do both: a small set of tests for the auth rules themselves, and overrides everywhere else. The two codes to be sure about: <b>401</b> means "I don't know who you are", <b>403</b> means "I know who you are, and no" (more in <a href="/fa-auth">Auth: hashing, JWT and OAuth2</a>).</p>
+<pre><code class="language-python" data-norun>import pytest
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.security import OAuth2PasswordBearer
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+oauth2 = OAuth2PasswordBearer(tokenUrl="login")
+
+def current_user(token: str = Depends(oauth2)):
+    users = {"t-asha": {"name": "asha", "role": "user"}, "t-root": {"name": "root", "role": "admin"}}
+    if token not in users:
+        raise HTTPException(401, "Invalid token", headers={"WWW-Authenticate": "Bearer"})
+    return users[token]
+
+def admin_only(user=Depends(current_user)):
+    if user["role"] != "admin":
+        raise HTTPException(403, "Admins only")
+    return user
+
+@app.get("/me")
+def me(user=Depends(current_user)):
+    return user
+
+@app.get("/admin")
+def admin(user=Depends(admin_only)):
+    return {"hello": user["name"]}
+
+@pytest.fixture
+def client():
+    with TestClient(app) as c:
+        yield c
+
+def bearer(token):
+    return {"Authorization": f"Bearer {token}"}
+
+def test_no_header_is_401(client):
+    r = client.get("/me")
+    assert (r.status_code, r.json()) == (401, {"detail": "Not authenticated"})
+
+def test_bad_token_is_401(client):
+    r = client.get("/me", headers=bearer("nope"))
+    assert r.status_code == 401
+    assert r.headers["www-authenticate"] == "Bearer"
+
+def test_user_on_admin_route_is_403(client):
+    r = client.get("/admin", headers=bearer("t-asha"))
+    assert (r.status_code, r.json()) == (403, {"detail": "Admins only"})
+
+def test_admin_gets_in(client):
+    assert client.get("/admin", headers=bearer("t-root")).json() == {"hello": "root"}
+
+def test_skip_the_token_with_an_override(client):
+    app.dependency_overrides[current_user] = lambda: {"name": "fake", "role": "admin"}
+    try:
+        assert client.get("/admin").json() == {"hello": "fake"}
+    finally:
+        app.dependency_overrides.clear()</code></pre>
+<pre class="out">.....                                                                    [100%]
+5 passed in 0.00s</pre>
+  <p>Validation and error cases fit well in <code>pytest.mark.parametrize</code>: one test body, one row per case.</p>
+<pre><code class="language-python" data-norun>import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from pydantic import BaseModel, Field
+
+app = FastAPI()
+
+class Signup(BaseModel):
+    email: str
+    age: int = Field(ge=18)
+
+@app.post("/signup", status_code=201)
+def signup(body: Signup):
+    if body.email == "taken@example.com":
+        from fastapi import HTTPException
+        raise HTTPException(409, "Email already registered")
+    return {"email": body.email}
+
+@app.get("/boom")
+def boom():
+    raise ZeroDivisionError("bug in the route")
+
+client = TestClient(app)
+
+@pytest.mark.parametrize("payload, status", [
+    ({"email": "a@b.com", "age": 20}, 201),
+    ({"email": "taken@example.com", "age": 20}, 409),
+    ({"email": "a@b.com", "age": 5}, 422),
+    ({"email": "a@b.com"}, 422),
+    ({}, 422),
+])
+def test_signup_status_codes(payload, status):
+    assert client.post("/signup", json=payload).status_code == status
+
+def test_422_names_the_bad_field():
+    errors = client.post("/signup", json={"email": "a@b.com", "age": 5}).json()["detail"]
+    assert errors[0]["loc"] == ["body", "age"]
+    assert errors[0]["type"] == "greater_than_equal"
+
+def test_unhandled_error_raises_in_the_test():
+    with pytest.raises(ZeroDivisionError):
+        client.get("/boom")
+
+def test_unhandled_error_as_a_500_response():
+    c = TestClient(app, raise_server_exceptions=False)
+    r = c.get("/boom")
+    assert (r.status_code, r.text) == (500, "Internal Server Error")</code></pre>
+<pre class="out">........                                                                 [100%]
+8 passed in 0.00s</pre>
+  <p class="cap">Two ways a route can fail: <code>raise_server_exceptions=True</code> (the default) shows you the real exception, and <code>False</code> gives the 500 a real client would see. Use the second only when you are testing that error handling itself.</p>
+
+  <h3>8. Faking outside services, and where the fixtures live</h3>
+  <p>Anything that calls the network (a payment API, an email sender, a rates service) should come in through a dependency, so a test can pass a fake. A hand-written fake class that records its calls is often clearer than a mock.</p>
+<pre><code class="language-python" data-norun>from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+class RateClient:
+    def get_rate(self, currency):
+        raise RuntimeError("real network call!")   # tests must never reach this
+
+def get_rate_client():
+    return RateClient()
+
+@app.get("/price")
+def price(amount: float, currency: str = "USD", rc: RateClient = Depends(get_rate_client)):
+    return {"total": round(amount * rc.get_rate(currency), 2)}
+
+class FakeRates:
+    def __init__(self):
+        self.calls = []
+    def get_rate(self, currency):
+        self.calls.append(currency)
+        return 83.5
+
+def test_price_uses_the_fake_and_records_calls():
+    fake = FakeRates()
+    app.dependency_overrides[get_rate_client] = lambda: fake
+    try:
+        r = TestClient(app).get("/price", params={"amount": 2, "currency": "USD"})
+    finally:
+        app.dependency_overrides.clear()
+    assert r.json() == {"total": 167.0}
+    assert fake.calls == ["USD"]</code></pre>
+<pre class="out">.                                                                        [100%]
+1 passed in 0.00s</pre>
+  <p>If the call isn't behind a dependency, fall back on <code>monkeypatch</code> or <code>unittest.mock.patch</code>, and patch the name <em>where it is looked up</em> (see <a href="/py-testing">Testing with pytest</a>). But a route that needs patching is a hint to move that call into a dependency.</p>
+  <p>As the suite grows, move the shared fixtures out of test files into <code>conftest.py</code>, which pytest loads automatically:</p>
+<pre><code class="language-text">tests/
+├── conftest.py          client, db, auth_headers fixtures (no imports needed)
+├── test_items.py
+├── test_auth.py
+└── test_signup.py</code></pre>
+  <p>A typical <code>conftest.py</code> holds the engine fixture (<code>scope="session"</code>), the per-test <code>db</code> and <code>client</code> fixtures from steps 5 and 6, and small helpers like <code>auth_headers("admin")</code>. Test files then just ask for <code>client</code> by name.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Overrides leak between tests</h4><p><code>app.dependency_overrides</code> belongs to the app object, not to a test. Set it in one test without clearing it, and a later test silently gets the fake. The failure shows up far from the cause, and only when tests run in a certain order. Clear it in a fixture's teardown, every time.</p></div>
+   <div class="g"><h4>In-memory SQLite and "no such table"</h4><p>Each new connection to <code>sqlite://</code> is a brand new empty database. FastAPI runs sync routes in worker threads, which means a new connection, which means no tables. Use <code>StaticPool</code> and <code>check_same_thread=False</code>, and create the tables on the same engine.</p></div>
+   <div class="g"><h4><code>assert response</code> proves nothing</h4><p>A response object is always truthy, even for a 500. Always assert on <code>response.status_code</code> and on the body. A test that can't fail is worse than no test, because it gives false comfort.</p></div>
+   <div class="g"><h4>Lifespan did not run</h4><p>No <code>with</code>, no lifespan. If your app builds a pool or loads config on startup, then the test fails in a confusing way (an attribute that doesn't exist), or worse, passes against half-initialised state. Use <code>with TestClient(app)</code> in a fixture.</p></div>
+   <div class="g"><h4>Testing the mock, not the app</h4><p>If you override the database <em>and</em> the service layer <em>and</em> the auth, only your own fakes are left to run. Override at the edges (user, DB, outbound calls) and let the route, validation and business logic run for real.</p></div>
+   <div class="g"><h4>Async mismatch</h4><p>An <code>async def</code> test with no pytest-asyncio mark (in strict mode) fails or never runs the body. Mixing a sync <code>TestClient</code> into a coroutine that is already running on a loop is also a problem. If the test is async, use <code>AsyncClient</code>. If it isn't, use <code>TestClient</code>.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In real code</h4><ul>
+    <li>A <code>tests/</code> folder next to the app, with <code>conftest.py</code> holding <code>client</code>, <code>db</code> and <code>auth_headers</code> fixtures</li>
+    <li>CI that runs <code>pytest</code> on every pull request, often against a real Postgres service</li>
+    <li>Contract-style tests that pin down status codes and JSON shapes the frontend relies on</li>
+   </ul></div>
+   <div class="w"><h4>In interviews</h4><ul>
+    <li>"How do you test an endpoint that needs a logged-in user?"</li>
+    <li>"How do you stop tests affecting each other's data?"</li>
+    <li>Take-home tasks: a few <code>TestClient</code> tests are an easy way to stand out</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Design with seams: a store or gateway class behind a dependency, so you can pass in a fake</li>
+    <li>Say how you would test it, even if you don't have time to write the tests</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Test environments: a staging database, seed data, and what runs in CI versus before release</li>
+    <li>Where API tests sit in the pyramid, between unit tests and end-to-end</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://fastapi.tiangolo.com/tutorial/testing/">Testing - FastAPI</a><span>The official starting point: TestClient, a first test, and the file layout.</span></li>
+   <li><span class="tag read">Read</span><a href="https://fastapi.tiangolo.com/advanced/testing-dependencies/">Testing Dependencies with Overrides - FastAPI</a><span>How <code>dependency_overrides</code> works, from the people who wrote it.</span></li>
+   <li><span class="tag read">Read</span><a href="https://fastapi.tiangolo.com/advanced/async-tests/">Async Tests - FastAPI</a><span>AsyncClient with ASGITransport, and the lifespan warning.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.sqlalchemy.org/en/20/orm/session_transaction.html">SQLAlchemy 2.0: Managing Transactions</a><span>Has the section on joining a Session into an external transaction, for the rollback-per-test pattern.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.pytest.org/en/stable/how-to/fixtures.html">How to use fixtures - pytest documentation</a><span>Scope, yield teardown and conftest, which all of the above rely on.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. The leaking override</h4>
+   <p>Both tests pass when run alone. What happens when the file runs top to bottom?</p>
+<pre><code class="language-python" data-norun>from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+def get_mode():
+    return "real"
+
+@app.get("/mode")
+def mode(m: str = Depends(get_mode)):
+    return {"mode": m}
+
+client = TestClient(app)
+
+def test_with_override():
+    app.dependency_overrides[get_mode] = lambda: "fake"
+    assert client.get("/mode").json() == {"mode": "fake"}
+
+def test_without_override():
+    assert client.get("/mode").json() == {"mode": "real"}</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>The second test fails. The first test sets the override and never clears it, so the second test still gets <code>"fake"</code>. Fix: set it inside a fixture and call <code>app.dependency_overrides.clear()</code> after the <code>yield</code>.</p>
+<pre class="out">.F                                                                       [100%]
+=================================== FAILURES ===================================
+____________________________ test_without_override _____________________________
+
+    def test_without_override():
+&gt;       assert client.get("/mode").json() == {"mode": "real"}
+E       AssertionError: assert {'mode': 'fake'} == {'mode': 'real'}
+E
+E         Differing items:
+E         {'mode': 'fake'} != {'mode': 'real'}
+E         Use -v to get more diff
+
+test_fa_testing_p1.py:20: AssertionError
+=========================== short test summary info ============================
+FAILED test_fa_testing_p1.py::test_without_override - AssertionError: assert ...
+1 failed, 1 passed in 0.00s</pre>
+   </div></details>
+  </div>
+  <div class="ex"><h4>2. How many errors?</h4>
+   <p>What does this print?</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI, Query
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/items/{item_id}")
+def read(item_id: int, limit: int = Query(10, le=20)):
+    return {"id": item_id, "limit": limit}
+
+r = TestClient(app).get("/items/abc", params={"limit": 50})
+print(r.status_code)
+print(len(r.json()["detail"]))
+print([e["loc"] for e in r.json()["detail"]])</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">422
+2
+[['path', 'item_id'], ['query', 'limit']]</pre>
+    <p>FastAPI validates path and query together and reports every problem in one 422, not just the first. So the client sees both bad fields at once.</p>
+   </div></details>
+  </div>
+  <div class="ex"><h4>3. Cookies and clients</h4>
+   <p>What do the two prints show?</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI, Request, Response
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.post("/login")
+def login(response: Response):
+    response.set_cookie("sid", "abc123")
+    return {"ok": True}
+
+@app.get("/whoami")
+def whoami(request: Request):
+    return {"sid": request.cookies.get("sid")}
+
+one = TestClient(app)
+one.post("/login")
+print(one.get("/whoami").json())
+
+two = TestClient(app)
+print(two.get("/whoami").json())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">{'sid': 'abc123'}
+{'sid': None}</pre>
+    <p>A <code>TestClient</code> keeps cookies, like a browser tab, so the second request on <code>one</code> carries the session cookie. A new <code>TestClient</code> starts with an empty cookie jar. Useful for testing sessions, and a reason to make a fresh client per test.</p>
+   </div></details>
+  </div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>4. "no such table"</h4>
+   <p>The tables are created, yet the request fails. Why, and how do you fix it?</p>
+<pre><code class="language-python" data-norun>from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+from sqlalchemy import String, create_engine, select
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
+
+class Base(DeclarativeBase):
+    pass
+
+class Note(Base):
+    __tablename__ = "notes"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    text: Mapped[str] = mapped_column(String(100))
+
+engine = create_engine("sqlite://")          # in-memory test database
+Base.metadata.create_all(engine)
+TestSession = sessionmaker(engine)
+
+def get_db():
+    with TestSession() as db:
+        yield db
+
+app = FastAPI()
+
+@app.get("/notes")
+def list_notes(db: Session = Depends(get_db)):
+    return [n.text for n in db.scalars(select(Note))]
+
+try:
+    TestClient(app).get("/notes")
+except Exception as e:
+    print(type(e).__name__)
+    print(str(e).splitlines()[0])</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">OperationalError
+(sqlite3.OperationalError) no such table: notes</pre>
+    <p>The tables were created on one connection to the in-memory database. The route runs in a worker thread and opens another connection, which is a different, empty database. Make every connection the same one with <code>StaticPool</code>, and allow it across threads:</p>
+<pre><code class="language-python" data-norun>from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+from sqlalchemy import String, create_engine, select
+from sqlalchemy.pool import StaticPool
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
+
+class Base(DeclarativeBase):
+    pass
+
+class Note(Base):
+    __tablename__ = "notes"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    text: Mapped[str] = mapped_column(String(100))
+
+engine = create_engine(
+    "sqlite://",
+    connect_args={"check_same_thread": False},
+    poolclass=StaticPool,                    # one shared connection
+)
+Base.metadata.create_all(engine)
+TestSession = sessionmaker(engine)
+
+def get_db():
+    with TestSession() as db:
+        yield db
+
+app = FastAPI()
+
+@app.get("/notes")
+def list_notes(db: Session = Depends(get_db)):
+    return [n.text for n in db.scalars(select(Note))]
+
+def test_list_notes():
+    assert TestClient(app).get("/notes").json() == []</code></pre>
+<pre class="out">.                                                                        [100%]
+1 passed in 0.00s</pre>
+   </div></details>
+  </div>
+  <div class="ex"><h4>5. The test that cannot fail</h4>
+   <p>The default user is not an admin, so <code>/admin</code> returns 403. Yet this test passes. Why? Fix it so it checks something real, and test both the 403 and the allowed case.</p>
+<pre><code class="language-python" data-norun>from fastapi import Depends, FastAPI, HTTPException
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+def current_role():
+    return "user"
+
+@app.get("/admin")
+def admin(role: str = Depends(current_role)):
+    if role != "admin":
+        raise HTTPException(403, "Admins only")
+    return {"ok": True}
+
+client = TestClient(app)
+
+def test_admin_route_works():
+    r = client.get("/admin")
+    assert r</code></pre>
+<pre class="out">.                                                                        [100%]
+1 passed in 0.00s</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p><code>assert r</code> checks that the response object exists, and an object is always truthy, so a 403 passes. Assert on the status code, and use an override to test the admin path:</p>
+<pre><code class="language-python" data-norun>from fastapi import Depends, FastAPI, HTTPException
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+def current_role():
+    return "user"
+
+@app.get("/admin")
+def admin(role: str = Depends(current_role)):
+    if role != "admin":
+        raise HTTPException(403, "Admins only")
+    return {"ok": True}
+
+client = TestClient(app)
+
+def test_user_is_forbidden():
+    assert client.get("/admin").status_code == 403
+
+def test_admin_is_allowed():
+    app.dependency_overrides[current_role] = lambda: "admin"
+    try:
+        r = client.get("/admin")
+        assert r.status_code == 200
+    finally:
+        app.dependency_overrides.clear()</code></pre>
+<pre class="out">..                                                                       [100%]
+2 passed in 0.00s</pre>
+   </div></details>
+  </div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>6. A todo API with an isolated store</h4>
+   <p>Write a tiny todo API (create, read by id) whose storage comes from a dependency. Write fixtures so every test gets a fresh store, and tests for create, a 404 and a 422.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python" data-norun>import pytest
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.testclient import TestClient
+from pydantic import BaseModel
+
+class TodoIn(BaseModel):
+    title: str
+
+class Store:
+    def __init__(self):
+        self.todos = {}
+        self.next_id = 1
+    def add(self, title):
+        todo = {"id": self.next_id, "title": title, "done": False}
+        self.todos[self.next_id] = todo
+        self.next_id += 1
+        return todo
+
+_real_store = Store()
+
+def get_store():
+    return _real_store
+
+app = FastAPI()
+
+@app.post("/todos", status_code=201)
+def create(body: TodoIn, store: Store = Depends(get_store)):
+    return store.add(body.title)
+
+@app.get("/todos/{todo_id}")
+def read(todo_id: int, store: Store = Depends(get_store)):
+    if todo_id not in store.todos:
+        raise HTTPException(404, "Todo not found")
+    return store.todos[todo_id]
+
+@pytest.fixture
+def store():
+    return Store()                      # a fresh, empty store per test
+
+@pytest.fixture
+def client(store):
+    app.dependency_overrides[get_store] = lambda: store
+    with TestClient(app) as c:
+        yield c
+    app.dependency_overrides.clear()
+
+def test_create_and_read(client):
+    created = client.post("/todos", json={"title": "write tests"})
+    assert created.status_code == 201
+    got = client.get(f"/todos/{created.json()['id']}")
+    assert got.json() == {"id": 1, "title": "write tests", "done": False}
+
+def test_unknown_id_is_404(client):
+    assert client.get("/todos/7").status_code == 404
+
+def test_missing_title_is_422(client):
+    assert client.post("/todos", json={}).status_code == 422
+
+def test_store_is_fresh_each_test(client, store):
+    assert store.todos == {}</code></pre>
+<pre class="out">....                                                                     [100%]
+4 passed in 0.00s</pre>
+    <p>The route never knows it is under test. The only test-specific code is the <code>client</code> fixture, which swaps the store and cleans up.</p>
+   </div></details>
+  </div>
+  <div class="ex"><h4>7. An auth matrix</h4>
+   <p>Given a <code>/profile</code> route for users and an <code>/admin</code> route for admins, write one parametrised test that covers every combination of missing token, bad token, user and admin.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python" data-norun>import pytest
+from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+TOKENS = {"u": "user", "a": "admin"}
+
+def role(authorization: str | None = Header(default=None)):
+    if authorization is None:
+        raise HTTPException(401, "Missing token")
+    token = authorization.removeprefix("Bearer ")
+    if token not in TOKENS:
+        raise HTTPException(401, "Bad token")
+    return TOKENS[token]
+
+def require(needed):
+    def check(r: str = Depends(role)):
+        if r != needed:
+            raise HTTPException(403, "Forbidden")
+    return check
+
+@app.get("/profile", dependencies=[Depends(require("user"))])
+def profile():
+    return {"page": "profile"}
+
+@app.get("/admin", dependencies=[Depends(require("admin"))])
+def admin():
+    return {"page": "admin"}
+
+client = TestClient(app)
+
+@pytest.mark.parametrize("path, token, expected", [
+    ("/profile", None, 401),
+    ("/profile", "zzz", 401),
+    ("/profile", "u", 200),
+    ("/profile", "a", 403),
+    ("/admin", "u", 403),
+    ("/admin", "a", 200),
+], ids=lambda v: str(v))
+def test_access_matrix(path, token, expected):
+    headers = {"Authorization": f"Bearer {token}"} if token else {}
+    assert client.get(path, headers=headers).status_code == expected</code></pre>
+<pre class="out">......                                                                   [100%]
+6 passed in 0.00s</pre>
+    <p>Six rows, one test body. Adding a new role later means adding rows, not copying tests.</p>
+   </div></details>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>How do you test a FastAPI endpoint?</h4>
+   <div class="say"><b>Say this:</b> "I use <code>TestClient</code>, which calls the app in-process, so there's no server to start. I send a request, then assert on the status code and the JSON. I test the happy path and the failures: a 404, a 422 with the bad field named, a 409 on duplicates. I put the client in a fixture, using <code>with</code> so lifespan events run."</div>
+   <p class="fu"><b>Follow-up:</b> "What about async?" Say that <code>TestClient</code> already works with <code>async def</code> routes. You only need <code>AsyncClient</code> with <code>ASGITransport</code> when the test itself must await something, and then you need pytest-asyncio or anyio.</p></div>
+  <div class="qa"><h4>How do you test a route that needs a logged-in user?</h4>
+   <div class="say"><b>Say this:</b> "Two ways. For the auth rules themselves, I send real headers through the real dependency and check 401 for missing or bad tokens and 403 for the wrong role. For everything else, I override the current-user dependency with a fake, so each test doesn't need to log in. I clear the overrides in the fixture teardown."</div>
+   <p class="fu"><b>Follow-up:</b> "Difference between 401 and 403?" 401 is unauthenticated (who are you?), 403 is authenticated but not allowed.</p></div>
+  <div class="qa"><h4>How do you handle the database in tests?</h4>
+   <div class="say"><b>Say this:</b> "I override the <code>get_db</code> dependency so routes use a test database. Simplest is a fresh in-memory SQLite per test with <code>StaticPool</code>. For bigger schemas I build the tables once and wrap each test in a transaction that I roll back. If SQLite differences matter, I run the same fixtures against a Postgres container in CI."</div>
+   <p class="fu"><b>Follow-up:</b> "Why StaticPool?" Each connection to an in-memory SQLite is its own empty database, and FastAPI runs sync routes in threads, so you need every connection to be the same one.</p></div>
+  <div class="qa"><h4>Why not just mock things with <code>patch</code>?</h4>
+   <div class="say"><b>Say this:</b> "FastAPI already gives me a seam: dependency injection. If the outside call is behind a <code>Depends</code>, I override it, and I don't depend on import paths. <code>patch</code> works, but you have to patch where the name is looked up, and it breaks easily when code moves. I'd use <code>patch</code> only for code that isn't behind a dependency."</div></div>
+  <div class="qa"><h4>Tests pass alone but fail together. Where do you look?</h4>
+   <div class="say"><b>Say this:</b> "Shared state. First suspect: a dependency override that wasn't cleared. Then database rows left from an earlier test, a module-level dict or cache, or cookies on a shared client. I'd run the failing test with the one before it, then move the setup and cleanup into function-scoped fixtures."</div></div>
+  <div class="qa"><h4>What would you not test through the API?</h4>
+   <div class="say"><b>Say this:</b> "Pure business logic. I'd test that as plain functions, which is faster and gives better failure messages. API tests cover the wiring: routes, validation, auth, status codes and serialisation. That keeps the suite fast."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

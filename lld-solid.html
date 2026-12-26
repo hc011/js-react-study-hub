@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOLID and the patterns that matter (LLD and machine coding) · Study hub</title>
+<meta name="description" content="SOLID in plain words, composition over inheritance, and strategy, observer, factory, builder and state patterns.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/lld-solid">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="SOLID and the patterns that matter (LLD and machine coding) · Study hub">
+<meta property="og:description" content="SOLID in plain words, composition over inheritance, and strategy, observer, factory, builder and state patterns.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/lld-solid">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="lld-solid">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld" open><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready on" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="lld-solid">
+ <div class="crumb">LLD and machine coding</div>
+ <h1>SOLID and the patterns that matter</h1>
+ <p class="hook">Patterns are not a shopping list. They are names for fixes you'd invent anyway, once the pain shows up.</p>
+ <div class="meta"><span>About 40 min to read, 90 min to practise</span><button class="donebtn" data-done="lld-solid" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>SOLID is five habits that keep classes easy to change: one reason to change per class, extend by adding code rather than editing it, subclasses that honour their parent's promises, small focused interfaces, and depending on abstractions that get passed in. I prefer composition over inheritance: build behaviour by holding collaborators, not by deepening a class tree. The patterns I reach for in machine coding are strategy (swap an algorithm), observer (notify listeners), factory (hide which class gets built), builder (many optional parts), state (behaviour changes with a mode) and decorator (wrap to add behaviour). I name a pattern only when the problem in front of me has the pain it solves.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: wall sockets</h2>
+  <div class="analogy">
+   <p>Your room has standard <b>wall sockets</b>. A lamp, a laptop charger and a fan all work, because each one only needs the socket's shape, not to know what's behind the wall. Add a new gadget tomorrow and nobody rewires the house.</p>
+   <p>That's the whole of SOLID in one picture. The socket is an <b>interface</b>. Gadgets are <b>swappable</b> because they obey it. The house doesn't <b>depend on</b> any one gadget. And you'd never build a socket with 40 holes (one for every possible device), which is why interfaces stay small.</p>
+   <p>The analogy stops at one point: real wiring is fixed, but code can be rewired at runtime by passing in a different object, and that's the trick most patterns use.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p><b>SOLID</b> is five object-oriented design principles. They are guidelines for code that will be changed, not laws.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Letter</th><th>Plain words</th><th>Smell it fixes</th></tr></thead>
+   <tbody>
+    <tr><td><b>S</b>ingle responsibility</td><td>A class has one reason to change</td><td>A class that computes, formats and saves</td></tr>
+    <tr><td><b>O</b>pen/closed</td><td>Add behaviour by adding code, not by editing old code</td><td>A growing <code>if/elif</code> on a type</td></tr>
+    <tr><td><b>L</b>iskov substitution</td><td>A subclass can stand in for its parent without surprises</td><td>A subclass that raises where the parent worked</td></tr>
+    <tr><td><b>I</b>nterface segregation</td><td>Many small interfaces beat one fat one</td><td>Methods that implementers leave empty</td></tr>
+    <tr><td><b>D</b>ependency inversion</td><td>Depend on an abstraction, and get it passed in</td><td>A class that builds its own database or mailer</td></tr>
+   </tbody>
+  </table></div>
+  <p>A <b>design pattern</b> is a named, reusable shape for a common problem. The ones that come up in machine coding are strategy, observer, factory, builder, state and decorator. They follow from SOLID: most patterns are the open/closed and dependency-inversion principles with a name on them.</p>
+  <p>If you've not read <a href="/lld-framework">the 4-step LLD framework</a> yet, start there. This topic is what you reach for in its step 3, class design.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Code changes far more often than it's written. SOLID is about making the <i>next</i> change small and local: one file, one new class, no ripple through old tests. Each principle blocks one kind of ripple.</p>
+  <p>Why you should care: interviewers in LLD rounds ask "how would you add X?" at the end of almost every problem. If your answer is "add a new class that follows the same interface, nothing else changes", you've shown open/closed without saying the words. And in real code, <a href="/fa-depends">FastAPI's <code>Depends</code></a> is dependency inversion built into the framework.</p>
+  <p>Python note: you don't need Java-style interfaces. A duck-typed method (anything with a <code>send</code> method works) or a <code>typing.Protocol</code> is enough. See <a href="/py-classes">classes in Python</a> for the object model, and <a href="/prototypes">prototypes and classes</a> for how JavaScript gets the same effect.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+
+  <h3>1. Single responsibility: one reason to change</h3>
+  <p>Ask "who would ask me to change this class?". If the answer is the finance team, the design team and the DBA, it has three responsibilities.</p>
+<pre><code class="language-python">class Invoice:                       # before: calculates, formats AND stores
+    def __init__(self, items):
+        self.items = items           # list of (price, qty)
+
+    def total(self):
+        return sum(p * q for p, q in self.items)
+
+    def to_text(self):
+        return f"Total: {self.total()}"
+
+    def save(self, db):
+        db.append(self.to_text())
+
+db = []
+inv = Invoice([(100, 2), (50, 1)])
+inv.save(db)
+print(db)</code></pre>
+<pre class="out">['Total: 250']</pre>
+  <p>Changing the text format, the storage, or the pricing rule all mean editing <code>Invoice</code>. Split it:</p>
+<pre><code class="language-python">class Invoice:                       # after: only the data and the total
+    def __init__(self, items):
+        self.items = items
+
+    def total(self):
+        return sum(p * q for p, q in self.items)
+
+
+class InvoiceFormatter:              # changes when the layout changes
+    def to_text(self, invoice):
+        return f"Total: {invoice.total()}"
+
+
+class InvoiceRepository:             # changes when the storage changes
+    def __init__(self):
+        self.saved = []
+
+    def save(self, text):
+        self.saved.append(text)
+
+
+repo = InvoiceRepository()
+inv = Invoice([(100, 2), (50, 1)])
+repo.save(InvoiceFormatter().to_text(inv))
+print(repo.saved)</code></pre>
+<pre class="out">['Total: 250']</pre>
+  <p>Same output, three small classes. Don't over-apply it: a class with five related methods is fine. The test is "reasons to change", not "number of methods".</p>
+
+  <h3>2. Open/closed: extend by adding, not editing</h3>
+<pre><code class="language-python">def price(kind, amount):             # before: every new customer type edits this
+    if kind == "regular":
+        return amount
+    if kind == "student":
+        return amount * 90 // 100
+    raise ValueError(f"unknown kind: {kind}")
+
+print(price("regular", 200), price("student", 200))</code></pre>
+<pre class="out">200 180</pre>
+  <p>Adding "festival" means reopening a tested function. Instead, give each rule its own class with the same method, and let the caller pick one:</p>
+<pre><code class="language-python">class Regular:
+    def apply(self, amount):
+        return amount
+
+class Student:
+    def apply(self, amount):
+        return amount * 90 // 100
+
+# a new rule is a new class; nothing above is touched
+class Festival:
+    def apply(self, amount):
+        return amount * 80 // 100
+
+def checkout(amount, pricing):
+    return pricing.apply(amount)
+
+print(checkout(200, Regular()), checkout(200, Student()), checkout(200, Festival()))</code></pre>
+<pre class="out">200 180 160</pre>
+  <p>That shape, a family of interchangeable rules behind one method, is the <b>strategy pattern</b> (step 6).</p>
+
+  <h3>3. Liskov substitution: honour the parent's promise</h3>
+  <p>If code works with a <code>Bird</code>, it must work with any subclass of <code>Bird</code>. A subclass that breaks a promise the parent made is a bug waiting for the right caller.</p>
+<pre><code class="language-python">class Bird:
+    def fly(self):
+        return "flying"
+
+class Penguin(Bird):
+    def fly(self):
+        raise NotImplementedError("penguins can't fly")   # breaks the promise
+
+def migrate(birds):
+    return [b.fly() for b in birds]
+
+try:
+    print(migrate([Bird(), Penguin()]))
+except NotImplementedError as e:
+    print("crash:", e)</code></pre>
+<pre class="out">crash: penguins can't fly</pre>
+  <p>The fix is to model what's true: only some birds fly, so only those get <code>fly</code>.</p>
+<pre><code class="language-python">class Bird:
+    pass
+
+class FlyingBird(Bird):
+    def fly(self):
+        return "flying"
+
+class Sparrow(FlyingBird):
+    pass
+
+class Penguin(Bird):                 # no fly(), so nobody can call it by mistake
+    pass
+
+def migrate(birds):                  # only accepts things that can fly
+    return [b.fly() for b in birds]
+
+print(migrate([Sparrow(), FlyingBird()]))</code></pre>
+<pre class="out">['flying', 'flying']</pre>
+  <p>Quick Liskov check: does the subclass raise new errors, accept less, or return less than the parent promised? If so, it isn't a true substitute. Often "is-a" in English isn't "is-a" in code, and composition (step 5) is the better answer.</p>
+
+  <h3>4. Interface segregation: small interfaces</h3>
+  <p>Don't force a class to implement methods it can't support.</p>
+<pre><code class="language-python">from abc import ABC, abstractmethod
+
+class Machine(ABC):                  # fat interface
+    @abstractmethod
+    def print_doc(self, doc): ...
+    @abstractmethod
+    def scan(self): ...
+
+class BasicPrinter(Machine):
+    def print_doc(self, doc):
+        return f"printed {doc}"
+    def scan(self):
+        raise NotImplementedError("this printer can't scan")   # forced stub
+
+try:
+    BasicPrinter().scan()
+except NotImplementedError as e:
+    print(e)</code></pre>
+<pre class="out">this printer can't scan</pre>
+<pre><code class="language-python">from typing import Protocol
+
+class Printer(Protocol):
+    def print_doc(self, doc: str) -&gt; str: ...
+
+class Scanner(Protocol):
+    def scan(self) -&gt; str: ...
+
+class BasicPrinter:                  # satisfies Printer only
+    def print_doc(self, doc):
+        return f"printed {doc}"
+
+class AllInOne:                      # satisfies both, no inheritance needed
+    def print_doc(self, doc):
+        return f"printed {doc}"
+    def scan(self):
+        return "scanned page"
+
+def print_report(p: Printer):        # asks for exactly what it uses
+    return p.print_doc("report")
+
+print(print_report(BasicPrinter()), "|", print_report(AllInOne()))</code></pre>
+<pre class="out">printed report | printed report</pre>
+  <p>A <code>Protocol</code> describes the shape (<b>structural typing</b>): any object with the right methods fits, with no inheritance. Type checkers enforce it; Python itself doesn't at runtime.</p>
+
+  <h3>5. Dependency inversion and injection, and composition over inheritance</h3>
+  <p>A class that creates its own helpers is welded to them. Instead, <b>receive</b> them (dependency injection): the class depends on "something with a <code>send</code> method", and whoever builds it decides which one.</p>
+<pre><code class="language-python">class OrderService:
+    def __init__(self, sender):          # injected, not created inside
+        self._sender = sender
+
+    def place(self, order_id):
+        self._sender.send(f"order {order_id} placed")
+
+class EmailSender:
+    def send(self, msg):
+        print("email:", msg)
+
+class FakeSender:                        # for tests: records, sends nothing
+    def __init__(self):
+        self.sent = []
+    def send(self, msg):
+        self.sent.append(msg)
+
+OrderService(EmailSender()).place(1)
+
+fake = FakeSender()
+OrderService(fake).place(2)
+print(fake.sent)</code></pre>
+<pre class="out">email: order 1 placed
+['order 2 placed']</pre>
+  <p>The "before" version had <code>self._sender = EmailSender()</code> inside <code>__init__</code>, so every test sent a real email. Injection also makes <b>composition over inheritance</b> natural. Inheritance says "is a", and each combination needs a subclass. Composition says "has a", and combinations are just which parts you pass in:</p>
+<pre><code class="language-python">class EmailChannel:
+    def send(self, msg):
+        return f"email:{msg}"
+
+class SmsChannel:
+    def send(self, msg):
+        return f"sms:{msg}"
+
+class Notifier:                          # has-a list of channels
+    def __init__(self, channels):
+        self._channels = channels
+
+    def notify(self, msg):
+        return [c.send(msg) for c in self._channels]
+
+print(Notifier([EmailChannel()]).notify("hi"))
+print(Notifier([EmailChannel(), SmsChannel()]).notify("hi"))</code></pre>
+<pre class="out">['email:hi']
+['email:hi', 'sms:hi']</pre>
+  <p>The inheritance version needs <code>EmailNotifier</code>, <code>SmsNotifier</code>, <code>EmailAndSmsNotifier</code>, and a new class for every added channel. Rule of thumb: inherit to share a real "is-a" contract; compose for everything else.</p>
+  <p>This is what FastAPI does for you. A route declares what it needs and <a href="/fa-depends">Depends</a> supplies it, so a test can swap the real thing for a fake:</p>
+<pre><code class="language-python" data-norun>from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+def get_sender():
+    return "real-email"
+
+@app.get("/notify")
+def notify(sender: str = Depends(get_sender)):
+    return {"sent_with": sender}
+
+client = TestClient(app)
+print(client.get("/notify").json())
+
+app.dependency_overrides[get_sender] = lambda: "fake-sender"
+print(client.get("/notify").json())</code></pre>
+<pre class="out">{'sent_with': 'real-email'}
+{'sent_with': 'fake-sender'}</pre>
+
+  <h3>6. Strategy: swap the algorithm</h3>
+  <p><b>Strategy</b> puts each interchangeable rule behind one method and lets the caller choose. You've already seen it as the open/closed fix. In Python, a plain function is often enough, because functions are objects:</p>
+<pre><code class="language-python">def flat_shipping(weight_kg):
+    return 40
+
+def per_kg_shipping(weight_kg):
+    return 10 * weight_kg
+
+class Cart:
+    def __init__(self, shipping):
+        self._shipping = shipping        # the strategy, a function here
+
+    def shipping_cost(self, weight_kg):
+        return self._shipping(weight_kg)
+
+cart = Cart(flat_shipping)
+print(cart.shipping_cost(5))
+cart = Cart(per_kg_shipping)
+print(cart.shipping_cost(5))</code></pre>
+<pre class="out">40
+50</pre>
+  <p>Use it when you see an <code>if/elif</code> picking between algorithms: payment methods, pricing, rate-limit rules (<a href="/lld-rate-limiter">rate limiter</a>), eviction policies (<a href="/lld-lru">LRU cache</a>).</p>
+
+  <h3>7. Observer: notify whoever cares</h3>
+  <p>The subject keeps a list of listeners and calls each one when something happens. It doesn't know or care what they do. This is a pub/sub in miniature, and the same idea behind <a href="/context-state">state libraries in React</a>.</p>
+<pre><code class="language-python">class OrderEvents:
+    def __init__(self):
+        self._listeners = []
+
+    def subscribe(self, fn):
+        self._listeners.append(fn)
+
+    def publish(self, order_id):
+        for fn in self._listeners:
+            fn(order_id)
+
+log = []
+events = OrderEvents()
+events.subscribe(lambda oid: log.append(f"email for {oid}"))
+events.subscribe(lambda oid: log.append(f"stock update for {oid}"))
+events.publish(7)
+print(log)</code></pre>
+<pre class="out">['email for 7', 'stock update for 7']</pre>
+  <p>Adding a third listener doesn't touch <code>OrderEvents</code> (open/closed again). Watch out for listeners that raise (one failure stops the rest in this simple version) and for memory leaks when nobody unsubscribes.</p>
+
+  <h3>8. Factory: hide which class gets built</h3>
+  <p>A <b>factory</b> turns "a name or a config" into the right object, so callers don't hard-code class names. A dict registry is the Python way:</p>
+<pre><code class="language-python">class Circle:
+    def __init__(self, size):
+        self.size = size
+    def area(self):
+        return 3 * self.size * self.size     # rough pi, for the demo
+
+class Square:
+    def __init__(self, size):
+        self.size = size
+    def area(self):
+        return self.size * self.size
+
+SHAPES = {"circle": Circle, "square": Square}
+
+def make_shape(kind, size):
+    try:
+        return SHAPES[kind](size)
+    except KeyError:
+        raise ValueError(f"unknown shape: {kind}") from None
+
+print(make_shape("square", 4).area(), make_shape("circle", 2).area())
+try:
+    make_shape("hexagon", 1)
+except ValueError as e:
+    print(e)</code></pre>
+<pre class="out">16 12
+unknown shape: hexagon</pre>
+  <p>Adding a shape is one new class plus one line in the registry. The caller code, which only knows <code>make_shape</code>, never changes.</p>
+
+  <h3>9. Builder: many optional parts</h3>
+  <p>A <b>builder</b> assembles an object step by step, mostly useful when there are many optional pieces and you want readable construction plus a validation check at the end.</p>
+<pre><code class="language-python">class Query:
+    def __init__(self, table, filters, limit):
+        self.table, self.filters, self.limit = table, filters, limit
+
+    def __repr__(self):
+        where = " AND ".join(self.filters) or "true"
+        return f"SELECT * FROM {self.table} WHERE {where} LIMIT {self.limit}"
+
+class QueryBuilder:
+    def __init__(self, table):
+        self._table = table
+        self._filters = []
+        self._limit = 100
+
+    def where(self, cond):
+        self._filters.append(cond)
+        return self                      # returning self allows chaining
+
+    def limit(self, n):
+        self._limit = n
+        return self
+
+    def build(self):
+        if self._limit &lt;= 0:
+            raise ValueError("limit must be positive")
+        return Query(self._table, list(self._filters), self._limit)
+
+print(QueryBuilder("users").where("age &gt; 18").where("active").limit(10).build())
+print(QueryBuilder("users").build())</code></pre>
+<pre class="out">SELECT * FROM users WHERE age &gt; 18 AND active LIMIT 10
+SELECT * FROM users WHERE true LIMIT 100
+</pre>
+  <p>In Python, keyword arguments and a <code>dataclass</code> with defaults often replace a builder: <code>Query(table="users", limit=10)</code>. Reach for a real builder when construction has steps, ordering or validation worth centralising.</p>
+
+  <h3>10. State (brief): behaviour changes with a mode</h3>
+  <p>When an object acts differently depending on its mode, and the mode changes over time, the <b>state pattern</b> gives each mode its own class instead of a pile of <code>if self.status == ...</code>. Here's the smallest version; <a href="/lld-state-machine">the state machine topic</a> goes deep, with vending machines and ATMs.</p>
+<pre><code class="language-python">class Draft:
+    def publish(self, doc):
+        doc.state = Published()
+        return "published"
+
+class Published:
+    def publish(self, doc):
+        raise RuntimeError("already published")
+
+class Doc:
+    def __init__(self):
+        self.state = Draft()
+
+    def publish(self):
+        return self.state.publish(self)   # delegate to the current state
+
+d = Doc()
+print(d.publish())
+try:
+    d.publish()
+except RuntimeError as e:
+    print(e)</code></pre>
+<pre class="out">published
+already published</pre>
+
+  <h3>11. Decorator pattern vs Python decorators</h3>
+  <p>The <b>decorator pattern</b> wraps an object in another object with the <i>same interface</i>, adding behaviour before or after. A Python <code>@decorator</code> is a language feature that wraps a <i>function</i>. They're related in spirit (wrap and add) but not the same thing. See <a href="/py-decorators">Python decorators</a> for the syntax side.</p>
+<pre><code class="language-python">class Repo:
+    def get(self, key):
+        print("db hit")
+        return key.upper()
+
+class CachedRepo:                        # pattern: same interface, wraps another object
+    def __init__(self, inner):
+        self._inner = inner
+        self._cache = {}
+
+    def get(self, key):
+        if key not in self._cache:
+            self._cache[key] = self._inner.get(key)
+        return self._cache[key]
+
+def logged(fn):                          # Python decorator: wraps a function
+    def wrapper(*args):
+        print("calling", fn.__name__)
+        return fn(*args)
+    return wrapper
+
+repo = CachedRepo(Repo())
+print(repo.get("a"), repo.get("a"))
+
+@logged
+def add(a, b):
+    return a + b
+
+print(add(1, 2))</code></pre>
+<pre class="out">db hit
+A A
+calling add
+3</pre>
+  <p>Because <code>CachedRepo</code> looks like a <code>Repo</code> to callers, you can stack wrappers (cache, then logging, then retry) without the caller or the real repo changing.</p>
+
+  <h3>12. When not to use a pattern</h3>
+  <p>A pattern is a cost: more classes, more indirection, more to read. Use it when the pain is real, not because the problem "looks like" a textbook one.</p>
+  <div class="flow">
+   <div class="fs"><div class="q"><b>Is there one algorithm, and no sign of a second?</b></div><div class="a">Write the plain function. Strategy later, when the second one appears.</div></div>
+   <div class="fs"><div class="q"><b>Is it a plain value with two or three fields?</b></div><div class="a">A <code>dataclass</code>. No builder, no factory.</div></div>
+   <div class="fs"><div class="q"><b>Does the interviewer ask "how would you extend this?"</b></div><div class="a">Name the pattern you'd introduce, and show it's a small change. Don't pre-build it.</div></div>
+   <div class="fs"><div class="q"><b>Two classes and one <code>if</code>?</b></div><div class="a">Leave it. Three similar lines are often better than a premature abstraction.</div></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Naming patterns instead of solving the problem</h4>
+    <p>Saying "I'll use abstract factory and visitor" for a 30-line problem is a red flag. Start from the requirement and mention a pattern only when it fits naturally, with the reason in one sentence.</p></div>
+   <div class="g"><h4>Inheritance for code reuse only</h4>
+    <p>Subclassing just to borrow a few methods ties two unrelated classes together. If you can't say "a <code>Square</code> is a <code>Shape</code>" and mean it, hold the other class instead.</p></div>
+   <div class="g"><h4>One-method classes where a function would do</h4>
+    <p>In Python, a strategy or a listener is often just a function. Wrapping each in a class adds ceremony. Use classes when the strategy has its own state or several methods.</p></div>
+   <div class="g"><h4>Python decorators are not the decorator pattern</h4>
+    <p>Say which you mean. <code>@lru_cache</code> wraps a function; <code>CachedRepo</code> wraps an object and keeps its interface. Mixing them up in an interview is an easy slip.</p></div>
+   <div class="g"><h4>Injection that nobody can swap</h4>
+    <p>Taking a dependency in the constructor but still typing the concrete class everywhere, or building it inside a helper, gives you the ceremony without the benefit. The test is: can a test pass in a fake with no patching?</p></div>
+   <div class="g"><h4>Observers that fail or leak</h4>
+    <p>If one listener raises, the rest may never run. If listeners are never removed, the subject holds them alive forever. Decide on both: catch and log, and offer <code>unsubscribe</code>.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In interviews</h4><ul>
+    <li>Parking lot (strategy for pricing), notification system (observer, strategy), vending machine (state), pizza or burger ordering (builder, decorator).</li>
+    <li>"How would you add a new payment method?" is open/closed. "How would you test this?" is dependency injection.</li>
+   </ul></div>
+   <div class="w"><h4>In FastAPI</h4><ul>
+    <li><a href="/fa-depends">Depends</a> is dependency injection; <code>dependency_overrides</code> is how tests swap in fakes. Middleware is the decorator pattern applied to requests.</li>
+   </ul></div>
+   <div class="w"><h4>In React and JS</h4><ul>
+    <li>Subscriptions in <a href="/context-state">Redux or Zustand</a> are observers. Higher-order components are decorators. JavaScript's <a href="/prototypes">classes</a> are the same OOP idea with different plumbing.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Pub/sub and message queues are observer at network scale. A load balancer picking a routing policy is strategy.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://realpython.com/solid-principles-python/">SOLID Design Principles: Improve Object-Oriented Code in Python – Real Python</a><span>Each principle with a Python before and after. The best single read here.</span></li>
+   <li><span class="tag read">Read</span><a href="https://refactoring.guru/design-patterns/python">Design Patterns in Python</a><span>The pattern catalogue with annotated Python code. Use it as a lookup, not a textbook.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.python.org/3/library/typing.html#typing.Protocol">typing: Support for type hints (Python docs, Protocol)</a><span>The official description of structural typing, which is Python's version of small interfaces.</span></li>
+   <li><span class="tag read">Read</span><a href="https://fastapi.tiangolo.com/tutorial/dependencies/">Dependencies - FastAPI</a><span>Dependency injection as a framework feature, in the tool you already use.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Which listener runs?</h4>
+<pre><code class="language-python">class Bus:
+    def __init__(self):
+        self.listeners = []
+    def publish(self, x):
+        for fn in self.listeners:
+            fn(x)
+
+out = []
+
+def bad(x):
+    raise ValueError("boom")
+
+bus = Bus()
+bus.listeners = [lambda x: out.append("a"), bad, lambda x: out.append("c")]
+try:
+    bus.publish(1)
+except ValueError:
+    pass
+print(out)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">['a']</pre>
+    <p>The exception from <code>bad</code> escapes the loop, so the third listener never runs. A robust bus wraps each call in <code>try/except</code> and logs the failure.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Shared strategy state</h4>
+<pre><code class="language-python">class Counter:
+    def __init__(self):
+        self.n = 0
+    def apply(self, amount):
+        self.n += 1
+        return amount - self.n
+
+shared = Counter()
+a = shared
+b = shared
+print(a.apply(10), b.apply(10), Counter().apply(10))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">9 8 9</pre>
+    <p><code>a</code> and <code>b</code> are the same object, so the counter keeps going. The fresh <code>Counter()</code> starts at zero. A strategy with state must be created per user of it, or be written to hold no state at all.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Does it satisfy the Protocol?</h4>
+<pre><code class="language-python">from typing import Protocol
+
+class Sender(Protocol):
+    def send(self, msg: str) -&gt; None: ...
+
+class Mail:
+    def send(self, msg):
+        print("mail", msg)
+
+class Pigeon:
+    def fly(self, msg):
+        print("pigeon", msg)
+
+def notify(s: Sender):
+    s.send("hi")
+
+notify(Mail())
+try:
+    notify(Pigeon())
+except AttributeError as e:
+    print("AttributeError:", e)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">mail hi
+AttributeError: 'Pigeon' object has no attribute 'send'</pre>
+    <p>Python doesn't check protocols at runtime. A type checker like mypy would flag <code>notify(Pigeon())</code> before you run it; at runtime you just get the usual <code>AttributeError</code>.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>4. The if/elif that keeps growing</h4>
+   <p>Refactor so adding a new discount means adding a class or a function, not editing this one.</p>
+<pre><code class="language-python">def discount(kind, amount):
+    if kind == "none":
+        return amount
+    elif kind == "ten":
+        return amount * 90 // 100
+    elif kind == "half":
+        return amount // 2
+    raise ValueError(kind)
+
+print(discount("ten", 200), discount("half", 200))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">180 100</pre>
+    <p>Move each rule into a registry. A new rule is one new entry:</p>
+<pre><code class="language-python">DISCOUNTS = {
+    "none": lambda amount: amount,
+    "ten": lambda amount: amount * 90 // 100,
+    "half": lambda amount: amount // 2,
+}
+
+def discount(kind, amount):
+    try:
+        return DISCOUNTS[kind](amount)
+    except KeyError:
+        raise ValueError(kind) from None
+
+DISCOUNTS["quarter"] = lambda amount: amount * 75 // 100   # extended, no edit above
+print(discount("ten", 200), discount("half", 200), discount("quarter", 200))</code></pre>
+<pre class="out">180 100 150</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>5. The service that sends real emails in tests</h4>
+<pre><code class="language-python">class Mailer:
+    def send(self, to):
+        print("REAL EMAIL to", to)
+
+class Signup:
+    def __init__(self):
+        self.mailer = Mailer()           # bug: welded to the real mailer
+
+    def register(self, user):
+        self.mailer.send(user)
+        return "ok"
+
+print(Signup().register("a@x.com"))     # a test would send a real email</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">REAL EMAIL to a@x.com
+ok</pre>
+    <p>Inject the mailer, so the test can pass a fake:</p>
+<pre><code class="language-python">class Mailer:
+    def send(self, to):
+        print("REAL EMAIL to", to)
+
+class FakeMailer:
+    def __init__(self):
+        self.sent = []
+    def send(self, to):
+        self.sent.append(to)
+
+class Signup:
+    def __init__(self, mailer):
+        self.mailer = mailer
+
+    def register(self, user):
+        self.mailer.send(user)
+        return "ok"
+
+fake = FakeMailer()
+print(Signup(fake).register("a@x.com"), fake.sent)
+Signup(Mailer()).register("b@x.com")     # production wiring</code></pre>
+<pre class="out">ok ['a@x.com']
+REAL EMAIL to b@x.com</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. The subclass that breaks the contract</h4>
+   <p>This code crashes on the second item. Name the principle and fix the model.</p>
+<pre><code class="language-python">class Account:
+    def __init__(self, balance):
+        self.balance = balance
+    def withdraw(self, amount):
+        self.balance -= amount
+
+class FixedDeposit(Account):
+    def withdraw(self, amount):
+        raise PermissionError("locked until maturity")
+
+def pay_all(accounts):
+    for a in accounts:
+        a.withdraw(10)
+
+try:
+    pay_all([Account(100), FixedDeposit(100)])
+except PermissionError as e:
+    print("crash:", e)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">crash: locked until maturity</pre>
+    <p>Liskov substitution: <code>FixedDeposit</code> can't stand in for <code>Account</code> because it refuses what the parent allows. Don't make withdrawal part of the shared base. Put it only on accounts that support it:</p>
+<pre><code class="language-python">class Account:
+    def __init__(self, balance):
+        self.balance = balance
+
+class WithdrawableAccount(Account):
+    def withdraw(self, amount):
+        self.balance -= amount
+
+class FixedDeposit(Account):             # no withdraw method at all
+    pass
+
+def pay_all(accounts):
+    for a in accounts:
+        a.withdraw(10)
+
+pay_all([WithdrawableAccount(100), WithdrawableAccount(50)])
+print("ok")</code></pre>
+<pre class="out">ok</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>7. Parking fee with swappable pricing</h4>
+   <p>Build <code>ParkingLot</code> that charges using an injected pricing strategy. Provide an hourly strategy (20 per hour, part hours round up) and a flat-day strategy (100 for any stay up to 24 hours). Show that swapping needs no change to <code>ParkingLot</code>.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">class HourlyPricing:
+    def fee(self, minutes):
+        hours = (minutes + 59) // 60          # round part hours up
+        return 20 * hours
+
+class FlatDayPricing:
+    def fee(self, minutes):
+        if minutes &gt; 24 * 60:
+            raise ValueError("stay longer than a day")
+        return 100
+
+class ParkingLot:
+    def __init__(self, pricing):
+        self._pricing = pricing
+        self._in = {}
+
+    def enter(self, plate, minute):
+        if plate in self._in:
+            raise ValueError("already parked")
+        self._in[plate] = minute
+
+    def exit(self, plate, minute):
+        start = self._in.pop(plate, None)
+        if start is None:
+            raise KeyError(plate)
+        return self._pricing.fee(minute - start)
+
+for pricing in (HourlyPricing(), FlatDayPricing()):
+    lot = ParkingLot(pricing)
+    lot.enter("KA01", 0)
+    print(type(pricing).__name__, lot.exit("KA01", 130))</code></pre>
+<pre class="out">HourlyPricing 60
+FlatDayPricing 100</pre>
+    <p>The lot holds a strategy and never checks which one. A new pricing rule (weekend rates, say) is a new class with a <code>fee</code> method.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>8. Notifications with decorators and observers</h4>
+   <p>Build an <code>EventBus</code> with <code>subscribe(event, fn)</code> and <code>publish(event, data)</code>, where one failing listener doesn't stop the others. Show a failing listener among two good ones.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">class EventBus:
+    def __init__(self):
+        self._listeners = {}                 # event name -&gt; list, per instance
+
+    def subscribe(self, event, fn):
+        self._listeners.setdefault(event, []).append(fn)
+
+    def publish(self, event, data):
+        errors = []
+        for fn in self._listeners.get(event, []):
+            try:
+                fn(data)
+            except Exception as e:           # isolate one bad listener
+                errors.append(type(e).__name__)
+        return errors
+
+seen = []
+
+def bad(data):
+    raise RuntimeError("boom")
+
+bus = EventBus()
+bus.subscribe("paid", lambda d: seen.append(("mail", d)))
+bus.subscribe("paid", bad)
+bus.subscribe("paid", lambda d: seen.append(("stock", d)))
+print(bus.publish("paid", 42), seen)
+print(bus.publish("unknown", 1))</code></pre>
+<pre class="out">['RuntimeError'] [('mail', 42), ('stock', 42)]
+[]</pre>
+    <p>Publishing an event with no listeners is a quiet no-op. In real code you'd log the errors instead of returning them, and add <code>unsubscribe</code>.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>Explain SOLID in plain words.</h4>
+   <div class="say"><b>Say this:</b> "Single responsibility: a class has one reason to change. Open/closed: add features by adding code, not editing tested code. Liskov: a subclass can replace its parent without surprises. Interface segregation: small interfaces, so nobody implements methods they can't support. Dependency inversion: depend on an abstraction and have it passed in. In Python I mostly get those with small classes, duck typing or Protocols, and constructor injection."</div>
+   <p class="fu"><b>Follow-up:</b> "Which one do you use most?" Dependency inversion and open/closed, since they give you easy testing and easy extension in nearly every LLD problem.</p></div>
+  <div class="qa"><h4>Composition or inheritance?</h4>
+   <div class="say"><b>Say this:</b> "I default to composition. Inheritance couples a subclass to its parent and makes combinations explode into subclasses. Composition lets me build behaviour by passing in parts and swap them at runtime. I use inheritance only for a real is-a contract that I'd be happy to substitute in any code that expects the parent."</div></div>
+  <div class="qa"><h4>Strategy vs state: what's the difference?</h4>
+   <div class="say"><b>Say this:</b> "Same shape, different intent. With strategy, the caller picks an algorithm and it usually stays put, like a pricing rule. With state, the object changes its own behaviour as it moves through modes, and the states usually know the transitions. A vending machine moving from idle to has-money is state; choosing a discount type is strategy."</div>
+   <p class="fu"><b>Follow-up:</b> "Who changes the state?" Either the context or the state objects themselves. I'd have the state return or set the next state, and say so.</p></div>
+  <div class="qa"><h4>Is a Python decorator the decorator pattern?</h4>
+   <div class="say"><b>Say this:</b> "No, they're cousins. The pattern wraps an object in another object with the same interface to add behaviour, like a cached repository around a real one. A Python decorator is syntax that wraps a function. The decorator syntax can implement the idea for functions, but the pattern is more general."</div></div>
+  <div class="qa"><h4>How do you decide when a pattern is overkill?</h4>
+   <div class="say"><b>Say this:</b> "I wait for the pain. One algorithm and no hint of a second means a plain function. Once a second variant shows up, or the interviewer asks how I'd extend it, I introduce the pattern, and I can show it's a small change. Patterns add indirection, so they have to earn it."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

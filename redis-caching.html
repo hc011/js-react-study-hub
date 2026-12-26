@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redis: data structures and caching (Postgres and Redis) · Study hub</title>
+<meta name="description" content="Strings, hashes, sets, sorted sets, TTLs, cache-aside and write-through, and invalidation.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/redis-caching">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Redis: data structures and caching (Postgres and Redis) · Study hub">
+<meta property="og:description" content="Strings, hashes, sets, sorted sets, TTLs, cache-aside and write-through, and invalidation.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/redis-caching">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="redis-caching">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db" open><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready on" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="redis-caching">
+ <div class="crumb">Postgres and Redis</div>
+ <h1>Redis: data structures and caching</h1>
+ <p class="hook">Redis is not "a faster database". It is a small server that keeps data structures in memory and lets many clients share them, which turns out to solve caching, counters, queues, leaderboards, locks and sessions.</p>
+ <div class="meta"><span>About 35 min to read, 70 min to practise</span><button class="donebtn" data-done="redis-caching" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>Redis is an in-memory data structure server. It is fast because data lives in RAM, commands are simple and run one at a time on a single thread (so each is atomic), and the structures (strings, hashes, lists, sets, sorted sets) match what apps need. The main use is a cache in front of a database: with cache-aside, the app reads the cache, falls back to the database on a miss, and fills the cache with a TTL. Invalidation is the hard part, so I delete the key on writes and keep TTLs as a safety net. I guard hot keys against stampedes with a lock or jittered TTLs, pick an eviction policy like <code>allkeys-lru</code> for caches, and use <code>INCR</code> and sorted sets for rate limits and leaderboards.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: the whiteboard in the kitchen</h2>
+  <div class="analogy">
+   <p>The database is the <b>filing room</b> down the corridor. It is organised, safe and permanent, but every lookup means a walk. The kitchen has a <b>whiteboard</b> where the cooks write the things they need all day: today's specials, how many orders so far, who is on shift. Reading it takes a glance.</p>
+   <p>The whiteboard is small, so old notes get wiped when it fills up (<b>eviction</b>). Notes carry "good until 6pm" labels (<b>TTL</b>). If the filing room changes, someone must update or rub out the matching note, or the cooks work from outdated information (<b>invalidation</b>). And if the whiteboard is wiped by accident, nothing is lost for good, because the filing room still has everything.</p>
+   <p>The whiteboard is also <b>shared</b>: every cook sees the same one. That is why Redis, a separate server, beats a Python dict inside one process. All your app servers read and update the same counters, sessions and cache.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p><b>Redis</b> is a server that stores data in memory and exposes it through commands. Every value has a <b>type</b>, and each type has its own commands that work on the structure directly, so the server does the work rather than shipping data to your app and back.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Type</th><th>Think of it as</th><th>Typical use</th></tr></thead>
+   <tbody>
+    <tr><td><b>String</b></td><td>A value (text, number or bytes up to 512 MB)</td><td>Cached JSON, counters (<code>INCR</code>), locks</td></tr>
+    <tr><td><b>Hash</b></td><td>A small dict under one key</td><td>An object (user profile), sessions</td></tr>
+    <tr><td><b>List</b></td><td>A linked list of strings</td><td>Queues, "latest 50" feeds</td></tr>
+    <tr><td><b>Set</b></td><td>Unique strings, unordered</td><td>Tags, who's online, set maths (union, intersection)</td></tr>
+    <tr><td><b>Sorted set</b></td><td>Unique members, each with a score, kept ordered</td><td>Leaderboards, time-ordered indexes, sliding-window rate limits</td></tr>
+   </tbody>
+  </table></div>
+  <p>Redis also has streams, bitmaps, HyperLogLog, geospatial indexes and more, and newer releases keep adding types (the <a href="https://redis.io/docs/latest/develop/data-types/">data types page</a> has the current list). The five above cover almost every interview.</p>
+  <p>Two ideas make Redis a <b>cache</b> rather than a database: keys can <b>expire</b> automatically (TTL, time to live), and when memory is full it can <b>evict</b> keys by a policy you choose. Redis can persist to disk (RDB snapshots and an append-only file, AOF), so it is not purely volatile, but treat it as a fast layer on top of the source of truth unless you have chosen otherwise on purpose.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p><b>Why Redis is fast.</b> Four reasons, in order of importance:</p>
+  <ul>
+   <li><b>RAM, not disk</b>. A memory read takes nanoseconds; even a good SSD read takes microseconds, and a network database adds a round trip on top.</li>
+   <li><b>Simple, purpose-built structures</b>. A hash lookup is O(1). A sorted set is a skip list plus a hash table, so adding a score is O(log n) and "top 10" is cheap. There is no query planner, no joins, no SQL parsing.</li>
+   <li><b>One thread runs commands</b>. Commands execute one after another on a single thread, so there are no locks between commands and no context switching. It also makes <b>every single command atomic</b>: two clients calling <code>INCR</code> at once never lose an update. (Recent versions use extra threads for network I/O, but command execution is still serial.)</li>
+   <li><b>An efficient protocol</b>. Commands are tiny, and <b>pipelining</b> lets a client send many without waiting for each reply.</li>
+  </ul>
+  <p>The single thread has a price: <b>one slow command blocks everyone</b>. <code>KEYS *</code> on millions of keys, or fetching a huge list in one go, stalls all clients until it finishes. Use <code>SCAN</code> and keep values small.</p>
+  <p>Why you should care: Redis shows up in nearly every system design answer (cache, rate limiter, session store, leaderboard, queue, lock), and "how do you keep the cache correct?" is one of the most common follow-ups. See <a href="/hld-caching">Caching strategies and invalidation</a> for the design-round version, and <a href="/db-scaling">Replication, sharding and connection pooling</a> for how a cache fits beside replicas.</p>
+<pre class="diagram">  app server 1 ─┐                       ┌──────────────────┐
+  app server 2 ─┼──► commands ─queue──► │  Redis (1 thread │  RAM
+  app server 3 ─┘    (tiny, fast)       │  runs them in    │ ─────► keys
+                                        │  order, atomic)  │
+                                        └──────────────────┘
+  one slow command here ──► everyone waits</pre>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <p>The first four steps use a real <code>redis-cli</code> session so you see actual replies. After that we use Python with <code>fakeredis</code>, a drop-in in-memory fake of the <code>redis-py</code> client; the calls are the same as against a real server. Create it with <code>decode_responses=True</code> so you get <code>str</code> back instead of <code>bytes</code>.</p>
+
+  <h3>1. Strings, counters and TTLs</h3>
+  <p>Everything is a command and a key. Keys are plain strings; a colon-separated convention like <code>user:42:profile</code> keeps them tidy.</p>
+<pre><code class="language-text">127.0.0.1:6379&gt; SET page:views 0
+OK
+127.0.0.1:6379&gt; INCR page:views
+(integer) 1
+127.0.0.1:6379&gt; INCRBY page:views 10
+(integer) 11
+127.0.0.1:6379&gt; GET page:views
+"11"
+127.0.0.1:6379&gt; SET greeting "hello" EX 60
+OK
+127.0.0.1:6379&gt; TTL greeting
+(integer) 60
+127.0.0.1:6379&gt; TTL page:views
+(integer) -1
+127.0.0.1:6379&gt; TTL nosuch
+(integer) -2
+127.0.0.1:6379&gt; SET lock:job1 worker-a NX EX 30
+OK
+127.0.0.1:6379&gt; SET lock:job1 worker-b NX EX 30
+(nil)
+127.0.0.1:6379&gt; GET lock:job1
+"worker-a"</code></pre>
+  <p class="cap"><code>INCR</code> creates the key at 0 if missing and adds one, atomically. <code>TTL</code> is seconds left: <code>-1</code> means no expiry, <code>-2</code> means no such key. <code>SET ... NX</code> means "only if it doesn't exist", which is the building block of locks.</p>
+  <p>The same from Python:</p>
+<pre><code class="language-python" data-norun>import fakeredis
+r = fakeredis.FakeRedis(decode_responses=True)
+
+r.set("page:views", 0)
+r.incr("page:views")
+r.incrby("page:views", 10)
+print(r.get("page:views"), type(r.get("page:views")).__name__)
+
+r.set("greeting", "hello", ex=60)
+print(0 &lt; r.ttl("greeting") &lt;= 60, r.ttl("page:views"), r.ttl("nosuch"))
+
+print(r.set("lock:job1", "worker-a", nx=True, ex=30))
+print(r.set("lock:job1", "worker-b", nx=True, ex=30))
+print(r.get("lock:job1"))</code></pre>
+<pre class="out">11 str
+True -1 -2
+True
+None
+worker-a</pre>
+  <p>Note that numbers come back as strings: Redis stores bytes, and <code>INCR</code> just parses them as integers when needed. A TTL removes the key for you once it runs out, so you never write cleanup code.</p>
+
+  <h3>2. Hashes: small objects</h3>
+<pre><code class="language-text">127.0.0.1:6379&gt; HSET user:1 name Asha city Pune visits 0
+(integer) 3
+127.0.0.1:6379&gt; HINCRBY user:1 visits 1
+(integer) 1
+127.0.0.1:6379&gt; HGET user:1 name
+"Asha"
+127.0.0.1:6379&gt; HGETALL user:1
+1) "name"
+2) "Asha"
+3) "city"
+4) "Pune"
+5) "visits"
+6) "1"
+127.0.0.1:6379&gt; HDEL user:1 city
+(integer) 1</code></pre>
+  <p>A hash lets you read or change <b>one field</b> without rewriting the whole object, which a JSON string can't do. Use a hash for things you update field by field (sessions, counters per user). Use a JSON string when you always read and write the whole object (a cached API response).</p>
+
+  <h3>3. Lists and sets</h3>
+<pre><code class="language-text">127.0.0.1:6379&gt; RPUSH queue job1 job2 job3
+(integer) 3
+127.0.0.1:6379&gt; LPOP queue
+"job1"
+127.0.0.1:6379&gt; LPUSH recent:1 a
+(integer) 1
+127.0.0.1:6379&gt; LPUSH recent:1 b
+(integer) 2
+127.0.0.1:6379&gt; LPUSH recent:1 c
+(integer) 3
+127.0.0.1:6379&gt; LTRIM recent:1 0 1
+OK
+127.0.0.1:6379&gt; LRANGE recent:1 0 -1
+1) "c"
+2) "b"
+127.0.0.1:6379&gt; SADD online:today asha ravi meena
+(integer) 3
+127.0.0.1:6379&gt; SADD online:today asha
+(integer) 0
+127.0.0.1:6379&gt; SADD online:yesterday ravi tara
+(integer) 2
+127.0.0.1:6379&gt; SINTER online:today online:yesterday
+1) "ravi"
+127.0.0.1:6379&gt; SCARD online:today
+(integer) 3</code></pre>
+  <p>A <b>list</b> is a queue (<code>RPUSH</code> to add, <code>LPOP</code> to take) or a bounded "latest N" feed (<code>LPUSH</code> then <code>LTRIM</code>). Pushing and popping at the ends is O(1); indexing into the middle is O(n). A <b>set</b> ignores duplicates (the second <code>SADD asha</code> returns 0) and does set maths on the server: <code>SINTER</code> finds users online on both days.</p>
+
+  <h3>4. Sorted sets: the leaderboard structure</h3>
+<pre><code class="language-text">127.0.0.1:6379&gt; ZADD board 120 asha 95 ravi 150 meena
+(integer) 3
+127.0.0.1:6379&gt; ZINCRBY board 40 ravi
+"135"
+127.0.0.1:6379&gt; ZREVRANGE board 0 1 WITHSCORES
+1) "meena"
+2) "150"
+3) "ravi"
+4) "135"
+127.0.0.1:6379&gt; ZREVRANK board asha
+(integer) 2
+127.0.0.1:6379&gt; ZSCORE board meena
+"150"</code></pre>
+  <p class="cap">Ranks are zero-based: <code>ZREVRANK board asha</code> is 2, meaning third from the top.</p>
+  <p>A <b>sorted set</b> keeps members ordered by score at all times, so "top 10", "my rank" and "who is within 5 points of me" are each one fast command. Computing that with SQL means sorting the table on every request. Ties are ordered by member name. The same, from Python:</p>
+<pre><code class="language-python" data-norun>import fakeredis
+r = fakeredis.FakeRedis(decode_responses=True)
+
+r.hset("user:1", mapping={"name": "Asha", "city": "Pune", "visits": 0})
+r.hincrby("user:1", "visits", 1)
+print(r.hgetall("user:1"))
+
+r.rpush("queue", "job1", "job2", "job3")
+print(r.lpop("queue"), r.lrange("queue", 0, -1))
+
+r.sadd("online:today", "asha", "ravi", "meena")
+r.sadd("online:yesterday", "ravi", "tara")
+print(r.sadd("online:today", "asha"), r.sismember("online:today", "ravi"), r.sinter("online:today", "online:yesterday"))
+
+r.zadd("board", {"asha": 120, "ravi": 95, "meena": 150})
+r.zincrby("board", 40, "ravi")
+print(r.zrevrange("board", 0, 1, withscores=True))
+print("asha is rank", r.zrevrank("board", "asha") + 1, "of", r.zcard("board"))</code></pre>
+<pre class="out">{'name': 'Asha', 'city': 'Pune', 'visits': '1'}
+job1 ['job2', 'job3']
+0 1 {'ravi'}
+[('meena', 150.0), ('ravi', 135.0)]
+asha is rank 3 of 3</pre>
+  <p>If you computed the same leaderboard from a SQL table, you would be sorting every row on every request. Here the sort is maintained incrementally, so each update costs O(log n).</p>
+
+  <h3>5. Cache-aside: the default pattern</h3>
+  <p><b>Cache-aside</b> (also called lazy loading) means the application manages the cache itself. Reads check the cache first, fall back to the database on a miss, and fill the cache. Writes go to the database and then <b>delete</b> the cached key, so the next read refills it with fresh data.</p>
+<pre class="diagram">  read:   app ──► cache ──hit──► return
+                   │ miss
+                   ▼
+                database ──► app ──► SET key value EX ttl ──► return
+
+  write:  app ──► database           (source of truth first)
+          app ──► DEL key            (next read refills it)</pre>
+<pre><code class="language-python" data-norun>import json
+import fakeredis
+
+r = fakeredis.FakeRedis(decode_responses=True)
+db = {1: {"id": 1, "name": "Asha"}}
+db_reads = 0
+
+def load_from_db(uid):
+    global db_reads
+    db_reads += 1
+    return db.get(uid)
+
+def get_user(uid):
+    key = f"user:{uid}"
+    cached = r.get(key)
+    if cached is not None:                       # hit
+        return json.loads(cached)
+    user = load_from_db(uid)                     # miss: ask the database
+    if user is not None:
+        r.set(key, json.dumps(user), ex=300)     # fill the cache with a TTL
+    return user
+
+print(get_user(1), "db reads:", db_reads)
+print(get_user(1), "db reads:", db_reads)
+
+def update_user(uid, name):
+    db[uid]["name"] = name                       # 1. write the database
+    r.delete(f"user:{uid}")                      # 2. then invalidate the cache
+
+update_user(1, "Asha K")
+print(get_user(1), "db reads:", db_reads)</code></pre>
+<pre class="out">{'id': 1, 'name': 'Asha'} db reads: 1
+{'id': 1, 'name': 'Asha'} db reads: 1
+{'id': 1, 'name': 'Asha K'} db reads: 2
+</pre>
+  <p>Cache-aside is popular because the cache holds only what is actually requested, a Redis outage degrades to "slower" instead of "down", and the app controls the key format and TTL. The cost: the first read after a miss is slow, and the app code has to remember to invalidate.</p>
+  <p>Cache <b>misses for missing rows</b> too (store a short-lived "not found" marker). Otherwise requests for ids that don't exist hit the database every time, which attackers and buggy clients both exploit. This is called cache penetration.</p>
+
+  <h3>6. Write-through and write-behind</h3>
+  <p>Cache-aside is not the only way to wire a cache to a database.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Pattern</th><th>How a write works</th><th>Trade-off</th></tr></thead>
+   <tbody>
+    <tr><td><b>Cache-aside</b></td><td>Write the database, delete the cached key</td><td>Simple; a small window of staleness; first read after a write is slow</td></tr>
+    <tr><td><b>Write-through</b></td><td>Write the database and update the cache in the same operation</td><td>Reads are always warm and fresh; writes are slower; you cache data that may never be read</td></tr>
+    <tr><td><b>Write-behind</b> (write-back)</td><td>Write the cache only; a background job flushes to the database later</td><td>Very fast writes; data can be <b>lost</b> if the cache dies before the flush</td></tr>
+   </tbody>
+  </table></div>
+<pre><code class="language-python" data-norun>import json
+import fakeredis
+
+r = fakeredis.FakeRedis(decode_responses=True)
+db = {}
+
+def save_write_through(uid, user):
+    db[uid] = user                                   # 1. database first
+    r.set(f"user:{uid}", json.dumps(user), ex=300)   # 2. cache updated in the same call
+
+def save_write_behind(uid, user):
+    r.set(f"user:{uid}", json.dumps(user), ex=300)   # cache only
+    r.sadd("dirty", uid)                             # remember to flush it later
+
+def flush():                                         # a background worker runs this
+    for uid in sorted(r.smembers("dirty")):
+        db[int(uid)] = json.loads(r.get(f"user:{uid}"))
+        r.srem("dirty", uid)
+
+save_write_through(1, {"name": "Asha"})
+print("write-through, db:", db)
+
+save_write_behind(2, {"name": "Ravi"})
+print("write-behind, before flush, db:", db)
+flush()
+print("write-behind, after flush, db:", db)
+
+save_write_behind(3, {"name": "Meena"})
+r.flushall()                                         # Redis restarts and loses its data
+flush()
+print("after a crash before the flush, db:", sorted(db))</code></pre>
+<pre class="out">write-through, db: {1: {'name': 'Asha'}}
+write-behind, before flush, db: {1: {'name': 'Asha'}}
+write-behind, after flush, db: {1: {'name': 'Asha'}, 2: {'name': 'Ravi'}}
+after a crash before the flush, db: [1, 2]
+</pre>
+  <p>Write-behind is why the last line prints <code>[1, 2]</code>: user 3 only ever existed in the cache. Use it only for data you can afford to lose (view counters, "last seen"), never for orders or payments. For a deeper comparison, see <a href="/hld-caching">Caching strategies and invalidation</a>.</p>
+
+  <h3>7. Invalidation: the hard part</h3>
+  <p>A cache is a copy, and copies go stale. You have three tools, and good systems use more than one:</p>
+  <ul>
+   <li><b>TTL</b>: every key expires eventually. It is a safety net that bounds how wrong the cache can be, and the only tool that handles mistakes you forgot about. Pick the TTL from how stale the data may be, not from how long it takes to compute.</li>
+   <li><b>Delete on write</b>: when the source changes, delete (don't update) the cached key. Deleting is safer than updating because the next read rebuilds from the source of truth.</li>
+   <li><b>Versioned keys</b>: put a version in the key (<code>user:42:v7</code>, or <code>feed:{user}:{updated_at}</code>). A change makes new reads use a new key; old keys just expire. Nothing is ever invalidated explicitly.</li>
+  </ul>
+  <p>Even delete-on-write has a race. Order matters, and TTL is what rescues you:</p>
+<pre class="diagram">  reader A                 writer B                 cache / db
+  ────────                 ────────                 ──────────
+  miss, reads db: v1 ─────────────────────────────► db = v1
+                           writes db = v2 ────────► db = v2
+                           DEL key        ────────► cache empty
+  SET key v1 (stale!) ────────────────────────────► cache = v1 (wrong)
+                                                    until the TTL expires</pre>
+  <p>It is rare (reader A has to be slow), so most apps accept it with a TTL as backstop. If you can't, use versioned keys, or a short lock around the fill. And never write the cache <i>before</i> the database: if the database write fails, the cache holds a value that never existed.</p>
+
+  <h3>8. Stampede protection</h3>
+  <p>A <b>cache stampede</b> (thundering herd) happens when a popular key expires and hundreds of requests all miss at once. Every one of them runs the expensive query, which can knock the database over, which makes the rebuild slower, which makes more requests miss. Three defences:</p>
+  <ul>
+   <li><b>A lock around the rebuild</b>: <code>SET lock:key 1 NX EX 10</code>. The one request that wins the lock rebuilds; the others wait briefly, retry, or serve the stale copy.</li>
+   <li><b>TTL jitter</b>: add a random offset so that keys created together don't all expire together.</li>
+   <li><b>Refresh early</b>: a background job rebuilds hot keys before they expire.</li>
+  </ul>
+<pre><code class="language-python" data-norun>import random
+import fakeredis
+
+r = fakeredis.FakeRedis(decode_responses=True)
+recomputes = 0
+
+def recompute():
+    global recomputes
+    recomputes += 1
+    r.set("report", "fresh", ex=60)
+
+# 5 requests all arrive just after the key expired: all of them see a miss
+missed = [r.get("report") is None for _ in range(5)]
+for m in missed:
+    if m:
+        recompute()
+print("no protection, recomputes:", recomputes)
+
+r.delete("report"); recomputes = 0
+missed = [r.get("report") is None for _ in range(5)]
+# every request that missed tries for the lock at the same moment: one wins
+winners = [m and bool(r.set("lock:report", "1", nx=True, ex=10)) for m in missed]
+for won in winners:
+    if won:
+        recompute()                 # the others wait briefly or serve a stale copy
+r.delete("lock:report")
+print("with a lock, recomputes:", recomputes, "winners:", sum(winners))
+
+rng = random.Random(7)
+print("plain TTLs:   ", [300] * 5)
+print("jittered TTLs:", [300 + rng.randint(0, 60) for _ in range(5)])</code></pre>
+<pre class="out">no protection, recomputes: 5
+with a lock, recomputes: 1 winners: 1
+plain TTLs:    [300, 300, 300, 300, 300]
+jittered TTLs: [320, 360, 309, 325, 341]</pre>
+  <p>A real lock needs two more things: release only your own lock (store a unique token and compare it before deleting, usually with a small Lua script), and a TTL longer than the rebuild so a crashed worker can't hold it forever. For a cache rebuild, a slightly imperfect lock is fine, since the worst case is two rebuilds. For anything where double work is harmful, use a proper distributed-lock design and read its caveats.</p>
+
+  <h3>9. Eviction policies</h3>
+  <p>Memory is finite. You cap it with <code>maxmemory</code>, and when it is full Redis follows <code>maxmemory-policy</code>. The common choices:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Policy</th><th>Evicts</th><th>Use when</th></tr></thead>
+   <tbody>
+    <tr><td><code>noeviction</code> (the default)</td><td>Nothing: writes fail with an error</td><td>Redis holds data you can't lose, such as a queue</td></tr>
+    <tr><td><code>allkeys-lru</code></td><td>The least recently used key, among all keys</td><td>Redis is a pure cache. The usual pick</td></tr>
+    <tr><td><code>allkeys-lfu</code></td><td>The least frequently used key</td><td>A few keys are very hot and you want them to survive scans</td></tr>
+    <tr><td><code>volatile-lru</code> / <code>volatile-ttl</code></td><td>Only among keys that have a TTL (oldest-used, or soonest to expire)</td><td>Cache keys and permanent keys share one instance</td></tr>
+    <tr><td><code>allkeys-random</code> / <code>volatile-random</code></td><td>A random key</td><td>Rarely; access is uniform</td></tr>
+   </tbody>
+  </table></div>
+<pre><code class="language-text">127.0.0.1:6379&gt; CONFIG GET maxmemory-policy
+1) "maxmemory-policy"
+2) "noeviction"
+127.0.0.1:6379&gt; CONFIG SET maxmemory 256mb
+OK
+127.0.0.1:6379&gt; CONFIG SET maxmemory-policy allkeys-lru
+OK</code></pre>
+  <p class="cap">In production put these in <code>redis.conf</code> or your provider's settings. Newer Redis releases add more policies; check the <a href="https://redis.io/docs/latest/develop/reference/eviction/">eviction docs</a> for your version.</p>
+  <p>Redis's LRU is <b>approximate</b>. Keeping an exact recency order costs memory and time, so Redis samples a few random keys (<code>maxmemory-samples</code>, 5 by default) and evicts the oldest of the sample. It is close enough to true LRU for caches. The exact version, a hash map plus a doubly linked list, is a classic machine-coding problem: <a href="/lld-lru">LRU cache</a>.</p>
+
+  <h3>10. Rate limiting and sessions</h3>
+  <p><b>Rate limiting</b> is Redis's best-known side job, because <code>INCR</code> is atomic and keys expire by themselves. The simplest version is a <b>fixed window</b>: one counter per user per time window, with a TTL so old counters vanish. The <code>EXPIRE ... NX</code> option sets the TTL only on the first hit (Redis 7+), and the pipeline sends both commands together:</p>
+<pre><code class="language-python" data-norun>import fakeredis
+r = fakeredis.FakeRedis(decode_responses=True)
+
+def allow(user, limit, window, now):
+    key = f"rl:{user}:{now // window}"           # one counter per window
+    pipe = r.pipeline()
+    pipe.incr(key)
+    pipe.expire(key, window, nx=True)            # set the TTL only on the first hit
+    count, _ = pipe.execute()
+    return count &lt;= limit
+
+print([allow("asha", 3, 60, now=t) for t in (0, 10, 20, 30, 40)])
+print(allow("asha", 3, 60, now=61), allow("ravi", 3, 60, now=30))
+
+sid = "s1"
+r.hset(f"sess:{sid}", mapping={"user_id": 7, "role": "admin"})
+r.expire(f"sess:{sid}", 1800)
+r.expire(f"sess:{sid}", 1800)        # touch on every request: sliding expiry
+print(r.hgetall(f"sess:{sid}"), r.ttl(f"sess:{sid}") &gt; 1700)
+r.delete(f"sess:{sid}")              # logout
+print(r.exists(f"sess:{sid}"))</code></pre>
+<pre class="out">[True, True, True, False, False]
+True True
+{'user_id': '7', 'role': 'admin'} True
+0</pre>
+  <p>The fixed window has a known flaw: a burst at the end of one window plus a burst at the start of the next can let through twice the limit. Fixes include a sliding window (sorted set of timestamps, Exercise 9), a token bucket, or a small Lua script. See <a href="/hld-rate-limit">Design: rate limiter</a> for the algorithms and trade-offs.</p>
+  <p><b>Sessions</b> are the other classic. A session is a small object keyed by a random session id, stored as a hash or JSON string with a TTL, and the TTL is refreshed on activity (sliding expiry). Any app server can read it, so sessions survive load balancing and deploys, and logout is just <code>DEL</code>. Make sure the session id is long and random, and that you delete the key when the user logs out.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>A plain <code>SET</code> removes the TTL</h4>
+    <p>Overwriting a key with <code>SET key value</code> clears its expiry, so a refreshed key lives forever and memory leaks. Pass <code>EX</code> again or use <code>KEEPTTL</code>. Exercise 3 and 6.</p></div>
+   <div class="g"><h4><code>KEYS *</code> in production</h4>
+    <p>It scans every key on the single thread and blocks all clients. Use <code>SCAN</code> with a cursor. The same goes for fetching a million-element list or deleting a giant key with <code>DEL</code> (use <code>UNLINK</code>, which frees memory in the background).</p></div>
+   <div class="g"><h4><code>INCR</code> then <code>EXPIRE</code> is not atomic</h4>
+    <p>If the app crashes between them, the counter exists forever with no TTL, and the user is rate-limited permanently. Send both in a pipeline or transaction, use <code>SET key 0 EX n NX</code> first, or a Lua script. Exercise 4.</p></div>
+   <div class="g"><h4>No TTL and no eviction means a full Redis</h4>
+    <p>With the default <code>noeviction</code>, a cache without TTLs fills up and then every write errors. Decide the policy on purpose, and give cache keys a TTL.</p></div>
+   <div class="g"><h4>Treating Redis as the source of truth</h4>
+    <p>A restart, failover or eviction can lose data. Persistence (RDB snapshots, AOF) reduces the risk but doesn't remove it. Anything you can't rebuild should also live in a real database.</p></div>
+   <div class="g"><h4>Hot keys and big keys</h4>
+    <p>One key that gets a huge share of traffic overloads the single Redis node holding it, however many nodes you have. One giant value makes every read slow and blocks the thread. Split big values, and for hot keys add a small in-process cache or spread reads across copies.</p></div>
+   <div class="g"><h4>Stale reads from the delete-on-write race</h4>
+    <p>A slow reader can write an old value back after the invalidation (the diagram in step 7). Keep a TTL on everything so a wrong entry heals itself.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In FastAPI apps</h4><ul>
+    <li>Cache-aside around slow endpoints or expensive queries, keyed by the request parameters, with a TTL. See <a href="/fa-db">Database sessions and transactions</a> for the queries you are caching.</li>
+    <li>Rate limiting middleware keyed by user id or IP; session or token blocklists with TTLs matching token expiry.</li>
+    <li>Pub/sub and streams to push events to WebSocket workers, and as a broker for background job libraries.</li>
+   </ul></div>
+   <div class="w"><h4>Beside the database</h4><ul>
+    <li>A cache in front of Postgres takes read load off the primary and replicas; see <a href="/db-scaling">Replication, sharding and connection pooling</a>.</li>
+    <li>Caching a result also hides slow queries, so fix <a href="/db-n-plus-one">N+1 queries</a> and add <a href="/db-indexes">indexes</a> first, then cache.</li>
+    <li>On the front end, the same idea is <a href="/memoization">memoisation with useMemo and React.memo</a>, and HTTP caching is covered in <a href="/web-caching">HTTP caching and CDNs</a>.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>An in-memory cache with TTL and an eviction policy is a standard machine-coding task: <a href="/lld-lru">LRU cache</a>.</li>
+    <li>A leaderboard class backed by a sorted set; a rate limiter class with the algorithm as a strategy.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Cache layer, session store, rate limiter (<a href="/hld-rate-limit">Design: rate limiter</a>), leaderboard, distributed lock, job queue.</li>
+    <li>Scaling Redis: replicas for reads and failover, and Redis Cluster, which splits the keyspace into 16,384 hash slots across nodes (sharding, as in <a href="/db-scaling">the previous topic</a>).</li>
+    <li>Always cover invalidation, stampedes and what happens when Redis is down. See <a href="/hld-caching">Caching strategies and invalidation</a>.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://redis.io/docs/latest/develop/data-types/">Redis docs: Redis data types</a><span>The official overview of every type with its commands and use cases. Start here, then keep the command reference open.</span></li>
+   <li><span class="tag read">Read</span><a href="https://redis.io/docs/latest/develop/reference/eviction/">Redis docs: Key eviction</a><span>Every <code>maxmemory-policy</code>, how approximate LRU works, and how to tune it.</span></li>
+   <li><span class="tag read">Read</span><a href="https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies">AWS Builders' Library: Caching challenges and strategies</a><span>The best practical discussion of what goes wrong with caches: staleness, cold starts, and failure modes.</span></li>
+   <li><span class="tag read">Read</span><a href="https://redis.io/docs/latest/develop/use-cases/rate-limiter/">Redis docs: Redis rate limiter</a><span>Short walkthrough of rate limiting with Redis counters.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Counters, NX and a type error</h4>
+<pre><code class="language-python" data-norun>import fakeredis
+from redis.exceptions import ResponseError
+
+r = fakeredis.FakeRedis(decode_responses=True)
+r.set("n", "5")
+r.incr("n")
+r.incrby("n", 4)
+print(r.get("n"))
+
+print(r.set("k", "a", nx=True), r.set("k", "b", nx=True), r.get("k"))
+
+r.set("s", "hello")
+try:
+    r.incr("s")
+except ResponseError as e:
+    print("ResponseError:", e)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">10
+True None a
+ResponseError: value is not an integer or out of range</pre>
+    <p>5 plus 1 plus 4 is 10, and it comes back as the string <code>"10"</code>. <code>NX</code> only sets when the key is missing, so the second <code>set</code> returns <code>None</code> and the value stays <code>a</code>. <code>INCR</code> on a value that isn't an integer is an error: Redis has no types for strings, but <code>INCR</code> insists the text parses as one.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Sorted set order</h4>
+<pre><code class="language-python" data-norun>import fakeredis
+r = fakeredis.FakeRedis(decode_responses=True)
+
+r.zadd("z", {"b": 1, "a": 1, "c": 0})
+print(r.zrange("z", 0, -1))
+print(r.zrevrange("z", 0, -1))
+r.zincrby("z", 5, "c")
+print(r.zrevrange("z", 0, 0, withscores=True))
+print(r.zrank("z", "a"), r.zrevrank("z", "a"))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">['c', 'a', 'b']
+['b', 'a', 'c']
+[('c', 5.0)]
+0 2</pre>
+    <p>Members sort by score ascending, and equal scores sort by member name (<code>a</code> before <code>b</code>). <code>zrevrange</code> is the exact reverse. After <code>c</code> jumps to 5 it leads. Ranks are zero-based: <code>a</code> is index 0 from the bottom and index 2 from the top.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. What is the TTL now?</h4>
+<pre><code class="language-text">127.0.0.1:6379&gt; SET session:1 abc EX 100
+OK
+127.0.0.1:6379&gt; SET session:1 def
+OK
+127.0.0.1:6379&gt; TTL session:1
+???
+127.0.0.1:6379&gt; SET session:2 abc EX 100
+OK
+127.0.0.1:6379&gt; SET session:2 def KEEPTTL
+OK
+127.0.0.1:6379&gt; TTL session:2
+???</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">(integer) -1
+(integer) 100</pre>
+    <p>A plain <code>SET</code> replaces the value <i>and</i> removes the expiry, so <code>session:1</code> now lives forever (<code>-1</code>). <code>KEEPTTL</code> keeps the old countdown, so <code>session:2</code> still has about 100 seconds (it may read 99 if a moment has passed).</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>4. The counter that never resets</h4>
+<pre><code class="language-python" data-norun>import fakeredis
+r = fakeredis.FakeRedis(decode_responses=True)
+
+def hit(key, crash=False):
+    count = r.incr(key)
+    if crash:
+        raise RuntimeError("worker died")   # before the TTL line below
+    r.expire(key, 60)
+    return count
+
+try:
+    hit("rl:asha", crash=True)
+except RuntimeError:
+    pass
+print(r.ttl("rl:asha"))      # expected: a TTL of about 60</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">-1</pre>
+    <p><code>-1</code> means the key exists with no expiry. The crash happened between two separate commands, so the counter never gets a TTL and the user stays blocked forever. Make the TTL part of the first write, so there is no gap:</p>
+<pre><code class="language-python" data-norun>import fakeredis
+r = fakeredis.FakeRedis(decode_responses=True)
+
+def hit(key, crash=False):
+    r.set(key, 0, ex=60, nx=True)    # create with a TTL only if missing, in one command
+    if crash:
+        raise RuntimeError("worker died")
+    return r.incr(key)               # INCR keeps the existing TTL
+
+try:
+    hit("rl:asha", crash=True)
+except RuntimeError:
+    pass
+print(0 &lt; r.ttl("rl:asha") &lt;= 60)
+print(hit("rl:asha"), hit("rl:asha"))</code></pre>
+<pre class="out">True
+1 2</pre>
+    <p>Now a crash at any point leaves a key that will expire. A pipeline (as in step 10) or a Lua script also works.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>5. Requests for users that don't exist</h4>
+<pre><code class="language-python" data-norun>import json
+import fakeredis
+
+r = fakeredis.FakeRedis(decode_responses=True)
+db_reads = 0
+
+def load_from_db(uid):
+    global db_reads
+    db_reads += 1
+    return None                      # nobody has this id
+
+def get_user(uid):
+    cached = r.get(f"user:{uid}")
+    if cached is not None:
+        return json.loads(cached)
+    user = load_from_db(uid)
+    if user is not None:
+        r.set(f"user:{uid}", json.dumps(user), ex=300)
+    return user
+
+for _ in range(3):
+    get_user(999)
+print("db reads:", db_reads)         # expected 1</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">db reads: 3</pre>
+    <p>Nothing is cached for a missing user, so every request goes to the database. Cache the "not found" answer too, with a short TTL (short, so a user created a moment later appears soon):</p>
+<pre><code class="language-python" data-norun>import json
+import fakeredis
+
+r = fakeredis.FakeRedis(decode_responses=True)
+db_reads = 0
+
+def load_from_db(uid):
+    global db_reads
+    db_reads += 1
+    return None
+
+def get_user(uid):
+    cached = r.get(f"user:{uid}")
+    if cached is not None:
+        return json.loads(cached)            # the string "null" decodes to None
+    user = load_from_db(uid)
+    r.set(f"user:{uid}", json.dumps(user), ex=300 if user else 30)
+    return user
+
+for _ in range(3):
+    get_user(999)
+print("db reads:", db_reads)</code></pre>
+<pre class="out">db reads: 1</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. The refreshed key that never expires</h4>
+<pre><code class="language-python" data-norun>import fakeredis
+r = fakeredis.FakeRedis(decode_responses=True)
+
+r.set("config:flags", "v1", ex=100)
+r.set("config:flags", "v2")           # refresh the value, keep the countdown
+print(r.get("config:flags"), r.ttl("config:flags"))   # expected v2 with a TTL</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">v2 -1</pre>
+    <p>A plain <code>SET</code> clears the expiry. Use <code>keepttl=True</code> to keep the old countdown, or pass <code>ex</code> again to restart it:</p>
+<pre><code class="language-python" data-norun>import fakeredis
+r = fakeredis.FakeRedis(decode_responses=True)
+
+r.set("config:flags", "v1", ex=100)
+r.set("config:flags", "v2", keepttl=True)
+print(r.get("config:flags"), 0 &lt; r.ttl("config:flags") &lt;= 100)</code></pre>
+<pre class="out">v2 True</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>7. A <code>@cached</code> decorator with invalidation</h4>
+   <p>Write a decorator that caches a function's JSON-serialisable result in Redis under a key built from the function name and arguments, with a TTL, and an <code>invalidate</code> method. Count how often the real function runs.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python" data-norun>import functools
+import json
+import fakeredis
+
+r = fakeredis.FakeRedis(decode_responses=True)
+
+def cached(ttl):
+    def deco(fn):
+        def key_for(*args):
+            return f"{fn.__name__}:" + ":".join(map(str, args))
+
+        @functools.wraps(fn)
+        def wrapper(*args):
+            key = key_for(*args)
+            hit = r.get(key)
+            if hit is not None:
+                return json.loads(hit)
+            value = fn(*args)
+            r.set(key, json.dumps(value), ex=ttl)
+            return value
+
+        wrapper.invalidate = lambda *args: r.delete(key_for(*args))
+        return wrapper
+    return deco
+
+calls = 0
+
+@cached(ttl=60)
+def square(n):
+    global calls
+    calls += 1
+    return {"n": n, "square": n * n}
+
+print(square(4), square(4), "calls:", calls)
+print(square(5), "calls:", calls)
+square.invalidate(4)
+print(square(4), "calls:", calls)</code></pre>
+<pre class="out">{'n': 4, 'square': 16} {'n': 4, 'square': 16} calls: 1
+{'n': 5, 'square': 25} calls: 2
+{'n': 4, 'square': 16} calls: 3</pre>
+    <p>This is cache-aside as a decorator. Real versions also handle keyword arguments (sort them into the key), hash long keys, and add a lock for stampedes. It is the same idea as <code>functools.lru_cache</code>, except the cache is shared by every process and has a TTL.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>8. A leaderboard</h4>
+   <p>Build a <code>Leaderboard</code> class on a sorted set with <code>add_points(user, n)</code>, <code>top(k)</code>, <code>rank(user)</code> (1 for first place) and <code>neighbours(user, k)</code>, which gives the users within <code>k</code> places either side.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python" data-norun>import fakeredis
+
+class Leaderboard:
+    def __init__(self, r, name):
+        self.r, self.key = r, f"lb:{name}"
+
+    def add_points(self, user, n):
+        return self.r.zincrby(self.key, n, user)
+
+    def top(self, k):
+        return [(u, int(s)) for u, s in self.r.zrevrange(self.key, 0, k - 1, withscores=True)]
+
+    def rank(self, user):
+        pos = self.r.zrevrank(self.key, user)
+        return None if pos is None else pos + 1
+
+    def neighbours(self, user, k):
+        pos = self.r.zrevrank(self.key, user)
+        if pos is None:
+            return []
+        lo = max(0, pos - k)
+        return [u for u, _ in self.r.zrevrange(self.key, lo, pos + k, withscores=True)]
+
+r = fakeredis.FakeRedis(decode_responses=True)
+lb = Leaderboard(r, "weekly")
+for user, pts in [("asha", 50), ("ravi", 80), ("meena", 65), ("tara", 20), ("dev", 70)]:
+    lb.add_points(user, pts)
+lb.add_points("tara", 55)
+
+print(lb.top(3))
+print(lb.rank("tara"), lb.rank("nobody"))
+print(lb.neighbours("meena", 1))</code></pre>
+<pre class="out">[('ravi', 80), ('tara', 75), ('dev', 70)]
+2 None
+['dev', 'meena', 'asha']</pre>
+    <p>Each operation is one Redis command and O(log n). Doing the same in SQL means <code>ORDER BY score DESC</code> over the whole table, or a window function, on every request.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. A sliding-window rate limiter</h4>
+   <p>Allow at most <code>limit</code> requests in any rolling <code>window</code> seconds, using a sorted set of timestamps. Pass the time in as an argument so the code is testable.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python" data-norun>import fakeredis
+r = fakeredis.FakeRedis(decode_responses=True)
+
+def allow(user, limit, window, now):
+    key = f"sw:{user}"
+    pipe = r.pipeline()
+    pipe.zremrangebyscore(key, 0, now - window)   # forget requests outside the window
+    pipe.zcard(key)                               # how many are still inside
+    _, count = pipe.execute()
+    if count &gt;= limit:
+        return False
+    r.zadd(key, {f"{now}:{count}": now})          # unique member per request
+    r.expire(key, window)
+    return True
+
+print([allow("asha", 3, 10, now=t) for t in (0, 1, 2, 3, 9, 10, 11, 12)])</code></pre>
+<pre class="out">[True, True, True, False, False, True, True, True]</pre>
+    <p>The first three at t=0, 1, 2 pass and the next two are refused. At t=10 the request from t=0 has left the window, so a slot frees up, and t=11 and t=12 each get one as older requests slide out. Unlike a fixed window, a burst can never get double the limit. The cost is memory: one entry per request. Between the check and the add there is a gap, so under heavy concurrency do it in a Lua script. See <a href="/hld-rate-limit">Design: rate limiter</a>.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>Why is Redis so fast?</h4>
+   <div class="say"><b>Say this:</b> "Data is in memory, so there is no disk read on the hot path. The structures are simple and purpose-built, like hash tables and skip lists, with no query planner. Commands run on a single thread, so there is no locking and each command is atomic. And the protocol is lightweight, with pipelining for batches. The downside is that a slow command blocks everyone, so I avoid things like <code>KEYS *</code>."</div>
+   <p class="fu"><b>Follow-up:</b> "If it's single-threaded, how does it scale?" Add replicas for reads, and Redis Cluster to shard keys across nodes. Each node still runs commands on one thread.</p></div>
+
+  <div class="qa"><h4>Cache-aside vs write-through vs write-behind?</h4>
+   <div class="say"><b>Say this:</b> "Cache-aside: the app reads the cache, loads from the database on a miss and fills the cache; on writes it updates the database and deletes the key. It's the default, since the cache only holds what's used and a cache outage just means slower reads. Write-through updates the cache and database together, so reads are always warm, at the cost of slower writes. Write-behind writes only the cache and flushes later: very fast writes, but data is lost if the cache dies first, so I only use it for data I can afford to lose."</div>
+   <p class="fu"><b>Follow-up:</b> "Why delete rather than update the cached value on a write?" Deleting lets the next read rebuild from the source of truth; updating the cache can race with another writer and leave it holding the older value.</p></div>
+
+  <div class="qa"><h4>How do you keep a cache consistent with the database?</h4>
+   <div class="say"><b>Say this:</b> "You can't get perfect consistency cheaply, so I decide how stale is acceptable. I write the database first, then delete the cache key, and I put a TTL on everything as a safety net, since there's a small race where a slow reader refills the old value. Where stale data would be harmful, I use versioned keys or skip the cache for that read. For data that rarely changes, a long TTL is fine."</div>
+   <p class="fu"><b>Follow-up:</b> "What if the delete fails?" Retry it through a queue or outbox, and rely on the TTL to bound how long the stale value lives.</p></div>
+
+  <div class="qa"><h4>What is a cache stampede and how do you prevent it?</h4>
+   <div class="say"><b>Say this:</b> "When a hot key expires, many requests miss at once and all hit the database to rebuild it, which can overload it. I prevent it with a short lock using <code>SET NX EX</code> so one request rebuilds while the others wait or serve stale data, with jittered TTLs so keys don't expire together, and sometimes refreshing hot keys in the background before they expire."</div></div>
+
+  <div class="qa"><h4>What happens when Redis runs out of memory?</h4>
+   <div class="say"><b>Say this:</b> "It depends on <code>maxmemory-policy</code>. The default is <code>noeviction</code>, so writes start failing. For a cache I set <code>allkeys-lru</code> so the least recently used keys are evicted; <code>allkeys-lfu</code> if some keys are very hot. The <code>volatile-</code> policies only evict keys with a TTL, which is useful if cache keys and permanent keys share an instance. Redis's LRU is approximate: it samples a few keys and evicts the oldest."</div>
+   <p class="fu"><b>Follow-up:</b> "Implement LRU yourself." A hash map plus a doubly linked list gives O(1) get and put; see <a href="/lld-lru">LRU cache</a>.</p></div>
+
+  <div class="qa"><h4>How would you build a rate limiter with Redis? A leaderboard? A session store?</h4>
+   <div class="say"><b>Say this:</b> "Rate limiter: <code>INCR</code> a key per user per window with a TTL set on the first hit, or a sorted set of timestamps for a sliding window; I'd make the check atomic with a pipeline or Lua script. Leaderboard: a sorted set, with <code>ZINCRBY</code> to add points, <code>ZREVRANGE</code> for the top N and <code>ZREVRANK</code> for a user's rank, all O(log n). Sessions: a hash or JSON string under a random session id with a TTL that I refresh on activity, so any app server can read it and logout is a delete."</div>
+   <p class="fu"><b>Follow-up:</b> "Is Redis a database?" It can persist with snapshots and an append-only log, so it's usable as one for some data, but I treat it as a fast layer and keep anything I can't rebuild in a real database.</p></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

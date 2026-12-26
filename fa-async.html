@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>async def vs def endpoints (FastAPI) · Study hub</title>
+<meta name="description" content="When FastAPI runs your code on the event loop vs a thread pool, blocking calls, and async database drivers.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/fa-async">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="async def vs def endpoints (FastAPI) · Study hub">
+<meta property="og:description" content="When FastAPI runs your code on the event loop vs a thread pool, blocking calls, and async database drivers.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/fa-async">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="fa-async">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa" open><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready on" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="fa-async">
+ <div class="crumb">FastAPI</div>
+ <h1>async def vs def endpoints</h1>
+ <p class="hook">One word in front of <code>def</code> decides whether your route runs on the shared event loop or on a spare thread. Pick wrong and one slow request freezes everyone.</p>
+ <div class="meta"><span>About 30 min to read, 60 min to practise</span><button class="donebtn" data-done="fa-async" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>FastAPI runs <code>async def</code> routes directly on the event loop, which is one thread shared by every request, so they must never block: use <code>await</code> for I/O. It runs plain <code>def</code> routes in a thread pool (40 threads by default), so blocking calls are safe there and the loop stays free. A blocking call inside <code>async def</code>, like <code>time.sleep</code> or a sync database driver, stalls every other request until it returns. If you need blocking code inside an async route, push it to a thread with <code>run_in_threadpool</code> or <code>asyncio.to_thread</code>. Use <code>async def</code> with async libraries (httpx, asyncpg, async SQLAlchemy), and <code>def</code> with sync ones. If unsure, <code>def</code> is the safe choice.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: one waiter, or a team of runners</h2>
+  <div class="analogy">
+   <p>A restaurant has <b>one waiter</b> (the event loop). He's brilliant at juggling: take an order, send it to the kitchen, and while it cooks, serve another table. As long as he never <b>stands still</b>, he looks after fifty tables. That's an <code>async def</code> route: it hands off the waiting with <code>await</code> and the waiter moves on.</p>
+   <p>Now imagine one dish needs the waiter to personally stir a pot for five minutes. Nobody else gets served for those five minutes. That's a <b>blocking call inside <code>async def</code></b>.</p>
+   <p>The fix is to give the pot-stirring jobs to a <b>team of runners</b> (the thread pool). A plain <code>def</code> route is automatically given to a runner, so the waiter stays free. Runners are real people, so you can't have unlimited numbers of them, but 40 is plenty for most kitchens.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>FastAPI sits on <b>ASGI</b> servers like uvicorn, which run an <b>asyncio event loop</b> on one thread. Every request is handled on that loop. What FastAPI does with your route depends on how you declare it:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Declared as</th><th>Runs on</th><th>Good for</th></tr></thead>
+   <tbody>
+    <tr><td><code>async def</code></td><td>The event loop thread itself</td><td>Code that <code>await</code>s: async HTTP clients, async DB drivers, <code>asyncio.sleep</code>, or trivial CPU work</td></tr>
+    <tr><td><code>def</code></td><td>A worker thread from a pool (default 40)</td><td>Blocking libraries: sync SQLAlchemy, <code>requests</code>, file and disk work, most older SDKs</td></tr>
+   </tbody>
+  </table></div>
+  <p>The same rule applies to <b>dependencies</b> (<a href="/fa-depends">Dependency injection with Depends</a>): a <code>def</code> dependency runs in the pool, an <code>async def</code> one on the loop. You can freely mix them in one route.</p>
+  <p>The loop is the same machine you learned about in <a href="/event-loop">The event loop</a> (JavaScript) and <a href="/py-asyncio">asyncio and the event loop</a> (Python). The rule from those pages applies unchanged: never block the loop.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>An event loop gets its power from doing nothing while waiting. One thread can have thousands of requests in flight, because a request waiting for a database or an API costs almost nothing. The price is <b>cooperation</b>: the loop only switches tasks at an <code>await</code>. A task that doesn't await keeps the thread until it's done.</p>
+  <p>Most Python libraries (<code>requests</code>, <code>psycopg2</code>, sync SQLAlchemy, <code>boto3</code>) are written for threads and block. FastAPI can't tell which of your calls block, so it lets you decide with the keyword: <code>def</code> means "this may block, run it somewhere safe", <code>async def</code> means "I promise to await".</p>
+  <p>Why you should care: this is the most common performance mistake in FastAPI apps, and the symptom is odd. Everything is fine in development with one user, then in production the whole service stalls while one slow call runs. Interviewers ask about it for exactly that reason. It also sets how many requests one server can handle at once, which feeds into <a href="/hld-scaling">scaling</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+
+  <h3>1. Who runs your route?</h3>
+<pre><code class="language-python" data-norun>import asyncio
+from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+
+def on_loop() -&gt; bool:
+    try:
+        asyncio.get_running_loop()      # only succeeds inside the event loop thread
+        return True
+    except RuntimeError:
+        return False
+
+def sync_dep():
+    return on_loop()
+
+app = FastAPI()
+
+@app.get("/async")
+async def a():
+    return {"on_loop": on_loop()}
+
+@app.get("/sync")
+def s():
+    return {"on_loop": on_loop()}
+
+@app.get("/mixed")
+async def m(dep=Depends(sync_dep)):
+    return {"route_on_loop": on_loop(), "dep_on_loop": dep}
+
+client = TestClient(app)
+print(client.get("/async").json())
+print(client.get("/sync").json())
+print(client.get("/mixed").json())</code></pre>
+<pre class="out">{'on_loop': True}
+{'on_loop': False}
+{'route_on_loop': True, 'dep_on_loop': False}
+</pre>
+  <p><code>asyncio.get_running_loop()</code> only works in the thread that runs the loop. The <code>async def</code> route is on it; the <code>def</code> route and the <code>def</code> dependency are not, because FastAPI sent them to the pool. The route and its dependency can be on different sides.</p>
+
+  <h3>2. Blocking the loop, shown without a stopwatch</h3>
+<pre><code class="language-python" data-norun>import asyncio, time
+import httpx
+from fastapi import FastAPI
+
+log = []
+app = FastAPI()
+
+@app.get("/blocking")
+async def blocking():
+    log.append("blocking start")
+    time.sleep(0.3)                      # stands still: nobody else runs
+    log.append("blocking end")
+
+@app.get("/awaiting")
+async def awaiting():
+    log.append("awaiting start")
+    await asyncio.sleep(0.3)             # hands the loop back while it waits
+    log.append("awaiting end")
+
+@app.get("/threaded")
+def threaded():
+    log.append("threaded start")
+    time.sleep(0.3)                      # blocks only its own thread
+    log.append("threaded end")
+
+@app.get("/fast")
+async def fast():
+    log.append("fast")
+
+async def scenario(slow_path):
+    log.clear()
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        async def late_fast():
+            await asyncio.sleep(0.05)    # arrives while the slow one is running
+            await client.get("/fast")
+        await asyncio.gather(client.get(slow_path), late_fast())
+    print(slow_path, log)
+
+async def main():
+    for path in ("/blocking", "/awaiting", "/threaded"):
+        await scenario(path)
+
+asyncio.run(main())</code></pre>
+<pre class="out">/blocking ['blocking start', 'blocking end', 'fast']
+/awaiting ['awaiting start', 'fast', 'awaiting end']
+/threaded ['threaded start', 'fast', 'threaded end']</pre>
+  <p>Read the logs, not the clock. In the first, <code>fast</code> arrived while <code>blocking</code> was running but couldn't start until it finished: the loop was frozen. In the other two, <code>fast</code> slipped in between start and end. Here <code>httpx.AsyncClient</code> with <code>ASGITransport</code> calls the app in-process and lets many requests overlap, which <code>TestClient</code> can't do. In production, the "blocking" route would delay <b>every</b> request on that worker, including health checks.</p>
+<pre class="diagram">  event loop thread                    thread pool (40 by default)
+  ─────────────────                    ───────────────────────────
+  async def route ── await ──► (loop runs other work while waiting)
+  async def route ── time.sleep ► LOOP FROZEN, everyone queues
+  def route ─────────────────────────► runs here; loop stays free
+                                        ▲
+  loop ── "run this in a thread" ───────┘ (FastAPI does this for def)</pre>
+
+  <h3>3. Blocking code you can't avoid inside async def</h3>
+<pre><code class="language-python" data-norun>import asyncio, time
+import httpx
+from fastapi import FastAPI
+from fastapi.concurrency import run_in_threadpool
+
+log = []
+app = FastAPI()
+
+def blocking_io():                       # imagine a sync SDK or file read
+    time.sleep(0.3)
+
+@app.get("/offloaded")
+async def offloaded():
+    log.append("offloaded start")
+    await run_in_threadpool(blocking_io)
+    log.append("offloaded end")
+
+@app.get("/to-thread")
+async def to_thread():
+    log.append("to-thread start")
+    await asyncio.to_thread(blocking_io)
+    log.append("to-thread end")
+
+@app.get("/fast")
+async def fast():
+    log.append("fast")
+
+async def scenario(slow_path):
+    log.clear()
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        async def late_fast():
+            await asyncio.sleep(0.05)
+            await client.get("/fast")
+        await asyncio.gather(client.get(slow_path), late_fast())
+    print(log)
+
+async def main():
+    await scenario("/offloaded")
+    await scenario("/to-thread")
+
+asyncio.run(main())</code></pre>
+<pre class="out">['offloaded start', 'fast', 'offloaded end']
+['to-thread start', 'fast', 'to-thread end']
+</pre>
+  <p><code>run_in_threadpool</code> (from FastAPI, re-exported from Starlette) and <code>asyncio.to_thread</code> do the same job: run a normal function in a worker thread and give you something to <code>await</code>. The loop stays free meanwhile. Use this as a repair when you have to call a blocking library from an async route. Threads help with <b>waiting</b> (I/O). For heavy CPU work, threads don't help because of the GIL, so use a process pool or a job queue: see <a href="/py-concurrency">The GIL, threads and processes</a>.</p>
+
+  <h3>4. def routes run in parallel, in a bounded pool</h3>
+<pre><code class="language-python" data-norun>import asyncio, time
+import anyio.to_thread
+import httpx
+from fastapi import FastAPI
+
+log = []
+app = FastAPI()
+
+@app.get("/d")
+def d():
+    log.append("in")
+    time.sleep(0.2)
+    log.append("out")
+
+async def main():
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        await asyncio.gather(*(client.get("/d") for _ in range(3)))
+    print(log)
+    print(anyio.to_thread.current_default_thread_limiter().total_tokens)
+
+asyncio.run(main())</code></pre>
+<pre class="out">['in', 'in', 'in', 'out', 'out', 'out']
+40</pre>
+  <p>Three <code>def</code> requests all started before any finished, so they ran side by side in three threads. The pool has a limit, <b>40 tokens by default</b> (set by AnyIO, the library Starlette uses). The 41st simultaneous <code>def</code> request waits for a free thread. That limit is why a service full of slow <code>def</code> routes still saturates, and why <code>async def</code> with async libraries can hold far more waiting requests: a waiting coroutine costs a few kilobytes, not a thread.</p>
+
+  <h3>5. Async database drivers</h3>
+<pre><code class="language-python" data-norun>import os, tempfile
+from typing import Annotated
+from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+
+path = os.path.join(tempfile.mkdtemp(), "demo.db")
+engine = create_async_engine(f"sqlite+aiosqlite:///{path}")   # aiosqlite is the async driver
+SessionLocal = async_sessionmaker(engine, expire_on_commit=False)
+
+async def get_session():
+    async with SessionLocal() as session:
+        yield session
+
+app = FastAPI()
+
+@app.get("/count")
+async def count(session: Annotated[AsyncSession, Depends(get_session)]):
+    await session.execute(text("create table if not exists t (x int)"))
+    await session.execute(text("insert into t values (1), (2)"))
+    result = await session.execute(text("select count(*) from t"))
+    return {"rows": result.scalar_one()}
+
+with TestClient(app) as client:
+    print(client.get("/count").json())</code></pre>
+<pre class="out">{'rows': 2}</pre>
+  <p>An async driver (<code>asyncpg</code> or <code>psycopg</code> in async mode for Postgres, <code>aiosqlite</code> for SQLite) lets the query wait without holding the thread, so every <code>execute</code> is an <code>await</code>. Pair it with SQLAlchemy's <code>AsyncSession</code> and <code>async def</code> routes. With a <b>sync</b> driver, use plain <code>def</code> routes and a sync <code>Session</code>. Don't mix: a sync session called from <code>async def</code> blocks the loop on every query. The session lifecycle and transactions are in <a href="/fa-db">Database sessions and transactions</a>.</p>
+
+  <h3>6. Picking one, in practice</h3>
+  <div class="flow">
+   <div class="fs"><div class="q"><b>Does the route call a library that needs <code>await</code>?</b> (httpx.AsyncClient, asyncpg, async SQLAlchemy, aiofiles)</div><div class="a">Use <code>async def</code> and await it.</div></div>
+   <div class="fs"><div class="q"><b>Does it call a blocking library?</b> (requests, sync SQLAlchemy, psycopg2, boto3, file or disk work)</div><div class="a">Use plain <code>def</code>. FastAPI puts it in the thread pool.</div></div>
+   <div class="fs"><div class="q"><b>Is it only a quick calculation, with no waiting?</b></div><div class="a"><code>async def</code> is fine and avoids a thread hop.</div></div>
+   <div class="fs"><div class="q"><b>Do you need both?</b></div><div class="a"><code>async def</code>, with <code>run_in_threadpool</code> around only the blocking bits.</div></div>
+   <div class="fs"><div class="q"><b>Heavy CPU work (image processing, big pandas jobs)?</b></div><div class="a">Neither helps much. Use a process pool or a job queue, see <a href="/fa-realtime">Background tasks, WebSockets and SSE</a>.</div></div>
+  </div>
+  <p>Not sure? Use <code>def</code>. A wrong <code>def</code> costs you a thread. A wrong <code>async def</code> costs you the whole server.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>time.sleep and requests inside async def</h4>
+    <p>The two classic offenders. Use <code>await asyncio.sleep</code> and <code>httpx.AsyncClient</code>, or switch the route to <code>def</code>. Exercise 5.</p></div>
+   <div class="g"><h4>CPU loops block the loop too</h4>
+    <p>A tight loop over a million rows in <code>async def</code> never awaits, so it freezes the server like <code>sleep</code> does. Any long synchronous stretch is a blocking call. Exercise 7.</p></div>
+   <div class="g"><h4>Forgetting await</h4>
+    <p>Calling an async function without <code>await</code> gives you a coroutine object and no work. You get a "never awaited" warning, and returning the coroutine fails at serialisation. Exercises 3 and 6.</p></div>
+   <div class="g"><h4>await only works inside async def</h4>
+    <p>You can't <code>await</code> in a plain <code>def</code> route. If you need to call async code from there, make the route async, or rethink. Exercise 4.</p></div>
+   <div class="g"><h4>The thread pool has a ceiling</h4>
+    <p>Forty simultaneous slow <code>def</code> requests use every thread, and request 41 waits. Slow blocking work at scale is a job for a queue, not more threads.</p></div>
+   <div class="g"><h4>Thread-safety isn't free</h4>
+    <p><code>def</code> routes run in different threads at once. A shared global dict or list that you mutate needs a lock or a safer design. Async routes share one thread, so they can't be interrupted mid-statement, but they <b>can</b> interleave at every <code>await</code>.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In FastAPI apps</h4><ul>
+    <li>Fan-out endpoints that call several upstream APIs with <code>asyncio.gather</code> and <code>httpx.AsyncClient</code>.</li>
+    <li>Services with an async database stack (<code>asyncpg</code>, async SQLAlchemy) and all-<code>async def</code> routes.</li>
+    <li>Older or SDK-heavy code with plain <code>def</code> routes, which is perfectly fine.</li>
+   </ul></div>
+   <div class="w"><h4>Debugging production</h4><ul>
+    <li>Symptom: low CPU, high latency, health checks timing out. Usually a blocking call inside an async route.</li>
+    <li>asyncio's debug mode logs callbacks that hold the loop too long, and APM tools show the same stalls.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>If asked to call several services in one request, show <code>gather</code> (concurrent) versus awaiting one after another (sequential), and mention timeouts.</li>
+    <li>In-memory state shared between routes: say which of locks (threads) or nothing (single loop) you need.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Concurrency per server = loop tasks (async) plus pool threads (sync). Pair it with more workers for CPU cores. See <a href="/hld-scaling">scaling</a>.</li>
+    <li>Async shines when requests mostly wait on other systems. It does nothing for CPU-bound work.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://fastapi.tiangolo.com/async/">Concurrency and async / await - FastAPI</a><span>The official page on exactly this question, including the "in a hurry" rule and the restaurant burgers analogy.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.python.org/3/library/asyncio-dev.html">Developing with asyncio</a><span>Python's own guide to blocking code, forgotten awaits and debug mode.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.python.org/3/library/asyncio-task.html">Coroutines and tasks</a><span>Reference for <code>gather</code>, <code>to_thread</code>, timeouts and task groups.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Two awaits in parallel</h4>
+<pre><code class="language-python" data-norun>import asyncio
+import httpx
+from fastapi import FastAPI
+
+log = []
+app = FastAPI()
+
+@app.get("/{name}/{delay}")
+async def route(name: str, delay: float):
+    log.append(f"{name} start")
+    await asyncio.sleep(delay)
+    log.append(f"{name} end")
+
+async def main():
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        await asyncio.gather(client.get("/a/0.3"), client.get("/b/0.1"))
+    print(log)
+
+asyncio.run(main())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">['a start', 'b start', 'b end', 'a end']</pre>
+    <p>Both start immediately because each one hands the loop back at its <code>await</code>. The shorter wait finishes first. The total is about 0.3 s, not 0.4 s. That's the whole benefit of async I/O.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. A sync route with an async dependency</h4>
+<pre><code class="language-python" data-norun>import asyncio
+from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+
+def on_loop():
+    try:
+        asyncio.get_running_loop()
+        return True
+    except RuntimeError:
+        return False
+
+async def async_dep():
+    return on_loop()
+
+app = FastAPI()
+
+@app.get("/")
+def route(dep=Depends(async_dep)):
+    return {"route_on_loop": on_loop(), "dep_on_loop": dep}
+
+print(TestClient(app).get("/").json())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">{'route_on_loop': False, 'dep_on_loop': True}</pre>
+    <p>Each callable is handled on its own: the <code>async def</code> dependency is awaited on the loop and the <code>def</code> route is sent to a worker thread. Mixing is allowed and common.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. The coroutine that did nothing</h4>
+<pre><code class="language-python" data-norun>import asyncio
+
+async def get_price():
+    print("fetching")
+    return 42
+
+async def main():
+    a = get_price()
+    print(type(a).__name__)
+    b = await get_price()
+    print(b)
+    a.close()
+
+asyncio.run(main())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">coroutine
+fetching
+42</pre>
+    <p>Calling an <code>async def</code> function doesn't run its body. It returns a coroutine object. "fetching" printed only once, for the call that was awaited. The first one never ran (the <code>close()</code> stops Python warning about that). In a route, forgetting <code>await</code> gives you this object instead of data.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. await in a plain def</h4>
+<pre><code class="language-python" data-norun>try:
+    compile("def route():\n    return await fetch()\n", "route.py", "exec")
+except SyntaxError as e:
+    print(e.msg)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">'await' outside async function</pre>
+    <p><code>await</code> is only legal inside <code>async def</code>, because only a coroutine can pause and give the loop back. A plain function has no way to be paused.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. The sleepy async route</h4>
+<pre><code class="language-python" data-norun>import asyncio, time
+import httpx
+from fastapi import FastAPI
+
+log = []
+app = FastAPI()
+
+@app.get("/report")
+async def report():
+    log.append("report start")
+    time.sleep(0.3)                  # stands in for a blocking call like requests.get
+    log.append("report end")
+
+@app.get("/health")
+async def health():
+    log.append("health")
+
+async def main():
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        async def late_health():
+            await asyncio.sleep(0.05)
+            await client.get("/health")
+        await asyncio.gather(client.get("/report"), late_health())
+    print(log)       # expected: health answers while the report runs
+
+asyncio.run(main())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">['report start', 'report end', 'health']</pre>
+    <p>The health check had to wait for the whole report. The route is <code>async def</code> but never awaits, so the loop was frozen. Two good fixes: make the route a plain <code>def</code> (the call is blocking, so a thread is right), or keep <code>async def</code> and offload the blocking call. The first is simplest:</p>
+<pre><code class="language-python" data-norun>import asyncio, time
+import httpx
+from fastapi import FastAPI
+
+log = []
+app = FastAPI()
+
+@app.get("/report")
+def report():
+    log.append("report start")
+    time.sleep(0.3)
+    log.append("report end")
+
+@app.get("/health")
+async def health():
+    log.append("health")
+
+async def main():
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        async def late_health():
+            await asyncio.sleep(0.05)
+            await client.get("/health")
+        await asyncio.gather(client.get("/report"), late_health())
+    print(log)
+
+asyncio.run(main())</code></pre>
+<pre class="out">['report start', 'health', 'report end']</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. The route that returns a coroutine</h4>
+<pre><code class="language-python" data-norun>import asyncio
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+async def load_user():
+    await asyncio.sleep(0)
+    return {"name": "asha"}
+
+app = FastAPI()
+
+@app.get("/user")
+async def user():
+    return load_user()          # forgot await
+
+try:
+    print(TestClient(app).get("/user").json())
+except Exception as e:
+    print(type(e).__name__)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">ValueError</pre>
+    <p>FastAPI tried to serialise a coroutine object and couldn't (in production that's a 500). The helper's body never ran. Add the <code>await</code>:</p>
+<pre><code class="language-python" data-norun>import asyncio
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+async def load_user():
+    await asyncio.sleep(0)
+    return {"name": "asha"}
+
+app = FastAPI()
+
+@app.get("/user")
+async def user():
+    return await load_user()
+
+print(TestClient(app).get("/user").json())</code></pre>
+<pre class="out">{'name': 'asha'}</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>7. A busy loop that freezes everyone</h4>
+<pre><code class="language-python" data-norun>import asyncio
+import httpx
+from fastapi import FastAPI
+
+log = []
+app = FastAPI()
+
+@app.get("/crunch")
+async def crunch():
+    log.append("crunch start")
+    sum(i * i for i in range(12_000_000))     # pure CPU, never awaits
+    log.append("crunch end")
+
+@app.get("/ping")
+async def ping():
+    log.append("ping")
+
+async def main():
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        async def late_ping():
+            await asyncio.sleep(0.05)
+            await client.get("/ping")
+        await asyncio.gather(client.get("/crunch"), late_ping())
+    print(log)
+
+asyncio.run(main())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">['crunch start', 'crunch end', 'ping']</pre>
+    <p>CPU work doesn't await, so it blocks the loop exactly like <code>sleep</code>. Changing the route to <code>def</code> moves it to a thread, and the loop can answer <code>/ping</code> in between (Python switches threads every few milliseconds):</p>
+<pre><code class="language-python" data-norun>import asyncio
+import httpx
+from fastapi import FastAPI
+
+log = []
+app = FastAPI()
+
+@app.get("/crunch")
+def crunch():
+    log.append("crunch start")
+    sum(i * i for i in range(12_000_000))
+    log.append("crunch end")
+
+@app.get("/ping")
+async def ping():
+    log.append("ping")
+
+async def main():
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        async def late_ping():
+            await asyncio.sleep(0.05)
+            await client.get("/ping")
+        await asyncio.gather(client.get("/crunch"), late_ping())
+    print(log)
+
+asyncio.run(main())</code></pre>
+<pre class="out">['crunch start', 'ping', 'crunch end']</pre>
+    <p>This keeps the server <b>responsive</b>, but the crunch still hogs the GIL and won't run faster, and it can slow other threads. For real CPU load, use a process pool or a worker queue.</p>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. A fan-out endpoint</h4>
+   <p>Build <code>GET /dashboard</code> that asks three fake upstream services at the same time (each one is <code>await asyncio.sleep</code> plus a result) and returns all three answers in a fixed order. One upstream fails; the endpoint should still answer, marking it as <code>null</code>. Log the start and end of each call to show they overlap.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python" data-norun>import asyncio
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+log = []
+
+async def call_upstream(name: str, delay: float, fail: bool = False):
+    log.append(f"{name} start")
+    await asyncio.sleep(delay)
+    if fail:
+        raise RuntimeError(f"{name} is down")
+    log.append(f"{name} end")
+    return f"{name}-data"
+
+app = FastAPI()
+
+@app.get("/dashboard")
+async def dashboard():
+    results = await asyncio.gather(
+        call_upstream("profile", 0.2),
+        call_upstream("orders", 0.1),
+        call_upstream("recs", 0.05, fail=True),
+        return_exceptions=True,
+    )
+    names = ["profile", "orders", "recs"]
+    return {n: (None if isinstance(r, Exception) else r) for n, r in zip(names, results)}
+
+client = TestClient(app)
+print(client.get("/dashboard").json())
+print(log)</code></pre>
+<pre class="out">{'profile': 'profile-data', 'orders': 'orders-data', 'recs': None}
+['profile start', 'orders start', 'recs start', 'orders end', 'profile end']</pre>
+    <p>All three started before any finished, so the total time is the slowest call, not the sum. <code>gather</code> returns results in the order you passed the calls, not the order they finished. <code>return_exceptions=True</code> puts the failure into the results list instead of failing the whole request. Always add a timeout (<code>asyncio.timeout</code>) around real network calls.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. A heavy report that doesn't freeze the API</h4>
+   <p>Build <code>GET /report</code> as an <code>async def</code> route that calls a blocking function (<code>time.sleep</code>) without blocking the loop. Prove it: a request to <code>/health</code> that arrives during the report must be answered before the report ends.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python" data-norun>import asyncio, time
+import httpx
+from fastapi import FastAPI
+
+log = []
+
+def build_report():
+    time.sleep(0.3)               # blocking work from some sync library
+    return "report-ready"
+
+app = FastAPI()
+
+@app.get("/report")
+async def report():
+    log.append("report start")
+    data = await asyncio.to_thread(build_report)
+    log.append("report end")
+    return {"data": data}
+
+@app.get("/health")
+async def health():
+    log.append("health")
+    return "ok"
+
+async def main():
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        async def late_health():
+            await asyncio.sleep(0.05)
+            return await client.get("/health")
+        report_resp, health_resp = await asyncio.gather(client.get("/report"), late_health())
+    print(report_resp.json(), health_resp.json())
+    print(log)
+
+asyncio.run(main())</code></pre>
+<pre class="out">{'data': 'report-ready'} ok
+['report start', 'health', 'report end']</pre>
+    <p><code>asyncio.to_thread</code> runs <code>build_report</code> in a worker thread and the route awaits it, so the loop keeps serving. A plain <code>def</code> route would also work here; the explicit <code>to_thread</code> is useful when only <b>part</b> of an async route is blocking.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What's the difference between async def and def in FastAPI?</h4>
+   <div class="say"><b>Say this:</b> "An async def route runs on the event loop, so it must only wait with await. A plain def route runs in a thread pool, so blocking calls are fine and don't stop other requests. If I call a blocking library inside async def, I freeze every request on that worker, so I either use def or push the blocking call to a thread."</div>
+   <p class="fu"><b>Follow-up:</b> "Which is faster?" Neither by itself. Async wins when many requests are waiting on I/O, because waiting is cheap. For tiny CPU-only work, async def avoids the thread hop.</p></div>
+  <div class="qa"><h4>Your FastAPI service is slow but CPU is low. What do you check?</h4>
+   <div class="say"><b>Say this:</b> "I look for blocking calls inside async def routes or dependencies: time.sleep, requests, a sync database driver, or file I/O. Low CPU with high latency means the loop is waiting on something it shouldn't. I'd find the call, then switch to an async library, change the route to def, or wrap it in run_in_threadpool."</div></div>
+  <div class="qa"><h4>How do you call a blocking function from an async route?</h4>
+   <div class="say"><b>Say this:</b> "With run_in_threadpool from fastapi.concurrency or asyncio.to_thread. Both run the function in a worker thread and return something I can await, so the loop keeps serving other requests. That works for I/O. For heavy CPU work I'd use a process pool or a background worker."</div>
+   <p class="fu"><b>Follow-up:</b> "Why not threads for CPU?" The GIL lets only one thread run Python bytecode at a time, so threads don't add CPU throughput.</p></div>
+  <div class="qa"><h4>How many requests can one FastAPI process handle at once?</h4>
+   <div class="say"><b>Say this:</b> "For async routes, thousands of in-flight requests, limited by memory and downstream connections, since waiting is cheap. For def routes, the thread pool size, 40 by default. CPU-bound work is limited to one core per process, so I run several worker processes."</div></div>
+  <div class="qa"><h4>Should the database layer be async?</h4>
+   <div class="say"><b>Say this:</b> "If the routes are async, yes: use an async driver like asyncpg with SQLAlchemy's async session so queries don't block the loop. If the team is happier with sync SQLAlchemy, use def routes and the thread pool. Both work. The mistake is mixing a sync session into async def."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

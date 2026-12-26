@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Big-O and analysing your code (DSA in Python) · Study hub</title>
+<meta name="description" content="Time and space complexity, amortised cost, the cost of Python built-ins, and estimating from constraints.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/dsa-complexity">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Big-O and analysing your code (DSA in Python) · Study hub">
+<meta property="og:description" content="Time and space complexity, amortised cost, the cost of Python built-ins, and estimating from constraints.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/dsa-complexity">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="dsa-complexity">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa" open><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready on" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="dsa-complexity">
+ <div class="crumb">DSA patterns (in Python)</div>
+ <h1>Big-O and analysing your code</h1>
+ <p class="hook">Big-O isn't about seconds. It's about what happens to the work when the input gets ten times bigger.</p>
+ <div class="meta"><span>About 25 min to read, 50 min to practise</span><button class="donebtn" data-done="dsa-complexity" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>Time complexity describes how the number of steps grows with the input size, ignoring constants and small terms. Big-O is an upper bound, Omega a lower bound, and Theta a tight bound, though in interviews "O(n)" usually means the tight worst case. You count loops, multiply when they nest, add when they run one after another, and watch for hidden costs like slicing, <code>in</code> on a list, or sorting inside a loop. Amortised cost averages a rare expensive step over many cheap ones, which is why <code>list.append</code> is O(1). Space counts the extra memory you use, including the recursion stack. And the constraints in the problem tell you which complexity is allowed before you write any code.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: the queue at a wedding buffet</h2>
+  <div class="analogy">
+   <p>Imagine you serve yourself at a buffet. If you ask "how long will this take?", the honest answer is "depends on the crowd". But "how does it change if the crowd doubles?" has a clean answer.</p>
+   <p>If everyone takes a plate, then walks the whole line: doubling the crowd doubles the wait for each person, and doubles the number of people, so total time <b>quadruples</b>. If everyone just takes a plate from one stack, doubling the crowd only <b>doubles</b> the total. If a single person checks one name on a printed, sorted list by flipping to the middle each time, doubling the crowd adds <b>one more flip</b>.</p>
+   <p>Big-O only cares about that shape: what happens to the effort when the crowd grows. It ignores how fast each person walks (the constant) and the time to pick up a plate (the small terms), because at a big enough crowd the shape wins.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p><b>Time complexity</b> is how the number of basic steps grows as the input size <code>n</code> grows. <b>Space complexity</b> is how the extra memory grows. Both are written with three notations:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Notation</th><th>Meaning</th><th>Plain words</th></tr></thead>
+   <tbody>
+    <tr><td><b>O(f(n))</b> (Big-O)</td><td>Grows no faster than f(n), up to a constant</td><td>"At most this bad" (upper bound)</td></tr>
+    <tr><td><b>Ω(f(n))</b> (Omega)</td><td>Grows at least as fast as f(n)</td><td>"At least this much work" (lower bound)</td></tr>
+    <tr><td><b>Θ(f(n))</b> (Theta)</td><td>Both O and Ω hold</td><td>"Exactly this growth" (tight bound)</td></tr>
+   </tbody>
+  </table></div>
+  <p>Strictly, a loop that does 3 steps is O(n), O(n²) and O(2ⁿ), because all of those are upper bounds. Nobody says that. In an interview, "it's O(n)" means "the tightest upper bound I can find, for the worst case".</p>
+  <p>Separately from the notation, you pick which <b>case</b> you are describing: <b>best</b> (the luckiest input), <b>worst</b> (the unluckiest) or <b>average</b> (over typical inputs). Big-O is not the same thing as worst case. You can write a Big-O for any of the three.</p>
+  <p>The common classes, from cheap to hopeless:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Class</th><th>Typical code</th></tr></thead>
+   <tbody>
+    <tr><td>O(1) constant</td><td>Index a list, dict lookup, push on a stack</td></tr>
+    <tr><td>O(log n)</td><td>Halve the range each step: binary search, walking a balanced tree</td></tr>
+    <tr><td>O(n)</td><td>One pass: sum, max, linear search</td></tr>
+    <tr><td>O(n log n)</td><td>Sorting, or n steps each doing a log n operation (heap push)</td></tr>
+    <tr><td>O(n²)</td><td>Two nested loops over the same data</td></tr>
+    <tr><td>O(2ⁿ), O(n!)</td><td>Trying every subset or every ordering (backtracking)</td></tr>
+   </tbody>
+  </table></div>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>You can't compare algorithms by timing them on your laptop. The answer depends on the machine, the language and the test data. Counting steps as a function of <code>n</code> removes all of that and leaves the thing that matters once inputs get large.</p>
+  <p>Constants are dropped because they depend on the machine, and small terms are dropped because they stop mattering. <code>3n² + 50n + 7</code> is just n² when n is a million: the n² part is 3 trillion and the rest is a rounding error. The base of a logarithm is also dropped, since log₂ n and log₁₀ n differ by a constant factor.</p>
+  <p>Why you should care: in interviews, saying the complexity (and the next-best one you rejected) is half the answer. In real work it's how you decide whether a loop that is fine on your 50-row dev database will survive 5 million rows. It's also why databases have indexes: a B-tree lookup is O(log n) where a scan is O(n). See <a href="/db-indexes">Indexes and EXPLAIN</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. Count operations: loops add, nesting multiplies</h3>
+<pre><code class="language-python">def one_loop(n):
+    ops = 0
+    for _ in range(n):
+        ops += 1
+    return ops
+
+def nested(n):
+    ops = 0
+    for i in range(n):
+        for j in range(n):
+            ops += 1
+    return ops
+
+def triangle(n):             # inner loop shrinks: 0 + 1 + 2 + ...
+    ops = 0
+    for i in range(n):
+        for j in range(i):
+            ops += 1
+    return ops
+
+def halving(n):              # n, n/2, n/4, ... until 1
+    ops = 0
+    while n &gt; 1:
+        n //= 2
+        ops += 1
+    return ops
+
+print("n     loop  nested  triangle  halving")
+for n in (8, 16, 32, 1024):
+    print(f"{n:&lt;5} {one_loop(n):&lt;5} {nested(n):&lt;7} {triangle(n):&lt;9} {halving(n)}")</code></pre>
+<pre class="out">n     loop  nested  triangle  halving
+8     8     64      28        3
+16    16    256     120       4
+32    32    1024    496       5
+1024  1024  1048576 523776    10</pre>
+  <p>Read the table down a column. Each time n doubles, <code>loop</code> doubles, <code>nested</code> quadruples, <code>triangle</code> roughly quadruples (it's n(n−1)/2, still O(n²)), and <code>halving</code> goes up by one. That's O(n), O(n²), O(n²) and O(log n).</p>
+  <p>Rules of thumb: statements one after another <b>add</b> (take the biggest), nested loops <b>multiply</b>, and a loop that halves or doubles its variable is <b>log</b>. A loop over <code>range(n)</code> with a constant amount of work inside is O(n).</p>
+
+  <h3>2. Drop constants and small terms</h3>
+  <p>Two passes over the data is O(2n), which is O(n). A pass plus a sort is O(n + n log n), which is O(n log n). A nested loop plus a single pass is O(n² + n), which is O(n²). The biggest term wins.</p>
+  <p>Careful with two different inputs. Looping over a list of length <code>a</code> and, for each item, over a list of length <code>b</code> is O(a·b), not O(n²). A grid with R rows and C columns is O(R·C). Only call it n² when both sizes really are the same n.</p>
+
+  <h3>3. Compare shapes with the doubling test</h3>
+<pre><code class="language-python">import math
+
+shapes = {
+    "log n":   lambda n: math.log2(n),
+    "n":       lambda n: n,
+    "n log n": lambda n: n * math.log2(n),
+    "n^2":     lambda n: n * n,
+    "2^n":     lambda n: 2 ** n,
+}
+
+n = 20
+for name, f in shapes.items():
+    print(f"{name:&lt;8} doubling n multiplies the work by {f(2 * n) / f(n):,.2f}")</code></pre>
+<pre class="out">log n    doubling n multiplies the work by 1.23
+n        doubling n multiplies the work by 2.00
+n log n  doubling n multiplies the work by 2.46
+n^2      doubling n multiplies the work by 4.00
+2^n      doubling n multiplies the work by 1,048,576.00</pre>
+  <p>This is a handy way to check your own analysis: run your function with n and 2n, count steps, and look at the ratio. About 1 means constant or log, about 2 means linear (or n log n, which sits just above 2), about 4 means quadratic. Exercise 8 builds this.</p>
+<pre class="diagram">work for n = 1,000 (bars not to scale)
+
+O(1)          ▏                               1
+O(log n)      ▏                               10
+O(n)          ███                             1,000
+O(n log n)    ██████                          10,000
+O(n²)         ██████████████████████►         1,000,000
+O(2^n)        a number with 302 digits, don't even try</pre>
+
+  <h3>4. Amortised cost: rare expensive steps, cheap on average</h3>
+  <p>A Python list is a <b>dynamic array</b>: a block of memory with spare room. <code>append</code> usually just drops the item into the spare room. When the room runs out, Python allocates a bigger block and copies everything across, which costs O(n) once. If each new block is a fixed <i>multiple</i> of the old size, the copies get rarer as the list grows, and the total copy work stays proportional to n. Spread over n appends, that's O(1) <b>amortised</b> per append.</p>
+<pre><code class="language-python">class DynArray:
+    """Grows when full. Counts how many items it copies while growing."""
+    def __init__(self, grow):
+        self.grow = grow
+        self.cap, self.size = 1, 0
+        self.copies = self.resizes = 0
+
+    def append(self):
+        if self.size == self.cap:
+            self.copies += self.size       # copy every item to the new block
+            self.resizes += 1
+            self.cap = self.grow(self.cap)
+        self.size += 1
+
+doubling = DynArray(lambda cap: cap * 2)
+plus_ten = DynArray(lambda cap: cap + 10)
+
+print("n      doubling: copies per append   +10: copies per append")
+for n in range(1, 10_001):
+    doubling.append()
+    plus_ten.append()
+    if n in (100, 1000, 10_000):
+        print(f"{n:&lt;6} {doubling.copies / n:&lt;29.2f} {plus_ten.copies / n:.2f}")</code></pre>
+<pre class="out">n      doubling: copies per append   +10: copies per append
+100    1.27                          4.60
+1000   1.02                          49.60
+10000  1.64                          499.60</pre>
+  <p>Doubling stays between 1 and 2 copies per append however big the list gets (it wobbles depending on where the last resize fell). Growing by a fixed amount copies more per append as n grows, so the total is O(n²). CPython's real lists use a growth factor a bit above 1 (about 1.125 plus a small constant), not exactly 2, but the argument is the same: grow by a fixed fraction and the cost amortises.</p>
+<pre class="diagram">size  cap   what happened
+  1    1    [a]
+  2    2    [a b]                    copied 1 item
+  3    4    [a b c _]                copied 2
+  5    8    [a b c d e _ _ _]        copied 4
+  9   16    [a ... i _ _ _ _ _ _ _]  copied 8
+
+Resizes happen at 1, 2, 4, 8, ... so the total copies stay under 2n.</pre>
+  <p class="cap">Amortised is an average over a <i>sequence of operations</i>, with a guarantee. It's not the same as "average case" over random inputs. A single append can still cost O(n); you just can't make many of them in a row.</p>
+
+  <h3>5. Space: count extra memory, including the call stack</h3>
+  <p>Space complexity usually means <b>auxiliary space</b>: memory beyond the input itself. A loop with a few variables is O(1). Building a new list or dict of size n is O(n). Recursion counts too: each active call holds a stack frame, so a recursion that goes n levels deep uses O(n) space even if it allocates nothing else.</p>
+<pre><code class="language-python">import sys
+sys.setrecursionlimit(200)       # low on purpose, so the demo is quick
+
+def total_recursive(n):          # O(n) time, O(n) stack space
+    return 0 if n == 0 else n + total_recursive(n - 1)
+
+def total_loop(n):               # O(n) time, O(1) space
+    t = 0
+    for i in range(1, n + 1):
+        t += i
+    return t
+
+print(total_recursive(100))
+try:
+    total_recursive(1000)
+except RecursionError:
+    print("RecursionError: 1000 frames is too deep")
+print(total_loop(1000))</code></pre>
+<pre class="out">5050
+RecursionError: 1000 frames is too deep
+500500</pre>
+  <p>Python's default recursion limit is 1000 frames. Python doesn't optimise tail calls, so a deep recursion in an interview is both a space cost and a crash risk. Mention it, and convert to a loop or an explicit stack if depth can reach the input size.</p>
+
+  <h3>6. Know what Python's built-ins cost</h3>
+  <p>Most "accidentally slow" code hides a built-in that costs more than it looks. The official <a href="https://docs.python.org/3/builtins/time-complexity.html">time complexity table</a> is worth reading once. The ones you'll use most:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Operation</th><th>Cost</th></tr></thead>
+   <tbody>
+    <tr><td><code>lst[i]</code>, <code>lst.append(x)</code>, <code>len(lst)</code></td><td>O(1) (append amortised)</td></tr>
+    <tr><td><code>lst.pop()</code> from the end</td><td>O(1)</td></tr>
+    <tr><td><code>lst.pop(0)</code>, <code>lst.insert(0, x)</code></td><td>O(n): everything shifts</td></tr>
+    <tr><td><code>x in lst</code>, <code>lst.index(x)</code>, <code>lst.count(x)</code></td><td>O(n)</td></tr>
+    <tr><td><code>x in set</code> or <code>x in dict</code>, add, delete</td><td>O(1) average</td></tr>
+    <tr><td><code>lst[a:b]</code>, <code>lst.copy()</code>, <code>s[a:b]</code></td><td>O(length of the slice)</td></tr>
+    <tr><td><code>sorted(x)</code>, <code>x.sort()</code></td><td>O(n log n), and close to O(n) if already sorted</td></tr>
+    <tr><td><code>min</code>, <code>max</code>, <code>sum</code></td><td>O(n)</td></tr>
+    <tr><td><code>deque.append / popleft</code></td><td>O(1) at both ends</td></tr>
+   </tbody>
+  </table></div>
+<pre><code class="language-python">import time
+from collections import deque
+
+def timed(fn):
+    start = time.perf_counter()
+    fn()
+    return time.perf_counter() - start
+
+N = 30_000
+def drain_list():
+    a = list(range(N))
+    while a:
+        a.pop(0)                 # shifts every remaining item
+
+def drain_deque():
+    a = deque(range(N))
+    while a:
+        a.popleft()              # just moves a pointer
+
+data = list(range(5000))
+as_set = set(data)
+def look_in_list():
+    for _ in range(2000):
+        4999 in data             # scans up to 5000 items
+
+def look_in_set():
+    for _ in range(2000):
+        4999 in as_set           # one hash lookup
+
+# timings differ on every machine, so print only the comparison
+print("list.pop(0) slower than deque.popleft:", timed(drain_list) &gt; 5 * timed(drain_deque))
+print("`in list` slower than `in set`:", timed(look_in_list) &gt; 5 * timed(look_in_set))</code></pre>
+<pre class="out">list.pop(0) slower than deque.popleft: True
+`in list` slower than `in set`: True</pre>
+  <p>Same idea, "O(1) lookup" has one asterisk: it assumes the key is small. Hashing a string of length k takes O(k) the first time (Python then caches the hash on the string object). Fine for normal keys, but worth knowing if you hash long strings.</p>
+
+  <h3>7. Estimate the allowed complexity from the constraints</h3>
+  <p>Problem statements tell you the largest <code>n</code>. Work backwards from it. A rough budget: CPython manages somewhere around 10⁷ simple steps per second, so aim for no more than about 10⁷ steps in total if the time limit is a second or so. (Languages like C++ get nearer 10⁸ to 10⁹, which is why some constraint tables you'll see online allow more. Treat all of these as rough.)</p>
+<pre><code class="language-python">import math
+
+BUDGET = 10**7   # rough number of simple steps we allow ourselves in Python
+
+def largest_n(cost):
+    lo, hi = 1, 10**8
+    while lo &lt; hi:                  # binary search for the biggest n that fits
+        mid = (lo + hi + 1) // 2
+        if cost(mid) &lt;= BUDGET:
+            lo = mid
+        else:
+            hi = mid - 1
+    return lo
+
+costs = {
+    "n!":      lambda n: math.factorial(n) if n &lt; 20 else float("inf"),
+    "2^n":     lambda n: 2 ** n if n &lt; 60 else float("inf"),
+    "n^3":     lambda n: n ** 3,
+    "n^2":     lambda n: n ** 2,
+    "n log n": lambda n: n * math.log2(max(n, 2)),
+    "n":       lambda n: n,
+}
+for name, cost in costs.items():
+    print(f"{name:&lt;8} max n is about {largest_n(cost):,}")</code></pre>
+<pre class="out">n!       max n is about 10
+2^n      max n is about 23
+n^3      max n is about 215
+n^2      max n is about 3,162
+n log n  max n is about 526,172
+n        max n is about 10,000,000</pre>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>If n is at most...</th><th>You can probably afford</th></tr></thead>
+   <tbody>
+    <tr><td>10–12</td><td>O(n!): try every ordering</td></tr>
+    <tr><td>20–25</td><td>O(2ⁿ): try every subset (backtracking, bitmasks)</td></tr>
+    <tr><td>a few hundred</td><td>O(n³)</td></tr>
+    <tr><td>a few thousand</td><td>O(n²): nested loops, 2D DP</td></tr>
+    <tr><td>10⁵ to 10⁶</td><td>O(n log n) or O(n): sort, hash map, two pointers, heap</td></tr>
+    <tr><td>10⁹ or more</td><td>O(log n) or O(1): binary search or a formula</td></tr>
+   </tbody>
+  </table></div>
+  <p>This is a hint, not a law. If n is 10⁵ and your first idea is O(n²), you need a better idea: that's exactly what <a href="/dsa-hashing">hashing</a>, <a href="/dsa-two-pointers">two pointers</a>, <a href="/dsa-sliding-window">sliding window</a> and <a href="/dsa-binary-search">binary search</a> are for.</p>
+
+  <h3>8. Best, average and worst case</h3>
+<pre><code class="language-python">def insertion_sort_comparisons(a):
+    a = a[:]
+    comps = 0
+    for i in range(1, len(a)):
+        j = i
+        while j &gt; 0:
+            comps += 1
+            if a[j - 1] &lt;= a[j]:      # already in place: stop early
+                break
+            a[j - 1], a[j] = a[j], a[j - 1]
+            j -= 1
+    return comps
+
+n = 10
+print("already sorted:", insertion_sort_comparisons(list(range(n))))
+print("mixed order   :", insertion_sort_comparisons([3, 8, 1, 9, 4, 7, 0, 6, 2, 5]))
+print("reversed      :", insertion_sort_comparisons(list(range(n, 0, -1))))</code></pre>
+<pre class="out">already sorted: 9
+mixed order   : 32
+reversed      : 45</pre>
+  <p>Insertion sort is Θ(n) in the best case (sorted input) and Θ(n²) in the worst (reversed). Linear search is O(1) if the item is first and O(n) if it's last or missing. Unless the interviewer says otherwise, quote the worst case, and mention the average when it's very different. Hash maps and quicksort are the classic "average is great, worst is bad" pair.</p>
+
+  <h3>9. Classic problems to practise this on</h3>
+  <p>For each, say the brute-force complexity first, then the improved one, then what you paid in space.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Problem</th><th>Brute force</th><th>Better</th></tr></thead>
+   <tbody>
+    <tr><td><a href="https://leetcode.com/problems/two-sum/">Two Sum</a></td><td>O(n²) time, O(1) space</td><td>O(n) time, O(n) space with a dict</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/contains-duplicate/">Contains Duplicate</a></td><td>O(n²) pairs</td><td>O(n) with a set, or O(n log n) by sorting with O(1) extra space</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/valid-anagram/">Valid Anagram</a></td><td>O(n log n) sort both</td><td>O(n) counting characters</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/climbing-stairs/">Climbing Stairs</a></td><td>O(2ⁿ) plain recursion</td><td>O(n) with memo, O(1) space with two variables</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/powx-n/">Pow(x, n)</a></td><td>O(n) multiplications</td><td>O(log n) by squaring</td></tr>
+   </tbody>
+  </table></div>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Slicing and copying hide a loop</h4>
+    <p><code>s[1:]</code>, <code>lst[:k]</code>, <code>lst.copy()</code> and <code>str(x)</code> all cost O(length). A recursion that passes <code>arr[1:]</code> each call is O(n²) in time and space, even though it "looks" linear. Pass indexes instead. Exercise 5.</p></div>
+   <div class="g"><h4><code>in</code> on a list inside a loop</h4>
+    <p><code>if x in seen</code> is O(1) when <code>seen</code> is a set and O(n) when it's a list. Same code, wildly different cost. This is the single most common accidental O(n²). Exercise 6.</p></div>
+   <div class="g"><h4>O(1) for hash maps is an average</h4>
+    <p>If many keys collide, a lookup degrades towards O(n). For ordinary keys that doesn't happen, and Python randomises string hashes per process to make attacks hard. Say "O(1) average" in interviews and you're correct.</p></div>
+   <div class="g"><h4>Size of the input vs value of the input</h4>
+    <p>A loop <code>for i in range(n)</code> where n is a <i>number</i> is O(n) in its value, which is exponential in its number of digits. Checking whether a number is prime by trying every divisor up to n is not O(1)-ish just because the code is short. Digit-based work, like converting to a string, is O(log n).</p></div>
+   <div class="g"><h4>Two inputs are two variables</h4>
+    <p>Comparing two strings of lengths a and b is O(a·b) if you nest loops, not O(n²). Grid problems are O(rows × cols). Writing n for everything loses marks, and loses the plot.</p></div>
+   <div class="g"><h4>Forgetting recursion space</h4>
+    <p>"O(1) extra space" is false if you recurse n deep. Depth of a balanced tree is O(log n); depth of a skewed tree or a linked list is O(n). Python also stops at about 1000 frames by default.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>The N+1 query problem is a loop that makes a database call per row: O(n) round trips where one query would do. Same maths, bigger constants.</li>
+    <li>Why a page that is fine with 50 items freezes with 5,000: a nested <code>filter</code> inside a <code>map</code> in a React render is O(n²).</li>
+    <li>Database indexes: a B-tree turns a full scan into O(log n) lookups. See <a href="/db-indexes">Indexes and EXPLAIN</a>.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Every problem. Say brute force, then improved, with time and space, before you code.</li>
+    <li>Read the constraints first: they pick the pattern for you (see step 7).</li>
+    <li>Revisit this page with <a href="/dsa-hashing">Arrays and hashing</a>, <a href="/dsa-binary-search">Binary search</a> and <a href="/dsa-heaps">Heaps</a>, which trade space or structure for speed.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Pick data structures by the operation you need to be fast: an LRU cache needs O(1) get and put, which is why it's a dict plus a linked list.</li>
+    <li>Quote the cost of each public method when you present your design.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Back-of-envelope sizing is the same habit at a bigger scale: requests per second, bytes per record, how it grows with users.</li>
+    <li>"Why is this query slow?" usually comes down to a scan that should have been an index lookup.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://docs.python.org/3/builtins/time-complexity.html">Python docs: Time complexity of operations on built-in types</a><span>The official table for list, dict and set. Read it once so you never have to guess.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=BgLTDT03QtU">NeetCode: Big-O Notation - For Coding Interviews</a><span>A short, interview-focused walk through the common classes with examples.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.bigocheatsheet.com/">Big-O Algorithm Complexity Cheat Sheet</a><span>One page with data structure and sorting complexities to skim before an interview.</span></li>
+   <li><span class="tag read">Read</span><a href="https://en.wikipedia.org/wiki/Amortized_analysis">Wikipedia: Amortized analysis</a><span>The dynamic array example done properly, plus the accounting method if you want the theory.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. A loop that doubles</h4>
+<pre><code class="language-python">n = 100
+i, steps = 1, 0
+while i &lt; n:
+    i *= 2
+    steps += 1
+print(steps)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">7</pre>
+    <p><code>i</code> goes 1, 2, 4, 8, 16, 32, 64, 128 and stops at 128 after 7 doublings. The loop runs about log₂ n times, so it's O(log n). A loop that multiplies or divides its counter is the signature of a logarithm.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Add or multiply?</h4>
+<pre><code class="language-python">n = 5
+a = b = c = 0
+for _ in range(n):
+    a += 1
+for _ in range(n):
+    a += 1
+for i in range(n):
+    for j in range(n):
+        b += 1
+for i in range(n):
+    for j in range(i, n):
+        c += 1
+print(a, b, c)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">10 25 15</pre>
+    <p>Two loops one after another add up (2n = 10), so O(n). The plain nested pair is n² = 25. The last one runs 5 + 4 + 3 + 2 + 1 = 15 times, which is n(n+1)/2, still O(n²). The constant ½ is dropped.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Recursion with and without memory</h4>
+<pre><code class="language-python">from functools import cache
+
+calls = 0
+def fib(n):
+    global calls
+    calls += 1
+    return n if n &lt; 2 else fib(n - 1) + fib(n - 2)
+
+fib(10)
+print("plain:", calls)
+
+calls = 0
+@cache
+def fib2(n):
+    global calls
+    calls += 1
+    return n if n &lt; 2 else fib2(n - 1) + fib2(n - 2)
+
+fib2(10)
+print("cached:", calls)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">plain: 177
+cached: 11</pre>
+    <p>The plain version recomputes the same subproblems again and again: it makes 177 calls for n = 10, and the count grows by about 1.6 times for each +1 on n, which is exponential. With <code>@cache</code> each value of n from 0 to 10 runs its body once, so 11 calls: O(n). That's the jump from exponential to linear that <a href="/dsa-dp">dynamic programming</a> is about.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. How much does slicing copy?</h4>
+<pre><code class="language-python">copied = 0
+
+def length(a):
+    global copied
+    if not a:
+        return 0
+    rest = a[1:]
+    copied += len(rest)
+    return 1 + length(rest)
+
+print(length(list(range(10))), copied)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">10 45</pre>
+    <p>The result is 10 but the work is 9 + 8 + 7 + ... + 0 = 45 element copies. For n items that's n(n−1)/2, so O(n²) time, even though the recursion only goes n deep. This is why you should pass indexes instead of slices.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. Binary search that copies</h4>
+   <p>This binary search finds the right answer but isn't O(log n). Count what it copies, then fix it.</p>
+<pre><code class="language-python">copied = 0
+
+def search(a, target):
+    global copied
+    if not a:
+        return False
+    mid = len(a) // 2
+    if a[mid] == target:
+        return True
+    half = a[:mid] if target &lt; a[mid] else a[mid + 1:]
+    copied += len(half)
+    return search(half, target)
+
+data = list(range(1024))
+print(search(data, 1023), copied)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">True 1013</pre>
+    <p>It copies 511 + 255 + 127 + ... items, 1013 in total for a list of 1024, so about n. So the whole search is O(n) time and O(n) space, the same as a linear scan. Pass the bounds instead of a new list:</p>
+<pre><code class="language-python">def search(a, target):
+    lo, hi = 0, len(a) - 1
+    steps = 0
+    while lo &lt;= hi:
+        steps += 1
+        mid = (lo + hi) // 2
+        if a[mid] == target:
+            return True, steps
+        if target &lt; a[mid]:
+            hi = mid - 1
+        else:
+            lo = mid + 1
+    return False, steps
+
+print(search(list(range(1024)), 1023))</code></pre>
+<pre class="out">(True, 11)</pre>
+    <p>Now nothing is copied and it takes 11 steps for 1024 items (about log₂ n): O(log n) time, O(1) space.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>6. Duplicate check that scans a list</h4>
+   <p>The class below counts how many times two items are compared with <code>==</code>. The "seen" container is a list. Find why it's slow and fix it.</p>
+<pre><code class="language-python">compares = 0
+
+class Item:
+    def __init__(self, v):
+        self.v = v
+    def __eq__(self, other):
+        global compares
+        compares += 1
+        return self.v == other.v
+    def __hash__(self):
+        return hash(self.v)
+
+def has_duplicate(items):
+    seen = []
+    for x in items:
+        if x in seen:
+            return True
+        seen.append(x)
+    return False
+
+print(has_duplicate([Item(i) for i in range(200)]), compares)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">False 19900</pre>
+    <p><code>x in seen</code> on a list compares <code>x</code> with every item so far: 0 + 1 + 2 + ... + 199 = 19,900 comparisons, O(n²). A set finds the right bucket by hash and only calls <code>==</code> on items whose hashes match:</p>
+<pre><code class="language-python">compares = 0
+
+class Item:
+    def __init__(self, v):
+        self.v = v
+    def __eq__(self, other):
+        global compares
+        compares += 1
+        return self.v == other.v
+    def __hash__(self):
+        return hash(self.v)
+
+def has_duplicate(items):
+    seen = set()
+    for x in items:
+        if x in seen:
+            return True
+        seen.add(x)
+    return False
+
+print(has_duplicate([Item(i) for i in range(200)]), compares)</code></pre>
+<pre class="out">False 0</pre>
+    <p>Zero comparisons here because no two items share a hash. Time is O(n); you paid O(n) extra space for the set.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Building a list with +</h4>
+   <p>Both loops produce the same list. One of them copies far more. Which, and how much?</p>
+<pre><code class="language-python">n = 1000
+result, copied = [], 0
+for x in range(n):
+    copied += len(result)        # result + [x] copies everything so far
+    result = result + [x]
+print(len(result), copied)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">1000 499500</pre>
+    <p><code>result + [x]</code> builds a brand-new list each time, copying everything already in it: 0 + 1 + ... + 999 = 499,500 element copies for 1000 items. That's O(n²). <code>append</code> mutates in place and is O(1) amortised:</p>
+<pre><code class="language-python">n = 1000
+result = []
+for x in range(n):
+    result.append(x)
+print(len(result))</code></pre>
+<pre class="out">1000</pre>
+    <p>The same trap exists with <code>lst = lst + [x]</code>, <code>s = s + ch</code> in other languages, and <code>list.insert(0, x)</code>. Note that <code>lst += [x]</code> extends in place, which is fine.</p>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. A doubling-test classifier</h4>
+   <p>Write <code>guess(steps_fn)</code>. <code>steps_fn(n)</code> returns the number of steps for input size n. Measure it at n and 2n and use the ratio to name the growth. Test it on four functions.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">def guess(steps_fn, n=1024):
+    ratio = steps_fn(2 * n) / steps_fn(n)
+    if ratio &lt; 1.1:
+        label = "constant or log"
+    elif ratio &lt; 2.5:
+        label = "linear or n log n"
+    elif ratio &lt; 5:
+        label = "quadratic"
+    elif ratio &lt; 10:
+        label = "cubic"
+    else:
+        label = "exponential or worse"
+    return f"{ratio:.2f} -&gt; {label}"
+
+def first_item(n):            # a[0]
+    return 1
+
+def find_max(n):              # one pass
+    steps = 0
+    for _ in range(n):
+        steps += 1
+    return steps
+
+def all_pairs(n):             # n(n-1)/2 comparisons
+    return n * (n - 1) // 2
+
+def all_triples(n):
+    return n * (n - 1) * (n - 2) // 6
+
+print("first_item", guess(first_item))
+print("find_max  ", guess(find_max))
+print("all_pairs ", guess(all_pairs))
+print("all_triples", guess(all_triples))
+print("subsets   ", guess(lambda n: 2 ** min(n, 30), n=12))</code></pre>
+<pre class="out">first_item 1.00 -&gt; constant or log
+find_max   2.00 -&gt; linear or n log n
+all_pairs  4.00 -&gt; quadratic
+all_triples 8.01 -&gt; cubic
+subsets    4096.00 -&gt; exponential or worse</pre>
+    <p>This is a sanity check, not a proof: it can't tell n from n log n, and it only sees the sizes you try. It's still useful for catching "I thought this was linear" mistakes.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. Two Sum: count the work</h4>
+   <p>Write both the brute-force and the hash-map Two Sum, and have each return its answer plus a count of the "look at a number" steps it performed. Compare them on 1000 numbers where the answer is at the end.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">def two_sum_brute(nums, target):
+    checks = 0
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            checks += 1
+            if nums[i] + nums[j] == target:
+                return [i, j], checks
+    return None, checks
+
+def two_sum_hash(nums, target):
+    checks = 0
+    seen = {}                       # value -&gt; index
+    for i, x in enumerate(nums):
+        checks += 1
+        if target - x in seen:
+            return [seen[target - x], i], checks
+        seen[x] = i
+    return None, checks
+
+nums = list(range(1000))
+target = 998 + 999                  # the last two numbers
+print(two_sum_brute(nums, target))
+print(two_sum_hash(nums, target))</code></pre>
+<pre class="out">([998, 999], 499500)
+([998, 999], 1000)</pre>
+    <p>Brute force checks every pair before finding the last one: 499,500 checks, O(n²) time, O(1) space. The hash version does one pass: 1000 checks, O(n) time, O(n) space for the dict. This trade, space for time, is the most common move in this whole section. More in <a href="/dsa-hashing">Arrays and hashing</a>.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What's the difference between Big-O, Omega and Theta?</h4>
+   <div class="say"><b>Say this:</b> "Big-O is an upper bound, Omega is a lower bound, and Theta means both, so it's the tight bound. Strictly, any linear algorithm is also O(n²), but that's not useful. In practice when I say O(n) I mean the tightest upper bound I can prove, for the worst case unless I say otherwise."</div>
+   <p class="fu"><b>Follow-up:</b> "Is Big-O the same as worst case?" No. Big-O is about growth rate; worst, best and average are about which input you're describing. You can give a Big-O for each.</p></div>
+  <div class="qa"><h4>Why is <code>list.append</code> O(1) if the list has to resize?</h4>
+   <div class="say"><b>Say this:</b> "It's O(1) amortised. Most appends drop the item into spare capacity. Occasionally the list is full, so it allocates a bigger block and copies everything, which is O(n). Because the new size is a fixed multiple of the old one, those resizes get rarer as the list grows, so the total copy work over n appends is O(n). That's O(1) per append on average, with a guarantee over any sequence of appends."</div>
+   <p class="fu"><b>Follow-up:</b> "Why not grow by a fixed 10 slots?" Then you resize every 10 appends and each one copies more, so the total is O(n²).</p></div>
+  <div class="qa"><h4>How do you work out the time complexity of recursive code?</h4>
+   <div class="say"><b>Say this:</b> "I draw the call tree. Time is roughly the number of nodes times the work per node, and space is the depth of the tree, since that's how many frames are alive at once. For plain Fibonacci that's about 2ⁿ nodes but only n depth. With memoisation, each distinct input is computed once, so the number of distinct inputs times the work per input gives the time."</div></div>
+  <div class="qa"><h4>The input has n up to 10⁵. What does that tell you?</h4>
+   <div class="say"><b>Say this:</b> "That O(n²) is around 10 billion steps, which is too slow, so I should aim for O(n log n) or O(n). That points me to sorting, a hash map, two pointers, a sliding window, a heap, or binary search on a sorted structure. I'd still state the brute force first so the interviewer sees where the improvement comes from."</div></div>
+  <div class="qa"><h4>What's the complexity of a hash map lookup?</h4>
+   <div class="say"><b>Say this:</b> "O(1) on average, O(n) in the worst case when many keys collide into the same bucket. Python resizes the table as it fills so the average chain stays short. One caveat is that hashing the key itself costs time proportional to its size, so for long strings it isn't strictly constant."</div>
+   <p class="fu"><b>Follow-up:</b> "How can you make it degrade?" Keys engineered to share hashes. Python randomises string hashing per process to make that hard.</p></div>
+  <div class="qa"><h4>Is sorting always O(n log n)?</h4>
+   <div class="say"><b>Say this:</b> "For comparison sorts, n log n is the best you can do in the worst case. Python's sort is Timsort, which is O(n log n) worst case but close to O(n) on data that's already sorted or has long sorted runs. If the keys are small integers you can beat it with counting or radix sort, which are linear in n for a fixed range."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

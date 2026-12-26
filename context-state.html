@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Context vs state libraries (React) · Study hub</title>
+<meta name="description" content="Context and its re-render cost, useReducer, Zustand and Redux Toolkit, and server state vs client state.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/context-state">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Context vs state libraries (React) · Study hub">
+<meta property="og:description" content="Context and its re-render cost, useReducer, Zustand and Redux Toolkit, and server state vs client state.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/context-state">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="context-state">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react" open><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready on" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="context-state">
+ <div class="crumb">React</div>
+ <h1>Context vs state libraries</h1>
+ <p class="hook">Context is a pipe, not a state manager. Knowing what it can't do is how you decide when to reach for Zustand or Redux.</p>
+ <div class="meta"><span>About 30 min to read, 60 min to practise</span><button class="donebtn" data-done="context-state" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>State lives in <code>useState</code> or <code>useReducer</code>; <b>context</b> only carries a value down the tree so I can skip prop drilling. Every component that reads a context re-renders when its value changes (compared with <code>Object.is</code>), and <code>memo</code> doesn't stop that, so I split contexts, memoise the value, or separate state from dispatch. <code>useReducer</code> keeps complex updates in one pure function, which is really a small state machine. When many distant components need fine-grained updates, I use an external store like Zustand or Redux Toolkit, where each component subscribes to just the slice it selects, built on <code>useSyncExternalStore</code>. And I keep <b>server state</b> (data that lives on the backend) in a library like TanStack Query, so the stores only hold client state: UI flags, drafts, preferences.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: a noticeboard vs a mailing list</h2>
+  <div class="analogy">
+   <p>Context is an office <b>noticeboard</b>. Anyone can walk up and read it, which beats passing a note desk to desk (prop drilling). But the board is one board: when <i>anything</i> on it changes, everyone who reads it gets up and looks, even if the change was about the canteen and they only care about parking.</p>
+   <p>A store with selectors is a <b>mailing list per topic</b>. You subscribe to "parking" and you're only interrupted when parking changes. More setup, far less pointless interruption.</p>
+   <p>And the noticeboard doesn't write itself: someone still has to own the pin and the paper. That's your <code>useState</code> or <code>useReducer</code>. Context is only where it's posted.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p><b>Context</b> has three parts: <code>createContext(default)</code> makes it, <code>&lt;Ctx value={...}&gt;</code> (in React 19; older code writes <code>&lt;Ctx.Provider value&gt;</code>) supplies a value to everything below it, and <code>useContext(Ctx)</code> reads the nearest supplied value. With no provider above, you get the default. A <b>reducer</b> is a pure function <code>(state, action) =&gt; newState</code>, and <code>useReducer</code> runs it for you. An <b>external store</b> keeps state outside React and lets components subscribe to it.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Tool</th><th>What it solves</th><th>What it doesn't</th></tr></thead>
+   <tbody>
+    <tr><td><code>useState</code> + props</td><td>State used by one component and a few children</td><td>Distant components</td></tr>
+    <tr><td>Context (+ <code>useState</code>/<code>useReducer</code>)</td><td>Prop drilling: theme, current user, a feature's shared state</td><td>Fine-grained updates, devtools, async logic</td></tr>
+    <tr><td>Zustand, Redux Toolkit</td><td>Shared client state with selectors, outside the tree</td><td>Server data caching (use a query library)</td></tr>
+    <tr><td>TanStack Query</td><td>Server state: fetching, caching, refetching</td><td>Pure UI state</td></tr>
+   </tbody>
+  </table></div>
+  <p>Two kinds of state need different tools. <b>Server state</b> is a cached copy of something that lives on the backend: it can go stale, be changed by others, and needs refetching (<a href="/data-fetching">Data fetching and TanStack Query</a>). <b>Client state</b> is owned by the browser: whether a modal is open, a draft, the chosen theme, a multi-step form.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>React has no way to know <i>which part</i> of a context value a component uses. <code>useContext</code> just says "I read this context". So when the provider's value changes, React re-renders every reader, because it can't prove they don't care. That one design fact produces all the advice: keep values small and stable, split by how often things change, and use a store when you need selectors.</p>
+  <p>External stores solve it the other way round: the component states what it wants (<code>state =&gt; state.count</code>), and the store tells React to re-render it only if that selected value changed. That's the <b>observer pattern</b>: a subject keeps a list of listeners and calls them on change (the same idea as DOM events, see <a href="/lld-solid">SOLID principles</a> for the design thinking behind it).</p>
+  <p>Why you should care: "Context or Redux?" and "why does my whole tree re-render?" are standard rounds, and "what would you use for global state" is a quick way for interviewers to see if you can separate server state from client state. Builds on <a href="/state-updates">State, batching and immutability</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+
+  <h3>1. Context carries a value; state lives elsewhere</h3>
+<pre><code class="language-jsx">import { createContext, useContext, useState } from "react";
+
+const Theme = createContext("light");            // "light" is the default
+
+function Label() {
+  const theme = useContext(Theme);
+  return &lt;p&gt;theme: {theme}&lt;/p&gt;;
+}
+
+function App() {
+  const [theme, setTheme] = useState("dark");     // the actual state
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setTheme(theme === "dark" ? "light" : "dark")}&gt;flip&lt;/button&gt;
+      &lt;Theme value={theme}&gt;&lt;Label /&gt;&lt;/Theme&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+console.log(text("p"));
+click("flip");
+console.log(text("p"));
+render(&lt;Label /&gt;);                                // no provider above: default
+console.log(text("p"));</code></pre>
+<pre class="out">theme: dark
+theme: light
+theme: light</pre>
+  <p>The state is in <code>App</code>. The context only delivers it to <code>Label</code> without passing props through every layer. Before reaching for context, the React docs suggest trying plain props, or passing JSX down as <code>children</code>, because both keep the data flow visible.</p>
+
+  <h3>2. The cost: every reader re-renders</h3>
+  <p>Here a provider holds a user and a counter in one object. <code>UserName</code> only cares about the user and is wrapped in <code>memo</code>. Watch the render log:</p>
+<pre><code class="language-jsx">import { createContext, useContext, useState, memo } from "react";
+
+const log = [];
+const AppCtx = createContext(null);
+
+function AppProvider({ children }) {
+  const [user] = useState("asha");
+  const [count, setCount] = useState(0);
+  const value = { user, count, inc: () =&gt; setCount((c) =&gt; c + 1) };   // one big object
+  return &lt;AppCtx value={value}&gt;{children}&lt;/AppCtx&gt;;
+}
+
+const UserName = memo(function UserName() {
+  const { user } = useContext(AppCtx);
+  log.push("UserName");
+  return &lt;p&gt;{user}&lt;/p&gt;;
+});
+
+function Counter() {
+  const { count, inc } = useContext(AppCtx);
+  log.push("Counter");
+  return &lt;button onClick={inc}&gt;count {count}&lt;/button&gt;;
+}
+
+render(&lt;AppProvider&gt;&lt;UserName /&gt;&lt;Counter /&gt;&lt;/AppProvider&gt;);
+console.log("mount:", log.join());
+log.length = 0;
+click("count 0");
+console.log("after click:", log.join());</code></pre>
+<pre class="out">mount: UserName,Counter
+after click: UserName,Counter</pre>
+  <p><code>UserName</code> re-rendered although the user never changed and it's wrapped in <code>memo</code>. The value is a new object after the count changed, and context readers don't go through <code>memo</code>'s props check. With 3 components this is nothing; with a big tree and a value that changes often (typing, mouse position, a timer) it's real cost. Measure first (<a href="/performance">Profiling and performance</a>).</p>
+<pre class="diagram">  AppCtx provider, value = { user, count, inc }
+        │ value changed (new object)
+        ├──────────────► UserName   re-renders (reads user only)
+        └──────────────► Counter    re-renders (reads count)</pre>
+
+  <h3>3. Fix: split contexts by how they change</h3>
+  <p>Give things that change at different rates their own context, so a component only subscribes to what it uses:</p>
+<pre><code class="language-jsx">import { createContext, useContext, useState, memo } from "react";
+
+const log = [];
+const UserCtx = createContext(null);
+const CountCtx = createContext(null);
+
+function Providers({ children }) {
+  const [user] = useState("asha");
+  const [count, setCount] = useState(0);
+  return (
+    &lt;UserCtx value={user}&gt;
+      &lt;CountCtx value={{ count, inc: () =&gt; setCount((c) =&gt; c + 1) }}&gt;{children}&lt;/CountCtx&gt;
+    &lt;/UserCtx&gt;
+  );
+}
+
+const UserName = memo(function UserName() {
+  const user = useContext(UserCtx);
+  log.push("UserName");
+  return &lt;p&gt;{user}&lt;/p&gt;;
+});
+
+function Counter() {
+  const { count, inc } = useContext(CountCtx);
+  log.push("Counter");
+  return &lt;button onClick={inc}&gt;count {count}&lt;/button&gt;;
+}
+
+render(&lt;Providers&gt;&lt;UserName /&gt;&lt;Counter /&gt;&lt;/Providers&gt;);
+log.length = 0;
+click("count 0");
+console.log("after click:", log.join());</code></pre>
+<pre class="out">after click: Counter</pre>
+  <p>Now only the reader of the context that changed re-renders. Notice that <code>children</code> (the elements <code>UserName</code> and <code>Counter</code>) are created by the parent of <code>Providers</code>, so when <code>Providers</code> re-renders for its own state, React reuses those same elements. That's the "children as props" trick from <a href="/react-rendering">How React renders</a>, and it is why only context readers, not the whole subtree, are affected.</p>
+
+  <h3>4. Fix: keep the provider's value stable</h3>
+  <p>If the provider re-renders for an unrelated reason (here a <code>tick</code> counter), an object created inline is "new" every time, and every reader re-renders although nothing in it changed:</p>
+<pre><code class="language-jsx">import { createContext, useContext, useMemo, useState } from "react";
+
+const log = [];
+const Ctx = createContext(null);
+
+function Provider({ children, stable }) {
+  const [tick, setTick] = useState(0);
+  const fresh = { user: "asha" };                       // new object each render
+  const kept = useMemo(() =&gt; ({ user: "asha" }), []);   // same object each render
+  return (
+    &lt;Ctx value={stable ? kept : fresh}&gt;
+      &lt;button onClick={() =&gt; setTick(tick + 1)}&gt;tick {tick}&lt;/button&gt;
+      {children}
+    &lt;/Ctx&gt;
+  );
+}
+
+function Reader() {
+  const { user } = useContext(Ctx);
+  log.push("Reader");
+  return &lt;p&gt;{user}&lt;/p&gt;;
+}
+
+for (const stable of [false, true]) {
+  log.length = 0;
+  render(&lt;Provider stable={stable}&gt;&lt;Reader /&gt;&lt;/Provider&gt;);
+  log.length = 0;
+  click("tick 0");
+  console.log(stable ? "memoised:" : "inline:", log.length, "reader renders");
+}</code></pre>
+<pre class="out">inline: 1 reader renders
+memoised: 0 reader renders</pre>
+  <p>The React docs recommend exactly this: when the value is an object or function, wrap it in <code>useMemo</code> (and the functions in <code>useCallback</code>, see <a href="/memoization">useMemo, useCallback and React.memo</a>), and call it an optimisation that smaller apps don't need. If the value is a single primitive or comes straight from <code>useState</code>, it's already stable.</p>
+
+  <h3>5. <code>useReducer</code> plus two contexts: state and dispatch</h3>
+  <p><code>useReducer(reducer, initial)</code> returns <code>[state, dispatch]</code>. <code>dispatch</code> never changes identity, so putting it in its own context means components that only <i>send</i> actions never re-render when the state changes. This is the pattern the React docs call scaling up with reducer and context:</p>
+<pre><code class="language-jsx">import { createContext, useContext, useReducer, memo } from "react";
+
+const log = [];
+const CartState = createContext(null);
+const CartDispatch = createContext(null);
+
+function reducer(items, action) {
+  switch (action.type) {
+    case "add": return [...items, action.item];
+    case "clear": return [];
+    default: throw new Error("Unknown action: " + action.type);
+  }
+}
+
+function CartProvider({ children }) {
+  const [items, dispatch] = useReducer(reducer, []);
+  return (
+    &lt;CartState value={items}&gt;
+      &lt;CartDispatch value={dispatch}&gt;{children}&lt;/CartDispatch&gt;
+    &lt;/CartState&gt;
+  );
+}
+
+const AddButton = memo(function AddButton() {
+  const dispatch = useContext(CartDispatch);        // never changes
+  log.push("AddButton");
+  return &lt;button onClick={() =&gt; dispatch({ type: "add", item: "pen" })}&gt;add&lt;/button&gt;;
+});
+
+function Summary() {
+  const items = useContext(CartState);
+  log.push("Summary");
+  return &lt;p&gt;{items.length} items&lt;/p&gt;;
+}
+
+render(&lt;CartProvider&gt;&lt;AddButton /&gt;&lt;Summary /&gt;&lt;/CartProvider&gt;);
+log.length = 0;
+click("add"); click("add");
+console.log(text("p"), "|", log.join());</code></pre>
+<pre class="out">2 items | Summary,Summary</pre>
+  <p>Two clicks re-rendered <code>Summary</code> twice and <code>AddButton</code> never. Real code usually wraps the reads in tiny hooks (<code>useCart()</code>, <code>useCartDispatch()</code>), the custom-hook front door from <a href="/custom-hooks">Custom hooks</a>, and throws a clear error if used outside the provider.</p>
+
+  <h3>6. Reducers are small state machines</h3>
+  <p>The reducer from step 5 is just a function, so you can test it with no React at all. That's a big reason to use one for anything with rules. A request status makes the point: only some moves are legal, and a stray late action is ignored rather than corrupting state. That is a <b>transition table</b>, the heart of <a href="/lld-state-machine">State machines</a>:</p>
+<pre><code class="language-js">const transitions = {
+  idle:    { start: "loading" },
+  loading: { success: "done", fail: "error" },
+  error:   { start: "loading" },
+  done:    {},
+};
+
+function reducer(state, action) {
+  const next = transitions[state][action];
+  return next ?? state;                   // illegal move: stay where you are
+}
+
+let s = "idle";
+for (const a of ["success", "start", "fail", "start", "success", "start"]) {
+  const before = s;
+  s = reducer(s, a);
+  console.log(before.padEnd(8), a.padEnd(8), "-&gt;", s);
+}</code></pre>
+<pre class="out">idle     success  -&gt; idle
+idle     start    -&gt; loading
+loading  fail     -&gt; error
+error    start    -&gt; loading
+loading  success  -&gt; done
+done     start    -&gt; done</pre>
+  <p>Use <code>useState</code> for independent values, and <code>useReducer</code> when several values change together, the next state depends on the old one in non-trivial ways, or you want all the update rules in one tested place. Reducers must be pure (no fetches, no random, no mutation), and React's dev-mode StrictMode calls them twice to catch impurity.</p>
+
+  <h3>7. An external store: the observer pattern in a few lines</h3>
+  <p>A store is a variable plus a list of listeners. Setting state makes a new object and tells every listener. Nothing here is React:</p>
+<pre><code class="language-js">function createStore(initial) {
+  let state = initial;
+  const listeners = new Set();
+  return {
+    getState: () =&gt; state,
+    setState(patch) {
+      const next = { ...state, ...(typeof patch === "function" ? patch(state) : patch) };
+      state = next;                                   // new object: old snapshots stay valid
+      listeners.forEach((l) =&gt; l());
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      return () =&gt; listeners.delete(listener);        // unsubscribe
+    },
+  };
+}
+
+const store = createStore({ count: 0, user: "asha" });
+const off = store.subscribe(() =&gt; console.log("listener saw", JSON.stringify(store.getState())));
+store.setState({ count: 1 });
+store.setState((s) =&gt; ({ count: s.count + 1 }));
+off();
+store.setState({ count: 99 });                       // nobody listening
+console.log("final", store.getState().count);</code></pre>
+<pre class="out">listener saw {"count":1,"user":"asha"}
+listener saw {"count":2,"user":"asha"}
+final 99</pre>
+  <p>The unsubscribe function is the same shape as an effect cleanup (<a href="/use-effect">useEffect, cleanup and stale closures</a>), and for the same reason: forget it and listeners leak.</p>
+
+  <h3>8. Connecting a store to React with <code>useSyncExternalStore</code></h3>
+  <p><code>useSyncExternalStore(subscribe, getSnapshot)</code> is the hook React provides for exactly this. It subscribes, reads the current snapshot, and re-renders when the snapshot changes (compared with <code>Object.is</code>). If your <code>getSnapshot</code> picks one slice, the component only re-renders when that slice changes. That is what a <b>selector</b> is:</p>
+<pre><code class="language-jsx">import { useSyncExternalStore } from "react";
+
+function createStore(initial) {
+  let state = initial;
+  const listeners = new Set();
+  return {
+    getState: () =&gt; state,
+    setState(patch) { state = { ...state, ...patch }; listeners.forEach((l) =&gt; l()); },
+    subscribe(l) { listeners.add(l); return () =&gt; listeners.delete(l); },
+  };
+}
+
+const store = createStore({ count: 0, user: "asha" });
+
+function useStore(selector) {
+  return useSyncExternalStore(store.subscribe, () =&gt; selector(store.getState()));
+}
+
+const log = [];
+
+function UserName() {
+  const user = useStore((s) =&gt; s.user);
+  log.push("UserName");
+  return &lt;p className="u"&gt;{user}&lt;/p&gt;;
+}
+
+function Counter() {
+  const count = useStore((s) =&gt; s.count);
+  log.push("Counter");
+  return &lt;button onClick={() =&gt; store.setState({ count: store.getState().count + 1 })}&gt;count {count}&lt;/button&gt;;
+}
+
+render(&lt;div&gt;&lt;UserName /&gt;&lt;Counter /&gt;&lt;/div&gt;);
+log.length = 0;
+click("count 0");
+click("count 1");
+console.log(text("button"), "|", log.join());
+act(() =&gt; store.setState({ user: "ravi" }));         // update from outside React
+console.log(text(".u"), "|", log.join());</code></pre>
+<pre class="out">count 2 | Counter,Counter
+ravi | Counter,Counter,UserName</pre>
+  <p>No provider, no context, and <code>UserName</code> stayed out of the count updates. The store can be updated from anywhere: a click handler, a WebSocket message, a test. Two rules from the docs: <code>getSnapshot</code> must return the <b>same value</b> while nothing changed, and snapshots must be immutable. Selecting a primitive or an existing object (<code>s =&gt; s.count</code>, <code>s =&gt; s.todos</code>) satisfies that. Returning a fresh object each time (<code>s =&gt; ({ a: s.a })</code>) does not (exercise 7).</p>
+
+  <h3>9. Zustand and Redux Toolkit: the real thing</h3>
+  <p><b>Zustand</b> is basically step 8, polished. <code>create</code> gives you a hook; state and actions live in one object; components select what they need; there's no provider. This block needs the library, so it doesn't run here:</p>
+<pre><code class="language-jsx" data-norun>import { create } from "zustand";
+
+const useCart = create((set) =&gt; ({
+  items: [],
+  add: (item) =&gt; set((state) =&gt; ({ items: [...state.items, item] })),   // set merges
+  clear: () =&gt; set({ items: [] }),
+}));
+
+function CartCount() {
+  const count = useCart((s) =&gt; s.items.length);   // re-renders only when this number changes
+  return &lt;span&gt;{count}&lt;/span&gt;;
+}
+
+function AddButton() {
+  const add = useCart((s) =&gt; s.add);              // actions never change
+  return &lt;button onClick={() =&gt; add("pen")}&gt;add&lt;/button&gt;;
+}</code></pre>
+  <p><b>Redux Toolkit</b> (RTK) is the official, batteries-included way to use Redux. State is one tree in one store; you change it by dispatching <b>actions</b> to <b>reducers</b>; <code>createSlice</code> writes both for you, and uses Immer so you can write "mutating" code that produces a new immutable state. Components read with <code>useSelector</code> and send with <code>useDispatch</code>:</p>
+<pre><code class="language-jsx" data-norun>import { configureStore, createSlice } from "@reduxjs/toolkit";
+import { Provider, useSelector, useDispatch } from "react-redux";
+
+const cartSlice = createSlice({
+  name: "cart",
+  initialState: { items: [] },
+  reducers: {
+    added: (state, action) =&gt; { state.items.push(action.payload); },   // Immer makes this safe
+    cleared: (state) =&gt; { state.items = []; },
+  },
+});
+export const { added, cleared } = cartSlice.actions;
+
+const store = configureStore({ reducer: { cart: cartSlice.reducer } });
+
+function CartCount() {
+  const count = useSelector((s) =&gt; s.cart.items.length);
+  return &lt;span&gt;{count}&lt;/span&gt;;
+}
+
+function AddButton() {
+  const dispatch = useDispatch();
+  return &lt;button onClick={() =&gt; dispatch(added("pen"))}&gt;add&lt;/button&gt;;
+}
+
+// at the root: &lt;Provider store={store}&gt;&lt;App /&gt;&lt;/Provider&gt;</code></pre>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th></th><th>Context + reducer</th><th>Zustand</th><th>Redux Toolkit</th></tr></thead>
+   <tbody>
+    <tr><td>Setup</td><td>None, built in</td><td>One <code>create</code> call</td><td>Store, slices, provider</td></tr>
+    <tr><td>Re-render control</td><td>Whole context</td><td>Selectors</td><td>Selectors</td></tr>
+    <tr><td>Devtools, middleware</td><td>Manual</td><td>Optional middleware</td><td>First-class, time travel</td></tr>
+    <tr><td>Best for</td><td>Small, rarely changing shared state</td><td>Most apps' client state</td><td>Large teams, strict structure, complex flows</td></tr>
+   </tbody>
+  </table></div>
+  <p>The honest interview answer is not "Redux is dead" or "always Redux". Redux Toolkit is still widely used and very common in existing codebases; Zustand is popular for new, smaller ones; context is enough for theme, auth and a few settings.</p>
+
+  <h3>10. Server state is not client state</h3>
+  <p>The most common mistake is copying API data into a store or context: <code>useEffect(() =&gt; fetch(...).then(setUsers))</code>, then <code>dispatch(usersLoaded(data))</code>. Now you own caching, staleness, refetching, deduplication and loading flags, by hand, and the copy goes stale the moment someone else edits the record. A server-state library owns all that (see <a href="/data-fetching">Data fetching and TanStack Query</a>), and what is left for client stores is small.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Server state</th><th>Client state</th></tr></thead>
+   <tbody>
+    <tr><td>Product list, user profile, orders</td><td>Is the cart drawer open?</td></tr>
+    <tr><td>Owned by the backend; the page holds a cache</td><td>Owned by this tab</td></tr>
+    <tr><td>Can be stale; others can change it</td><td>Always current</td></tr>
+    <tr><td>TanStack Query, SWR, framework loaders</td><td><code>useState</code>, context, Zustand, Redux</td></tr>
+   </tbody>
+  </table></div>
+  <div class="flow">
+   <div class="fs"><div class="q"><b>Does it come from the server?</b></div><div class="a">Use a server-state library, not a store.</div></div>
+   <div class="fs"><div class="q"><b>Used by one component or a few close ones?</b></div><div class="a"><code>useState</code>, lift it up, or pass <code>children</code>.</div></div>
+   <div class="fs"><div class="q"><b>Many distant readers, rarely changing (theme, user)?</b></div><div class="a">Context.</div></div>
+   <div class="fs"><div class="q"><b>Many readers, frequent changes, or complex logic and devtools?</b></div><div class="a">Zustand or Redux Toolkit.</div></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Context is not a state manager</h4>
+    <p>It doesn't hold state, batch updates, offer selectors or give you devtools. The state still lives in <code>useState</code> or <code>useReducer</code> above the provider. If you find yourself rebuilding selectors and subscriptions on top of context, that's the signal to use a store.</p></div>
+   <div class="g"><h4>A new value object every render</h4>
+    <p><code>value={{ user, login }}</code> creates an object each time the provider renders, so every reader re-renders (step 4). Memoise objects and functions, or pass a single state value. Exercise 5.</p></div>
+   <div class="g"><h4>One giant context</h4>
+    <p>Putting user, theme, cart and notifications in one value means a new notification re-renders the theme readers. Split by domain and by how often things change, and keep state and dispatch apart (step 5).</p></div>
+   <div class="g"><h4>Mutating state in a reducer or store</h4>
+    <p><code>items.push(x); return items;</code> returns the same reference, so React sees no change and skips the render. Return new arrays and objects, or use Immer through Redux Toolkit. Exercise 6.</p></div>
+   <div class="g"><h4>Selectors that return new objects</h4>
+    <p>With <code>useSyncExternalStore</code> (and Zustand, whose recent versions are built on it), a selector like <code>s =&gt; ({ a: s.a, b: s.b })</code> returns a different object on every call, so React thinks the store changed forever. You get a "getSnapshot should be cached" error or an endless loop. Select primitives separately, or use the library's shallow-compare helper (<code>useShallow</code> in Zustand). Exercise 7.</p></div>
+   <div class="g"><h4>Server data in a global store</h4>
+    <p>Copying API responses into Redux or context duplicates what TanStack Query already does, and the copy goes stale. Keep server state in a server-state library and use stores for UI and drafts (step 10).</p></div>
+   <div class="g"><h4>A missing provider fails quietly</h4>
+    <p>With a default like <code>createContext("light")</code>, a component outside the provider silently uses the default. With <code>createContext(null)</code> it crashes later with an unhelpful "cannot read properties of null". Wrap <code>useContext</code> in a hook that throws "must be used inside CartProvider".</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In React apps</h4><ul>
+    <li>Context: theme, locale, current user, router state, a design-system's form or tabs component sharing state with its children.</li>
+    <li>Zustand or Redux Toolkit: cart, filters, editor state, notifications, multi-step flows, anything many distant components read and write.</li>
+    <li>TanStack Query or SWR for all server data, so the stores stay small.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>A store's listener set is a <b>hash set</b> (add, delete and iterate): <a href="/dsa-hashing">Arrays and hashing</a>.</li>
+    <li>The reducer's action log is an append-only list, which is what makes undo and replay (time travel) possible.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>The <b>observer pattern</b> (subject and listeners) is a standard design-pattern question: build an event emitter or a store with <code>subscribe</code> (<a href="/lld-solid">SOLID principles</a>).</li>
+    <li>Reducers are state machines: model a vending machine, a checkout or a media player as <code>(state, action) =&gt; state</code> (<a href="/lld-state-machine">State machines</a>).</li>
+    <li>"Build a mini Redux" or "build a Zustand-like store" is a frequent frontend round (exercise 8).</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Client state vs server state mirrors the cache boundary in system design: the browser holds a cache of server data with a freshness policy (<a href="/web-caching">HTTP caching</a>).</li>
+    <li>Real-time apps push server changes into the client cache or store over WebSockets or SSE (<a href="/web-realtime">Real-time on the web</a>).</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://react.dev/learn/scaling-up-with-reducer-and-context">Scaling Up with Reducer and Context</a><span>The official pattern: <code>useReducer</code> plus separate state and dispatch contexts.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/reference/react/useContext">useContext – React</a><span>How readers re-render, why <code>memo</code> doesn't help, and the <code>useMemo</code>/<code>useCallback</code> fix.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/learn/passing-data-deeply-with-context">Passing Data Deeply with Context</a><span>Prop drilling, and what to try before context.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/reference/react/useSyncExternalStore">useSyncExternalStore – React</a><span>How external stores plug into React, and the snapshot caching rule.</span></li>
+   <li><span class="tag read">Read</span><a href="https://zustand.docs.pmnd.rs/getting-started/introduction">How to use Zustand</a><span>The whole core API on one page: <code>create</code>, <code>set</code>, selectors.</span></li>
+   <li><span class="tag read">Read</span><a href="https://redux.js.org/tutorials/quick-start">Redux Quick Start</a><span>Redux Toolkit setup: <code>configureStore</code>, <code>createSlice</code>, <code>Provider</code>.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+
+  <div class="ex"><h4>1. Nearest provider wins</h4>
+<pre><code class="language-jsx">import { createContext, useContext } from "react";
+
+const Level = createContext("default");
+
+function Show({ id }) {
+  return &lt;p className={id}&gt;{id}: {useContext(Level)}&lt;/p&gt;;
+}
+
+render(
+  &lt;div&gt;
+    &lt;Show id="a" /&gt;
+    &lt;Level value="outer"&gt;
+      &lt;Show id="b" /&gt;
+      &lt;Level value="inner"&gt;&lt;Show id="c" /&gt;&lt;/Level&gt;
+      &lt;Show id="d" /&gt;
+    &lt;/Level&gt;
+  &lt;/div&gt;
+);
+console.log(text(".a"), "|", text(".b"), "|", text(".c"), "|", text(".d"));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">a: default | b: outer | c: inner | d: outer</pre>
+    <p>A reader gets the value from the nearest provider above it. <code>a</code> has none, so it gets the default. <code>d</code> sits outside the inner provider and sees the outer one.</p></div></details></div>
+
+  <div class="ex"><h4>2. Replaying actions</h4>
+<pre><code class="language-js">function reducer(items, action) {
+  switch (action.type) {
+    case "add": return [...items, action.item];
+    case "remove": return items.filter((i) =&gt; i !== action.item);
+    default: return items;
+  }
+}
+
+const actions = [
+  { type: "add", item: "a" },
+  { type: "add", item: "b" },
+  { type: "remove", item: "a" },
+  { type: "oops" },
+  { type: "add", item: "c" },
+];
+console.log(JSON.stringify(actions.reduce(reducer, [])));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">["b","c"]</pre>
+    <p>A reducer is the function you'd pass to <code>Array.prototype.reduce</code>, which is where its name comes from. The unknown action returns the old state unchanged. Replaying a saved list of actions rebuilds the state, which is how time-travel debugging works.</p></div></details></div>
+
+  <div class="ex"><h4>3. Selected slice only</h4>
+   <p>Using the store from step 8, how many times has <code>Counter</code> rendered at the end?</p>
+<pre><code class="language-jsx">import { useSyncExternalStore } from "react";
+
+let state = { count: 0, user: "asha" };
+const listeners = new Set();
+const store = {
+  getState: () =&gt; state,
+  setState(patch) { state = { ...state, ...patch }; listeners.forEach((l) =&gt; l()); },
+  subscribe(l) { listeners.add(l); return () =&gt; listeners.delete(l); },
+};
+
+let renders = 0;
+function Counter() {
+  const count = useSyncExternalStore(store.subscribe, () =&gt; store.getState().count);
+  renders++;
+  return &lt;p&gt;{count}&lt;/p&gt;;
+}
+
+render(&lt;Counter /&gt;);
+act(() =&gt; store.setState({ user: "ravi" }));
+act(() =&gt; store.setState({ user: "meera" }));
+act(() =&gt; store.setState({ count: 0 }));
+act(() =&gt; store.setState({ count: 1 }));
+console.log(text("p"), renders);</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">1 2</pre>
+    <p>Every <code>setState</code> notifies the listener, but React only re-renders if the selected snapshot differs under <code>Object.is</code>. The user changes and <code>count: 0</code> (same number) are skipped. Only <code>count: 1</code> renders, giving two renders in total (mount plus one).</p></div></details></div>
+
+  <div class="ex"><h4>4. Which function identities stay put?</h4>
+<pre><code class="language-jsx">import { useReducer, useState } from "react";
+
+const dispatches = [];
+const inlines = [];
+
+function App() {
+  const [n, dispatch] = useReducer((s) =&gt; s + 1, 0);
+  const [, force] = useState(0);
+  const inline = () =&gt; dispatch();
+  dispatches.push(dispatch);
+  inlines.push(inline);
+  return &lt;button onClick={() =&gt; force((x) =&gt; x + 1)}&gt;render {n}&lt;/button&gt;;
+}
+
+render(&lt;App /&gt;);
+click("render 0");
+click("render 0");
+console.log(new Set(dispatches).size, new Set(inlines).size);</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">1 3</pre>
+    <p>Three renders, so three inline functions, but only one <code>dispatch</code>: React guarantees its identity doesn't change. That's why a dispatch-only context never causes re-renders, and why <code>dispatch</code> can be left out of dependency arrays.</p></div></details></div>
+
+  <h3>Fix the bug</h3>
+
+  <div class="ex"><h4>5. A provider that re-renders every reader</h4>
+   <p>The provider has its own unrelated state. After two clicks on its button, how many times did <code>Reader</code> render, and how do you cut it to zero?</p>
+<pre><code class="language-jsx">import { createContext, useContext, useState } from "react";
+
+const Ctx = createContext(null);
+let readerRenders = 0;
+
+function Provider({ children }) {
+  const [clicks, setClicks] = useState(0);
+  const value = { theme: "dark" };
+  return (
+    &lt;Ctx value={value}&gt;
+      &lt;button onClick={() =&gt; setClicks(clicks + 1)}&gt;clicks {clicks}&lt;/button&gt;
+      {children}
+    &lt;/Ctx&gt;
+  );
+}
+
+function Reader() {
+  const { theme } = useContext(Ctx);
+  readerRenders++;
+  return &lt;p&gt;{theme}&lt;/p&gt;;
+}
+
+render(&lt;Provider&gt;&lt;Reader /&gt;&lt;/Provider&gt;);
+readerRenders = 0;
+click("clicks 0");
+click("clicks 1");
+console.log(readerRenders);</code></pre>
+<pre class="out">2</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>The inline <code>{ theme: "dark" }</code> is a new object on every provider render, so each click is a context change. Memoise it (or hoist it out of the component, since it never changes):</p>
+<pre><code class="language-jsx">import { createContext, useContext, useMemo, useState } from "react";
+
+const Ctx = createContext(null);
+let readerRenders = 0;
+
+function Provider({ children }) {
+  const [clicks, setClicks] = useState(0);
+  const value = useMemo(() =&gt; ({ theme: "dark" }), []);
+  return (
+    &lt;Ctx value={value}&gt;
+      &lt;button onClick={() =&gt; setClicks(clicks + 1)}&gt;clicks {clicks}&lt;/button&gt;
+      {children}
+    &lt;/Ctx&gt;
+  );
+}
+
+function Reader() {
+  const { theme } = useContext(Ctx);
+  readerRenders++;
+  return &lt;p&gt;{theme}&lt;/p&gt;;
+}
+
+render(&lt;Provider&gt;&lt;Reader /&gt;&lt;/Provider&gt;);
+readerRenders = 0;
+click("clicks 0");
+click("clicks 1");
+console.log(readerRenders);</code></pre>
+<pre class="out">0</pre></div></details></div>
+
+  <div class="ex"><h4>6. The cart that never updates</h4>
+<pre><code class="language-jsx">import { useReducer } from "react";
+
+function reducer(items, action) {
+  if (action.type === "add") {
+    items.push(action.item);
+    return items;
+  }
+  return items;
+}
+
+function Cart() {
+  const [items, dispatch] = useReducer(reducer, []);
+  return &lt;button onClick={() =&gt; dispatch({ type: "add", item: "pen" })}&gt;{items.length} items&lt;/button&gt;;
+}
+
+render(&lt;Cart /&gt;);
+click("button"); click("button");
+console.log(text());</code></pre>
+<pre class="out">0 items</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>The reducer mutated the array and returned the same reference. React compares old and new state with <code>Object.is</code>, saw no change and bailed out. Return a new array:</p>
+<pre><code class="language-jsx">import { useReducer } from "react";
+
+function reducer(items, action) {
+  if (action.type === "add") return [...items, action.item];
+  return items;
+}
+
+function Cart() {
+  const [items, dispatch] = useReducer(reducer, []);
+  return &lt;button onClick={() =&gt; dispatch({ type: "add", item: "pen" })}&gt;{items.length} items&lt;/button&gt;;
+}
+
+render(&lt;Cart /&gt;);
+click("button"); click("button");
+console.log(text());</code></pre>
+<pre class="out">2 items</pre></div></details></div>
+
+  <div class="ex"><h4>7. The selector that loops forever</h4>
+<pre><code class="language-jsx">import { useSyncExternalStore, Component } from "react";
+
+const state = { a: 1, b: 2 };
+const store = { getState: () =&gt; state, subscribe: () =&gt; () =&gt; {} };
+
+class Catch extends Component {
+  state = { msg: "" };
+  static getDerivedStateFromError(e) { return { msg: e.message }; }
+  render() { return this.state.msg ? &lt;p&gt;caught: {this.state.msg}&lt;/p&gt; : this.props.children; }
+}
+
+function useStore(selector) {
+  return useSyncExternalStore(store.subscribe, () =&gt; selector(store.getState()));
+}
+
+function View() {
+  const { a, b } = useStore((s) =&gt; ({ a: s.a, b: s.b }));   // new object every call
+  return &lt;p&gt;{a + b}&lt;/p&gt;;
+}
+
+render(&lt;Catch&gt;&lt;View /&gt;&lt;/Catch&gt;);
+console.log(text());</code></pre>
+<pre class="out">caught: Maximum update depth exceeded. This can happen when a component repeatedly calls setState inside componentWillUpdate or componentDidUpdate. React limits the number of nested updates to prevent infinite loops.</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>React also logs "The result of getSnapshot should be cached to avoid an infinite loop" to the console. It calls <code>getSnapshot</code> repeatedly and expects the same answer while nothing changed. A fresh object each time breaks that rule. Select each primitive separately (or, in Zustand, wrap the selector in <code>useShallow</code>):</p>
+<pre><code class="language-jsx">import { useSyncExternalStore } from "react";
+
+const state = { a: 1, b: 2 };
+const store = { getState: () =&gt; state, subscribe: () =&gt; () =&gt; {} };
+
+function useStore(selector) {
+  return useSyncExternalStore(store.subscribe, () =&gt; selector(store.getState()));
+}
+
+function View() {
+  const a = useStore((s) =&gt; s.a);
+  const b = useStore((s) =&gt; s.b);
+  return &lt;p&gt;{a + b}&lt;/p&gt;;
+}
+
+render(&lt;View /&gt;);
+console.log(text());</code></pre>
+<pre class="out">3</pre></div></details></div>
+
+  <h3>Build from scratch</h3>
+
+  <div class="ex"><h4>8. A 15-line Zustand</h4>
+   <p>Write <code>create(initializer)</code>. The initializer receives <code>set</code> and <code>get</code> and returns the state with its actions. <code>create</code> returns a hook <code>useStore(selector)</code> that also has <code>getState</code> and <code>setState</code> attached. Prove that only components whose slice changed re-render.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-jsx">import { useSyncExternalStore } from "react";
+
+function create(initializer) {
+  let state;
+  const listeners = new Set();
+  const getState = () =&gt; state;
+  const setState = (patch) =&gt; {
+    const next = typeof patch === "function" ? patch(state) : patch;
+    if (Object.is(next, state)) return;
+    state = { ...state, ...next };
+    listeners.forEach((l) =&gt; l());
+  };
+  const subscribe = (l) =&gt; { listeners.add(l); return () =&gt; listeners.delete(l); };
+  state = initializer(setState, getState);
+
+  const useStore = (selector = (s) =&gt; s) =&gt;
+    useSyncExternalStore(subscribe, () =&gt; selector(state));
+  return Object.assign(useStore, { getState, setState, subscribe });
+}
+
+const useCounter = create((set) =&gt; ({
+  count: 0,
+  label: "clicks",
+  inc: () =&gt; set((s) =&gt; ({ count: s.count + 1 })),
+}));
+
+const log = [];
+
+function Count() {
+  const count = useCounter((s) =&gt; s.count);
+  log.push("Count");
+  return &lt;p className="c"&gt;{count}&lt;/p&gt;;
+}
+function Label() {
+  const label = useCounter((s) =&gt; s.label);
+  log.push("Label");
+  return &lt;p className="l"&gt;{label}&lt;/p&gt;;
+}
+function Button() {
+  const inc = useCounter((s) =&gt; s.inc);
+  log.push("Button");
+  return &lt;button onClick={inc}&gt;+1&lt;/button&gt;;
+}
+
+render(&lt;div&gt;&lt;Count /&gt;&lt;Label /&gt;&lt;Button /&gt;&lt;/div&gt;);
+log.length = 0;
+click("+1"); click("+1");
+console.log(text(".c"), "|", log.join());
+act(() =&gt; useCounter.setState({ label: "taps" }));
+console.log(text(".l"), "|", log.join());</code></pre>
+<pre class="out">2 | Count,Count
+taps | Count,Count,Label</pre>
+    <p>The whole library is: state, a listener set, <code>setState</code> that merges, and one <code>useSyncExternalStore</code> call with a selector. Real Zustand adds middleware, equality helpers and edge-case handling, but this is the core idea. <code>Button</code> never re-renders because <code>inc</code> keeps its identity.</p></div></details></div>
+
+  <div class="ex"><h4>9. A cart context with guard hooks</h4>
+   <p>Build a <code>CartProvider</code> with <code>useReducer</code> and two contexts, plus hooks <code>useCart()</code> and <code>useCartDispatch()</code> that throw a helpful error outside the provider. Support <code>add</code> (increasing quantity if present) and show a derived total.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-jsx">import { createContext, useContext, useReducer, Component } from "react";
+
+const CartState = createContext(null);
+const CartDispatch = createContext(null);
+
+function reducer(items, action) {
+  switch (action.type) {
+    case "add": {
+      const found = items.find((i) =&gt; i.id === action.item.id);
+      return found
+        ? items.map((i) =&gt; (i.id === found.id ? { ...i, qty: i.qty + 1 } : i))
+        : [...items, { ...action.item, qty: 1 }];
+    }
+    default: return items;
+  }
+}
+
+function CartProvider({ children }) {
+  const [items, dispatch] = useReducer(reducer, []);
+  return &lt;CartState value={items}&gt;&lt;CartDispatch value={dispatch}&gt;{children}&lt;/CartDispatch&gt;&lt;/CartState&gt;;
+}
+
+function useCart() {
+  const items = useContext(CartState);
+  if (items === null) throw new Error("useCart must be used inside CartProvider");
+  return items;
+}
+function useCartDispatch() {
+  const dispatch = useContext(CartDispatch);
+  if (dispatch === null) throw new Error("useCartDispatch must be used inside CartProvider");
+  return dispatch;
+}
+
+function Shop() {
+  const dispatch = useCartDispatch();
+  const items = useCart();
+  const total = items.reduce((sum, i) =&gt; sum + i.price * i.qty, 0);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; dispatch({ type: "add", item: { id: 1, price: 40 } })}&gt;pen&lt;/button&gt;
+      &lt;button onClick={() =&gt; dispatch({ type: "add", item: { id: 2, price: 100 } })}&gt;book&lt;/button&gt;
+      &lt;p&gt;{items.length} lines, total {total}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+class Catch extends Component {
+  state = { msg: "" };
+  static getDerivedStateFromError(e) { return { msg: e.message }; }
+  render() { return this.state.msg ? &lt;p&gt;caught: {this.state.msg}&lt;/p&gt; : this.props.children; }
+}
+
+render(&lt;CartProvider&gt;&lt;Shop /&gt;&lt;/CartProvider&gt;);
+click("pen"); click("pen"); click("book");
+console.log(text("p"));
+render(&lt;Catch&gt;&lt;Shop /&gt;&lt;/Catch&gt;);
+console.log(text());</code></pre>
+<pre class="out">2 lines, total 180
+caught: useCartDispatch must be used inside CartProvider</pre>
+    <p>The total is derived during render, not stored, which avoids a second source of truth (<a href="/state-updates">State, batching and immutability</a>). Throwing in the hook turns a mysterious null crash into a message that names the fix.</p></div></details></div>
+
+  <div class="ex"><h4>10. A <code>persist</code> wrapper for a store</h4>
+   <p>Using the observer-style store from step 7, write <code>persist(store, key, storage)</code>: load saved state into the store at start, then save after every change. Test with a fake storage object.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">function createStore(initial) {
+  let state = initial;
+  const listeners = new Set();
+  return {
+    getState: () =&gt; state,
+    setState(patch) { state = { ...state, ...patch }; listeners.forEach((l) =&gt; l()); },
+    subscribe(l) { listeners.add(l); return () =&gt; listeners.delete(l); },
+  };
+}
+
+function persist(store, key, storage) {
+  const saved = storage.getItem(key);
+  if (saved !== null) {
+    try { store.setState(JSON.parse(saved)); } catch { /* ignore corrupt data */ }
+  }
+  return store.subscribe(() =&gt; storage.setItem(key, JSON.stringify(store.getState())));
+}
+
+const fake = (data = {}) =&gt; ({
+  getItem: (k) =&gt; (k in data ? data[k] : null),
+  setItem: (k, v) =&gt; { data[k] = v; },
+  data,
+});
+
+const storage = fake();
+const a = createStore({ theme: "light" });
+persist(a, "app", storage);
+a.setState({ theme: "dark" });
+console.log(storage.data.app);
+
+const b = createStore({ theme: "light" });         // a "reload"
+persist(b, "app", storage);
+console.log(b.getState().theme);
+
+const c = createStore({ theme: "light" });
+persist(c, "app", fake({ app: "{broken" }));
+console.log(c.getState().theme);</code></pre>
+<pre class="out">{"theme":"dark"}
+dark
+light</pre>
+    <p>That's the idea behind the <code>persist</code> middleware that Zustand and Redux ecosystems ship. Because the store is a plain subject with listeners, features like logging, persistence and devtools are just more listeners (the observer pattern at work).</p></div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>Context vs Redux (or Zustand): how do you choose?</h4>
+   <div class="say"><b>Say this:</b> "Context solves prop drilling; it doesn't manage state. The state still lives in useState or useReducer, and every component that reads the context re-renders when the value changes. So I use context for things that change rarely and are read widely, like theme, locale or the current user. When many distant components need frequently changing shared state, or I need selectors, devtools or middleware, I use Zustand for a lighter setup or Redux Toolkit for a large team that wants structure."</div>
+   <p class="fu"><b>Follow-up:</b> "Is Redux dead?" No. Redux Toolkit is still very common in existing codebases and is a solid choice for big apps. For smaller new apps, Zustand or just context plus server-state tooling is often enough.</p></div>
+
+  <div class="qa"><h4>Why does everything re-render when my context changes, and how do you fix it?</h4>
+   <div class="say"><b>Say this:</b> "React can't tell which part of a context value a component uses, so every reader re-renders when the value changes, and <code>memo</code> doesn't prevent it. I fix it by splitting the context by how often things change, keeping state and dispatch in separate contexts, and memoising the value with <code>useMemo</code> so a provider re-render for unrelated reasons doesn't create a new object. If I need real selectors, I move to an external store."</div>
+   <p class="fu"><b>Follow-up:</b> "Does memo on the consumer help?" Not against context changes; it only compares props. It does still help against re-renders from the parent.</p></div>
+
+  <div class="qa"><h4>useState or useReducer?</h4>
+   <div class="say"><b>Say this:</b> "useState for simple, independent values. useReducer when several fields change together, when the next state depends on the previous in non-trivial ways, or when I want all the update rules in one pure function I can test without React. The reducer is effectively a state machine: it takes the current state and an action and returns the next state, and illegal actions can simply return the state unchanged. Dispatch also has a stable identity, which is handy to pass down."</div>
+   <p class="fu"><b>Follow-up:</b> "Why must reducers be pure?" So React can call them again (StrictMode does), replay them, and trust that the same inputs give the same state.</p></div>
+
+  <div class="qa"><h4>What is server state and why keep it out of Redux or context?</h4>
+   <div class="say"><b>Say this:</b> "Server state is data that lives on the backend and that the page only caches: it can go stale, other users can change it, and it needs fetching, deduplication, refetching and invalidation. If I copy it into Redux I end up hand-writing all of that and the copy drifts. A library like TanStack Query owns it. What's left for stores is client state: UI flags, drafts, preferences."</div>
+   <p class="fu"><b>Follow-up:</b> "Where does form state go?" Usually local to the form, or a form library. See <a href="/forms">Forms: controlled vs uncontrolled</a>.</p></div>
+
+  <div class="qa"><h4>How does Zustand avoid re-rendering everything?</h4>
+   <div class="say"><b>Say this:</b> "The state lives in a store outside React. Each component calls the hook with a selector, and the store subscribes it through <code>useSyncExternalStore</code>. When state changes, the store calls the listeners, React re-runs each selector and compares the result with <code>Object.is</code>, and only components whose selected value changed re-render. That's the observer pattern with a compare step."</div>
+   <p class="fu"><b>Follow-up:</b> "What breaks it?" A selector that returns a new object or array every time, which looks like a change on every check. Select primitives or use a shallow-equality helper.</p></div>
+
+  <div class="qa"><h4>How would you avoid prop drilling without reaching for context?</h4>
+   <div class="say"><b>Say this:</b> "First, ask whether the state lives too high. Move it closer to where it's used. Second, composition: pass JSX as <code>children</code> or as a prop, so the middle components don't need to know about the data. Context is for the case where many components at different depths need the same thing, such as theme or the current user. Reaching for global state first usually hides a component structure problem."</div>
+   <p class="fu"><b>Follow-up:</b> "What's the downside of context?" Implicit dependencies, and the re-render behaviour above.</p></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

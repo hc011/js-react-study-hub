@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caching strategies and invalidation (System design) · Study hub</title>
+<meta name="description" content="Where to cache, cache-aside vs write-through, TTLs, invalidation, stampedes and hot keys.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/hld-caching">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Caching strategies and invalidation (System design) · Study hub">
+<meta property="og:description" content="Where to cache, cache-aside vs write-through, TTLs, invalidation, stampedes and hot keys.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/hld-caching">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="hld-caching">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld" open><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready on" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="hld-caching">
+ <div class="crumb">System design (HLD)</div>
+ <h1>Caching strategies and invalidation</h1>
+ <p class="hook">A cache makes reads fast by remembering answers. Every hard part of caching is about those answers going out of date.</p>
+ <div class="meta"><span>About 30 min to read, 55 min to practise</span><button class="donebtn" data-done="hld-caching" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>I cache the read-heavy, slow-to-compute, rarely-changing data, in layers: browser and CDN, then an in-process cache, then a shared cache like Redis, in front of the database. My default is cache-aside: read the cache, on a miss read the database and fill the cache with a TTL; on writes update the database and delete the key. Write-through keeps the cache warm at the cost of slower writes; write-behind is fast but can lose data. I plan for the failure modes: a stampede on a hot key (fix with a lock or request coalescing, and jittered TTLs), the delete-on-write race (TTL as a backstop, or versioned keys), hot keys (replicate or add a local cache), and the cache going down. I spread keys over cache nodes with consistent hashing, so adding a node moves only a small share of keys.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: a notepad by the phone</h2>
+  <div class="analogy">
+   <p>You keep getting asked for the pizza place's phone number. The first time, you look it up in the directory (slow). Then you write it on a <b>notepad by the phone</b> (fast). Next time you glance at the notepad.</p>
+   <p>The notepad is small, so you tear off the oldest notes when it fills up (eviction). The pizza place might change its number, so the notepad can be wrong (staleness). And when it does change, you have to remember which notes to cross out (invalidation).</p>
+   <p>If a hundred housemates all walk in at the same second when the note is missing, they all start searching the directory together (stampede). If one number is asked about a thousand times more than the rest, that one sticky note is where everyone crowds (hot key).</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>A <b>cache</b> is a faster, smaller copy of data kept closer to the reader than the source of truth. A <b>hit</b> means the answer was there; a <b>miss</b> means you had to go to the source. The <b>hit rate</b> (hits divided by all reads) is the number that matters.</p>
+  <p>Caching works because of two facts: access is uneven (a small share of keys gets most of the reads) and many answers don't change often. It fails when data is mostly unique per request, or must always be perfectly fresh.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Layer</th><th>What it holds</th><th>Typical use</th></tr></thead>
+   <tbody>
+    <tr><td><b>Browser</b></td><td>Files and responses for one user</td><td>Static assets, <code>Cache-Control</code> headers</td></tr>
+    <tr><td><b>CDN</b></td><td>Copies near many users</td><td>Images, JS, public pages. See <a href="/web-caching">HTTP caching and CDNs</a></td></tr>
+    <tr><td><b>In-process</b></td><td>A dict or LRU inside each app instance</td><td>Config, tiny hot data. Fastest, but each instance has its own copy</td></tr>
+    <tr><td><b>Distributed cache</b></td><td>Redis or Memcached shared by all instances</td><td>Sessions, query results, rendered fragments. See <a href="/redis-caching">Redis: data structures and caching</a></td></tr>
+    <tr><td><b>Database</b></td><td>Buffer pool, query cache inside the DB</td><td>Automatic; you don't manage it</td></tr>
+   </tbody>
+  </table></div>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Memory is far faster than disk or a network hop to another service, and most systems have many more reads than writes. A cache moves repeated reads off the slow, expensive, hard-to-scale part (usually the database). Doubling a database is hard; adding cache capacity is easy. That's the whole trade: you spend memory and accept possible staleness, and you get lower latency and a database that sees a fraction of the traffic.</p>
+  <p>The price is a second copy of the truth. Two copies can disagree, and the work of keeping them in step (invalidation) is the famously hard part. Every strategy below is a different answer to "who updates the copy, when, and what do we do when it's wrong?".</p>
+  <p>Why you should care: caching appears in almost every design round, and weak answers stop at "put Redis in front". Strong answers name the pattern, the TTL, the invalidation rule, and what happens on a stampede or an outage. The in-browser version of the same idea is <a href="/memoization">useMemo, useCallback and React.memo</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+
+  <h3>1. Decide what to cache</h3>
+  <p>Good candidates: data that's read much more than it's written, expensive to compute or fetch, and fine to be slightly stale (product pages, profiles, feed pages, config, search results). Bad candidates: data that changes every request, must be exact (account balance during a transfer, stock count at checkout), is huge and rarely re-read, or is unique per request. Say it plainly in an interview: "I'd cache X because reads are 100:1 and a few seconds of staleness is fine; I would not cache Y".</p>
+
+  <h3>2. Cache-aside: the default</h3>
+  <p>The application controls the cache. On read: look in the cache; on a miss, read the database and put the result in the cache. On write: update the database, then <b>delete</b> the cached key (the next read refills it).</p>
+<pre><code class="language-python">class Cache:
+    def __init__(self):
+        self.data = {}
+        self.hits = self.misses = 0
+
+    def get(self, key):
+        if key in self.data:
+            self.hits += 1
+            return self.data[key]
+        self.misses += 1
+        return None
+
+db = {"u1": "Asha", "u2": "Ravi"}
+db_reads = 0
+
+def db_read(key):
+    global db_reads
+    db_reads += 1
+    return db[key]
+
+cache = Cache()
+
+def get_user(key):                       # cache-aside: the app runs the logic
+    value = cache.get(key)
+    if value is None:
+        value = db_read(key)
+        cache.data[key] = value
+    return value
+
+def update_user(key, name):              # write the source of truth, then delete
+    db[key] = name
+    cache.data.pop(key, None)
+
+print(get_user("u1"), get_user("u1"), get_user("u2"))
+update_user("u1", "Asha K")
+print(get_user("u1"))
+print("hits", cache.hits, "misses", cache.misses, "db reads", db_reads)</code></pre>
+<pre class="out">Asha Asha Ravi
+Asha K
+hits 1 misses 3 db reads 3</pre>
+  <p>Cache-aside is the default because the cache only holds what is used, and if the cache dies the system is slower but still correct. Real code with Redis is in <a href="/redis-caching">Redis: data structures and caching</a>.</p>
+
+  <h3>3. The four patterns compared</h3>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Pattern</th><th>Read</th><th>Write</th><th>Trade-off</th></tr></thead>
+   <tbody>
+    <tr><td><b>Cache-aside</b></td><td>App checks cache, then DB, then fills cache</td><td>Write DB, delete key</td><td>Simple and robust. First read after a write is slow. Small stale window.</td></tr>
+    <tr><td><b>Read-through</b></td><td>App asks the cache; the cache loads from the DB itself on a miss</td><td>Write DB, delete key</td><td>Same as cache-aside but the loading logic lives in the cache layer or library. Less app code.</td></tr>
+    <tr><td><b>Write-through</b></td><td>Reads are served from the cache</td><td>Write cache and DB together, synchronously</td><td>Reads are warm and fresh. Writes are slower. You cache data that may never be read.</td></tr>
+    <tr><td><b>Write-behind</b> (write-back)</td><td>Reads from cache</td><td>Write the cache; a background job writes the DB later</td><td>Very fast writes and batching. Data is <b>lost</b> if the cache dies before the flush.</td></tr>
+   </tbody>
+  </table></div>
+  <p>A fifth, <b>write-around</b>, writes straight to the DB and skips the cache, so only reads populate it. It suits data that is written once and read rarely, like logs or uploads.</p>
+<pre class="diagram">  cache-aside                      write-through
+  ───────────                      ─────────────
+  app ──► cache ─(miss)─┐          app ──► cache ──► DB
+   ▲                    ▼               both written, in order
+   └──── fills ◄─────── DB              reads: cache only
+
+  write-behind
+  ────────────
+  app ──► cache ··(later, batched)··► DB      fast, but can lose data</pre>
+
+  <h3>4. TTLs and hit rate</h3>
+  <p>A <b>TTL</b> (time to live) makes every entry expire after some time. It is your safety net: it bounds how wrong a cached value can be, even when your invalidation has a bug. Pick it from the business question "how stale can this be?", not from how long the query takes. Seconds for prices and stock, minutes for feeds, hours or days for config and static data.</p>
+  <p>Hit rate matters more than it looks, because the database sees only the misses. Going from 90% to 99% hits cuts database reads tenfold:</p>
+<pre><code class="language-python">cache_ms, db_ms = 1, 20
+for hit in (0.5, 0.9, 0.99):
+    avg = hit * cache_ms + (1 - hit) * db_ms
+    print(f"hit rate {hit:.0%}: avg {avg:.1f} ms, DB sees {1 - hit:.0%} of reads")
+
+reads_per_s = 12_000
+for hit in (0.9, 0.99):
+    print(f"hit {hit:.0%}: DB reads/s = {reads_per_s * (1 - hit):.0f}")</code></pre>
+<pre class="out">hit rate 50%: avg 10.5 ms, DB sees 50% of reads
+hit rate 90%: avg 2.9 ms, DB sees 10% of reads
+hit rate 99%: avg 1.2 ms, DB sees 1% of reads
+hit 90%: DB reads/s = 1200
+hit 99%: DB reads/s = 120</pre>
+  <p>Average latency barely moves after 90%, but the load on the database keeps falling. That is why a 99% hit rate protects a database so well, and also why a cache that suddenly drops to 50% (restart, flush, bad deploy) can bring the database down.</p>
+
+  <h3>5. Invalidation: the delete-on-write race</h3>
+  <p>The usual rule, "update the DB, then delete the key", still has a gap. A slow reader can fill the cache with an old value <i>after</i> the writer has deleted the key:</p>
+<pre class="diagram">  reader A               writer B               state
+  ────────               ────────               ─────
+  miss, reads DB: 100                           db 100
+                         DB = 120, DEL key      db 120, cache empty
+  SET cache = 100                               db 120, cache 100
+  (stale!)                                      wrong until TTL ends</pre>
+<pre><code class="language-python">db = {"price": 100}
+cache = {}
+
+a_value = db["price"]                  # reader A read 100, then got slow
+db["price"] = 120                      # writer B updates the database
+cache.pop("price", None)               # ...and deletes the key
+cache["price"] = a_value               # A finally fills the cache
+print("db:", db["price"], "cache:", cache["price"])</code></pre>
+<pre class="out">db: 120 cache: 100</pre>
+  <p>Three defences, and good systems combine them:</p>
+  <ul>
+   <li><b>A TTL as a backstop</b>: the wrong value lives at most one TTL. Enough for most data.</li>
+   <li><b>Versioned keys</b>: put the row's version in the key (<code>price:v7</code>). A write bumps the version, so new reads use a new key and a late stale fill lands in an old key nobody reads. Old keys expire on their own.</li>
+   <li><b>Never write the cache before the database</b>, and prefer delete over update. An update from a slow writer can overwrite a newer one; a delete can't.</li>
+  </ul>
+<pre><code class="language-python">db = {"price": (100, 1)}               # (value, version)
+cache = {}
+
+def read():
+    value, version = db["price"]
+    return f"price:v{version}", value
+
+def get():
+    value, version = db["price"]       # in real systems: a cheap version lookup
+    key = f"price:v{version}"
+    if key not in cache:
+        cache[key] = value
+    return cache[key]
+
+slow_key, slow_value = read()          # reader A reads v1 and is slow
+db["price"] = (120, 2)                 # writer B bumps the version
+cache[slow_key] = slow_value           # A fills late, but into the v1 key
+print(sorted(cache))
+print("fresh read:", get())
+print(sorted(cache))</code></pre>
+<pre class="out">['price:v1']
+fresh read: 120
+['price:v1', 'price:v2']
+</pre>
+  <p>This costs an extra lookup for the current version (often a small counter in Redis or a column you already read), so use it when staleness really hurts. Another way to avoid invalidation entirely: cache <b>immutable</b> data, like <code>app.3f9a.js</code> with a content hash in the name.</p>
+
+  <h3>6. Stampede: when a hot key expires</h3>
+  <p>A popular key expires. In the next few milliseconds hundreds of requests miss together, and every one of them runs the expensive query. The database slows down, so the rebuild takes longer, so even more requests miss. This is a <b>cache stampede</b> (thundering herd). There are three standard fixes.</p>
+  <ul>
+   <li><b>Coalesce requests</b> (single-flight): the first miss does the work, and every other request for the same key waits for that one result.</li>
+   <li><b>A lock</b> across servers: <code>SET lock:key NX EX 10</code> in Redis; the winner rebuilds, others wait briefly or serve the stale value.</li>
+   <li><b>Refresh early, with randomness</b>: rebuild before expiry. Add <b>jitter</b> to TTLs so keys created together don't expire together.</li>
+  </ul>
+<pre><code class="language-python">import asyncio
+
+db_calls = 0
+
+async def slow_db(key):
+    global db_calls
+    db_calls += 1
+    await asyncio.sleep(0.01)
+    return f"value-of-{key}"
+
+cache = {}
+
+async def get_naive(key):
+    if key in cache:
+        return cache[key]
+    value = await slow_db(key)
+    cache[key] = value
+    return value
+
+inflight = {}
+
+async def get_coalesced(key):
+    if key in cache:
+        return cache[key]
+    if key not in inflight:                       # first miss starts the work
+        inflight[key] = asyncio.ensure_future(slow_db(key))
+    try:
+        value = await inflight[key]               # everyone else waits for it
+    finally:
+        inflight.pop(key, None)
+    cache[key] = value
+    return value
+
+async def main():
+    global db_calls
+    await asyncio.gather(*(get_naive("hot") for _ in range(100)))
+    print("naive:     db calls =", db_calls)
+    cache.clear()
+    db_calls = 0
+    await asyncio.gather(*(get_coalesced("hot") for _ in range(100)))
+    print("coalesced: db calls =", db_calls)
+
+asyncio.run(main())</code></pre>
+<pre class="out">naive:     db calls = 100
+coalesced: db calls = 1</pre>
+  <p>That works inside one process. With many servers you get one rebuild <i>per server</i>, which is usually fine (10 instead of 1,000), or you add the Redis lock. Early refresh can be probabilistic: each request decides to refresh with a chance that rises as the expiry gets closer, so one request does the work a little early and the rest never see a miss. (This is the idea behind the "XFetch" algorithm.)</p>
+<pre><code class="language-python">import math, random
+
+def should_refresh(now, expiry, recompute_secs, rng, beta=1.0):
+    # chance rises as `now` approaches `expiry`; slower rebuilds start earlier
+    return now - recompute_secs * beta * math.log(rng.random()) &gt;= expiry
+
+rng = random.Random(3)
+expiry, recompute = 100.0, 2.0
+for t in (80, 90, 95, 98, 99):
+    n = sum(should_refresh(t, expiry, recompute, rng) for _ in range(1000))
+    print(f"t={t}: {n} of 1000 requests would refresh")</code></pre>
+<pre class="out">t=80: 0 of 1000 requests would refresh
+t=90: 7 of 1000 requests would refresh
+t=95: 68 of 1000 requests would refresh
+t=98: 377 of 1000 requests would refresh
+t=99: 626 of 1000 requests would refresh</pre>
+  <p>In practice the first request that decides to refresh does the work and resets the expiry, so the rest keep hitting a warm key. For the Redis version of the lock and TTL jitter, see <a href="/redis-caching">Redis: data structures and caching</a>.</p>
+
+  <h3>7. Hot keys</h3>
+  <p>A <b>hot key</b> is one key with a huge share of traffic (a celebrity's profile, a viral post, a flash-sale item). Adding cache nodes doesn't help, because the key lives on one node and that node takes all of it. Hash placement spreads <i>different</i> keys, not the traffic to one key. In this run 30% of requests are for one key, across 4 nodes:</p>
+<pre><code class="language-python">import random, zlib
+from collections import Counter
+
+rng = random.Random(1)
+# 100k requests: 30% go to one hot key, the rest spread over 10,000 keys
+reqs = ["hot" if rng.random() &lt; 0.3 else f"k{rng.randrange(10_000)}" for _ in range(100_000)]
+nodes = 4
+
+def node_of(key):
+    return zlib.crc32(key.encode()) % nodes
+
+load = Counter(node_of(k) for k in reqs)
+print("plain      :", dict(sorted(load.items())))
+
+copies = 8                             # spread the hot key over 8 names
+def spread(key):
+    return f"{key}#{rng.randrange(copies)}" if key == "hot" else key
+
+load2 = Counter(node_of(spread(k)) for k in reqs)
+print("hot spread :", dict(sorted(load2.items())))</code></pre>
+<pre class="out">plain      : {0: 17330, 1: 17429, 2: 17614, 3: 47627}
+hot spread : {0: 24891, 1: 24937, 2: 25200, 3: 24972}</pre>
+  <p>Fixes: <b>replicate</b> the hot key under several names (<code>hot#0</code> to <code>hot#7</code>) and read a random one; add a small <b>in-process cache</b> with a few seconds' TTL in each app server (it absorbs most of the hot traffic before it ever reaches Redis); or push the object to the CDN. Detect hot keys by sampling or monitoring per-key request counts.</p>
+
+  <h3>8. Consistent hashing: spreading keys over nodes</h3>
+  <p>A cache cluster must decide which node owns each key. The obvious rule, <code>hash(key) % N</code>, breaks when N changes: nearly every key now maps to a different node, so the whole cache goes cold at once and the database takes the full load. <b>Consistent hashing</b> places nodes and keys on a ring. A key belongs to the first node clockwise from its position. Adding or removing a node only moves the keys next to it. Each node gets many points on the ring (<b>virtual nodes</b>) so the load evens out.</p>
+<pre class="diagram">           node a#3 ●                 key k ──► walks clockwise
+        ●           ● node b#1                to the next node point
+   node c#2                                   ──► owned by that node
+        ●           ● node a#1
+           node b#2 ●           add node e: it takes over only the arcs
+                                just before its own points</pre>
+<pre><code class="language-python">import bisect, hashlib
+
+def h(s):
+    return int(hashlib.md5(s.encode()).hexdigest(), 16)
+
+keys = [f"user:{i}" for i in range(10_000)]
+
+def modulo_owner(key, nodes):
+    return nodes[h(key) % len(nodes)]
+
+class Ring:
+    def __init__(self, nodes, vnodes=100):
+        self.points = sorted((h(f"{n}#{v}"), n) for n in nodes for v in range(vnodes))
+        self.hashes = [p[0] for p in self.points]
+
+    def owner(self, key):
+        i = bisect.bisect(self.hashes, h(key)) % len(self.points)
+        return self.points[i][1]
+
+before = ["a", "b", "c", "d"]
+after = before + ["e"]
+
+moved_mod = sum(modulo_owner(k, before) != modulo_owner(k, after) for k in keys)
+r1, r2 = Ring(before), Ring(after)
+moved_ring = sum(r1.owner(k) != r2.owner(k) for k in keys)
+print(f"modulo: {moved_mod / len(keys):.0%} of keys move")
+print(f"ring:   {moved_ring / len(keys):.0%} of keys move")
+
+counts = {}
+for k in keys:
+    counts[r2.owner(k)] = counts.get(r2.owner(k), 0) + 1
+print(dict(sorted(counts.items())))</code></pre>
+<pre class="out">modulo: 80% of keys move
+ring:   21% of keys move
+{'a': 1551, 'b': 2367, 'c': 2105, 'd': 1861, 'e': 2116}</pre>
+  <p>Going from 4 to 5 nodes, the ring moves about a fifth of the keys (the new node's share) while modulo moves four fifths. The load is not perfectly even; more virtual nodes tighten it. Redis Cluster uses a related but different scheme, a fixed set of 16,384 <b>hash slots</b> assigned to nodes, where moving slots moves their keys. The same idea applied to database shards is in <a href="/hld-data">Databases at scale</a>.</p>
+
+  <h3>9. Eviction and when the cache fails</h3>
+  <p>Memory is finite, so the cache needs an <b>eviction policy</b>: LRU (drop what was used longest ago) and LFU (drop what is used least often) are the usual ones. LRU suits recency-driven traffic, LFU keeps steadily popular items through a burst of one-off reads. To implement LRU yourself, see <a href="/lld-lru">LRU cache</a>.</p>
+  <p>Plan for the cache being empty or down. If Redis restarts, every request is a miss and the database gets the full load. Protect it with short timeouts on cache calls (a slow cache must not make you slower than no cache), request coalescing, rate limits or load shedding on the database path, warming the hottest keys after a restart, and running Redis with a replica.</p>
+  <div class="flow">
+   <div class="fs"><div class="q"><b>Must the value be exact?</b></div><div class="a">Yes: don't cache it, or read the database for the critical step (checkout, payment).</div></div>
+   <div class="fs"><div class="q"><b>Is it read much more than written?</b></div><div class="a">No: caching won't pay for its complexity.</div></div>
+   <div class="fs"><div class="q"><b>How stale can it be?</b></div><div class="a">That sets the TTL and whether delete-on-write is enough.</div></div>
+   <div class="fs"><div class="q"><b>What happens on a miss storm?</b></div><div class="a">Name the stampede and outage plan.</div></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Caching per-user data under a shared key</h4>
+    <p>A key like <code>/api/me</code> with no user id serves one person's data to another. Put everything that changes the answer (user, tenant, language, permissions) in the key, and mark private HTTP responses <code>Cache-Control: private</code> or <code>no-store</code>.</p></div>
+   <div class="g"><h4>Every key expires at once</h4>
+    <p>Filling the cache during a deploy with the same TTL means a wave of misses exactly one TTL later. Add random jitter to TTLs.</p></div>
+   <div class="g"><h4>Misses for things that don't exist</h4>
+    <p>Requests for a missing id never fill the cache, so they all reach the database (cache penetration). Cache a short-lived "not found" marker, or validate ids first.</p></div>
+   <div class="g"><h4>Updating the cache instead of deleting</h4>
+    <p>Two writers can update the database in one order and the cache in the other, leaving the older value cached. Delete the key and let the next read rebuild it.</p></div>
+   <div class="g"><h4>Forgetting the in-process copies</h4>
+    <p>With an in-process cache, deleting the Redis key doesn't touch the dict inside each app server. Use a very short TTL or broadcast an invalidation message (Redis pub/sub).</p></div>
+   <div class="g"><h4>A cache hiding a bad query</h4>
+    <p>A cache makes a slow query look fine until the cache is cold. Fix the query and index too, or the first miss storm will expose it. See <a href="/db-indexes">Indexes and EXPLAIN</a>.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In FastAPI and Python</h4><ul>
+    <li>Cache-aside in Redis around slow endpoints; <code>functools.cache</code> for pure in-process results.</li>
+    <li>A per-process dict cache differs between Uvicorn workers, so treat it as short-lived.</li>
+   </ul></div>
+   <div class="w"><h4>In React apps</h4><ul>
+    <li>Data libraries such as TanStack Query keep a client cache with stale times and invalidation: the same ideas. See <a href="/data-fetching">Data fetching and TanStack Query</a>.</li>
+    <li>Hashed asset names plus a long <code>Cache-Control</code> avoid invalidating anything.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>"Design an LRU cache" with a TTL is a favourite. See <a href="/lld-lru">LRU cache</a>.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>News feeds, product pages, URL shorteners, leaderboards and sessions all lean on caching.</li>
+    <li>Expect "what if the cache goes down?" and "what about a celebrity user?".</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://www.hellointerview.com/learn/system-design/core-concepts/caching">Caching for System Design Interviews (Hello Interview)</a><span>Where to cache, the patterns, eviction, stampedes and hot keys, framed for interviews.</span></li>
+   <li><span class="tag read">Read</span><a href="https://aws.amazon.com/builders-library/caching-challenges-and-strategies/">Caching challenges and strategies (AWS Builders' Library)</a><span>What goes wrong in production: cold caches, outages, herds, and how large systems cope.</span></li>
+   <li><span class="tag read">Read</span><a href="https://redis.io/docs/latest/develop/reference/eviction/">Redis docs: Key eviction</a><span>The real eviction policies and how Redis approximates LRU and LFU.</span></li>
+   <li><span class="tag read">Read</span><a href="https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/">Redis cluster specification</a><span>How hash slots spread keys across nodes in practice.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Estimate it</h3>
+  <div class="ex"><h4>1. Size the cache</h4>
+   <p>2 million product entries, about 2 KB each, with roughly 1.5x memory overhead. Reads are 20,000 a second. How much memory is needed to hold everything, and what reaches the database at 80% and at 95% hit rate?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">gb = 2_000_000 * 2_000 * 1.5 / 1e9
+print(f"memory: {gb:.0f} GB")
+for hit in (0.8, 0.95):
+    print(f"hit {hit:.0%}: {20_000 * (1 - hit):.0f} DB reads/s")</code></pre>
+<pre class="out">memory: 6 GB
+hit 80%: 4000 DB reads/s
+hit 95%: 1000 DB reads/s</pre>
+    <p>6 GB fits on one modest Redis node with room to spare, so there's no need to shard; add a replica for availability. 20,000 simple reads a second is well within one node too. Going from 80% to 95% removes three quarters of the database load, so it's worth checking why misses happen (TTL too short? rare keys?).</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. What jitter buys</h4>
+   <p>10,000 keys are filled at the same instant with a 1-hour TTL. How many expire in the busiest minute with no jitter, and with up to 10 minutes of random jitter?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">import random
+
+def busiest_minute(spread, rng):
+    buckets = {}
+    for _ in range(10_000):
+        minute = int((3600 + rng.uniform(0, spread)) // 60)
+        buckets[minute] = buckets.get(minute, 0) + 1
+    return max(buckets.values()), len(buckets)
+
+rng = random.Random(5)
+print("no jitter:", busiest_minute(0, rng))
+print("10 min   :", busiest_minute(600, rng))</code></pre>
+<pre class="out">no jitter: (10000, 1)
+10 min   : (1062, 10)</pre>
+    <p>Without jitter all 10,000 expire in one minute, so the database gets them all at once. With jitter the worst minute has about a tenth, spread over ten minutes. It costs one line.</p>
+   </div></details></div>
+
+  <h3>Spot the flaw</h3>
+  <div class="ex"><h4>3. The profile that never changes</h4>
+   <p>A service reads user profiles with cache-aside and a 24-hour TTL. The update endpoint writes to Postgres and returns. Users complain that their new name shows up "the next day". What's wrong, and what's the fix?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>There is no invalidation: the cache keeps the old value until the TTL ends. After the database commit, <b>delete</b> the key (<code>DEL user:42</code>), and lower the TTL so a missed delete heals sooner. If other paths also write profiles (an admin tool, a batch job), they must invalidate too, or publish a change event that does it. Versioned keys avoid relying on every writer remembering to delete.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. The stale price that survived</h4>
+<pre><code class="language-python">db = {"price": 100}
+cache = {}
+
+cache.pop("price", None)          # writer: delete first...
+cache["price"] = db["price"]      # a reader runs in the gap and refills
+db["price"] = 120                 # writer: ...then write the database
+print("db:", db["price"], "cache:", cache["price"])</code></pre>
+<pre class="out">db: 120 cache: 100</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>The key is deleted <b>before</b> the database write, so any read in the gap repopulates the old value and nothing removes it again. The gap is as long as the write takes. Write the database first, then delete:</p>
+<pre><code class="language-python">db = {"price": 100}
+cache = {"price": 100}
+
+def update_price(value):
+    db["price"] = value               # source of truth first
+    cache.pop("price", None)          # then invalidate
+
+def get_price():
+    if "price" not in cache:
+        cache["price"] = db["price"]
+    return cache["price"]
+
+update_price(120)
+print(get_price())</code></pre>
+<pre class="out">120</pre>
+    <p>A much narrower race remains (a reader that read before the write and fills after the delete), which the TTL or versioned keys handle, as in step 5.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>5. The homepage falls over every 10 minutes</h4>
+   <p>The homepage data is cached for 600 seconds and takes 3 seconds to compute. Traffic is 2,000 requests a second. Every 10 minutes the database spikes and pages time out. Explain it and fix it.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>A <b>stampede</b>. When the key expires, the rebuild takes 3 seconds, and during that time about 6,000 requests miss and each starts its own expensive query. Fixes, best combined: coalesce or lock so only one request rebuilds; keep serving the old value while it does (<b>stale-while-revalidate</b>); or refresh it from a background job before it expires, so users never see a miss. For a single known key like the homepage, the scheduled refresh is the simplest.</p>
+   </div></details></div>
+
+  <h3>Design it</h3>
+  <div class="ex"><h4>6. Cache a product page</h4>
+   <p>An e-commerce product page: 10,000 reads a second, prices change a few times a day, stock changes constantly, and during sales one item gets 30% of traffic. Design the caching.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p><b>Requirements.</b> Fast reads; description can be minutes stale; price seconds; stock must be exact at checkout but can be approximate on the page.</p>
+<pre class="diagram">  client ─► CDN (images, description)
+            app servers ─► local cache (hot items, 2 s)
+                              └─► Redis ─► Postgres (truth)
+  checkout ──────────────────────────────► Postgres (no cache)</pre>
+    <ul>
+     <li><b>Split by freshness.</b> Images and description: CDN, long TTL, versioned URLs. Price: Redis with a short TTL plus delete on change. Stock: show "in stock / few left" from a few-second cache; the order transaction checks the real row.</li>
+     <li><b>Hot item:</b> a 1–2 second in-process cache on each app server absorbs most of the 30%.</li>
+     <li><b>Stampede:</b> single-flight per key, refresh hot keys before a sale, jittered TTLs.</li>
+     <li><b>Failure:</b> short cache timeouts, and shed non-essential parts (recommendations) if the database is under pressure.</li>
+    </ul>
+    <p>Trade-off: the page may show a slightly old price for a few seconds, so checkout re-reads it and tells the user if it changed.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Which pattern?</h4>
+   <p>Pick a pattern for each and say why: (a) a page view counter, (b) a user's permissions, (c) a leaderboard updated on every game, (d) uploaded log files.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <ul>
+     <li><b>(a) Write-behind.</b> Increment in Redis and flush to the database in batches. Losing a few counts is acceptable, and the database is spared a write per view.</li>
+     <li><b>(b) Cache-aside with delete on change and a short TTL.</b> Stale permissions are a security problem, so keep the window small and invalidate immediately on revoke. For critical actions read the database.</li>
+     <li><b>(c) Write-through</b> into a sorted set: write the score to the database and update the set together, so reads are always current. The set can be rebuilt from the database.</li>
+     <li><b>(d) Write-around.</b> Store them directly; almost nothing reads them again, so caching wastes memory.</li>
+    </ul>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>Cache-aside vs write-through vs write-behind?</h4>
+   <div class="say"><b>Say this:</b> "Cache-aside: the app reads the cache, loads from the database on a miss, and deletes the key after writes. It's my default because it caches only what's used and survives a cache outage. Write-through writes cache and database together, so reads are warm but writes are slower. Write-behind writes only the cache and flushes later, which is very fast but can lose data, so I keep it for things like counters."</div></div>
+  <div class="qa"><h4>How do you keep the cache and database consistent?</h4>
+   <div class="say"><b>Say this:</b> "I accept that they can briefly differ, and I bound it. Write the database first, then delete the key, with a TTL as a backstop for the rare race where a slow reader refills old data. If staleness really hurts, I use versioned keys, or I don't cache that read at all."</div>
+   <p class="fu"><b>Follow-up:</b> "What if the delete fails?" Retry it, or drive invalidation from the database's change stream or an outbox, so it can't be silently skipped.</p></div>
+  <div class="qa"><h4>What is a cache stampede and how do you prevent it?</h4>
+   <div class="say"><b>Say this:</b> "When a hot key expires, many requests miss together and all rebuild it, which can overload the database. I coalesce requests or take a short lock so one rebuilds, serve the stale value meanwhile, add jitter to TTLs, and for very hot keys refresh them before they expire."</div></div>
+  <div class="qa"><h4>How do you handle a hot key?</h4>
+   <div class="say"><b>Say this:</b> "More nodes don't help, because one key lives on one node. I add a short-lived local cache in the app servers, or replicate the key under several names and read a random copy, or serve it from a CDN. And I monitor per-key traffic to spot them early."</div></div>
+  <div class="qa"><h4>Why consistent hashing?</h4>
+   <div class="say"><b>Say this:</b> "With hash mod N, changing the node count remaps almost every key, so the cache goes cold and the database takes the hit. Consistent hashing puts nodes and keys on a ring, so adding or removing a node only moves the neighbouring share, about one over N. Virtual nodes keep the load even."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

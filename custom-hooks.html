@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom hooks (React) · Study hub</title>
+<meta name="description" content="Extracting logic, the rules of hooks, and building useFetch, useDebounce and useLocalStorage.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/custom-hooks">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Custom hooks (React) · Study hub">
+<meta property="og:description" content="Extracting logic, the rules of hooks, and building useFetch, useDebounce and useLocalStorage.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/custom-hooks">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="custom-hooks">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react" open><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready on" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="custom-hooks">
+ <div class="crumb">React</div>
+ <h1>Custom hooks</h1>
+ <p class="hook">A custom hook is a function that calls other hooks. That's the whole trick, and it explains the whole rulebook.</p>
+ <div class="meta"><span>About 30 min to read, 60 min to practise</span><button class="donebtn" data-done="custom-hooks" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>A custom hook is a plain function whose name starts with <code>use</code> and which calls built-in hooks, so I can pull stateful logic out of a component and reuse it. It shares the logic, not the state: every component that calls the hook gets its own copy of the state and effects. The rules of hooks (only call them at the top level, only from components or other hooks) exist because React finds each hook's data by call order, so the order must be identical on every render. Typical examples are <code>useFetch</code> that ignores stale responses, <code>useDebounce</code>, and <code>useLocalStorage</code>. If two components need the same live state, a custom hook alone isn't enough: lift the state up, or use context or a store.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: a recipe card, not a shared fridge</h2>
+  <div class="analogy">
+   <p>A custom hook is a <b>recipe card</b>. "Soup: chop, boil, season, stir." Any cook can follow it. Ten cooks following the same card cook ten separate pots of soup, each in their own kitchen.</p>
+   <p>That's what happens when ten components call <code>useCounter()</code>: same steps, ten separate counters. The card is shared. The soup isn't. If you actually want everyone eating from one pot, you need a <b>shared fridge</b>: state lifted to a parent, a context, or a store.</p>
+   <p>And React keeps track of each cook's progress with <b>numbered slots</b>: step 1, step 2, step 3. If a cook skips a step on one visit, every later step lands in the wrong slot. That's the rules of hooks in one picture.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>A <b>custom hook</b> is a JavaScript function that follows two conventions: its name starts with <code>use</code>, and it calls at least one other hook (<code>useState</code>, <code>useEffect</code>, <code>useRef</code>, another custom hook). It can take any arguments and return anything: a value, a tuple, an object, a function, nothing.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Thing</th><th>Called by</th><th>Can use hooks?</th></tr></thead>
+   <tbody>
+    <tr><td>Component (<code>Profile</code>)</td><td>React, via JSX</td><td>Yes</td></tr>
+    <tr><td>Custom hook (<code>useProfile</code>)</td><td>A component or another hook</td><td>Yes</td></tr>
+    <tr><td>Plain function (<code>formatName</code>)</td><td>Anyone</td><td>No. If it needs none, don't name it <code>use...</code></td></tr>
+   </tbody>
+  </table></div>
+  <p>The <b>rules of hooks</b> are two sentences. First, call hooks only at the top level of a component or hook: never inside loops, conditions, nested functions, <code>try</code>/<code>catch</code>, and never after an early <code>return</code>. Second, call hooks only from React function components or from other custom hooks, never from ordinary functions or class components. The <code>eslint-plugin-react-hooks</code> lint rules check both, and the <code>use</code> prefix is how the linter knows a function is a hook.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Hooks don't have names. When you write <code>const [a, setA] = useState(0)</code>, React doesn't know it's called <code>a</code>. It only knows "this was the first hook call in this component, then the second, then the third". It keeps a list of slots per component instance and hands you slot 1, slot 2, slot 3 in order. That's why the <b>hook call order</b> has to be exactly the same on every render, and why conditions and loops around hooks are banned.</p>
+  <p>Before hooks, sharing logic meant higher-order components or render props, which wrapped your component in extra layers and made the tree hard to read. A hook is just a function call, so it composes like any function: hooks can call hooks, return values and take arguments, with nothing extra in the tree.</p>
+  <p>Why you should care: "build a <code>useFetch</code> / <code>useDebounce</code> / <code>useLocalStorage</code>" is a classic machine-coding round, and "why can't I call a hook in an if?" is a classic screening question. Both are answered by this page. It also builds directly on <a href="/use-effect">useEffect</a>: most useful custom hooks are an effect with its cleanup, wrapped in a name and a clear contract.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+
+  <h3>1. Extract: same code, new home</h3>
+  <p>Start with a component that has a bit of logic inline:</p>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function Panel() {
+  const [open, setOpen] = useState(false);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setOpen(!open)}&gt;toggle&lt;/button&gt;
+      {open &amp;&amp; &lt;p&gt;details&lt;/p&gt;}
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Panel /&gt;);
+click("toggle");
+console.log(text());</code></pre>
+<pre class="out">toggledetails</pre>
+  <p>Move the state and the function that changes it into a hook, and call it:</p>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function useToggle(initial = false) {
+  const [on, setOn] = useState(initial);
+  const toggle = () =&gt; setOn((v) =&gt; !v);
+  return [on, toggle];
+}
+
+function Panel() {
+  const [open, toggle] = useToggle();
+  return (
+    &lt;div&gt;
+      &lt;button onClick={toggle}&gt;toggle&lt;/button&gt;
+      {open &amp;&amp; &lt;p&gt;details&lt;/p&gt;}
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Panel /&gt;);
+click("toggle");
+console.log(text());</code></pre>
+<pre class="out">toggledetails</pre>
+  <p>Nothing about the behaviour changed. The component now says <i>what</i> it wants (a toggle) and the hook owns <i>how</i>. Notice the updater <code>v => !v</code>, from <a href="/state-updates">State, batching and immutability</a>: inside a reusable hook you can't know how the caller will use the setter, so build on the latest value.</p>
+
+  <h3>2. Each call gets its own state</h3>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function useCounter() {
+  const [n, setN] = useState(0);
+  return [n, () =&gt; setN((c) =&gt; c + 1)];
+}
+
+function Badge({ label }) {
+  const [n, inc] = useCounter();
+  return &lt;button onClick={inc}&gt;{label}: {n}&lt;/button&gt;;
+}
+
+render(&lt;div&gt;&lt;Badge label="A" /&gt;&lt;Badge label="B" /&gt;&lt;/div&gt;);
+click("A: 0");
+click("A: 1");
+click("B: 0");
+console.log(text());</code></pre>
+<pre class="out">A: 2B: 1</pre>
+  <p>Two <code>Badge</code>s, two calls to <code>useCounter</code>, two independent counters. Inside <code>Badge</code>, <code>useCounter</code> is just code that runs as part of <code>Badge</code>'s render, so its hooks live in <code>Badge</code>'s slots. Call the hook twice in one component and you get two counters there too.</p>
+<pre class="diagram">  Badge A (instance 1)          Badge B (instance 2)
+  ┌─────────────────────┐       ┌─────────────────────┐
+  │ slot 1: n = 2       │       │ slot 1: n = 1       │
+  └─────────────────────┘       └─────────────────────┘
+        ▲                              ▲
+        └──── same useCounter code ────┘
+              different state per caller</pre>
+
+  <h3>3. Why call order matters: a tiny model</h3>
+  <p>Here is a toy version of how React finds hook data. Each call takes the next slot, by position:</p>
+<pre><code class="language-js">let slots = [];
+let cursor = 0;
+
+function useState(initial) {
+  const i = cursor++;                       // "which hook call is this?"
+  if (!(i in slots)) slots[i] = initial;
+  return [slots[i], (v) =&gt; { slots[i] = v; }];
+}
+
+function Comp(showExtra) {
+  cursor = 0;                               // a new render starts at slot 0
+  const [a] = useState("name");
+  let extra = null;
+  if (showExtra) [extra] = useState("extra");   // conditional hook: the bug
+  const [b] = useState("age");
+  return [a, extra, b];
+}
+
+console.log(Comp(true));
+console.log(Comp(false));</code></pre>
+<pre class="out">[ 'name', 'extra', 'age' ]
+[ 'name', null, 'extra' ]</pre>
+  <p>On the second render the condition skipped a call, so <code>b</code> read slot 1, which belongs to <code>extra</code>. The data silently shifted. Real React doesn't let that slide. In the real thing the first render below has three hooks, and the second has two:</p>
+<pre><code class="language-jsx">import { useState, Component } from "react";
+
+class Catch extends Component {
+  state = { msg: "" };
+  static getDerivedStateFromError(e) { return { msg: e.message }; }
+  render() { return this.state.msg ? &lt;p&gt;caught: {this.state.msg}&lt;/p&gt; : this.props.children; }
+}
+
+function Bad({ on }) {
+  const [a] = useState(1);
+  if (on) { const [b] = useState(2); }     // conditional hook
+  const [c] = useState(3);
+  return &lt;p&gt;ok&lt;/p&gt;;
+}
+
+function App() {
+  const [on, setOn] = useState(true);
+  return &lt;div&gt;&lt;button onClick={() =&gt; setOn(!on)}&gt;flip&lt;/button&gt;&lt;Bad on={on} /&gt;&lt;/div&gt;;
+}
+
+render(&lt;Catch&gt;&lt;App /&gt;&lt;/Catch&gt;);
+console.log(text());
+click("flip");
+console.log(text());</code></pre>
+<pre class="out">flipok
+caught: Rendered fewer hooks than expected. This may be caused by an accidental early return statement.</pre>
+  <p>React notices the count changed and throws (the error boundary class here just lets us print the message). If the count had stayed the same but the order differed, you'd get the silent mix-up from the toy model. Both are why the linter forbids it. The fix is always the same: call the hook every time, and put the condition <i>inside</i> it or <i>after</i> it.</p>
+
+  <h3>4. useFetch: load data and ignore stale answers</h3>
+  <p>Most real custom hooks are an effect plus state. This one loads data for an <code>id</code>. The network is faked with a timer, and slower ids answer later, so we can see out-of-order responses:</p>
+<pre><code class="language-jsx">import { useState, useEffect } from "react";
+
+const log = [];
+function fakeFetch(id) {
+  const delay = id === "slow" ? 300 : 100;
+  return new Promise((resolve) =&gt; setTimeout(() =&gt; resolve("data for " + id), delay));
+}
+
+function useFetch(id) {
+  const [state, setState] = useState({ status: "loading", data: null });
+  useEffect(() =&gt; {
+    let ignore = false;                       // belongs to THIS effect run
+    setState({ status: "loading", data: null });
+    fakeFetch(id).then((data) =&gt; {
+      if (ignore) { log.push("ignored " + data); return; }
+      setState({ status: "done", data });
+    });
+    return () =&gt; { ignore = true; };          // cleanup runs before the next effect
+  }, [id]);
+  return state;
+}
+
+function Viewer() {
+  const [id, setId] = useState("slow");
+  const { status, data } = useFetch(id);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setId("fast")}&gt;go fast&lt;/button&gt;
+      &lt;p&gt;{status === "loading" ? "loading..." : data}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Viewer /&gt;);
+console.log(text("p"));
+click("go fast");                              // switch before "slow" answers
+await wait(150);
+console.log(text("p"));
+await wait(250);                               // "slow" arrives late
+console.log(text("p"), "|", log.join());</code></pre>
+<pre class="out">loading...
+data for fast
+data for fast | ignored data for slow</pre>
+  <p>The slow answer arrives last but belongs to an old effect run, whose cleanup flipped its <code>ignore</code> flag. Without the flag, the screen would flip back to "data for slow", which is the wrong data for the current id (exercise 5). Each effect run closes over its own <code>ignore</code>, which is the same snapshot idea as in <a href="/state-updates">state</a>. For cancelling the real request, add an <code>AbortController</code>, covered in <a href="/abort-fetch">Fetch, AbortController and race conditions</a>.</p>
+  <p>In a real app you'd usually reach for TanStack Query instead of hand-writing this (see <a href="/data-fetching">Data fetching and TanStack Query</a>). Writing it once teaches you what that library does for you: loading and error state, caching, deduplication, retries.</p>
+
+  <h3>5. useDebounce: a value that settles</h3>
+  <p><code>useDebounce(value, delay)</code> returns a copy of <code>value</code> that only updates after the input has been quiet for <code>delay</code> ms. The timer logic is the one from <a href="/debounce-throttle">Debounce and throttle</a>, with React's effect cleanup playing the part of <code>clearTimeout</code>:</p>
+<pre><code class="language-jsx">import { useState, useEffect } from "react";
+
+function useDebounce(value, delay) {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() =&gt; {
+    const id = setTimeout(() =&gt; setDebounced(value), delay);
+    return () =&gt; clearTimeout(id);             // a new keystroke cancels the old timer
+  }, [value, delay]);
+  return debounced;
+}
+
+function Search() {
+  const [q, setQ] = useState("");
+  const settled = useDebounce(q, 100);
+  return (
+    &lt;div&gt;
+      &lt;input aria-label="q" value={q} onChange={(e) =&gt; setQ(e.target.value)} /&gt;
+      &lt;p&gt;typed: {q} | settled: {settled}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Search /&gt;);
+type("q", "react");
+console.log(text("p"));
+await wait(50);
+console.log(text("p"));
+await wait(150);
+console.log(text("p"));</code></pre>
+<pre class="out">typed: react | settled:
+typed: react | settled:
+typed: react | settled: react</pre>
+  <p>Five keystrokes started five timers, and each new one cleared the one before it. Only the last survived to fire. You'd run your search request off <code>settled</code>, not off <code>q</code>, so five letters cost one request.</p>
+
+  <h3>6. useLocalStorage: state that survives a reload</h3>
+  <p>jsdom, and every browser, gives you <code>localStorage</code>. The hook reads it once with a lazy initialiser, and writes on every change:</p>
+<pre><code class="language-jsx">import { useState, useEffect } from "react";
+
+function useLocalStorage(key, initial) {
+  const [value, setValue] = useState(() =&gt; {
+    const raw = localStorage.getItem(key);
+    if (raw === null) return initial;
+    try { return JSON.parse(raw); } catch { return initial; }   // corrupted data
+  });
+  useEffect(() =&gt; {
+    localStorage.setItem(key, JSON.stringify(value));
+  }, [key, value]);
+  return [value, setValue];
+}
+
+function Prefs() {
+  const [theme, setTheme] = useLocalStorage("theme", "light");
+  return &lt;button onClick={() =&gt; setTheme(theme === "light" ? "dark" : "light")}&gt;theme: {theme}&lt;/button&gt;;
+}
+
+localStorage.clear();
+render(&lt;Prefs /&gt;);
+click("theme: light");
+console.log(text(), localStorage.getItem("theme"));
+
+render(&lt;Prefs /&gt;);              // unmounts the old one, mounts a fresh one: like a reload
+console.log(text());</code></pre>
+<pre class="out">theme: dark "dark"
+theme: dark</pre>
+  <p>The second <code>render</code> builds a brand-new component, so its <code>useState</code> runs the initialiser again and finds <code>"dark"</code> in storage. Two details matter. The lazy initialiser (<code>useState(() => ...)</code>) means storage is read once, not on every render. And <code>JSON.parse</code> sits in a <code>try</code> because storage is user-editable and can hold garbage. Also remember the <code>storage</code> event if you want other browser tabs to stay in sync, and that during server rendering there is no <code>localStorage</code> at all.</p>
+
+  <h3>7. Hooks compose</h3>
+  <p>A hook can call other hooks, so bigger behaviour is built from small pieces. A debounced search is the two hooks above plus one line:</p>
+<pre><code class="language-jsx">import { useState, useEffect } from "react";
+
+const calls = [];
+const fakeFetch = (q) =&gt; { calls.push(q); return new Promise((r) =&gt; setTimeout(() =&gt; r("results for " + q), 100)); };
+
+function useDebounce(value, delay) {
+  const [v, setV] = useState(value);
+  useEffect(() =&gt; { const id = setTimeout(() =&gt; setV(value), delay); return () =&gt; clearTimeout(id); }, [value, delay]);
+  return v;
+}
+
+function useFetch(q) {
+  const [data, setData] = useState(null);
+  useEffect(() =&gt; {
+    let ignore = false;
+    fakeFetch(q).then((d) =&gt; { if (!ignore) setData(d); });
+    return () =&gt; { ignore = true; };
+  }, [q]);
+  return data;
+}
+
+function useSearch(query) {
+  const settled = useDebounce(query, 100);   // hook calling a hook...
+  return useFetch(settled);                 // ...calling another hook
+}
+
+function Box() {
+  const [query, setQuery] = useState("a");
+  const data = useSearch(query);
+  return (
+    &lt;div&gt;
+      &lt;input aria-label="q" value={query} onChange={(e) =&gt; setQuery(e.target.value)} /&gt;
+      &lt;p&gt;{data ?? "loading..."}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Box /&gt;);
+await wait(250);
+type("q", "bc");
+await wait(150);   // debounce fires
+await wait(150);   // fetch resolves
+console.log(text("p"), "|", calls.join());</code></pre>
+<pre class="out">results for abc | a,abc</pre>
+  <p>The server saw <code>a</code> and then <code>abc</code>. The in-between <code>ab</code> never left the browser. <code>Box</code> doesn't know about timers, ignore flags or cleanup: it just says "give me results for this query".</p>
+
+  <h3>8. Stable identity: what the hook returns matters</h3>
+  <p>Anything a hook returns that is a new object or a new function on every render will look "changed" to a consumer that puts it in a dependency array. Compare:</p>
+<pre><code class="language-jsx">import { useState, useEffect, useCallback } from "react";
+
+const runs = { loose: 0, stable: 0 };
+
+function useLooseCounter() {
+  const [n, setN] = useState(0);
+  const inc = () =&gt; setN((c) =&gt; c + 1);                       // new function every render
+  return { n, inc };
+}
+function useStableCounter() {
+  const [n, setN] = useState(0);
+  const inc = useCallback(() =&gt; setN((c) =&gt; c + 1), []);      // same function every render
+  return { n, inc };
+}
+
+function Loose() {
+  const { n, inc } = useLooseCounter();
+  useEffect(() =&gt; { runs.loose++; }, [inc]);
+  return &lt;button onClick={inc}&gt;loose {n}&lt;/button&gt;;
+}
+function Stable() {
+  const { n, inc } = useStableCounter();
+  useEffect(() =&gt; { runs.stable++; }, [inc]);
+  return &lt;button onClick={inc}&gt;stable {n}&lt;/button&gt;;
+}
+
+render(&lt;div&gt;&lt;Loose /&gt;&lt;Stable /&gt;&lt;/div&gt;);
+click("loose 0"); click("loose 1");
+click("stable 0"); click("stable 1");
+console.log(runs.loose, runs.stable);</code></pre>
+<pre class="out">3 1</pre>
+  <p>Both effects depend on <code>inc</code>. The loose hook hands out a fresh <code>inc</code> each render, so the effect re-runs every time (mount plus two clicks is 3). The stable one keeps the same function, so the effect runs once. If that effect were a fetch or a subscription, the loose version would refetch or resubscribe on every render. Rules of thumb: wrap returned functions in <code>useCallback</code> and returned objects in <code>useMemo</code> when consumers might depend on them (see <a href="/memoization">useMemo, useCallback and React.memo</a>), or return a tuple and leave object creation to the caller.</p>
+  <p>Tuple or object? Two values, in an order people can remember (<code>[value, setValue]</code>), suit a tuple, because callers can name them freely. Three or more, or optional ones, suit an object (<code>{ data, error, status, retry }</code>), because callers pick what they need and the order doesn't matter.</p>
+
+  <h3>9. Sharing logic is not sharing state</h3>
+  <p>If two components must show the same live value, call the hook <b>once</b>, in a common parent, and pass the result down. This is "lifting state up", and a custom hook doesn't change it:</p>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function useCounter() {
+  const [n, setN] = useState(0);
+  return [n, () =&gt; setN((c) =&gt; c + 1)];
+}
+
+function Show({ n }) { return &lt;p&gt;count: {n}&lt;/p&gt;; }
+function Inc({ inc }) { return &lt;button onClick={inc}&gt;+1&lt;/button&gt;; }
+
+function Parent() {
+  const [n, inc] = useCounter();     // one call, one state
+  return &lt;div&gt;&lt;Inc inc={inc} /&gt;&lt;Show n={n} /&gt;&lt;Show n={n} /&gt;&lt;/div&gt;;
+}
+
+render(&lt;Parent /&gt;);
+click("+1"); click("+1");
+console.log(text());</code></pre>
+<pre class="out">+1count: 2count: 2</pre>
+  <p>When passing it down gets painful, put the state in <b>context</b> or an external store, and let a small custom hook (<code>useCart()</code>, <code>useAuth()</code>) read it. That's the next topic, <a href="/context-state">Context vs state libraries</a>. The shape is the same: a custom hook as the friendly front door, with the shared state living somewhere else.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Hook after an early return, or inside a condition</h4>
+    <p><code>if (!user) return null;</code> above a <code>useState</code> means the hook count changes between renders, and React throws. Put every hook above the first return, and put conditions <i>inside</i> effects and handlers. Exercise 6.</p></div>
+   <div class="g"><h4>The <code>use</code> prefix isn't decoration</h4>
+    <p>Name a function <code>useSomething</code> only if it calls hooks, and name it <code>use...</code> if it does. The linter relies on the prefix to enforce the rules, so a hook called <code>getUser</code> escapes checking, and a plain helper called <code>useFormat</code> is just misleading.</p></div>
+   <div class="g"><h4>Returning new objects and functions every render</h4>
+    <p>Consumers who list your return value in a dependency array re-run their effects every render (step 8). Keep returned functions stable with <code>useCallback</code>, or document that they're not.</p></div>
+   <div class="g"><h4>Stale callbacks passed into a hook</h4>
+    <p>If a hook stores the function you give it in a timer or listener, it keeps the version from the render that set it up (exercise 7). Either list the function in the effect's dependencies, or keep the latest one in a ref, as <code>useInterval</code> does. See <a href="/use-ref">useRef and the DOM</a>.</p></div>
+   <div class="g"><h4>Expecting shared state</h4>
+    <p>Calling <code>useCounter()</code> in two components gives two counters (step 2). If the bug report says "the other component didn't update", this is the cause. Lift the state or use context or a store.</p></div>
+   <div class="g"><h4>Touching browser APIs during render</h4>
+    <p><code>localStorage</code>, <code>window</code> and <code>matchMedia</code> don't exist on the server, and reading them in the render body breaks server rendering and gives hydration mismatches. Read them in a lazy initialiser guarded with <code>typeof window</code>, or in an effect. Also remember that in development, StrictMode runs effects twice on mount to expose missing cleanup, so a hook that subscribes must unsubscribe.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In React apps</h4><ul>
+    <li>Every library API is a hook: <code>useQuery</code>, <code>useForm</code>, <code>useNavigate</code>, <code>useSelector</code>. You use custom hooks all day; this topic is about writing them.</li>
+    <li>Everyday app hooks: <code>useDebounce</code>, <code>useLocalStorage</code>, <code>useMediaQuery</code>, <code>useOnClickOutside</code>, <code>usePrevious</code>, <code>useWindowSize</code>.</li>
+    <li>Splitting a big component into a view (JSX) and a hook (state and effects) makes both easier to read, and the hook can be tested on its own (<a href="/testing">Testing: RTL and Playwright</a>).</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>The hook slots in the toy model are an array plus a cursor, replayed in the same order every render. Real React keeps them as a linked list on the component's internal node, but the "walk it in order" idea is identical.</li>
+    <li>Debounce is a timer reset, the same pattern as in <a href="/debounce-throttle">Debounce and throttle</a>.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Autocomplete or typeahead: <code>useDebounce</code> plus <code>useFetch</code> with stale-response handling. This is the most common frontend machine-coding round.</li>
+    <li>Todo or settings screens that survive a refresh: <code>useLocalStorage</code>.</li>
+    <li>Pagination, infinite scroll, undo/redo, a stepper: each is "state plus a few actions" that belongs in a hook (exercises 9 and 10). The hook is the controller, the component is the view.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Debouncing and request deduplication on the client cut the traffic that reaches your API. They don't replace server-side limits: see <a href="/hld-rate-limit">Design: rate limiter</a>.</li>
+    <li>Caching and stale-while-revalidate, which hooks like <code>useQuery</code> implement, are the client end of the cache strategies in <a href="/hld-caching">Caching strategies and invalidation</a>.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://react.dev/learn/reusing-logic-with-custom-hooks">Reusing Logic with Custom Hooks</a><span>The official walkthrough: naming, why hooks share logic and not state, and when to extract.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/reference/rules/rules-of-hooks">Rules of Hooks</a><span>The two rules stated precisely, with the list of what counts as a violation.</span></li>
+   <li><span class="tag read">Read</span><a href="https://overreacted.io/making-setinterval-declarative-with-react-hooks/">Making setInterval Declarative with React Hooks</a><span>Dan Abramov builds <code>useInterval</code> and explains the stale-callback problem and the ref fix.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/learn/you-might-not-need-an-effect">You Might Not Need an Effect</a><span>Before writing a hook around an effect, check the effect is needed at all.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+
+  <div class="ex"><h4>1. Two calls, one component</h4>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function useCount() {
+  const [n, setN] = useState(0);
+  return [n, () =&gt; setN((c) =&gt; c + 1)];
+}
+
+function Pair() {
+  const [a, incA] = useCount();
+  const [b, incB] = useCount();
+  return (
+    &lt;div&gt;
+      &lt;button onClick={incA}&gt;a&lt;/button&gt;
+      &lt;button onClick={incB}&gt;b&lt;/button&gt;
+      &lt;p&gt;{a}-{b}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Pair /&gt;);
+click("a"); click("a"); click("b");
+console.log(text("p"));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">2-1</pre>
+    <p>Each call to <code>useCount</code> takes its own pair of slots in <code>Pair</code>. Same code, two independent counters.</p></div></details></div>
+
+  <div class="ex"><h4>2. Typing, pausing, typing again</h4>
+   <p>Using <code>useDebounce</code> from step 5 with a delay of 100 ms. What does each line print?</p>
+<pre><code class="language-jsx">import { useState, useEffect } from "react";
+
+function useDebounce(value, delay) {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() =&gt; {
+    const id = setTimeout(() =&gt; setDebounced(value), delay);
+    return () =&gt; clearTimeout(id);
+  }, [value, delay]);
+  return debounced;
+}
+
+function Search() {
+  const [q, setQ] = useState("");
+  const settled = useDebounce(q, 100);
+  return (
+    &lt;div&gt;
+      &lt;input aria-label="q" value={q} onChange={(e) =&gt; setQ(e.target.value)} /&gt;
+      &lt;p&gt;typed: {q} | settled: {settled}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Search /&gt;);
+type("q", "ab");
+await wait(50);
+type("q", "c");
+await wait(60);
+console.log(text("p"));
+await wait(100);
+console.log(text("p"));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">typed: abc | settled:
+typed: abc | settled: abc</pre>
+    <p>The timer for "ab" was cleared when "c" arrived 50 ms in, and a fresh 100 ms timer started. At the first print only 60 ms have passed since that restart, so nothing has settled. 100 ms more later it has.</p></div></details></div>
+
+  <div class="ex"><h4>3. Garbage in storage</h4>
+<pre><code class="language-jsx">import { useState, useEffect } from "react";
+
+function useLocalStorage(key, initial) {
+  const [value, setValue] = useState(() =&gt; {
+    const raw = localStorage.getItem(key);
+    if (raw === null) return initial;
+    try { return JSON.parse(raw); } catch { return initial; }
+  });
+  useEffect(() =&gt; {
+    localStorage.setItem(key, JSON.stringify(value));
+  }, [key, value]);
+  return [value, setValue];
+}
+
+function Box() {
+  const [n] = useLocalStorage("n", 5);
+  return &lt;p&gt;n: {n}&lt;/p&gt;;
+}
+
+localStorage.clear();
+localStorage.setItem("n", "{oops");
+render(&lt;Box /&gt;);
+console.log(text(), localStorage.getItem("n"));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">n: 5 5</pre>
+    <p><code>JSON.parse</code> throws on the broken string, the <code>catch</code> falls back to the initial value 5, and then the effect overwrites the garbage with a valid <code>5</code>. Self-healing, but also a silent data loss, which is worth a comment in real code.</p></div></details></div>
+
+  <div class="ex"><h4>4. Eager vs lazy initial state</h4>
+   <p>How many times does <code>read</code> run for each component after two clicks (three renders each)?</p>
+<pre><code class="language-jsx">import { useState } from "react";
+
+const reads = { a: 0, b: 0 };
+
+function Eager() {
+  const [n, setN] = useState((reads.a++, 0));
+  return &lt;button onClick={() =&gt; setN(n + 1)}&gt;E{n}&lt;/button&gt;;
+}
+function Lazy() {
+  const [n, setN] = useState(() =&gt; (reads.b++, 0));
+  return &lt;button onClick={() =&gt; setN(n + 1)}&gt;L{n}&lt;/button&gt;;
+}
+
+render(&lt;div&gt;&lt;Eager /&gt;&lt;Lazy /&gt;&lt;/div&gt;);
+click("E0"); click("E1");
+click("L0"); click("L1");
+console.log(reads.a, reads.b);</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">3 1</pre>
+    <p>The expression you pass to <code>useState</code> is evaluated on every render, even though React only uses it the first time. Passing a function means React calls it once. That's why <code>useLocalStorage</code> reads storage inside <code>useState(() => ...)</code>.</p></div></details></div>
+
+  <h3>Fix the bug</h3>
+
+  <div class="ex"><h4>5. The flicker back to old data</h4>
+   <p>This <code>useFetch</code> has no stale-response guard. Switch ids before the slow one answers and see what the screen ends up showing:</p>
+<pre><code class="language-jsx">import { useState, useEffect } from "react";
+
+function fakeFetch(id) {
+  const delay = id === "slow" ? 300 : 100;
+  return new Promise((resolve) =&gt; setTimeout(() =&gt; resolve("data for " + id), delay));
+}
+
+function useFetch(id) {
+  const [data, setData] = useState(null);
+  useEffect(() =&gt; {
+    fakeFetch(id).then((d) =&gt; setData(d));
+  }, [id]);
+  return data;
+}
+
+function Viewer() {
+  const [id, setId] = useState("slow");
+  const data = useFetch(id);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setId("fast")}&gt;go fast&lt;/button&gt;
+      &lt;p&gt;id: {id} | {data ?? "loading..."}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Viewer /&gt;);
+click("go fast");
+await wait(150);
+console.log(text("p"));
+await wait(250);
+console.log(text("p"));</code></pre>
+<pre class="out">id: fast | data for fast
+id: fast | data for slow</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>The screen says id "fast" but shows the slow response, because the old request resolved last and nothing told it to give up. Fix: a per-effect <code>ignore</code> flag, flipped in the cleanup.</p>
+<pre><code class="language-jsx">import { useState, useEffect } from "react";
+
+function fakeFetch(id) {
+  const delay = id === "slow" ? 300 : 100;
+  return new Promise((resolve) =&gt; setTimeout(() =&gt; resolve("data for " + id), delay));
+}
+
+function useFetch(id) {
+  const [data, setData] = useState(null);
+  useEffect(() =&gt; {
+    let ignore = false;
+    fakeFetch(id).then((d) =&gt; { if (!ignore) setData(d); });
+    return () =&gt; { ignore = true; };
+  }, [id]);
+  return data;
+}
+
+function Viewer() {
+  const [id, setId] = useState("slow");
+  const data = useFetch(id);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setId("fast")}&gt;go fast&lt;/button&gt;
+      &lt;p&gt;id: {id} | {data ?? "loading..."}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Viewer /&gt;);
+click("go fast");
+await wait(150);
+console.log(text("p"));
+await wait(250);
+console.log(text("p"));</code></pre>
+<pre class="out">id: fast | data for fast
+id: fast | data for fast</pre>
+    <p>The fixed hook still doesn't reset <code>data</code> to loading when the id changes (step 4 does). Decide on purpose whether you show old data while loading new, or clear it.</p></div></details></div>
+
+  <div class="ex"><h4>6. The hook after an early return</h4>
+   <p>A profile card shows nothing until a user exists. What goes wrong when the user arrives?</p>
+<pre><code class="language-jsx">import { useState, Component } from "react";
+
+class Catch extends Component {
+  state = { msg: "" };
+  static getDerivedStateFromError(e) { return { msg: e.message }; }
+  render() { return this.state.msg ? &lt;p&gt;caught: {this.state.msg}&lt;/p&gt; : this.props.children; }
+}
+
+function Profile({ user }) {
+  const [visits] = useState(1);
+  if (!user) return &lt;p&gt;no user&lt;/p&gt;;
+  const [open, setOpen] = useState(false);
+  return &lt;button onClick={() =&gt; setOpen(!open)}&gt;{user} {open ? "open" : "closed"}&lt;/button&gt;;
+}
+
+function App() {
+  const [user, setUser] = useState(null);
+  return &lt;div&gt;&lt;button onClick={() =&gt; setUser("Asha")}&gt;sign in&lt;/button&gt;&lt;Profile user={user} /&gt;&lt;/div&gt;;
+}
+
+render(&lt;Catch&gt;&lt;App /&gt;&lt;/Catch&gt;);
+click("sign in");
+console.log(text());</code></pre>
+<pre class="out">caught: Rendered more hooks than during the previous render.</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>First render: one hook (the early return skips the second). Second render: two. The count changed, so React throws. (Quirk: if the first render has <i>no</i> hooks at all, React 19 lets it slide, which hides the bug until a hook appears above the return. Don't rely on that.) Move every hook above the early return:</p>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function Profile({ user }) {
+  const [visits] = useState(1);
+  const [open, setOpen] = useState(false);     // all hooks first
+  if (!user) return &lt;p&gt;no user&lt;/p&gt;;            // then the early return
+  return &lt;button onClick={() =&gt; setOpen(!open)}&gt;{user} {open ? "open" : "closed"}&lt;/button&gt;;
+}
+
+function App() {
+  const [user, setUser] = useState(null);
+  return &lt;div&gt;&lt;button onClick={() =&gt; setUser("Asha")}&gt;sign in&lt;/button&gt;&lt;Profile user={user} /&gt;&lt;/div&gt;;
+}
+
+render(&lt;App /&gt;);
+click("sign in");
+console.log(text());
+click("Asha closed");
+console.log(text());</code></pre>
+<pre class="out">sign inAsha closed
+sign inAsha open</pre></div></details></div>
+
+  <div class="ex"><h4>7. The interval that counts to one</h4>
+   <p>A hook runs a callback on a timer. The component should count 1, 2, 3 on three ticks. Waiting between ticks lets React render:</p>
+<pre><code class="language-jsx">import { useState, useEffect } from "react";
+
+function useTick(callback, ms) {
+  useEffect(() =&gt; {
+    const id = setInterval(() =&gt; callback(), ms);
+    return () =&gt; clearInterval(id);
+  }, [ms]);                       // callback is not a dependency
+}
+
+function Counter() {
+  const [n, setN] = useState(0);
+  useTick(() =&gt; setN(n + 1), 200);
+  return &lt;p&gt;{n}&lt;/p&gt;;
+}
+
+render(&lt;Counter /&gt;);
+await wait(250); await wait(250); await wait(250);
+console.log(text());</code></pre>
+<pre class="out">1</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>The interval was created on the first render, so it keeps calling that render's <code>callback</code>, which closed over <code>n = 0</code>. Every tick sets <code>n</code> to 1. This is the stale closure from <a href="/use-effect">useEffect</a>. Adding <code>callback</code> to the dependencies would work but restart the timer on every render. The standard fix keeps the latest callback in a ref and gives the interval a function that never changes:</p>
+<pre><code class="language-jsx">import { useState, useEffect, useRef } from "react";
+
+function useTick(callback, ms) {
+  const saved = useRef(callback);
+  useEffect(() =&gt; { saved.current = callback; });          // runs after every render
+  useEffect(() =&gt; {
+    const id = setInterval(() =&gt; saved.current(), ms);     // always the newest callback
+    return () =&gt; clearInterval(id);
+  }, [ms]);
+}
+
+function Counter() {
+  const [n, setN] = useState(0);
+  useTick(() =&gt; setN(n + 1), 200);
+  return &lt;p&gt;{n}&lt;/p&gt;;
+}
+
+render(&lt;Counter /&gt;);
+await wait(250); await wait(250); await wait(250);
+console.log(text());</code></pre>
+<pre class="out">3</pre>
+    <p>Another fix here is <code>setN((c) => c + 1)</code>, which needs no fresh <code>n</code> at all. The ref pattern is for callbacks that must read current values.</p></div></details></div>
+
+  <h3>Build from scratch</h3>
+
+  <div class="ex"><h4>8. usePrevious</h4>
+   <p>Write <code>usePrevious(value)</code>, which returns the value from the previous render (<code>undefined</code> on the first). Show it in a component and click three times.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-jsx">import { useState, useRef, useEffect } from "react";
+
+function usePrevious(value) {
+  const ref = useRef();
+  useEffect(() =&gt; { ref.current = value; });   // update AFTER render
+  return ref.current;                          // so this still holds the old one
+}
+
+function Demo() {
+  const [n, setN] = useState(0);
+  const prev = usePrevious(n);
+  return &lt;button onClick={() =&gt; setN(n + 1)}&gt;{n} was {String(prev)}&lt;/button&gt;;
+}
+
+render(&lt;Demo /&gt;);
+console.log(text());
+click("button");
+console.log(text());
+click("button");
+console.log(text());</code></pre>
+<pre class="out">0 was undefined
+1 was 0
+2 was 1</pre>
+    <p>The render returns the ref's old content first, and the effect updates it after the screen is committed. Reading a ref during render is normally discouraged, but this is the one well-known case where it is the point. See <a href="/use-ref">useRef and the DOM</a>.</p></div></details></div>
+
+  <div class="ex"><h4>9. usePagination</h4>
+   <p>Write <code>usePagination(items, pageSize)</code> returning the current page's items, the page number, <code>next</code>, <code>prev</code>, and whether each is possible. It must never go out of range. Test it with 7 items and a page size of 3.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function usePagination(items, pageSize) {
+  const [page, setPage] = useState(1);
+  const pageCount = Math.max(1, Math.ceil(items.length / pageSize));
+  const current = Math.min(page, pageCount);        // items may shrink later
+  const start = (current - 1) * pageSize;
+  return {
+    page: current,
+    pageCount,
+    pageItems: items.slice(start, start + pageSize),
+    hasPrev: current &gt; 1,
+    hasNext: current &lt; pageCount,
+    next: () =&gt; setPage((p) =&gt; Math.min(p + 1, pageCount)),
+    prev: () =&gt; setPage((p) =&gt; Math.max(p - 1, 1)),
+  };
+}
+
+const data = [1, 2, 3, 4, 5, 6, 7];
+
+function List() {
+  const p = usePagination(data, 3);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={p.prev} disabled={!p.hasPrev}&gt;prev&lt;/button&gt;
+      &lt;button onClick={p.next} disabled={!p.hasNext}&gt;next&lt;/button&gt;
+      &lt;p&gt;page {p.page}/{p.pageCount}: {p.pageItems.join(",")}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;List /&gt;);
+console.log(text("p"));
+click("next"); click("next");
+console.log(text("p"));
+click("next");                       // disabled: nothing happens
+console.log(text("p"));
+click("prev");
+console.log(text("p"));</code></pre>
+<pre class="out">page 1/3: 1,2,3
+page 3/3: 7
+page 3/3: 7
+page 2/3: 4,5,6</pre>
+    <p>The hook owns the arithmetic and the clamping; the component only draws. Because <code>current</code> is derived with <code>Math.min</code> during render, a list that shrinks can't strand you on a page that no longer exists.</p></div></details></div>
+
+  <div class="ex"><h4>10. useUndo</h4>
+   <p>Write <code>useUndo(initial)</code> with <code>value</code>, <code>set</code>, <code>undo</code>, <code>redo</code>, <code>canUndo</code> and <code>canRedo</code>. Setting a new value after an undo must throw away the redo history.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function useUndo(initial) {
+  const [h, setH] = useState({ past: [], present: initial, future: [] });
+  return {
+    value: h.present,
+    canUndo: h.past.length &gt; 0,
+    canRedo: h.future.length &gt; 0,
+    set: (v) =&gt; setH((s) =&gt; ({ past: [...s.past, s.present], present: v, future: [] })),
+    undo: () =&gt; setH((s) =&gt; s.past.length === 0 ? s : {
+      past: s.past.slice(0, -1),
+      present: s.past[s.past.length - 1],
+      future: [s.present, ...s.future],
+    }),
+    redo: () =&gt; setH((s) =&gt; s.future.length === 0 ? s : {
+      past: [...s.past, s.present],
+      present: s.future[0],
+      future: s.future.slice(1),
+    }),
+  };
+}
+
+function Editor() {
+  const u = useUndo("a");
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; u.set(u.value + "b")}&gt;add b&lt;/button&gt;
+      &lt;button onClick={u.undo}&gt;undo&lt;/button&gt;
+      &lt;button onClick={u.redo}&gt;redo&lt;/button&gt;
+      &lt;p&gt;{u.value} undo:{String(u.canUndo)} redo:{String(u.canRedo)}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Editor /&gt;);
+click("add b"); click("add b");
+console.log(text("p"));
+click("undo");
+console.log(text("p"));
+click("redo");
+console.log(text("p"));
+click("undo"); click("undo");
+click("add b");                      // new branch: redo history is gone
+console.log(text("p"));</code></pre>
+<pre class="out">abb undo:true redo:false
+ab undo:true redo:true
+abb undo:true redo:false
+ab undo:true redo:false</pre>
+    <p>Three arrays (past, present, future) are the classic shape. It's also a tiny state machine: <a href="/lld-state-machine">State machines</a> has the general idea, and an undo stack is a favourite machine-coding extension.</p></div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What is a custom hook and why write one?</h4>
+   <div class="say"><b>Say this:</b> "A custom hook is just a function that starts with <code>use</code> and calls other hooks. I write one to pull stateful logic out of a component so I can reuse it and test it, and so the component reads as what it wants rather than how it does it. The important part is that it shares logic, not state. Every component that calls it gets its own state and effects."</div>
+   <p class="fu"><b>Follow-up:</b> "Do two components using the same hook share data?" No. Same code, separate state. To share live state, lift it to a parent or use context or a store, and let a hook be the front door.</p></div>
+
+  <div class="qa"><h4>Why can't I call a hook inside an if or a loop?</h4>
+   <div class="say"><b>Say this:</b> "React doesn't know hooks by name. It stores them in order for each component instance, and on every render it hands them back by call position: first call gets slot one, second call slot two. If a condition skips a hook on some render, every later hook reads the wrong slot. So hooks must run in the same order on every render, which means top level only, and before any early return."</div>
+   <p class="fu"><b>Follow-up:</b> "So how do I run something conditionally?" Call the hook always and put the condition inside it, for example inside the effect body, or pass a flag such as <code>enabled</code>.</p></div>
+
+  <div class="qa"><h4>Write a useDebounce hook and explain how it works.</h4>
+   <div class="say"><b>Say this:</b> "It keeps a debounced copy of the value in state. An effect starts a <code>setTimeout</code> to copy the value over after the delay, and its cleanup clears that timer. Every time the value changes, the cleanup cancels the pending timer and a new one starts, so only a value that stays still for the full delay gets through. Then I fetch off the debounced value, not the raw one."</div>
+   <p class="fu"><b>Follow-up:</b> "Debounce or throttle for a search box?" Debounce, because you want the final text. Throttle suits scroll or resize, where you want regular updates while it keeps happening. See <a href="/debounce-throttle">Debounce and throttle</a>.</p></div>
+
+  <div class="qa"><h4>How do you avoid showing stale results in a useFetch hook?</h4>
+   <div class="say"><b>Say this:</b> "Responses can come back out of order, so I give each effect run its own <code>ignore</code> flag and flip it in the cleanup. When the id changes, the old run's cleanup fires and its late answer is dropped. For real requests I also pass an <code>AbortController</code> signal so the browser cancels the call. In production I'd probably use TanStack Query, which handles this plus caching and retries."</div>
+   <p class="fu"><b>Follow-up:</b> "Why not just compare ids in the then-callback?" That works too, but the flag is local to the run and needs no extra state. Either way the idea is the same: only the latest request may write.</p></div>
+
+  <div class="qa"><h4>Why does my effect run on every render when it depends on something from a custom hook?</h4>
+   <div class="say"><b>Say this:</b> "Probably the hook returns a new function or object on every render, so the dependency array sees a different value each time. I'd wrap returned functions in <code>useCallback</code> and returned objects in <code>useMemo</code>, or move the dependency into the effect. And if the function reads state, I'd use an updater or a ref instead of adding it to the deps."</div>
+   <p class="fu"><b>Follow-up:</b> "Should every hook memoise everything?" No. Do it where consumers may depend on identity, and measure before sprinkling it everywhere.</p></div>
+
+  <div class="qa"><h4>Custom hook, context or a state library: how do you choose?</h4>
+   <div class="say"><b>Say this:</b> "A custom hook is for reusing logic where each caller keeps its own state, such as a toggle or a debounce. If several distant components need the same state, I put that state in context or a store and wrap access in a small hook. Data that comes from the server belongs in a server-state library, not in hand-rolled hooks."</div>
+   <p class="fu"><b>Follow-up:</b> Expect "when does context hurt?" Answer with the re-render cost in <a href="/context-state">Context vs state libraries</a>.</p></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scope, closures and decorators (Python) · Study hub</title>
+<meta name="description" content="LEGB lookup, nonlocal, closures, writing decorators with and without arguments, functools.wraps and functools.cache.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/py-decorators">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Scope, closures and decorators (Python) · Study hub">
+<meta property="og:description" content="LEGB lookup, nonlocal, closures, writing decorators with and without arguments, functools.wraps and functools.cache.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/py-decorators">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="py-decorators">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready on" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="py-decorators">
+ <div class="crumb">Python</div>
+ <h1>Scope, closures and decorators</h1>
+ <p class="hook">A decorator is just a function that takes a function and hands back a better one.</p>
+ <div class="meta"><span>About 30 min to read, 60 min to practise</span><button class="donebtn" data-done="py-decorators" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>Python looks names up in LEGB order: local, enclosing, global, then built-in. An inner function that uses variables from its enclosing function is a closure, and it keeps those variables alive. A decorator is a function that takes a function and returns a wrapped version; <code>@timed</code> above a def is shorthand for <code>f = timed(f)</code>. Decorators add logging, timing, caching, retries and auth checks without touching the function itself, and frameworks like FastAPI use them to register routes.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: a phone case</h2>
+  <div class="analogy">
+   <p>A decorator is a <b>phone case</b>. The phone inside is the same phone and makes the same calls, but now it has a stand, a card slot and a grip. You can <b>stack cases</b>, and you can take the case off without changing the phone.</p>
+   <p>The case remembers which phone it wraps the same way a closure remembers its variables: the inner wrapper function carries a <b>backpack</b> holding the original function. It's the same backpack you met in the JavaScript closures topic.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Scope</th><th>Where the name lives</th><th>Example</th></tr></thead>
+   <tbody>
+    <tr><td>Local</td><td>Inside the current function</td><td>a parameter, or <code>x = 1</code> in the function</td></tr>
+    <tr><td>Enclosing</td><td>In an outer function, for nested functions</td><td>the <code>count</code> a counter's inner function uses</td></tr>
+    <tr><td>Global</td><td>Top level of the module</td><td><code>CONFIG = {...}</code></td></tr>
+    <tr><td>Built-in</td><td>Always available</td><td><code>len</code>, <code>print</code>, <code>range</code></td></tr>
+   </tbody>
+  </table></div>
+  <p>Assigning to a name inside a function makes it local for the <b>whole</b> function. To rebind an enclosing variable, declare <code>nonlocal x</code>; for a module-level one, <code>global x</code>. Reading needs no keyword.</p>
+  <p>Functions are ordinary objects: you can pass them, return them and store them. A <b>decorator</b> takes a function and returns a function. <code>@deco</code> on the line above <code>def f</code> runs <code>f = deco(f)</code> right after the function is defined.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it matters</h2>
+  <p>Decorators separate the job a function does from the cross-cutting things around it: logging, timing, caching, retries, permission checks, registering a route. You write that logic once and apply it with one line, and the business code stays clean.</p>
+  <p>You also use decorators every day without writing them: <code>@app.get</code> in FastAPI, <code>@pytest.fixture</code>, <code>@property</code>, <code>@dataclass</code>, <code>@functools.cache</code>. Interviews ask you to write one, often with arguments.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. LEGB lookup</h3>
+<pre><code class="language-python">x = "global"
+
+def outer():
+    x = "enclosing"
+    def inner():
+        print(x)          # not local, so look in the enclosing scope
+    inner()
+
+outer()
+print(len("abc"))         # len comes from built-ins</code></pre>
+<pre class="out">enclosing
+3</pre>
+
+  <h3>2. Closures, and nonlocal to change them</h3>
+<pre><code class="language-python">def make_counter():
+    count = 0
+    def inc():
+        nonlocal count     # without this, count += 1 is an error
+        count += 1
+        return count
+    return inc
+
+c = make_counter()
+c(); c()
+print(c(), c.__closure__[0].cell_contents)</code></pre>
+<pre class="out">3 3</pre>
+  <p>You can see the backpack: <code>c.__closure__</code> holds a cell for <code>count</code> that survives after <code>make_counter</code> returns.</p>
+
+  <h3>3. A decorator, by hand</h3>
+<pre><code class="language-python">import functools
+
+def logged(fn):
+    @functools.wraps(fn)                 # keep fn's name and docstring
+    def wrapper(*args, **kwargs):
+        print(f"calling {fn.__name__}{args}")
+        result = fn(*args, **kwargs)
+        print(f"{fn.__name__} returned {result}")
+        return result
+    return wrapper
+
+@logged                                  # same as: add = logged(add)
+def add(a, b):
+    return a + b
+
+add(2, 3)
+print(add.__name__)</code></pre>
+<pre class="out">calling add(2, 3)
+add returned 5
+add</pre>
+<pre class="diagram">@logged
+def add(...)      →    add = logged(add)
+
+the name add  ──► wrapper
+                    │ closure (backpack)
+                    ▼
+                  fn ──► the original add</pre>
+
+  <h3>4. A decorator that takes arguments: three layers</h3>
+<pre><code class="language-python">import functools
+
+def retry(times):                       # 1. takes the settings
+    def decorator(fn):                  # 2. takes the function
+        @functools.wraps(fn)
+        def wrapper(*args, **kwargs):   # 3. runs on every call
+            for attempt in range(1, times + 1):
+                try:
+                    return fn(*args, **kwargs)
+                except ConnectionError as e:
+                    print(f"attempt {attempt} failed: {e}")
+            raise ConnectionError(f"gave up after {times} attempts")
+        return wrapper
+    return decorator
+
+calls = 0
+
+@retry(times=3)          # retry(3) runs first and returns the real decorator
+def flaky():
+    global calls
+    calls += 1
+    if calls &lt; 3:
+        raise ConnectionError("timeout")
+    return "ok"
+
+print(flaky())</code></pre>
+<pre class="out">attempt 1 failed: timeout
+attempt 2 failed: timeout
+ok</pre>
+
+  <h3>5. Stacking order</h3>
+  <p><code>@a</code> above <code>@b</code> above <code>def f</code> means <code>f = a(b(f))</code>. The decorator closest to the function wraps first; the top one is the outermost layer and runs first on each call.</p>
+
+  <h3>6. The built-in cache decorator</h3>
+<pre><code class="language-python">import functools
+
+@functools.cache          # remembers every result by its arguments
+def fib(n):
+    return n if n &lt; 2 else fib(n - 1) + fib(n - 2)
+
+print(fib(80))
+print(fib.cache_info().hits &gt; 0)</code></pre>
+<pre class="out">23416728348467685
+True</pre>
+  <p>Without the cache, <code>fib(80)</code> would take longer than the universe has existed. With it, each <code>n</code> is computed once. That's top-down DP in one line. Python ints never overflow, unlike JavaScript numbers.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Forgetting functools.wraps</h4>
+    <p>Without it, the decorated function's <code>__name__</code> becomes <code>wrapper</code> and its docstring disappears. Logs, debuggers, pytest and FastAPI's docs all read those. Exercise 5.</p></div>
+   <div class="g"><h4>UnboundLocalError on a variable you only meant to update</h4>
+    <p>Any assignment, including <code>+=</code>, makes a name local to the whole function. Reading it before assigning then fails. Add <code>nonlocal</code> or <code>global</code>. Exercises 4 and 6.</p></div>
+   <div class="g"><h4>Late binding in loops</h4>
+    <p><code>[lambda: i for i in range(3)]</code> gives three functions that all see the final <code>i</code>, the same as JavaScript's <code>var</code> loop bug. Bind it as a default argument: <code>lambda i=i: i</code>.</p></div>
+   <div class="g"><h4>Decorators run at import time</h4>
+    <p>The decorator body runs when the module loads, not when the function is called. That's how route registration works, and also why a slow or failing decorator breaks your import.</p></div>
+   <div class="g"><h4>functools.cache needs hashable arguments</h4>
+    <p>Passing a list raises <code>TypeError: unhashable type</code>. And an unbounded cache grows forever in a long-running server; use <code>lru_cache(maxsize=...)</code> there.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li><code>@app.get("/users")</code> in FastAPI registers your function as a route when the module loads.</li>
+    <li><code>@pytest.fixture</code>, <code>@property</code>, <code>@dataclass</code>, <code>@functools.lru_cache</code>, <code>@staticmethod</code> and <code>@classmethod</code>.</li>
+    <li>Retry and backoff decorators around calls to other services, timing decorators that send metrics, permission checks on admin actions.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li><code>@functools.cache</code> turns a plain recursive solution into top-down DP.</li>
+    <li>A nested <code>dfs</code> that updates a best answer needs <code>nonlocal best</code>, or keep the answer in a list or on <code>self</code>.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>The decorator <b>pattern</b> (wrapping an object to add behaviour) is the same idea at the class level.</li>
+    <li>Add logging, metrics or validation to methods without editing them, which is the open/closed principle in practice.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Retries with backoff, circuit breakers, rate limits and caching are all "wrap the call" ideas. In a design round they become middleware, gateways and Redis caches.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://realpython.com/primer-on-python-decorators/">Real Python: Primer on Python Decorators</a><span>Goes from functions as objects to decorators with arguments and classes, with many small examples.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.python.org/3/tutorial/classes.html#python-scopes-and-namespaces">Python tutorial: Python scopes and namespaces</a><span>The official explanation of LEGB, <code>global</code> and <code>nonlocal</code>, with a short example worth running.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.python.org/3/library/functools.html">Python docs: functools</a><span>The reference for <code>wraps</code>, <code>cache</code>, <code>lru_cache</code> and <code>partial</code>.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://us.pycon.org/2020/schedule/presentation/75/">Geir Arne Hjelle: Introduction to Decorators (PyCon tutorial)</a><span>A long hands-on tutorial by a Real Python author. <em>Pick the parts you need.</em></span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Lambdas in a loop</h4>
+<pre><code class="language-python">fns = [lambda: i * 10 for i in range(3)]
+print([f() for f in fns])
+
+fixed = [lambda i=i: i * 10 for i in range(3)]
+print([f() for f in fixed])</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[20, 20, 20]
+[0, 10, 20]</pre>
+    <p>The first lambdas look up <code>i</code> when they run, after the loop has finished. A default argument is evaluated when each lambda is created, so it captures the value at that moment.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Stacked decorators</h4>
+<pre><code class="language-python">def tag(name):
+    def deco(fn):
+        def wrapper():
+            return f"&lt;{name}&gt;{fn()}&lt;/{name}&gt;"
+        return wrapper
+    return deco
+
+@tag("b")
+@tag("i")
+def hello():
+    return "hi"
+
+print(hello())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">&lt;b&gt;&lt;i&gt;hi&lt;/i&gt;&lt;/b&gt;</pre>
+    <p><code>hello = tag("b")(tag("i")(hello))</code>. The italic wrapper is applied first, so it's on the inside.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. When does the decorator run?</h4>
+<pre><code class="language-python">registry = []
+
+def register(fn):
+    registry.append(fn.__name__)
+    print("registered", fn.__name__)
+    return fn
+
+print("start")
+
+@register
+def ping():
+    return "pong"
+
+print(registry, ping())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">start
+registered ping
+['ping'] pong</pre>
+    <p>The decorator runs once, when the <code>def</code> executes, before <code>ping</code> is ever called. FastAPI's <code>@app.get</code> works exactly like this register function.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Updating a global</h4>
+<pre><code class="language-python">total = 0
+
+def add(n):
+    total += n
+    return total
+
+try:
+    add(5)
+except UnboundLocalError:
+    print("UnboundLocalError")</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">UnboundLocalError</pre>
+    <p><code>total += n</code> assigns to <code>total</code>, so Python treats it as local for the whole function. Reading it before it has a local value fails. <code>global total</code> fixes it, though passing values in and out is usually cleaner.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. The function that forgot its name</h4>
+<pre><code class="language-python">def logged(fn):
+    def wrapper(*args, **kwargs):
+        return fn(*args, **kwargs)
+    return wrapper
+
+@logged
+def get_user(user_id):
+    """Fetch one user by id."""
+    return {"id": user_id}
+
+print(get_user.__name__, get_user.__doc__)   # expected: get_user Fetch one user by id.</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">wrapper None</pre>
+    <p>The name <code>get_user</code> now points at <code>wrapper</code>, and nothing copied the original's metadata across. <code>functools.wraps</code> does exactly that:</p>
+<pre><code class="language-python">import functools
+
+def logged(fn):
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        return fn(*args, **kwargs)
+    return wrapper
+
+@logged
+def get_user(user_id):
+    """Fetch one user by id."""
+    return {"id": user_id}
+
+print(get_user.__name__, get_user.__doc__)</code></pre>
+<pre class="out">get_user Fetch one user by id.</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. The counter that can't count</h4>
+<pre><code class="language-python">def make_hit_counter():
+    count = 0
+    def hit():
+        count += 1
+        return count
+    return hit
+
+hit = make_hit_counter()
+try:
+    print(hit())
+except UnboundLocalError:
+    print("UnboundLocalError")</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">UnboundLocalError</pre>
+    <p>Same rule as exercise 4, one level in: the assignment makes <code>count</code> local to <code>hit</code>. Tell Python it belongs to the enclosing function:</p>
+<pre><code class="language-python">def make_hit_counter():
+    count = 0
+    def hit():
+        nonlocal count
+        count += 1
+        return count
+    return hit
+
+hit = make_hit_counter()
+hit()
+print(hit())</code></pre>
+<pre class="out">2</pre>
+    <p>JavaScript closures don't need a keyword for this, because <code>let</code> marks declarations explicitly. Python decides by assignment instead.</p>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>7. Your own @memoize</h4>
+   <p>Write <code>@memoize</code> that caches results by positional arguments and adds a <code>cache_clear()</code> method. Then use it on "climbing stairs": how many ways to climb <code>n</code> stairs taking 1 or 2 steps at a time.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">import functools
+
+def memoize(fn):
+    cache = {}
+    @functools.wraps(fn)
+    def wrapper(*args):
+        if args not in cache:
+            cache[args] = fn(*args)
+        return cache[args]
+    wrapper.cache_clear = cache.clear
+    return wrapper
+
+calls = 0
+
+@memoize
+def slow_square(n):
+    global calls
+    calls += 1
+    return n * n
+
+print(slow_square(9), slow_square(9), slow_square(4), "real calls:", calls)
+
+@memoize
+def ways(n):
+    return 1 if n &lt;= 1 else ways(n - 1) + ways(n - 2)
+
+print(ways(90))</code></pre>
+<pre class="out">81 81 16 real calls: 2
+4660046610375530309</pre>
+    <p>The cache lives in the closure, one per decorated function. Recursive calls go through <code>wrapper</code> too, because the name <code>ways</code> points at it.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>8. A role check, like an admin-only endpoint</h4>
+   <p>Write <code>@require_role("admin")</code>. The decorated function takes a <code>user</code> dict first; raise <code>Forbidden</code> if the user doesn't have the role.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">import functools
+
+class Forbidden(Exception):
+    pass
+
+def require_role(role):
+    def decorator(fn):
+        @functools.wraps(fn)
+        def wrapper(user, *args, **kwargs):
+            if role not in user.get("roles", []):
+                raise Forbidden(f"{user['name']} needs role {role!r}")
+            return fn(user, *args, **kwargs)
+        return wrapper
+    return decorator
+
+@require_role("admin")
+def delete_order(user, order_id):
+    return f"order {order_id} deleted by {user['name']}"
+
+print(delete_order({"name": "Asha", "roles": ["admin"]}, 42))
+try:
+    delete_order({"name": "Ravi", "roles": ["viewer"]}, 42)
+except Forbidden as e:
+    print("Forbidden:", e)</code></pre>
+<pre class="out">order 42 deleted by Asha
+Forbidden: Ravi needs role 'admin'</pre>
+    <p>FastAPI solves the same problem with a dependency instead: <code>user = Depends(require_admin)</code>. That's in the Depends topic.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What's a decorator, and how does it work?</h4>
+   <div class="say"><b>Say this:</b> "A function that takes a function and returns a new one, usually a wrapper that runs extra code before or after calling the original. The <code>@</code> syntax is shorthand: <code>@d</code> above <code>def f</code> means <code>f = d(f)</code>. The wrapper is a closure, so it keeps a reference to the original function."</div>
+   <p class="fu"><b>Follow-up:</b> "Write one that takes arguments." Three layers: the outer function takes the settings and returns the real decorator.</p></div>
+  <div class="qa"><h4>Explain LEGB, and nonlocal vs global.</h4>
+   <div class="say"><b>Say this:</b> "Name lookup goes local, enclosing, global, built-in. Assigning to a name makes it local to the whole function, so to rebind a variable from an enclosing function you declare it <code>nonlocal</code>, and for a module-level variable, <code>global</code>."</div></div>
+  <div class="qa"><h4>Why use functools.wraps?</h4>
+   <div class="say"><b>Say this:</b> "It copies the original function's name, docstring and signature details onto the wrapper. Without it, debugging, logging, documentation tools and frameworks that inspect functions all see <code>wrapper</code> instead."</div></div>
+  <div class="qa"><h4>How do closures differ between Python and JavaScript?</h4>
+   <div class="say"><b>Say this:</b> "The idea is the same: an inner function keeps its enclosing variables alive. The difference is rebinding: in JavaScript you just assign, while in Python an assignment makes the name local, so you need <code>nonlocal</code>. Both have the late-binding loop bug."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

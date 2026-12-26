@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>useMemo, useCallback and React.memo (React) · Study hub</title>
+<meta name="description" content="What each one costs, when they actually help, and what the React Compiler changes.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/memoization">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="useMemo, useCallback and React.memo (React) · Study hub">
+<meta property="og:description" content="What each one costs, when they actually help, and what the React Compiler changes.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/memoization">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="memoization">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react" open><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready on" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="memoization">
+ <div class="crumb">React</div>
+ <h1>useMemo, useCallback and React.memo</h1>
+ <p class="hook">Three tools that all do one thing: reuse the last result if the inputs look the same. The catch is what "the same" means.</p>
+ <div class="meta"><span>About 25 min to read, 50 min to practise</span><button class="donebtn" data-done="memoization" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p><code>React.memo</code> skips re-rendering a component when its props are shallowly equal to last time. <code>useMemo</code> caches a computed value between renders, and <code>useCallback</code> caches a function, both keyed on a dependency array. All three compare with <code>Object.is</code>, so they only work when the inputs keep the same reference: a fresh object, array or arrow function on every render defeats them. They aren't free (comparisons, memory, harder-to-read code), so I use them when a profile shows a real cost: an expensive calculation, or a memoised child that keeps re-rendering because of an unstable prop or an effect dependency. The React Compiler now adds this memoisation automatically at build time, so in new code I write plain code first and keep manual memoisation for the places that need exact control.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: the sticky note on the answer</h2>
+  <div class="analogy">
+   <p>A teacher marks the same quiz again and again. Marking is slow, so she writes the answer on a <b>sticky note</b> with the question it belongs to. Next time the question comes in, she compares it with the note. Same question: read the answer off the note. Different question: mark it properly and replace the note.</p>
+   <p>The note only holds <b>one</b> answer, and "same question" means <b>the same piece of paper</b>, not "a paper with the same words on it". If a student hands in a freshly photocopied sheet every time, the note never matches, and she marks it all again <i>and</i> spends time checking the note. That's a memo with unstable props: all the cost, none of the saving.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>Remember from <a href="/react-rendering">how React renders</a>: when a parent re-renders, React calls every child function again, whether or not the child's props changed. <b>Memoisation</b> is how you opt out of redundant work.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Tool</th><th>What it caches</th><th>Skips</th></tr></thead>
+   <tbody>
+    <tr><td><code>memo(Component)</code></td><td>The component's last output, keyed on its props</td><td>Calling the component function (and its subtree) when props are equal</td></tr>
+    <tr><td><code>useMemo(fn, deps)</code></td><td>The value <code>fn()</code> returned</td><td>Re-running <code>fn</code> when deps are equal</td></tr>
+    <tr><td><code>useCallback(fn, deps)</code></td><td>The function itself (the same as <code>useMemo(() => fn, deps)</code>)</td><td>Giving a new function identity each render</td></tr>
+   </tbody>
+  </table></div>
+  <p>The comparison is <code>Object.is</code>, which is "same reference" for objects, arrays and functions, and "same value" for numbers, strings and booleans. This is <b>referential equality</b>. <code>memo</code> compares each prop this way (a <b>shallow comparison</b>); a hook compares each item of its dependency array the same way. Nothing is ever compared deeply.</p>
+  <p>Two facts people mix up. <code>useCallback</code> doesn't stop the function being created on every render, it only returns the old one instead of the new one. And <code>useMemo</code> and <code>useCallback</code> do nothing for the children on their own: a stable prop only helps if the child is wrapped in <code>memo</code> (or reads it as a dependency).</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>React renders by calling functions, and a function call can't be skipped unless React knows its inputs didn't change. Checking "did anything change?" with a deep comparison could cost more than the render itself, and the result could be wrong for objects with methods, cycles or class instances. So React picks the cheapest possible rule: one <code>Object.is</code> per prop or dependency. Cheap and predictable, but it makes <b>reference stability</b> your job.</p>
+  <p>It's also a cache with a <b>single entry</b>: only the previous inputs and previous result are kept. Python's <code>functools.cache</code> and a DP memo table keep every result; React keeps one, because UI state moves forward and old inputs rarely come back. See the comparison in step 8.</p>
+  <p>Why you should care: "when would you use useMemo?" is asked in nearly every React interview, and the strong answer is about <b>trade-offs and measurement</b>, not a list of hooks. The usual wrong answers are "always" and "never". And since the React Compiler arrived, you also need to know what it does to this advice. Profiling is in <a href="/performance">profiling and performance</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <p>Every demo here keeps a <code>log</code> of renders, so you can see what was skipped instead of taking it on trust. (The demo runner has no StrictMode. In a real dev build with StrictMode, React renders each component twice on purpose, so you'd see doubled logs. That's a dev-only check for impure code.)</p>
+
+  <h3>1. Without memo, children follow the parent</h3>
+<pre><code class="language-jsx">import { memo, useState } from "react";
+
+const log = [];
+
+function Plain({ label }) {
+  log.push("Plain");
+  return &lt;p&gt;{label}&lt;/p&gt;;
+}
+
+const Memoed = memo(function Memoed({ label }) {
+  log.push("Memoed");
+  return &lt;p&gt;{label}&lt;/p&gt;;
+});
+
+function App() {
+  const [n, setN] = useState(0);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setN(n + 1)}&gt;Add&lt;/button&gt;
+      &lt;span&gt;{n}&lt;/span&gt;
+      &lt;Plain label="a" /&gt;
+      &lt;Memoed label="b" /&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+console.log("mount:", log.join(", "));
+log.length = 0;
+click("Add");
+click("Add");
+console.log("two clicks:", log.join(", "));</code></pre>
+<pre class="out">mount: Plain, Memoed
+two clicks: Plain, Plain</pre>
+  <p><code>Plain</code> renders on every parent update. <code>Memoed</code> rendered once, on mount, then was skipped both times, because <code>label</code> was still <code>"b"</code>.</p>
+<pre class="diagram">parent re-renders (state n changed)
+        │
+        ├──► Plain   new call, always
+        │
+        └──► Memoed  compare props with Object.is
+                      │
+                      ├─ all equal ──► reuse last output, skip the subtree
+                      └─ any differs ─► call the function again</pre>
+
+  <h3>2. A new object every render breaks memo</h3>
+  <p>This is the whole game. An object literal is a <b>new object each time the parent runs</b>, even with identical contents.</p>
+<pre><code class="language-jsx">import { memo, useMemo, useState } from "react";
+
+const log = [];
+
+const Chart = memo(function Chart({ name, options }) {
+  log.push(name);
+  return &lt;p&gt;{name}: {options.color}&lt;/p&gt;;
+});
+
+function App() {
+  const [n, setN] = useState(0);
+  const inline = { color: "red" };                          // new object each render
+  const cached = useMemo(() =&gt; ({ color: "red" }), []);     // same object each render
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setN(n + 1)}&gt;Tick {n}&lt;/button&gt;
+      &lt;Chart name="inline" options={inline} /&gt;
+      &lt;Chart name="cached" options={cached} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+console.log("mount:", log.join(", "));
+log.length = 0;
+click("Tick 0");
+click("Tick 1");
+console.log("two ticks:", log.join(", "));</code></pre>
+<pre class="out">mount: inline, cached
+two ticks: inline, inline</pre>
+  <p>Same contents, different reference. Both charts are wrapped in <code>memo</code>, but only the one given a stable reference skips work. That's the single most common reason "memo isn't working", and <a href="/performance">the performance topic</a> shows the same effect with arrays.</p>
+
+  <h3>3. What Object.is considers equal</h3>
+<pre><code class="language-js">console.log(Object.is(5, 5), Object.is("a", "a"));
+console.log(Object.is({}, {}), Object.is([1], [1]));
+console.log(Object.is(() =&gt; 1, () =&gt; 1));
+const o = { x: 1 };
+console.log(Object.is(o, o), Object.is({ ...o }, o));
+console.log(Object.is(NaN, NaN), Object.is(0, -0));</code></pre>
+<pre class="out">true true
+false false
+false
+true false
+true false
+</pre>
+  <p>Primitives compare by value. Objects, arrays and functions compare by identity, so two that look the same are different. (<code>Object.is</code> differs from <code>===</code> only for <code>NaN</code> and <code>±0</code>.) More on this in <a href="/values-references">values and references</a>.</p>
+
+  <h3>4. useMemo: skip a calculation, and know when it re-runs</h3>
+<pre><code class="language-jsx">import { useMemo, useState } from "react";
+
+let calls = 0;
+const ITEMS = [{ price: 5 }, { price: 20 }, { price: 50 }];
+
+function totalAtLeast(items, min) {
+  calls++;
+  return items.filter((i) =&gt; i.price &gt;= min).reduce((s, i) =&gt; s + i.price, 0);
+}
+
+function App() {
+  const [min, setMin] = useState(10);
+  const [dark, setDark] = useState(false);
+  const total = useMemo(() =&gt; totalAtLeast(ITEMS, min), [min]);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setDark(!dark)}&gt;Theme&lt;/button&gt;
+      &lt;button onClick={() =&gt; setMin(min + 20)}&gt;Raise&lt;/button&gt;
+      &lt;p className="total"&gt;{total}&lt;/p&gt;
+      &lt;p className="mode"&gt;{dark ? "dark" : "light"}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+console.log("mount:", calls, text(".total"));
+click("Theme");
+console.log("theme:", calls, text(".mode"));
+click("Raise");
+console.log("raise:", calls, text(".total"));</code></pre>
+<pre class="out">mount: 1 70
+theme: 1 dark
+raise: 2 50
+</pre>
+  <p>Changing the theme re-rendered <code>App</code> but the calculation was reused: <code>calls</code> stayed at 1. Changing <code>min</code> changed a dependency, so it ran again. The function has to be <b>pure</b> (same inputs, same output, no side effects), because React is free to call it again or throw the cache away. In development with StrictMode it deliberately calls it twice to catch impure code. Treat <code>useMemo</code> as a performance hint, never as a place where meaning lives. If code breaks without it, there's a bug elsewhere.</p>
+
+  <h3>5. useCallback: a stable function for a memoised child</h3>
+<pre><code class="language-jsx">import { memo, useCallback, useState } from "react";
+
+const log = [];
+
+const Row = memo(function Row({ id, onSelect }) {
+  log.push("Row " + id);
+  return &lt;button onClick={() =&gt; onSelect(id)}&gt;Pick {id}&lt;/button&gt;;
+});
+
+function App() {
+  const [picked, setPicked] = useState("none");
+  const [n, setN] = useState(0);
+  const unstable = (id) =&gt; setPicked(id);                     // new function each render
+  const stable = useCallback((id) =&gt; setPicked(id), []);      // same function each render
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setN(n + 1)}&gt;Bump {n}&lt;/button&gt;
+      &lt;Row id="u" onSelect={unstable} /&gt;
+      &lt;Row id="s" onSelect={stable} /&gt;
+      &lt;p className="picked"&gt;{picked}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+console.log("mount:", log.join(", "));
+log.length = 0;
+click("Bump 0");
+console.log("bump:", log.join(", "));
+log.length = 0;
+click("Pick s");
+console.log("pick:", log.join(", "), text(".picked"));</code></pre>
+<pre class="out">mount: Row u, Row s
+bump: Row u
+pick: Row u s
+</pre>
+  <p><code>Row s</code> was skipped both times because <code>stable</code> kept its identity. <code>Row u</code> re-rendered each time, as if it weren't memoised, because <code>unstable</code> is a new function per render. Notice the empty dependency array is safe here: <code>setPicked</code> never changes, and the callback reads nothing else. If it read <code>n</code>, you'd have to list <code>n</code> or you'd get a stale value (<a href="/closures">closures</a>, and exercise 5).</p>
+  <p>Rule of thumb: <code>useCallback</code> only pays off when the function goes to a <code>memo</code> child, or is a dependency of another hook such as an effect (<a href="/use-effect">effects</a>). Otherwise it's an extra function call and an array to compare, for nothing.</p>
+
+  <h3>6. children, JSX and other hidden new references</h3>
+<pre><code class="language-jsx">import { memo, useState } from "react";
+
+const log = [];
+
+const Card = memo(function Card({ name, children }) {
+  log.push(name);
+  return &lt;div&gt;{children}&lt;/div&gt;;
+});
+
+const HOISTED = &lt;b&gt;hi&lt;/b&gt;;     // created once, at module load
+
+function App() {
+  const [n, setN] = useState(0);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setN(n + 1)}&gt;Go {n}&lt;/button&gt;
+      &lt;Card name="inline"&gt;&lt;b&gt;hi&lt;/b&gt;&lt;/Card&gt;
+      &lt;Card name="hoisted"&gt;{HOISTED}&lt;/Card&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+log.length = 0;
+click("Go 0");
+console.log(log.join(", "));</code></pre>
+<pre class="out">inline
+</pre>
+  <p>JSX like <code>&lt;b&gt;hi&lt;/b&gt;</code> is just an object created by <code>createElement</code> (<a href="/react-rendering">rendering</a>), so passing it as <code>children</code> is passing a new object each render, and <code>memo</code> sees a change. Hoisting the element out of the component makes it a stable reference, but that only works when the content really is constant. In practice, if a memoised component takes <code>children</code> that change shape every render, the memo is dead weight. The better fix is often to restructure: move state down so the parent doesn't re-render at all (<a href="/performance">performance, fix 1 and 2</a>).</p>
+
+  <h3>7. memo doesn't stop state or context</h3>
+<pre><code class="language-jsx">import { createContext, memo, useContext, useState } from "react";
+
+const Theme = createContext("light");
+const log = [];
+
+const Label = memo(function Label() {
+  const theme = useContext(Theme);
+  log.push("Label " + theme);
+  return &lt;p&gt;{theme}&lt;/p&gt;;
+});
+
+const Static = memo(function Static() {
+  log.push("Static");
+  return &lt;p&gt;static&lt;/p&gt;;
+});
+
+function App() {
+  const [theme, setTheme] = useState("light");
+  return (
+    &lt;Theme.Provider value={theme}&gt;
+      &lt;button onClick={() =&gt; setTheme("dark")}&gt;Dark&lt;/button&gt;
+      &lt;Label /&gt;
+      &lt;Static /&gt;
+    &lt;/Theme.Provider&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+log.length = 0;
+click("Dark");
+console.log(log.join(", "));</code></pre>
+<pre class="out">Label dark</pre>
+  <p><code>memo</code> only guards against re-renders that come from the <b>parent</b>. A component still re-renders when its own state changes or when a context it reads changes. <code>Label</code> has no props at all and still re-rendered, because it reads the context. <code>Static</code> read nothing and was skipped. This is why a fast-changing context value hurts, and why <a href="/context-state">splitting contexts</a> beats trying to memo your way out.</p>
+
+  <h3>8. useMemo is a one-entry cache; functools.cache keeps them all</h3>
+  <p>Here's what the hook does conceptually (a simplified model, not React's source):</p>
+<pre><code class="language-js">function makeMemo() {
+  let last = null; // the single sticky note
+  return function memo(compute, deps) {
+    const same =
+      last &amp;&amp; last.deps.length === deps.length &amp;&amp;
+      deps.every((d, i) =&gt; Object.is(d, last.deps[i]));
+    if (same) return last.value;
+    last = { deps, value: compute() };
+    return last.value;
+  };
+}
+
+let runs = 0;
+const useMemoish = makeMemo();
+const square = (n) =&gt; useMemoish(() =&gt; (runs++, n * n), [n]);
+
+console.log(square(4), square(4), runs);
+console.log(square(5), runs);
+console.log(square(4), runs);   // 4 was forgotten: only the latest entry is kept</code></pre>
+<pre class="out">16 16 1
+25 2
+16 3</pre>
+  <p>Python's <code>functools.cache</code> (<a href="/py-decorators">decorators</a>) and a DP memo table (<a href="/dsa-dp">memoised recursion</a>) remember <b>every</b> argument, so going back to <code>4</code> would be a hit:</p>
+<pre><code class="language-python">from functools import cache
+
+runs = 0
+
+@cache
+def square(n):
+    global runs
+    runs += 1
+    return n * n
+
+print(square(4), square(4), runs)
+print(square(5), runs)
+print(square(4), runs)   # still remembered
+print(square.cache_info())</code></pre>
+<pre class="out">16 16 1
+25 2
+16 2
+CacheInfo(hits=2, misses=2, maxsize=None, currsize=2)</pre>
+  <p>React keeps one entry on purpose: the memory cost is tiny and old props rarely return. System-scale versions of the same idea (keys, eviction, invalidation) are in <a href="/hld-caching">caching</a>.</p>
+
+  <h3>9. The cost, and the effect-dependency use case</h3>
+  <p>Memoisation costs a dependency comparison on every render, a stored copy of the deps and the value, and more code to read and keep correct. It pays off when the work saved is bigger than that, which is rare for cheap work. React's own docs suggest timing the calculation; around 1 ms or more is where memoising may start to matter, and you should measure in a production build.</p>
+  <p>The second legitimate use isn't about speed at all. A dependency that is a new object each render makes an effect run every render. Stabilising it fixes the effect:</p>
+<pre><code class="language-jsx">import { useEffect, useMemo, useState } from "react";
+
+const runs = { raw: 0, memoised: 0 };
+
+function Watcher({ query }) {
+  const raw = { q: query };                                  // new object each render
+  const memoised = useMemo(() =&gt; ({ q: query }), [query]);   // same until query changes
+  useEffect(() =&gt; { runs.raw++; }, [raw]);
+  useEffect(() =&gt; { runs.memoised++; }, [memoised]);
+  return null;
+}
+
+function App() {
+  const [n, setN] = useState(0);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setN(n + 1)}&gt;Tick {n}&lt;/button&gt;
+      &lt;Watcher query="react" /&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+click("Tick 0");
+click("Tick 1");
+console.log(JSON.stringify(runs));</code></pre>
+<pre class="out">{"raw":3,"memoised":1}</pre>
+  <p>Often the better fix is to depend on the primitive (<code>query</code>) or move the object inside the effect, as covered in <a href="/use-effect">effects</a>. Reach for <code>useMemo</code> or <code>useCallback</code> here when the object or function really has to come from outside.</p>
+
+  <h3>10. A custom comparison, and when it's a trap</h3>
+  <p><code>memo(Component, arePropsEqual)</code> replaces the shallow check with your own. It must compare <b>every</b> prop that affects output, functions included, or the child shows stale data. Deep equality on big objects can cost more than the render it saves. Prefer fixing the reference at the source.</p>
+<pre><code class="language-jsx">import { memo, useState } from "react";
+
+const log = [];
+
+const Profile = memo(
+  function Profile({ user }) {
+    log.push("Profile");
+    return &lt;p&gt;{user.name}&lt;/p&gt;;
+  },
+  (prev, next) =&gt; prev.user.id === next.user.id,   // only the id decides
+);
+
+function App() {
+  const [n, setN] = useState(0);
+  const [name, setName] = useState("Asha");
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setN(n + 1)}&gt;Tick {n}&lt;/button&gt;
+      &lt;button onClick={() =&gt; setName("Asha K")}&gt;Rename&lt;/button&gt;
+      &lt;Profile user={{ id: 1, name }} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+log.length = 0;
+click("Tick 0");
+console.log("after tick:", log.length, text("p"));
+click("Rename");
+console.log("after rename:", log.length, text("p"));</code></pre>
+<pre class="out">after tick: 0 Asha
+after rename: 0 Asha</pre>
+  <p>The tick was correctly skipped even though <code>user</code> is a fresh object each time. But the rename was skipped too, and the screen still says "Asha". The comparison ignored a prop that changes the output. That's the bug a custom comparator invites.</p>
+
+  <h3>11. The React Compiler</h3>
+  <p>The <b>React Compiler</b> is a build-time tool (a Babel plugin) that reads your components and hooks and inserts the caching for you, at a finer grain than you'd write by hand, including after an early <code>return</code>, which hooks can't do. It reached a stable 1.0 on 7 October 2025. It assumes your components follow the Rules of React (pure render, no mutating props or state), and skips what it can't prove safe. The lint rules that flag such code ship in <code>eslint-plugin-react-hooks</code>.</p>
+<pre><code class="language-jsx" data-norun>// You write plain code. The compiler decides what to cache.
+function ProductList({ products, onAdd }) {
+  const sorted = [...products].sort((a, b) =&gt; a.price - b.price);  // cached on products
+  return sorted.map((p) =&gt; (
+    &lt;Row key={p.id} product={p} onAdd={() =&gt; onAdd(p.id)} /&gt;       // handler cached per p, onAdd
+  ));
+}</code></pre>
+  <p>What changes in the advice, as the React team puts it: in new code, write plain code first and let the compiler handle memoisation, keeping <code>useMemo</code> and <code>useCallback</code> for places where you need <b>exact control</b>, such as a value used as an effect dependency. For existing code, leave your manual memoisation in place, because removing it can change what the compiler produces and can change how often effects fire. What does <i>not</i> change: it removes repeated work, it doesn't make a slow calculation fast, shrink a 10,000-row list, or fix a bad component structure. And you still need to understand all of this, because compiled output is still referential-equality caching, and interviews still ask. Check your own project's React and compiler versions before relying on specifics.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>useMemo without memo, or memo without stable props</h4>
+    <p>A memoised value passed to a child that isn't wrapped in <code>memo</code> saves nothing, since the child re-renders with its parent anyway. A <code>memo</code> child given an inline object or arrow function skips nothing. Both halves must be present. Exercises 3 and 4.</p></div>
+   <div class="g"><h4>Wrong or missing dependencies</h4>
+    <p>A <code>useCallback(() => total + 1, [])</code> keeps seeing the <code>total</code> from the render that created it. Trust the <code>exhaustive-deps</code> lint rule, or use functional updates (<code>setTotal(t => t + 1)</code>) so the callback needs fewer dependencies. Exercise 5.</p></div>
+   <div class="g"><h4>Using useMemo as a guarantee</h4>
+    <p>React may throw the cache away (for example while editing in development, or when a component suspends on first mount). Never rely on it for correctness, such as "run this only once". Use state, a ref, or an effect for that.</p></div>
+   <div class="g"><h4>Memoising cheap work</h4>
+    <p>Wrapping <code>a + b</code> or a small <code>.map</code> in <code>useMemo</code> costs more than it saves, and clutters the file. Memoise after measuring, or when you need a stable reference.</p></div>
+   <div class="g"><h4>Mutating inside a memoised value</h4>
+    <p><code>useMemo(() => items.sort(...), [items])</code> sorts the prop array in place, which also changes the parent's data. Copy first: <code>[...items].sort(...)</code>. The compiler assumes you never do this.</p></div>
+   <div class="g"><h4>Custom comparators that skip a real change</h4>
+    <p>If <code>arePropsEqual</code> ignores a prop (a callback, say), the child keeps calling an old closure or showing old data. See step 10. Deep-equal comparators on large props can also be slower than rendering.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In React apps</h4><ul>
+    <li>Rows in a big table or list: <code>memo(Row)</code> plus a stable <code>onSelect</code> (and stable <code>key</code>s, <a href="/keys-reconciliation">keys</a>).</li>
+    <li>Expensive derived data: filtering, grouping or sorting thousands of items for a chart, memoised on the source data.</li>
+    <li>Context provider values: <code>useMemo(() => ({ user, logout }), [user])</code> so consumers don't re-render for nothing.</li>
+    <li>Values used as effect dependencies (step 9), and functions returned from custom hooks.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Memoised recursion (top-down DP) is the multi-entry version of the same idea: key by arguments, return the stored result. See <a href="/dsa-dp">dynamic programming</a>.</li>
+    <li>Cache keys must be hashable and stable, the same reason React needs stable references.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Build a memoise helper or an LRU cache: hit/miss counts, a key function, and an invalidation story.</li>
+    <li>In a React machine-coding round, mention <code>memo</code> for list rows and <code>useCallback</code> for handlers, but only after the thing works.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Same trade-off at system scale: a cache saves repeated work, but costs memory, adds a staleness risk and needs invalidation. See <a href="/hld-caching">caching</a>.</li>
+    <li>Python's <code>functools.cache</code> is the in-process version (<a href="/py-decorators">decorators</a>); Redis is the shared one (<a href="/redis-caching">Redis caching</a>).</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://kentcdodds.com/blog/usememo-and-usecallback">When to useMemo and useCallback</a><span>The balanced view: these hooks have a cost, so use them for referential equality or expensive work, after measuring.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/reference/react/memo">memo – React</a><span>The official reference: the <code>Object.is</code> comparison, custom comparators, and when state or context still re-render.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/reference/react/useMemo">useMemo – React</a><span>When it's worth it, how to measure, and why the cache is not a guarantee.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/reference/react/useCallback">useCallback – React</a><span>The three cases where caching a function actually helps.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/blog/2025/10/07/react-compiler-1">React Compiler v1.0</a><span>What the compiler does and the team's advice on existing manual memoisation.</span></li>
+   <li><span class="tag read">Read</span><a href="https://blog.isquaredsoftware.com/2020/05/blogged-answers-a-mostly-complete-guide-to-react-rendering-behavior/">A (Mostly) Complete Guide to React Rendering Behavior</a><span>Mark Erikson on exactly when components re-render, and how memo and context fit in.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+
+  <div class="ex"><h4>1. Children defeat memo</h4>
+<pre><code class="language-jsx">import { memo, useState } from "react";
+
+const log = [];
+const Box = memo(function Box({ title }) {
+  log.push("Box");
+  return &lt;h2&gt;{title}&lt;/h2&gt;;
+});
+
+function App() {
+  const [n, setN] = useState(0);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setN(n + 1)}&gt;Next&lt;/button&gt;
+      &lt;Box title={"Total: " + 5} /&gt;
+      &lt;Box title={["a", "b"].join("-")} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+log.length = 0;
+click("Next");
+console.log(log.length);</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">0</pre>
+    <p>The props are strings. Strings compare by value, so computing a new string each render with the same text is still "equal". Only objects, arrays and functions have the reference problem.</p></div></details></div>
+
+  <div class="ex"><h4>2. How many times does the calculation run?</h4>
+<pre><code class="language-jsx">import { useMemo, useState } from "react";
+
+let runs = 0;
+
+function App() {
+  const [a, setA] = useState(1);
+  const [b, setB] = useState(1);
+  const sum = useMemo(() =&gt; { runs++; return a + b; }, [a]);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setA(a + 1)}&gt;A&lt;/button&gt;
+      &lt;button onClick={() =&gt; setB(b + 1)}&gt;B&lt;/button&gt;
+      &lt;p&gt;{sum}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+click("B");
+click("B");
+console.log(runs, text("p"));
+click("A");
+console.log(runs, text("p"));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">1 2
+2 5</pre>
+    <p>The dependency array only lists <code>a</code>, so clicking B twice doesn't recompute: the cached 2 stays on screen even though the real sum is 4. That's a stale value from a missing dependency, which the <code>exhaustive-deps</code> lint rule would flag. Clicking A changes <code>a</code>, so it recomputes with the current <code>b</code> (3) and shows 5.</p></div></details></div>
+
+  <div class="ex"><h4>3. useMemo on the parent, plain child</h4>
+<pre><code class="language-jsx">import { useMemo, useState } from "react";
+
+let childRenders = 0;
+function Child({ config }) {
+  childRenders++;
+  return &lt;p&gt;{config.size}&lt;/p&gt;;
+}
+
+function App() {
+  const [n, setN] = useState(0);
+  const config = useMemo(() =&gt; ({ size: 3 }), []);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setN(n + 1)}&gt;Go&lt;/button&gt;
+      &lt;Child config={config} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+click("Go");
+click("Go");
+console.log(childRenders);</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">3</pre>
+    <p>The value is stable, but <code>Child</code> isn't wrapped in <code>memo</code>, so it re-renders whenever <code>App</code> does: once on mount and once per click. Stable props only matter to something that compares them.</p></div></details></div>
+
+
+  <h3>Fix the bug</h3>
+
+  <div class="ex"><h4>4. The memo that never skips</h4>
+   <p>The author wrapped <code>Badge</code> in <code>memo</code> to stop it re-rendering when the counter changes. After two clicks it has rendered three times. Why, and how do you fix it?</p>
+<pre><code class="language-jsx">import { memo, useState } from "react";
+
+let renders = 0;
+const Badge = memo(function Badge({ style }) {
+  renders++;
+  return &lt;span style={style}&gt;new&lt;/span&gt;;
+});
+
+function App() {
+  const [n, setN] = useState(0);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setN(n + 1)}&gt;Count {n}&lt;/button&gt;
+      &lt;Badge style={{ color: "blue" }} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+click("Count 0");
+click("Count 1");
+console.log(renders);</code></pre>
+<pre class="out">3</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p><code>{{ color: "blue" }}</code> is a new object on every render of <code>App</code>, so the shallow comparison always says "changed". Hoist the constant out of the component (it never depends on props or state), or use <code>useMemo</code> if it does.</p>
+<pre><code class="language-jsx">import { memo, useState } from "react";
+
+let renders = 0;
+const BLUE = { color: "blue" };
+const Badge = memo(function Badge({ style }) {
+  renders++;
+  return &lt;span style={style}&gt;new&lt;/span&gt;;
+});
+
+function App() {
+  const [n, setN] = useState(0);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setN(n + 1)}&gt;Count {n}&lt;/button&gt;
+      &lt;Badge style={BLUE} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+click("Count 0");
+click("Count 1");
+console.log(renders);</code></pre>
+<pre class="out">1</pre></div></details></div>
+
+  <div class="ex"><h4>5. The stale useCallback</h4>
+   <p>The author memoised the handler "for performance". Three clicks, but the counter says 1. Fix it without removing <code>useCallback</code>.</p>
+<pre><code class="language-jsx">import { useCallback, useState } from "react";
+
+function App() {
+  const [count, setCount] = useState(0);
+  const add = useCallback(() =&gt; setCount(count + 1), []);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={add}&gt;Add&lt;/button&gt;
+      &lt;p&gt;{count}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+click("Add");
+click("Add");
+click("Add");
+console.log(text("p"));</code></pre>
+<pre class="out">1</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>With <code>[]</code> the callback is created once, in the first render, where <code>count</code> is 0. Every click runs <code>setCount(0 + 1)</code>. That's a stale closure (<a href="/closures">closures</a>). Two fixes: add <code>count</code> to the dependency array (the callback changes whenever <code>count</code> does), or use a functional update so the callback doesn't need <code>count</code> at all. The second keeps the function stable, which is the point of <code>useCallback</code>.</p>
+<pre><code class="language-jsx">import { useCallback, useState } from "react";
+
+function App() {
+  const [count, setCount] = useState(0);
+  const add = useCallback(() =&gt; setCount((c) =&gt; c + 1), []);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={add}&gt;Add&lt;/button&gt;
+      &lt;p&gt;{count}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+click("Add");
+click("Add");
+click("Add");
+console.log(text("p"));</code></pre>
+<pre class="out">3</pre></div></details></div>
+
+  <h3>Build from scratch</h3>
+
+  <div class="ex"><h4>6. Write your own useMemo</h4>
+   <p>Write <code>useMyMemo(compute, deps)</code> using <code>useRef</code>. It should return the cached value while every dependency is <code>Object.is</code>-equal, and recompute otherwise. Prove it with a counter.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-jsx">import { useRef, useState } from "react";
+
+function useMyMemo(compute, deps) {
+  const ref = useRef(null);
+  const prev = ref.current;
+  if (prev &amp;&amp; prev.deps.length === deps.length &amp;&amp;
+      deps.every((d, i) =&gt; Object.is(d, prev.deps[i]))) {
+    return prev.value;
+  }
+  const value = compute();
+  ref.current = { deps, value };
+  return value;
+}
+
+let runs = 0;
+
+function App() {
+  const [n, setN] = useState(2);
+  const [other, setOther] = useState(0);
+  const cube = useMyMemo(() =&gt; { runs++; return n ** 3; }, [n]);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setN(n + 1)}&gt;N&lt;/button&gt;
+      &lt;button onClick={() =&gt; setOther(other + 1)}&gt;Other&lt;/button&gt;
+      &lt;p&gt;{cube}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+click("Other");
+click("Other");
+console.log(runs, text("p"));
+click("N");
+console.log(runs, text("p"));</code></pre>
+<pre class="out">1 8
+2 27</pre>
+    <p>Writing to a ref during render is something React's own built-in hooks do internally, but in your own components it breaks the "render is pure" rule, which concurrent rendering and the compiler rely on. This is a teaching model of the hook, not something to ship.</p></div></details></div>
+
+  <div class="ex"><h4>7. Memoised recursion</h4>
+   <p>Write <code>memoize(fn)</code> that caches every result by its arguments, then use it for a recursive grid-paths function (moves only right or down). Show how many calls it made versus the naive version.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">function memoize(fn) {
+  const cache = new Map();
+  return function (...args) {
+    const key = JSON.stringify(args);
+    if (cache.has(key)) return cache.get(key);
+    const value = fn.apply(this, args);
+    cache.set(key, value);
+    return value;
+  };
+}
+
+let naiveCalls = 0;
+function naive(r, c) {
+  naiveCalls++;
+  if (r === 0 || c === 0) return 1;
+  return naive(r - 1, c) + naive(r, c - 1);
+}
+
+let memoCalls = 0;
+const paths = memoize(function (r, c) {
+  memoCalls++;
+  if (r === 0 || c === 0) return 1;
+  return paths(r - 1, c) + paths(r, c - 1);
+});
+
+console.log(naive(8, 8), naiveCalls);
+console.log(paths(8, 8), memoCalls);</code></pre>
+<pre class="out">12870 25739
+12870 80</pre>
+    <p>Same idea as React's one-entry cache, but keyed on arguments and keeping every entry, so it turns an exponential recursion into 80 distinct subproblems. Note the recursive calls go through the memoised <code>paths</code>, not the raw function. That's the top-down DP pattern (<a href="/dsa-dp">dynamic programming</a>).</p></div></details></div>
+
+  <div class="ex"><h4>8. Write shallowEqual for props</h4>
+   <p>Write <code>shallowEqual(a, b)</code> the way <code>memo</code> compares props: same keys, and each value <code>Object.is</code>-equal. Test it on equal, nested and different-key cases.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">function shallowEqual(a, b) {
+  if (Object.is(a, b)) return true;
+  const ka = Object.keys(a);
+  const kb = Object.keys(b);
+  if (ka.length !== kb.length) return false;
+  return ka.every((k) =&gt; Object.hasOwn(b, k) &amp;&amp; Object.is(a[k], b[k]));
+}
+
+const inner = { z: 1 };
+console.log(shallowEqual({ a: 1, b: "x" }, { a: 1, b: "x" }));
+console.log(shallowEqual({ a: inner }, { a: inner }));
+console.log(shallowEqual({ a: { z: 1 } }, { a: { z: 1 } }));
+console.log(shallowEqual({ a: 1 }, { a: 1, b: undefined }));
+console.log(shallowEqual({ a: NaN }, { a: NaN }));</code></pre>
+<pre class="out">true
+true
+false
+false
+true</pre>
+    <p>The nested case is false because the two inner objects are different references. That's the exact behaviour you see when <code>memo</code> "doesn't work" on an inline object.</p></div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+
+  <div class="qa"><h4>When would you use useMemo, useCallback and React.memo, and when wouldn't you?</h4>
+   <div class="say"><b>Say this:</b> "Only after a profile shows a problem. I use <code>useMemo</code> for a genuinely expensive calculation whose inputs rarely change, or to give a stable object to a memoised child or an effect dependency. I use <code>useCallback</code> for a function passed to a <code>memo</code> child or listed as a dependency. I use <code>memo</code> on components that re-render often with the same props, like list rows. I don't use any of them on cheap work, because the comparison and the extra code can cost more than they save. With the React Compiler in the project, I write plain code first."</div>
+   <p class="fu"><b>Follow-up:</b> "How do you know it's worth it?" Measure: React DevTools Profiler to see which component re-rendered and why, and time the calculation in a production build. Then re-measure after the change.</p></div>
+
+  <div class="qa"><h4>I wrapped my component in memo and it still re-renders. Why?</h4>
+   <div class="say"><b>Say this:</b> "Three usual causes. A prop is a new reference each render: an inline object, array or arrow function, or JSX passed as children. The component reads a context that changed. Or its own state changed. <code>memo</code> only skips re-renders caused by the parent, and it compares props with <code>Object.is</code>. I'd log or profile to find which prop changed, then stabilise it with a constant, <code>useMemo</code> or <code>useCallback</code>, or restructure so the parent doesn't re-render."</div>
+   <p class="fu"><b>Follow-up:</b> "Why not deep-compare props?" Deep equality can cost more than the render, and breaks on cycles, functions and class instances. React chose the cheap rule and makes stability your job.</p></div>
+
+  <div class="qa"><h4>What's the difference between useMemo and useCallback?</h4>
+   <div class="say"><b>Say this:</b> "<code>useMemo</code> caches the value returned by calling a function. <code>useCallback</code> caches the function itself, so <code>useCallback(fn, deps)</code> is the same as <code>useMemo(() => fn, deps)</code>. Both use a dependency array compared with <code>Object.is</code>, and both are only an optimisation. React may drop the cache, so correctness must never depend on them."</div>
+   <p class="fu"><b>Follow-up:</b> "Does useCallback stop the function being created?" No, the new function is still created each render. You just keep returning the old one while the dependencies are equal.</p></div>
+
+  <div class="qa"><h4>Is memoisation the same as caching? How does it differ from functools.cache?</h4>
+   <div class="say"><b>Say this:</b> "Same idea: skip work when the inputs repeat. React's version keeps one entry, the last inputs and result, compared by reference, because UI moves forward and old props rarely return. <code>functools.cache</code> and a DP memo table keep every argument ever seen, so memory grows and you need eviction if the key space is large. At system scale you add shared caches like Redis, with TTLs and invalidation."</div>
+   <p class="fu"><b>Follow-up:</b> "What's the hard part of caching?" Invalidation: knowing when the stored answer is stale. In React the dependency array is that contract, and a wrong array is a stale-data bug.</p></div>
+
+  <div class="qa"><h4>What does the React Compiler change?</h4>
+   <div class="say"><b>Say this:</b> "It's a build-time plugin, stable since version 1.0 in October 2025, that adds memoisation automatically by analysing components and hooks, so most hand-written <code>useMemo</code>, <code>useCallback</code> and <code>memo</code> becomes unnecessary in new code. It requires components to follow the Rules of React. For existing code the advice is to leave manual memoisation in place, since removing it can change the output and effect timing. It doesn't fix an expensive render or a huge list, and I still need to understand reference equality to debug it."</div>
+   <p class="fu"><b>Follow-up:</b> "So is useMemo dead?" No. It's still how you get exact control, for example a stable effect dependency, and plenty of codebases don't use the compiler yet.</p></div>
+
+  <div class="qa"><h4>A list of 5,000 rows is slow when one row is selected. What do you do?</h4>
+   <div class="say"><b>Say this:</b> "Profile first. Likely the whole list re-renders on selection. I'd wrap the row in <code>memo</code> and make sure each prop is stable: a stable <code>onSelect</code> from <code>useCallback</code>, and pass an <code>isSelected</code> boolean instead of the selected id, so only the old and new rows change. If it's still slow, 5,000 rows is simply too many DOM nodes, so I'd virtualise the list."</div>
+   <p class="fu"><b>Follow-up:</b> "Why a boolean instead of the id?" With the id, every row's props change when selection changes. With a per-row boolean, only two rows' props differ, so only two re-render.</p></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

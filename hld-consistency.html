@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consistency, CAP and idempotency (System design) · Study hub</title>
+<meta name="description" content="Strong vs eventual consistency, CAP and PACELC, idempotent operations, and the outbox pattern.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/hld-consistency">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Consistency, CAP and idempotency (System design) · Study hub">
+<meta property="og:description" content="Strong vs eventual consistency, CAP and PACELC, idempotent operations, and the outbox pattern.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/hld-consistency">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="hld-consistency">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld" open><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready on" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="hld-consistency">
+ <div class="crumb">System design (HLD)</div>
+ <h1>Consistency, CAP and idempotency</h1>
+ <p class="hook">The moment your data lives in two places, "what is the current value?" stops having an obvious answer.</p>
+ <div class="meta"><span>About 30 min to read, 60 min to practise</span><button class="donebtn" data-done="hld-consistency" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>Strong consistency means every read sees the latest write; eventual consistency means copies converge after a while and reads can be stale meanwhile. CAP says that during a network partition you must give up either consistency or availability, and PACELC adds that even without a partition you trade latency against consistency. I choose per operation: strong for money and stock, eventual for feeds and counters. Because networks fail, requests get retried, so writes need idempotency keys. Across services I avoid two-phase commit and use sagas with compensations, an outbox to publish events reliably, and circuit breakers to stop failures spreading.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: the family WhatsApp group</h2>
+  <div class="analogy">
+   <p>You change dinner from 8 to 9 and post it in the family group. One phone is in a lift with no signal. For a few minutes that person still believes "8". Everyone agrees <b>eventually</b>, but not right now. That is eventual consistency.</p>
+   <p>The strict alternative: nobody may act on the dinner time until every phone has confirmed. Now it's always correct, but one phone in a lift freezes everyone. When the signal is broken you must pick: <b>answer with what you have</b> (maybe stale) or <b>refuse to answer</b> until you're sure. That choice is CAP.</p>
+   <p>And if your message shows "sending..." and you tap again, you don't want dinner announced twice as two separate plans. Each message has an id, so a resend is recognised. That is idempotency.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>A <b>consistency model</b> is a promise about what reads can return after writes. From strongest to weakest, the ones worth naming:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Model</th><th>Promise</th><th>Example need</th></tr></thead>
+   <tbody>
+    <tr><td><b>Strong (linearizable)</b></td><td>Behaves like one copy: once a write returns, every later read sees it</td><td>Wallet balance, unique username, seat booking</td></tr>
+    <tr><td><b>Read-your-writes</b></td><td>You see your own writes; others may lag</td><td>Editing your profile</td></tr>
+    <tr><td><b>Monotonic reads</b></td><td>You never see time go backwards</td><td>Scrolling a comment thread</td></tr>
+    <tr><td><b>Eventual</b></td><td>If writes stop, all copies converge; no timing promise</td><td>Like counts, search index, DNS</td></tr>
+   </tbody>
+  </table></div>
+  <p>The word <b>consistency</b> is overloaded. In <a href="/db-transactions">ACID</a>, C means the data obeys your rules (constraints, invariants). In CAP and here, it means replicas agree on what you read. Say which one you mean.</p>
+  <p>The rest of the page is the toolkit for living with several machines: <b>idempotency keys</b>, <b>sagas</b>, the <b>outbox</b> and <b>circuit breakers</b>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Messages between machines take time, can be lost, and can be delayed for seconds. A sender who gets no reply <b>cannot tell</b> whether the request never arrived, the work happened and the reply got lost, or the other side is just slow. Almost everything on this page follows from that one fact. Replicas can't all know the newest value instantly, so reads may be stale. Retries are the only way to make progress, so operations must be safe to repeat. And a transaction spanning services can't be made atomic for free.</p>
+  <p>Why you should care: interviewers push here to see if you understand trade-offs rather than product names. "What happens if this call times out?" and "what if the user double-clicks Pay?" are real production bugs as well as interview questions.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+
+  <h3>1. CAP, stated correctly</h3>
+  <p>CAP is about three properties of a replicated system: <b>C</b> (linearizable consistency), <b>A</b> (every request to a non-crashed node gets a non-error answer) and <b>P</b> (it keeps working when the network splits nodes into groups that can't talk). Partitions happen whether you like it or not, so you don't "pick two". The real statement is: <b>when a partition happens, choose C or A</b>.</p>
+  <pre class="diagram">          partition: the two sides cannot talk
+   ┌──────────────┐         ╳         ┌──────────────┐
+   │ replica A    │ ◄──── broken ───► │ replica B    │
+   │ balance 500  │                   │ balance 500  │
+   └──────▲───────┘                   └──────▲───────┘
+          │ withdraw 400                     │ withdraw 400
+
+   CP: only the side with a majority accepts; the other returns errors
+   AP: both accept; balance is wrong until you reconcile</pre>
+  <ul>
+   <li>A <b>CP</b> choice (for a booking or a balance): the minority side refuses, so users there see errors, but no double spend.</li>
+   <li>An <b>AP</b> choice (for a cart or a like count): both sides accept, and you merge later.</li>
+  </ul>
+  <p><b>PACELC</b> completes it: if there is a <b>P</b>artition, choose <b>A</b> or <b>C</b>, <b>E</b>lse choose <b>L</b>atency or <b>C</b>onsistency. That "else" is the trade-off you live with every day. Waiting for a second replica, or another region, to confirm makes every normal request slower. Also avoid labelling a whole database "CP" or "AP": settings such as read and write quorums change the behaviour per request. Martin Kleppmann's post in the resources explains why.</p>
+  <p>The quorum rule <code>R + W > N</code> from <a href="/hld-data">Databases at scale</a> is one dial for this: larger R and W lean towards consistency, smaller ones towards latency and availability.</p>
+
+  <h3>2. Stale reads and time going backwards</h3>
+  <p>With asynchronous replicas, two reads from different replicas can show a new value then an old one. The user sees a comment appear, refreshes, and it vanishes. That breaks <b>monotonic reads</b>. Fix: keep a user on one replica (hash the user id), or remember the newest version they've seen and only read from replicas that have caught up to it:</p>
+<pre><code class="language-python">replicas = {"r1": 7, "r2": 4, "r3": 7}     # newest version each one has applied
+
+def naive_read(order):
+    return [replicas[name] for name in order]
+
+def monotonic_read(order):
+    seen, out = 0, []
+    for name in order:
+        if replicas[name] &lt; seen:            # this replica is behind what we saw
+            name = max(replicas, key=replicas.get)
+        seen = replicas[name]
+        out.append(seen)
+    return out
+
+order = ["r1", "r2", "r3"]                   # load balancer picks a different one
+print("naive    :", naive_read(order))
+print("monotonic:", monotonic_read(order))</code></pre>
+<pre class="out">naive    : [7, 4, 7]
+monotonic: [7, 7, 7]</pre>
+  <p>The naive reader sees version 7, then 4: time went backwards. <b>Read-your-writes</b> uses the same trick: after a write, remember its version and only accept reads at least that new (or read from the leader for a few seconds).</p>
+
+  <h3>3. Idempotency: make retries safe</h3>
+  <p>An operation is <b>idempotent</b> if doing it twice has the same effect as doing it once. "Set status to paid" is. "Add 100 to balance" isn't. For the non-idempotent ones, the client generates a unique <b>idempotency key</b> per intended action (not per attempt) and sends it with every retry. The server stores the key with the result, and replays the stored result on a repeat:</p>
+<pre><code class="language-python">import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE charges (id INTEGER PRIMARY KEY, amount INTEGER);
+CREATE TABLE idem (key TEXT PRIMARY KEY, amount INTEGER, response TEXT);
+""")
+
+def pay(key, amount):
+    try:
+        with db:                                        # one transaction
+            db.execute("INSERT INTO idem (key, amount) VALUES (?, ?)", (key, amount))
+            cur = db.execute("INSERT INTO charges (amount) VALUES (?)", (amount,))
+            response = f"201 charge #{cur.lastrowid}"
+            db.execute("UPDATE idem SET response = ? WHERE key = ?", (response, key))
+        return response
+    except sqlite3.IntegrityError:                      # key seen before
+        old_amount, response = db.execute(
+            "SELECT amount, response FROM idem WHERE key = ?", (key,)).fetchone()
+        if old_amount != amount:
+            return "422 key reused with a different request"
+        return response + " (replayed)"
+
+print(pay("k-1", 500))
+print(pay("k-1", 500))          # client timed out and retried
+print(pay("k-2", 500))          # a second, separate purchase
+print(pay("k-1", 900))          # a client bug
+print("charges:", db.execute("SELECT count(*) FROM charges").fetchone()[0])</code></pre>
+<pre class="out">201 charge #1
+201 charge #1 (replayed)
+201 charge #2
+422 key reused with a different request
+charges: 2</pre>
+  <p>The <b>unique constraint</b> does the real work: two simultaneous retries can't both insert the key. Checking "does the key exist?" with a SELECT first, then inserting, leaves a gap for both to pass (exercise 4). Scope keys per user, expire them after a while, and when the work calls an external service, record an "in progress" state and pass the same key downstream. The HTTP side of this is in <a href="/web-api-design">API design</a>.</p>
+
+  <h3>4. Why not two-phase commit?</h3>
+  <p><b>Two-phase commit (2PC)</b> makes several databases commit together. Phase one, <b>prepare</b>: the coordinator asks everyone "can you commit?" and each one that says yes must hold its locks and promise to commit later. Phase two: the coordinator says commit or abort. Watch what happens if the coordinator dies between the phases:</p>
+<pre><code class="language-python">class Participant:
+    def __init__(self, name):
+        self.name, self.state = name, "idle"
+
+    def prepare(self):
+        self.state = "prepared, holding locks"
+        return "yes"
+
+parts = [Participant("orders-db"), Participant("inventory-db")]
+votes = [p.prepare() for p in parts]
+print("votes:", votes)
+
+coordinator_alive = False          # crashes before sending the decision
+if coordinator_alive:
+    for p in parts:
+        p.state = "committed"
+
+for p in parts:
+    print(f"{p.name}: {p.state}")</code></pre>
+<pre class="out">votes: ['yes', 'yes']
+orders-db: prepared, holding locks
+inventory-db: prepared, holding locks</pre>
+  <p>Neither participant may commit or abort on its own, because it doesn't know what the others were told. It waits, holding locks, blocking other work (the rows stay locked, see <a href="/db-locks">Locks</a>). 2PC is also slow (extra round trips, everyone at the pace of the slowest), needs every participant available, and most brokers and third-party APIs can't join it. It's used inside some databases, but across microservices people usually pick a saga.</p>
+
+  <h3>5. Sagas: a chain of local transactions with undo steps</h3>
+  <p>A <b>saga</b> breaks one big transaction into a series of local ones, each committed by its own service. If a later step fails, you run <b>compensating actions</b> for the earlier ones, in reverse order. A compensation is a new action that semantically undoes (refund, release stock), not a rollback:</p>
+<pre><code class="language-python">def run_saga(steps, fail_at=None):
+    done, log = [], []
+    for name, undo in steps:
+        if name == fail_at:
+            log.append(f"{name} FAILED")
+            for prev_name, prev_undo in reversed(done):
+                log.append(f"compensate {prev_name}: {prev_undo}")
+            return log + ["order cancelled"]
+        done.append((name, undo))
+        log.append(f"{name} ok")
+    return log + ["order confirmed"]
+
+steps = [("reserve stock", "release stock"),
+         ("charge card", "refund card"),
+         ("book courier", "cancel courier")]
+
+print("\n".join(run_saga(steps)))
+print("---")
+print("\n".join(run_saga(steps, fail_at="book courier")))</code></pre>
+<pre class="out">reserve stock ok
+charge card ok
+book courier ok
+order confirmed
+---
+reserve stock ok
+charge card ok
+book courier FAILED
+compensate charge card: refund card
+compensate reserve stock: release stock
+order cancelled</pre>
+  <p>Sagas give up <b>isolation</b>: other requests can see the half-finished state (stock reserved, not yet paid), so model it with statuses like <code>PENDING</code>. Compensations must be idempotent and retried until they succeed. Put steps that can't be undone (sending an email) last. Two ways to coordinate:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th></th><th>Orchestration</th><th>Choreography</th></tr></thead>
+   <tbody>
+    <tr><td>Who decides the next step</td><td>A central orchestrator calls each service</td><td>Each service reacts to the previous event</td></tr>
+    <tr><td>Good</td><td>The whole flow is visible in one place; easier to debug and add timeouts</td><td>Loose coupling, no central piece</td></tr>
+    <tr><td>Bad</td><td>The orchestrator can turn into a god service</td><td>The flow is spread out; cycles and "who owns this?" creep in</td></tr>
+    <tr><td>Use when</td><td>Several steps, real business rules</td><td>Two or three simple steps</td></tr>
+   </tbody>
+  </table></div>
+
+  <h3>6. The outbox pattern: no lost events</h3>
+  <p>A service often must update its database <b>and</b> publish an event. Doing them separately is the <b>dual write problem</b>: crash in between and one happens without the other. The <b>transactional outbox</b> writes the event into an <code>outbox</code> table <b>in the same database transaction</b> as the change. A separate relay reads unsent rows, publishes them, and marks them sent:</p>
+  <pre class="diagram">   ┌──── one local transaction ────┐
+   │  INSERT order                 │
+   │  INSERT outbox row            │
+   └───────────────────────────────┘
+                 │
+          relay polls (or reads the database's change log)
+                 ▼
+              broker ───► consumers (dedupe by event id)</pre>
+<pre><code class="language-python">import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE orders (id INTEGER PRIMARY KEY, item TEXT);
+CREATE TABLE outbox (id INTEGER PRIMARY KEY, event TEXT, sent INTEGER DEFAULT 0);
+""")
+
+def place_order(item):
+    with db:                                             # both rows or neither
+        cur = db.execute("INSERT INTO orders (item) VALUES (?)", (item,))
+        db.execute("INSERT INTO outbox (event) VALUES (?)",
+                   (f"order {cur.lastrowid} placed",))
+
+broker = []
+
+def relay(crash_before_marking=False):
+    rows = db.execute("SELECT id, event FROM outbox WHERE sent = 0 ORDER BY id").fetchall()
+    for event_id, event in rows:
+        broker.append((event_id, event))                 # publish
+        if crash_before_marking:
+            return                                       # died right here
+        with db:
+            db.execute("UPDATE outbox SET sent = 1 WHERE id = ?", (event_id,))
+
+place_order("book")
+place_order("pen")
+relay(crash_before_marking=True)
+relay()                                                  # restarted
+print("broker received:", broker)
+
+seen = set()                                             # consumer side (durable in real life)
+for event_id, event in broker:
+    if event_id not in seen:
+        seen.add(event_id)
+        print("handle:", event)</code></pre>
+<pre class="out">broker received: [(1, 'order 1 placed'), (1, 'order 1 placed'), (2, 'order 2 placed')]
+handle: order 1 placed
+handle: order 2 placed</pre>
+  <p>The relay sent event 1 twice, and nothing was lost. The outbox gives <b>at-least-once</b> publishing, so consumers still need to be idempotent (see <a href="/hld-queues">queues</a>). Tools that tail the database's change log (change data capture, such as Debezium) can replace the polling relay.</p>
+
+  <h3>7. Circuit breakers: stop hammering a dead dependency</h3>
+  <p>When a downstream service is failing, every caller waits for a timeout, holding connections and threads, and retries pile on. The failure spreads upwards. A <b>circuit breaker</b> counts failures and, past a threshold, <b>opens</b>: calls fail immediately without touching the dependency. After a cool-down it goes <b>half-open</b> and lets a trial call through; success closes it, failure opens it again.</p>
+  <pre class="diagram">   closed ── too many failures ──► open
+     ▲                              │ cool-down passes
+     │                              ▼
+     └──── trial succeeds ───── half-open ── trial fails ──► open</pre>
+<pre><code class="language-python">class Breaker:
+    def __init__(self, limit=3, cooldown=10):
+        self.limit, self.cooldown = limit, cooldown
+        self.failures, self.opened_at = 0, None
+
+    def call(self, fn, now):
+        if self.opened_at is not None and now - self.opened_at &lt; self.cooldown:
+            return "rejected fast"
+        try:
+            result = fn()                     # normal call, or the half-open trial
+        except ConnectionError:
+            self.failures += 1
+            if self.failures &gt;= self.limit or self.opened_at is not None:
+                self.opened_at = now
+            return "failed"
+        self.failures, self.opened_at = 0, None
+        return result
+
+def down():
+    raise ConnectionError
+
+def up():
+    return "ok"
+
+b = Breaker()
+for t, fn in [(0, down), (1, down), (2, down), (3, up), (8, up), (13, down), (14, up), (25, up), (26, up)]:
+    print(f"t={t:&lt;3} {b.call(fn, t)}")</code></pre>
+<pre class="out">t=0   failed
+t=1   failed
+t=2   failed
+t=3   rejected fast
+t=8   rejected fast
+t=13  failed
+t=14  rejected fast
+t=25  ok
+t=26  ok</pre>
+  <p>At t=3 and t=8 the dependency was healthy again but the breaker didn't know, and that's fine: it's protecting it from a stampede. At t=13 the trial call failed, so it reopened and the cool-down restarted. Pair a breaker with <b>timeouts</b> (without one, a call never fails), bounded retries with backoff and jitter, and a fallback such as cached data. A real one limits half-open to one concurrent trial and is shared carefully across threads.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>"We chose CA"</h4>
+    <p>On a distributed system you can't opt out of partitions. A single-node database isn't "CA", CAP just doesn't say much about it.</p></div>
+   <div class="g"><h4>A timeout is not a failure</h4>
+    <p>The request may have succeeded. Retrying a non-idempotent call after a timeout is how people get charged twice. Use a key, or query the status before retrying.</p></div>
+   <div class="g"><h4>A new idempotency key on each retry</h4>
+    <p>The key identifies the intent. Generate it once (when the checkout page loads or the button is first pressed) and reuse it, or it protects nothing.</p></div>
+   <div class="g"><h4>Compensation is not rollback</h4>
+    <p>Others may already have seen or acted on the earlier step. A refund appears on the statement; a sent email can't be unsent. Design for that.</p></div>
+   <div class="g"><h4>Retries at every layer multiply</h4>
+    <p>Three retries in the client, the gateway and the service is up to 4 × 4 × 4 = 64 attempts on a struggling database. Retry in one layer, with a budget.</p></div>
+   <div class="g"><h4>Strong consistency everywhere</h4>
+    <p>You pay in latency and availability. Choose per operation, and say which ones can be stale and for how long.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>Payment APIs that accept an <code>Idempotency-Key</code> header.</li>
+    <li>Optimistic UI in React: show the new state at once, then reconcile with the server.</li>
+    <li>An outbox table next to your business tables, drained by a small worker.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Circuit breaker is a clean state-machine exercise, like a <a href="/lld-rate-limiter">rate limiter</a>.</li>
+    <li>Booking systems: a unique constraint or a lock so one seat isn't sold twice.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Feeds and counters: eventual. Wallets and inventory: strong.</li>
+    <li>Order flows across payment, stock and delivery: sagas plus outbox.</li>
+    <li>Message ids and delivery receipts in <a href="/hld-chat">chat</a>.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://martin.kleppmann.com/2015/05/11/please-stop-calling-databases-cp-or-ap.html">Please stop calling databases CP or AP (Martin Kleppmann)</a><span>Fixes the most common CAP misunderstandings before you repeat them in an interview.</span></li>
+   <li><span class="tag read">Read</span><a href="https://stripe.com/blog/idempotency">Designing robust and predictable APIs with idempotency (Stripe)</a><span>Why retries need idempotency keys, from a payments company.</span></li>
+   <li><span class="tag read">Read</span><a href="https://microservices.io/patterns/data/saga.html">Pattern: Saga (microservices.io)</a><span>Orchestration, choreography and compensations in one page.</span></li>
+   <li><span class="tag read">Read</span><a href="https://microservices.io/patterns/data/transactional-outbox.html">Pattern: Transactional outbox (microservices.io)</a><span>The dual write problem and the outbox fix.</span></li>
+   <li><span class="tag read">Read</span><a href="https://martinfowler.com/bliki/CircuitBreaker.html">Circuit Breaker (Martin Fowler)</a><span>The classic short explanation, with the three states.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Estimate it</h3>
+  <div class="ex"><h4>1. Availability of a chain</h4>
+   <p>A checkout request calls 5 services one after another, each 99.9% available. What availability does checkout get, and how much downtime is that in a 30-day month? What if one dependency has two independent replicas, either of which will do?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">minutes = 30 * 24 * 60
+chain = 0.999 ** 5                      # all five must work
+print(f"chain of 5: {chain:.4%}, about {(1 - chain) * minutes:.0f} min down a month")
+print(f"one service: about {0.001 * minutes:.0f} min a month")
+pair = 1 - (0.001 ** 2)                 # fails only if both replicas fail
+print(f"one dependency with 2 replicas: {pair:.4%}")</code></pre>
+<pre class="out">chain of 5: 99.5010%, about 216 min down a month
+one service: about 43 min a month
+one dependency with 2 replicas: 99.9999%</pre>
+    <p>Synchronous dependencies multiply, so five "three nines" services give only about 99.5%. That's the argument for making non-critical steps (email, analytics) asynchronous, so their outages don't fail checkout. Redundancy helps a lot on paper, but only if the failures really are independent.</p>
+   </div></details></div>
+
+  <h3>Spot the flaw</h3>
+  <div class="ex"><h4>2. Save, then publish</h4>
+<pre><code class="language-python" data-norun>def place_order(order):
+    db.save(order)
+    db.commit()
+    broker.publish("order.placed", order.id)</code></pre>
+   <p>What can go wrong, and would publishing before the commit fix it?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>A crash or broker outage after the commit loses the event: the order exists but nobody ships it. Publishing first is worse: if the commit fails, consumers act on an order that doesn't exist. No ordering of two separate systems is atomic. Use an outbox row in the same transaction and a relay, accept at-least-once publishing, and make consumers idempotent.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. "Our database is CP, so it's safe"</h4>
+   <p>A team reads balances from async read replicas of a database they call "CP", then allows a withdrawal if the balance is high enough. What's wrong?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>The label doesn't describe this access path. Async replicas can be stale, so two withdrawals can both see the old balance. Even on the primary, "read, decide, then write" races without protection. Do the check and the update in one transaction on the primary: a conditional update such as <code>UPDATE ... SET balance = balance - 400 WHERE id = 1 AND balance >= 400</code>, or <code>SELECT ... FOR UPDATE</code>, or serializable isolation with retries.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Check, then insert</h4>
+   <p>This handler "prevents duplicates". Two copies of the same request arrive at once, and both pass the check before either saves. Run it and see, then fix it.</p>
+<pre><code class="language-python">charges, keys = [], set()
+
+def handler(key):
+    seen = key in keys                  # 1. check
+    yield                               # the other request runs here
+    if not seen:
+        charges.append(key)             # 2. act
+        keys.add(key)
+
+a, b = handler("k-1"), handler("k-1")
+next(a); next(b)                        # both pass the check
+next(a, None); next(b, None)
+print("charges:", charges)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">charges: ['k-1', 'k-1']</pre>
+    <p>Check and act are two steps, so another request fits in between. Make claiming the key one atomic step, enforced by a unique constraint (or <code>SET NX</code> in Redis), and only the winner acts:</p>
+<pre><code class="language-python">import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE keys (k TEXT PRIMARY KEY)")
+charges = []
+
+def handler(key):
+    claimed = db.execute("INSERT OR IGNORE INTO keys VALUES (?)", (key,)).rowcount == 1
+    yield
+    if claimed:
+        charges.append(key)
+
+a, b = handler("k-1"), handler("k-1")
+next(a); next(b)
+next(a, None); next(b, None)
+print("charges:", charges)</code></pre>
+<pre class="out">charges: ['k-1']</pre>
+    <p>In a real service, commit the claim and the charge in one transaction, so a crash can't leave a claimed key with no charge.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>5. A saga that emails first</h4>
+   <p>An order saga runs: send "order confirmed" email, charge card, reserve stock. What goes wrong?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>If charging or reserving fails, you can't unsend the confirmation: there's no real compensation, only an awkward apology. Order steps so the reversible ones come first and the irreversible one last: reserve stock (release it on failure), charge (refund on failure), then email, published through the outbox once the order is confirmed.</p>
+   </div></details></div>
+
+  <h3>Design it</h3>
+  <div class="ex"><h4>6. Safe "Pay now"</h4>
+   <p>Design the pay endpoint for a ticketing app so that double clicks, retries after timeouts and a crash midway never charge twice. The payment provider is external.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p><b>API.</b> <code>POST /orders/{id}/pay</code> with an <code>Idempotency-Key</code> header, generated once by the client for this payment attempt. The UI also disables the button, but that's only politeness.</p>
+    <p><b>Data.</b> <code>payments(id, order_id, idem_key, status, provider_ref)</code>, unique on <code>(user_id, idem_key)</code>, and a partial unique index so an order has at most one payment that is pending or succeeded.</p>
+    <pre class="diagram">  1. INSERT payment PENDING (unique key)  ── conflict? return current
+  2. call provider with the SAME key
+  3. UPDATE payment SUCCEEDED or FAILED + outbox row (one txn)
+  4. relay publishes order.paid ─► tickets, email</pre>
+    <p><b>Failure handling.</b> If step 2 times out, leave the payment <code>PENDING</code> and don't retry blindly with a new key. Retry with the same key, or ask the provider for the status; also accept the provider's webhook (idempotent on its event id). A sweeper job reconciles payments stuck in <code>PENDING</code>. <b>Trade-off:</b> the user may see "processing" for a moment, which beats a double charge.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Pick consistency per feature</h4>
+   <p>For a social shop app, choose strong, read-your-writes or eventual for: (a) stock of the last item at checkout, (b) your own new post in your profile, (c) like counts, (d) username uniqueness at signup, (e) search results after a new listing.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <ul>
+     <li><b>(a) Strong.</b> Overselling costs real money; use a conditional update or lock on the primary.</li>
+     <li><b>(b) Read-your-writes.</b> The author must see it; followers can lag.</li>
+     <li><b>(c) Eventual.</b> A count that is a few seconds old harms nobody.</li>
+     <li><b>(d) Strong.</b> A unique constraint on the primary, never a check against a replica.</li>
+     <li><b>(e) Eventual.</b> The search index is fed asynchronously; say a target delay, such as a few seconds.</li>
+    </ul>
+   </div></details></div>
+
+  <div class="ex"><h4>8. The dependency is slow</h4>
+   <p>Your product page calls a recommendations service. It starts taking 30 seconds, and soon the whole site is down. Why, and what do you add?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Each request waits on the slow call while holding a worker and often a database connection, so the pools run dry and unrelated pages queue behind them: a cascading failure. Add a short timeout (hundreds of milliseconds), a circuit breaker so calls fail fast while it's sick, a fallback (cached or popular items, or hide the widget), and a separate, limited pool or semaphore for that dependency (a <b>bulkhead</b>) so it can't take everything.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>Explain the CAP theorem.</h4>
+   <div class="say"><b>Say this:</b> "In a replicated system, when the network partitions, you can't both stay linearizable and have every node answer, so you choose consistency or availability. Partitions aren't optional, so it isn't pick any two. PACELC adds that without a partition you still trade latency for consistency. I choose per operation rather than labelling the whole system."</div>
+   <p class="fu"><b>Follow-up:</b> "Give an example of each." A seat booking refuses on the minority side; a shopping cart accepts on both and merges.</p></div>
+  <div class="qa"><h4>What is eventual consistency, and how do you hide it from users?</h4>
+   <div class="say"><b>Say this:</b> "Replicas converge after writes stop, but reads can be stale meanwhile. I hide it with read-your-writes, by sending a user's reads to the primary briefly after a write, with monotonic reads by pinning to a replica, and with optimistic UI. Anything where staleness costs money stays strongly consistent."</div></div>
+  <div class="qa"><h4>How do you make a payment API safe to retry?</h4>
+   <div class="say"><b>Say this:</b> "The client sends an idempotency key per intended payment. The server claims it with a unique constraint, does the work, stores the response, and replays it for repeats. If the same key arrives with a different body, I reject it. I pass the key to the payment provider too, and reconcile anything left pending."</div>
+   <p class="fu"><b>Follow-up:</b> "Two requests arrive at the same instant?" The unique constraint lets one win; the other gets the stored or in-progress state.</p></div>
+  <div class="qa"><h4>Why avoid two-phase commit across services?</h4>
+   <div class="say"><b>Say this:</b> "Participants that voted yes hold locks until the coordinator decides, so a coordinator failure can block everyone. It's slow, needs every participant up, and many brokers and external APIs don't support it. I use a saga: local transactions with compensating actions, accepting that intermediate states are visible."</div></div>
+  <div class="qa"><h4>Orchestration or choreography?</h4>
+   <div class="say"><b>Say this:</b> "Orchestration has one coordinator that drives the steps, so the flow and its failures are visible in one place. Choreography has services react to each other's events, which is loosely coupled but hard to follow as it grows. I'd use choreography for two or three steps and orchestration beyond that."</div></div>
+  <div class="qa"><h4>What is the outbox pattern and why?</h4>
+   <div class="say"><b>Say this:</b> "Writing to the database and publishing to a broker can't be atomic, so I write the event into an outbox table in the same transaction and let a relay publish it. Nothing is lost, but it can publish twice, so consumers are idempotent."</div>
+   <p class="fu"><b>Follow-up:</b> "How does the relay find new rows?" Poll unsent rows, or use change data capture on the database log for lower delay.</p></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

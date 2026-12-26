@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scaling: load balancers and stateless services (System design) · Study hub</title>
+<meta name="description" content="Vertical vs horizontal scaling, load balancing, stateless services, autoscaling and back-pressure.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/hld-scaling">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Scaling: load balancers and stateless services (System design) · Study hub">
+<meta property="og:description" content="Vertical vs horizontal scaling, load balancing, stateless services, autoscaling and back-pressure.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/hld-scaling">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="hld-scaling">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld" open><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready on" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="hld-scaling">
+ <div class="crumb">System design (HLD)</div>
+ <h1>Scaling: load balancers and stateless services</h1>
+ <p class="hook">Scaling out is easy when your servers forget everything between requests, and painful when they don't.</p>
+ <div class="meta"><span>About 30 min to read, 50 min to practise</span><button class="donebtn" data-done="hld-scaling" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>Vertical scaling means a bigger machine; horizontal scaling means more machines behind a load balancer. Horizontal scaling only works cleanly if the app servers are stateless, so any server can handle any request and sessions and files live in Redis, the database or object storage. A load balancer spreads requests with round robin or least connections, removes servers that fail health checks, and works at L4 (connections) or L7 (HTTP). Autoscaling adds instances from a metric like CPU. To survive overload I use timeouts, retries with exponential backoff and jitter, back-pressure and load shedding, and I remove single points of failure, including the load balancer and database, with redundancy.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: checkout lanes at a supermarket</h2>
+  <div class="analogy">
+   <p>A shop with one cashier gets a long queue. You can hire a <b>faster cashier</b> (vertical scaling), but there's a limit to how fast one person can be, and if they take a break the whole shop stops.</p>
+   <p>Or you open <b>more lanes</b> (horizontal scaling). Now someone at the door has to point each customer to a lane: that's the <b>load balancer</b>. They should skip lanes that are closed (health checks) and avoid sending everyone to the lane with a customer whose trolley is full (least connections beats round robin).</p>
+   <p>It only works if any cashier can serve any customer. If your shopping list lives in cashier 3's head, you must always go back to cashier 3. That's <b>state</b>, and it's why you keep the list in a shared place (a stateless service) rather than in one person's memory.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p><b>Scaling</b> means handling more load without getting slower or falling over. There are two directions.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th></th><th>Vertical (scale up)</th><th>Horizontal (scale out)</th></tr></thead>
+   <tbody>
+    <tr><td><b>How</b></td><td>Bigger machine: more CPU, RAM, faster disk</td><td>More machines behind a load balancer</td></tr>
+    <tr><td><b>Effort</b></td><td>Often no code change</td><td>App must be stateless; needs a load balancer</td></tr>
+    <tr><td><b>Limit</b></td><td>The biggest machine you can buy; cost rises faster than capacity</td><td>Mostly operational: coordination, data, cost</td></tr>
+    <tr><td><b>Failure</b></td><td>One machine is a single point of failure</td><td>Losing one machine loses a fraction of capacity</td></tr>
+   </tbody>
+  </table></div>
+  <p>A <b>stateless service</b> keeps nothing about a user between requests in its own memory or disk. Everything a request needs arrives with it (a token, a cookie) or is fetched from a shared store. So any instance can serve any request, and you can add, remove or restart instances freely. Stateful pieces, like databases, are scaled differently, see <a href="/db-scaling">Replication, sharding and connection pooling</a> and <a href="/hld-data">Databases at scale</a>.</p>
+  <p>A <b>load balancer</b> (LB) is the thing in front that accepts traffic and forwards each request to one healthy instance.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Hardware has a ceiling and a price curve that bends upwards, and one big machine is one failure away from an outage. Many small, identical machines are cheaper per unit of capacity, can fail one at a time, and can grow in steps. The catch is coordination: the moment two servers must agree on something, you've got a distributed systems problem. Stateless services push that problem into a small number of dedicated stores (a database, Redis) and keep the large, growing tier trivial to scale.</p>
+  <p>Why you should care: "it's slow, how do we scale it?" is in every design round. The strong answer is a sequence: find the bottleneck, make the tier stateless, add a load balancer, then deal with the stateful layers. Also remember that scaling out multiplies <i>everything</i> that can fail, so scaling and reliability (timeouts, retries, load shedding) come together.</p>
+  <p>You already use this idea. Python can't use many cores in one process because of the GIL, so you run several worker processes (<a href="/py-concurrency">The GIL, threads and processes</a>); Node uses one thread and scales by running several processes too (<a href="/event-loop">The event loop</a>). A load balancer is the same trick across machines.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+
+  <h3>1. Make the app tier stateless</h3>
+  <p>Find everything the server remembers and move it out. The usual suspects: login sessions, uploaded files on local disk, in-memory caches that must agree, background jobs started by a request, and WebSocket connections. First, the failure mode:</p>
+<pre><code class="language-python">class Server:
+    def __init__(self, name):
+        self.name = name
+        self.sessions = {}                   # lives in this process only
+
+    def login(self, user):
+        self.sessions[user] = True
+
+    def handle(self, user):
+        known = user in self.sessions
+        return f"{self.name}: " + ("hello " + user if known else "please log in")
+
+servers = [Server("A"), Server("B")]
+servers[0].login("asha")                     # the load balancer sent the login to A
+print(servers[0].handle("asha"))
+print(servers[1].handle("asha"))             # the next request landed on B</code></pre>
+<pre class="out">A: hello asha
+B: please log in</pre>
+  <p>Now the same thing with the session in a shared store (a plain dict stands in for Redis):</p>
+<pre><code class="language-python">shared = {}                                  # stands in for Redis
+
+class StatelessServer:
+    def __init__(self, name):
+        self.name = name
+
+    def login(self, user):
+        shared[user] = True
+
+    def handle(self, user):
+        known = user in shared
+        return f"{self.name}: " + ("hello " + user if known else "please log in")
+
+a, b = StatelessServer("A"), StatelessServer("B")
+a.login("asha")
+print(b.handle("asha"))</code></pre>
+<pre class="out">B: hello asha</pre>
+  <p>Options for session state: a shared store (Redis), or a signed token like a JWT that carries the identity with each request, so no lookup is needed. <b>Sticky sessions</b> (the LB always sends one user to the same server) are a workaround. They give uneven load and lose the session when that server dies. Prefer a stateless design.</p>
+<pre class="diagram">  stateful                           stateless
+  ────────                           ─────────
+  client ─► LB ─► [A: sessions]      client ─► LB ─► [A] ──┐
+              └─► [B: nothing]                  └─► [B] ──┼─► Redis
+                                                └─► [C] ──┘   sessions
+  B can't serve this user           any server can serve any user</pre>
+
+  <h3>2. Put a load balancer in front</h3>
+  <p>The LB has a public address, a list of backend instances, and a rule for picking one. Two levels matter:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th></th><th>L4 (transport)</th><th>L7 (application)</th></tr></thead>
+   <tbody>
+    <tr><td><b>Sees</b></td><td>IPs, ports, TCP/UDP connections</td><td>HTTP: host, path, headers, cookies</td></tr>
+    <tr><td><b>Can do</b></td><td>Forward connections very fast</td><td>Route by path (<code>/api</code> vs <code>/static</code>), terminate TLS, rewrite headers, retry, rate limit</td></tr>
+    <tr><td><b>Cost</b></td><td>Cheaper, higher throughput</td><td>More CPU, more features</td></tr>
+    <tr><td><b>Examples</b></td><td>AWS Network Load Balancer, HAProxy in TCP mode</td><td>AWS Application Load Balancer, nginx, Envoy</td></tr>
+   </tbody>
+  </table></div>
+  <p>Most web apps use an L7 balancer for routing and TLS. L4 is for raw TCP, extreme throughput, or non-HTTP protocols.</p>
+
+  <h3>3. Pick an algorithm</h3>
+  <ul>
+   <li><b>Round robin</b>: take turns. Simple and fair if requests cost about the same.</li>
+   <li><b>Weighted round robin</b>: bigger servers get more turns.</li>
+   <li><b>Least connections</b> (or least outstanding requests): send to the server with the fewest in-flight requests. Better when request cost varies a lot.</li>
+   <li><b>Hash</b> of IP or a key: the same client or key goes to the same server. Useful for caches (see consistent hashing in <a href="/hld-caching">Caching strategies and invalidation</a>), but uneven load is possible.</li>
+   <li><b>Random of two choices</b>: pick two servers at random and send to the less loaded. Surprisingly good, and needs little shared state.</li>
+  </ul>
+  <p>nginx, for example, ships round robin, least connections and IP hash as its basic methods. See its docs in the resources. Here is why the choice matters. Every third request is heavy and costs 10 units, the rest cost 1. With three servers, round robin hands <i>every heavy request to the same server</i>:</p>
+<pre><code class="language-python">def cost(i):
+    return 10 if i % 3 == 0 else 1
+
+def round_robin(n_requests, n_servers=3):
+    load = [0] * n_servers
+    for i in range(n_requests):
+        load[i % n_servers] += cost(i)
+    return load
+
+def least_loaded(n_requests, n_servers=3):
+    load = [0] * n_servers
+    for i in range(n_requests):
+        target = load.index(min(load))      # the server with least work so far
+        load[target] += cost(i)
+    return load
+
+print("round robin :", round_robin(30))
+print("least loaded:", least_loaded(30))</code></pre>
+<pre class="out">round robin : [100, 10, 10]
+least loaded: [38, 45, 37]</pre>
+  <p class="cap">A contrived pattern, but it shows the point: round robin ignores how busy a server is. Real traffic is mixed, so the imbalance is milder.</p>
+
+  <h3>4. Health checks</h3>
+  <p>The LB must stop sending traffic to a dead or sick instance. <b>Active</b> checks call an endpoint such as <code>GET /health</code> every few seconds; after some failures the instance is taken out, and after some successes it's put back. <b>Passive</b> checks watch real traffic for errors and timeouts. Two practical points:</p>
+  <ul>
+   <li>A <b>liveness</b> check says "the process is up". A <b>readiness</b> check says "I can serve traffic now" (database connected, cache warmed). Mix them up and a slow database makes every instance look dead, so the LB removes them all.</li>
+   <li>During a deploy, take an instance out of rotation and let in-flight requests finish (<b>connection draining</b>) before stopping it.</li>
+  </ul>
+
+  <h3>5. Autoscaling</h3>
+  <p>Instead of guessing the fleet size, let the platform add and remove instances. <b>Target tracking</b> is the common policy: pick a metric and a target (say 60% average CPU, or requests per instance), and the scaler computes how many instances bring the metric back to target. Scale out fast, scale in slowly, and set a minimum and a maximum.</p>
+<pre><code class="language-python">import math
+
+peak_qps = 12_000
+per_server = 1_500
+target_util = 0.6                 # leave headroom for spikes and deploys
+need = math.ceil(peak_qps / (per_server * target_util))
+print("servers for peak:", need)
+print("with one spare:", need + 1)
+
+# target tracking: scale so the average metric returns to the target
+def desired(current, metric, target):
+    return math.ceil(current * metric / target)
+
+print(desired(10, 90, 60))        # CPU 90%, target 60%: scale out
+print(desired(10, 30, 60))        # CPU 30%: scale in</code></pre>
+<pre class="out">servers for peak: 14
+with one spare: 15
+15
+5
+</pre>
+  <p>Autoscaling takes minutes (boot, warm up, register with the LB), so it handles daily curves, not a ten-second spike. For known events, scale ahead of time. For the rest, keep headroom and shed load. Cloud details are in <a href="/ops-cloud">Cloud basics (AWS)</a>.</p>
+  <p>Another useful law: <b>Little's law</b> says requests in flight equals arrival rate times time per request. At 800 requests a second and 120 ms each, about 96 requests are in flight at any moment. That number sizes your connection pools, worker counts and thread counts, and explains why one slow dependency can eat every worker. It's the idea behind concurrency settings in async servers too, see <a href="/fa-async">async def vs def endpoints</a>.</p>
+
+  <h3>6. Timeouts, and retries with backoff and jitter</h3>
+  <p>When you call another service, always set a <b>timeout</b>. Without one, a hung dependency holds your worker forever, workers run out, and your service is down too. This is how a small failure spreads (a <b>cascading failure</b>).</p>
+  <p>A retry helps with short blips, but it multiplies load on a service that is already struggling. Three rules make retries safe:</p>
+  <ul>
+   <li><b>Exponential backoff</b>: wait 1 s, then 2, 4, 8, up to a cap.</li>
+   <li><b>Jitter</b>: add randomness to each wait. Without it, a thousand clients that failed together retry together, again and again, in lockstep. The AWS Builders' Library article explains this well.</li>
+   <li><b>Limit retries</b>: a few attempts at most, and only for requests that are safe to repeat (<b>idempotent</b>). Better still, a retry budget: allow retries only as roughly 10% extra traffic.</li>
+  </ul>
+<pre><code class="language-python">import random
+
+def retry_delays(n_clients, base, cap, attempt, jitter, rng):
+    """How long each client waits before retry number `attempt`."""
+    wait = min(cap, base * 2 ** (attempt - 1))
+    return [rng.uniform(0, wait) if jitter else wait for _ in range(n_clients)]
+
+def busiest_window(delays, width=0.1):
+    buckets = {}
+    for d in delays:
+        b = int(d / width)
+        buckets[b] = buckets.get(b, 0) + 1
+    return max(buckets.values())
+
+rng = random.Random(7)
+for jitter in (False, True):
+    rounds = [busiest_window(retry_delays(1000, 1, 30, attempt, jitter, rng))
+              for attempt in (1, 2, 3)]
+    label = "full jitter" if jitter else "no jitter  "
+    print(label, "busiest 100 ms window, retries 1-3:", rounds)</code></pre>
+<pre class="out">no jitter   busiest 100 ms window, retries 1-3: [1000, 1000, 1000]
+full jitter busiest 100 ms window, retries 1-3: [120, 62, 37]
+</pre>
+  <p>Without jitter, all 1,000 clients hit in the same 100 ms window every round: the retry is a second wave of the same size. With jitter, the same retries are spread out. (Numbers depend on the random seed; the shape is the point.)</p>
+
+  <h3>7. Back-pressure and load shedding</h3>
+  <p>Every system has a maximum rate. Above it, an unbounded queue just grows, and so does the wait. Each request then takes so long that clients time out and retry, and the server spends its time on requests nobody is waiting for any more. That's how overload turns into an outage.</p>
+  <p><b>Back-pressure</b> pushes the problem back to the caller: a bounded queue that blocks or rejects, so producers slow down. <b>Load shedding</b> means deliberately rejecting some requests early (HTTP 429 or 503 with <code>Retry-After</code>) so the ones you accept finish quickly. Shed the least important first (analytics before checkout).</p>
+<pre><code class="language-python">def simulate(arrivals_per_s, capacity_per_s, seconds, max_backlog=None):
+    backlog = 0
+    served = shed = 0
+    for _ in range(seconds):
+        room = None if max_backlog is None else capacity_per_s + max_backlog - backlog
+        admitted = arrivals_per_s if room is None else min(arrivals_per_s, room)
+        shed += arrivals_per_s - admitted
+        backlog += admitted
+        done = min(backlog, capacity_per_s)
+        backlog -= done
+        served += done
+    return served, shed, backlog, backlog / capacity_per_s
+
+for label, cap in (("no limit", None), ("backlog &lt;= 50", 50)):
+    served, shed, backlog, wait = simulate(120, 100, 60, cap)
+    print(f"{label:14} served={served} shed={shed} backlog={backlog} wait={wait:.1f}s")</code></pre>
+<pre class="out">no limit       served=6000 shed=0 backlog=1200 wait=12.0s
+backlog &lt;= 50  served=6000 shed=1150 backlog=50 wait=0.5s</pre>
+  <p>Same load (120 a second into a service that does 100), same number served. Without a limit, the wait climbs to 12 seconds after one minute and keeps growing. With a limit, a new request waits at most half a second, and the 1,150 extra requests got an immediate "try later" instead of a slow timeout. See <a href="/hld-queues">Queues, Kafka and async processing</a> for queues that smooth load instead of shedding it.</p>
+
+  <h3>8. Remove single points of failure</h3>
+  <p>A <b>single point of failure</b> (SPOF) is any one component whose failure takes the system down. Walk the diagram and ask "what if this dies?" for every box, including the ones that seem permanent.</p>
+<pre class="diagram">  client
+    │
+    ▼
+  DNS ───────────────► (multiple LB addresses)
+    │
+    ▼
+  ┌──────┐   ┌──────┐          LBs: at least two, in different zones
+  │ LB 1 │   │ LB 2 │          (managed cloud LBs already do this)
+  └──┬───┘   └──┬───┘
+     └────┬─────┘
+          ▼
+  app servers in 2+ zones    ──► stateless, replaceable
+          │
+          ▼
+  DB primary ◄── sync/async ──► DB replica      failover in minutes
+  Redis: replica or cluster                      object store: built in
+</pre>
+  <p>Redundancy has to be real: two instances in the same rack, or two replicas that share one disk, are not redundancy. Spread across <b>availability zones</b>, and test the failover, because an untested failover is a hope, not a feature.</p>
+
+  <h3>9. CDN: scaling the part that never reaches you</h3>
+  <p>A <b>CDN</b> (content delivery network) keeps copies of static files, and sometimes API responses, on servers close to users. Requests that hit the CDN never reach your origin, so it cuts both latency (a nearby server instead of a trip across continents) and load. Put images, JS, CSS, video and public pages behind a CDN first; it's the cheapest 10x you'll find. Cache-Control headers decide what it keeps, see <a href="/web-caching">HTTP caching and CDNs</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Hidden state in the app server</h4>
+    <p>Local disk uploads, in-memory rate-limit counters, per-process caches that must agree, scheduled jobs that run on every instance. Each one breaks when you go from one instance to three. Search the code for module-level dicts and local file writes.</p></div>
+   <div class="g"><h4>The load balancer is a SPOF</h4>
+    <p>People remove single points of failure everywhere except the thing in front. Use a managed LB that runs across zones, or two with failover.</p></div>
+   <div class="g"><h4>Retries multiply load</h4>
+    <p>If each of three layers retries three times, one user request can become 27 calls to the bottom service during an outage. Retry in one layer only, with jitter and a budget, and fail fast elsewhere.</p></div>
+   <div class="g"><h4>No timeout means a slow service kills a fast one</h4>
+    <p>Default timeouts in many HTTP clients are very long or infinite. Set connect and read timeouts on every outbound call, shorter than your own caller's timeout.</p></div>
+   <div class="g"><h4>Autoscaling is not instant</h4>
+    <p>Booting and warming up takes minutes. A flash sale needs pre-scaling or headroom, and scaling in too eagerly causes flapping. Scale on a metric that tracks load (requests per instance, queue depth), not only CPU.</p></div>
+   <div class="g"><h4>Scaling the app tier moves the bottleneck to the database</h4>
+    <p>Ten times the app servers can mean ten times the database connections and queries. Pool connections, cache, and add replicas. See <a href="/db-scaling">Replication, sharding and connection pooling</a>.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In FastAPI and Python</h4><ul>
+    <li>Run several Uvicorn or Gunicorn worker processes per machine to use all cores; the LB (or the orchestrator) spreads traffic across machines. See <a href="/py-concurrency">The GIL, threads and processes</a> and <a href="/fa-async">async def vs def endpoints</a>.</li>
+    <li>A module-level dict as a cache or session store breaks as soon as there are two workers.</li>
+    <li>A <code>/health</code> endpoint for the LB; JWTs or Redis for sessions.</li>
+   </ul></div>
+   <div class="w"><h4>In Node and React apps</h4><ul>
+    <li>Node runs on one thread, so you run one process per core (cluster, or containers). See <a href="/event-loop">The event loop</a>.</li>
+    <li>Static bundles go to a CDN; the browser only talks to your API for data.</li>
+   </ul></div>
+   <div class="w"><h4>In the cloud</h4><ul>
+    <li>Managed load balancers, autoscaling groups, health checks, zones. See <a href="/ops-cloud">Cloud basics (AWS)</a>.</li>
+    <li>Kubernetes Services and ingress do the same job inside a cluster.</li>
+   </ul></div>
+   <div class="w"><h4>In HLD rounds</h4><ul>
+    <li>Almost every design has "LB, stateless app servers, cache, database". Say why each is there.</li>
+    <li>When asked about spikes, talk about timeouts, backoff with jitter, shedding and queues, not just "add servers".</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">Timeouts, retries, and backoff with jitter (AWS Builders' Library)</a><span>The best short explanation of why retries need jitter and limits, from people who run huge systems.</span></li>
+   <li><span class="tag read">Read</span><a href="https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/">Using load shedding to avoid overload (AWS Builders' Library)</a><span>How and why to reject excess work early so the rest stays healthy.</span></li>
+   <li><span class="tag read">Read</span><a href="https://nginx.org/en/docs/http/load_balancing.html">Using nginx as HTTP load balancer</a><span>Short official page showing round robin, least connections and IP hash configured for real.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.hellointerview.com/learn/system-design/in-a-hurry/introduction">Hello Interview: System Design in a Hurry</a><span>How scaling and the other building blocks fit into an interview answer.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Estimate it</h3>
+  <div class="ex"><h4>1. How many servers?</h4>
+   <p>Peak traffic is 12,000 requests a second. One app server handles about 1,500 a second flat out. You want to run at 60% of that at peak, plus one spare. How many servers? And if each request takes 120 ms, how many requests are in flight at 800 a second?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">import math
+
+need = math.ceil(12_000 / (1_500 * 0.6))
+print(need, need + 1)
+print(800 * 0.120)</code></pre>
+<pre class="out">14 15
+96.0</pre>
+    <p>14 servers at 60% utilisation, 15 with a spare. Running at 60% gives room for spikes, a lost instance, and deploys. By Little's law, 800 a second at 120 ms means about 96 requests in flight on average, so connection pools and worker counts across the fleet need to cover that, with some margin.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. How bad is a retry storm?</h4>
+   <p>A service handles 1,000 requests a second normally and can cope with 1,200. A dependency fails for a minute. Every client retries a failed call 3 times immediately. What load does the service see? What if clients had a retry budget of 10% extra?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">normal = 1000
+capacity = 1200
+print("3 retries each:", normal * (1 + 3), "vs capacity", capacity)
+print("10% budget:    ", int(normal * 1.1))</code></pre>
+<pre class="out">3 retries each: 4000 vs capacity 1200
+10% budget:     1100
+</pre>
+    <p>Four times the normal load, over three times the capacity, from a failure that was never the service's own. Immediate retries turn a blip into an outage. Backoff with jitter spreads them out, and a budget keeps the total near 1,100.</p>
+   </div></details></div>
+
+  <h3>Spot the flaw</h3>
+  <div class="ex"><h4>3. Heavy requests all land on one box</h4>
+   <p>Your LB uses round robin across three servers. Your dashboards show one server always at 100% CPU and two nearly idle, even though request counts per server are equal. Why, and what do you change?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Equal request <i>counts</i> don't mean equal <i>work</i>. If some requests (an export, a report) are much heavier and the pattern happens to align with the rotation, one server gets all of them (the demo in step 3, <code>[100, 10, 10]</code>). Switch the algorithm to <b>least connections</b> or least outstanding requests, which reacts to actual load. Also look at routing heavy endpoints to a separate pool, so a slow report can't starve checkout.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Everyone retries at the same second</h4>
+   <p>A client library retries failed calls after exactly 1 s, then 2 s, then 4 s. After a database blip, the service recovers and then falls over again, and again at 1 s, 3 s and 7 s after the blip. What is happening and how do you fix it?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>A <b>synchronised retry storm</b>. All clients failed at the same moment, so they all retry at the same moments: the load comes back in waves (see step 6, where every client lands in one window). Backoff alone doesn't help; the waves just get farther apart. Add <b>jitter</b> (a random wait between 0 and the backoff), cap the number of attempts, and ideally keep a retry budget. A circuit breaker that stops calls to a failing dependency for a short time helps too.</p>
+<pre><code class="language-python" data-norun>import random
+
+def delay(attempt, base=1.0, cap=30.0):
+    return random.uniform(0, min(cap, base * 2 ** (attempt - 1)))   # full jitter</code></pre>
+   </div></details></div>
+
+  <div class="ex"><h4>5. Logged out every other click</h4>
+   <p>After moving from one server to two behind a load balancer, users complain they are randomly logged out. Sessions are stored in a dict in the app process. Explain it, then give two fixes.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>The login hit server A, which stored the session in its own memory. The next request went to B, which has no record of it (the output in step 1). Fixes: (1) move sessions to a shared store such as Redis, so every instance reads the same data; (2) use signed tokens (JWTs) that carry the identity, so no server needs to remember anything. Sticky sessions at the LB would hide the symptom, but a restart or a scale-in still logs people out, and load gets uneven. They're a stopgap.</p>
+   </div></details></div>
+
+  <h3>Design it</h3>
+  <div class="ex"><h4>6. Make an API survive a 10x spike</h4>
+   <p>A single FastAPI server on one VM serves a product launch page API. Marketing says traffic may jump ten times in a few minutes. Design the changes.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p><b>Requirements.</b> Reads dominate (product data), checkout must stay correct, a few seconds of stale product data is fine. Goal: stay up and fast, degrade gracefully past capacity.</p>
+<pre class="diagram">  client ─► CDN ─► LB (L7, 2 zones) ─► app servers
+             │                         (autoscaled, stateless)
+             │                              │
+        static files +                      ├─► Redis (sessions, reads)
+        product JSON (30 s)                 ├─► Postgres + replicas
+                                            └─► queue ─► workers</pre>
+    <ol>
+     <li><b>CDN first.</b> Static files and short-TTL caching of public GET responses take most of the spike before it reaches us.</li>
+     <li><b>Stateless app tier</b> behind a managed LB: sessions in Redis or JWTs, no local files. Run it across two zones with a sensible minimum, and <b>pre-scale</b> before the launch, since autoscaling is too slow for a sudden jump.</li>
+     <li><b>Cache and replicas</b> so the database doesn't take ten times the reads. Pool connections.</li>
+     <li><b>Protect the core.</b> Timeouts on every outbound call, retries only with jitter and a budget, per-client rate limits, and load shedding that drops optional features (recommendations) before checkout.</li>
+     <li><b>Move slow work to a queue</b> (emails, analytics).</li>
+     <li><b>Prove it</b> with a load test at 15x before launch, and watch p99 latency, error rate and saturation.</li>
+    </ol>
+    <p>Trade-off to name: pre-scaling costs money for idle capacity, but it's cheap compared to an outage during a launch.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Shed the right requests</h4>
+   <p>Your service does 100 requests a second but gets 120. Write a load shedder: a bounded backlog that rejects extra requests, and lets "checkout" requests in even when the backlog is full while dropping "browse" requests first. Test it.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">class Shedder:
+    def __init__(self, soft_limit, hard_limit):
+        self.soft = soft_limit        # above this, shed low-priority work
+        self.hard = hard_limit        # above this, shed everything
+        self.backlog = 0
+
+    def admit(self, priority):
+        limit = self.hard if priority == "high" else self.soft
+        if self.backlog &gt;= limit:
+            return False              # caller should return 429/503 now
+        self.backlog += 1
+        return True
+
+    def finish(self, n=1):
+        self.backlog = max(0, self.backlog - n)
+
+s = Shedder(soft_limit=50, hard_limit=70)
+results = {"browse": [0, 0], "checkout": [0, 0]}      # [admitted, shed]
+for i in range(120):
+    kind = "checkout" if i % 4 == 0 else "browse"      # a quarter are checkout
+    ok = s.admit("high" if kind == "checkout" else "low")
+    results[kind][0 if ok else 1] += 1
+print(results)
+print("backlog:", s.backlog)</code></pre>
+<pre class="out">{'browse': [37, 53], 'checkout': [30, 0]}
+backlog: 67
+</pre>
+    <p>In real code <code>finish</code> runs as work completes, and the limits come from measuring capacity. The key idea is two thresholds: low-priority work is shed first, so important work still gets in when the system is stressed: here all 30 checkouts got in while 53 of the 90 browse requests were shed. Return <code>429</code> or <code>503</code> with <code>Retry-After</code> so well-behaved clients back off.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>Vertical vs horizontal scaling?</h4>
+   <div class="say"><b>Say this:</b> "Vertical means a bigger machine: simple, no code change, but it has a ceiling and is a single point of failure. Horizontal means more machines behind a load balancer: it scales further and tolerates failures, but the app must be stateless and you take on coordination problems. I'd scale up first while it's cheap, and design the app tier to scale out."</div></div>
+  <div class="qa"><h4>What makes a service stateless, and why does it matter?</h4>
+   <div class="say"><b>Say this:</b> "It keeps nothing about a user between requests in its own memory or disk. Sessions go in Redis or a signed token, files go in object storage, and the database holds the data. Then any instance can serve any request, so I can add, remove or replace instances freely, and the load balancer doesn't need sticky sessions."</div>
+   <p class="fu"><b>Follow-up:</b> "What about WebSockets?" Connections are stateful by nature, so keep per-connection state small, and use a pub/sub layer like Redis so a message can reach the instance holding the connection.</p></div>
+  <div class="qa"><h4>L4 vs L7 load balancer, and which algorithm?</h4>
+   <div class="say"><b>Say this:</b> "L4 balances TCP connections and is fast and simple. L7 understands HTTP, so it can route by path, terminate TLS and retry, which is what most web apps need. For the algorithm, round robin if requests cost about the same, least connections if they vary, and hashing when I need the same key to hit the same server, like for a cache."</div></div>
+  <div class="qa"><h4>How do you handle a sudden overload?</h4>
+   <div class="say"><b>Say this:</b> "First, timeouts so slow calls can't hold workers forever. Then bounded queues and load shedding: reject the excess early with a 429 or 503 so the accepted requests stay fast, and shed low-priority work first. Clients retry with exponential backoff and jitter so they don't come back in waves. Autoscaling helps for sustained load but is too slow for a spike on its own, so I keep headroom."</div></div>
+  <div class="qa"><h4>Why add jitter to retries?</h4>
+   <div class="say"><b>Say this:</b> "Clients that failed together would retry together at the same intervals, sending the same spike again and again. Random jitter spreads the retries out so the recovering service sees a smooth load instead of waves. I also cap attempts and only retry idempotent requests."</div></div>
+  <div class="qa"><h4>How do you find and remove single points of failure?</h4>
+   <div class="say"><b>Say this:</b> "I walk the diagram and ask what happens if each box dies, including the load balancer, the database and the DNS or cache layer. Then I add redundancy across availability zones: multiple app instances, a managed or paired load balancer, a database replica with failover. And I test the failover, since untested redundancy often doesn't work."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transactions, ACID and isolation levels (Postgres and Redis) · Study hub</title>
+<meta name="description" content="ACID, read committed vs repeatable read vs serializable, dirty and phantom reads, and what Postgres defaults to.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/db-transactions">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Transactions, ACID and isolation levels (Postgres and Redis) · Study hub">
+<meta property="og:description" content="ACID, read committed vs repeatable read vs serializable, dirty and phantom reads, and what Postgres defaults to.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/db-transactions">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="db-transactions">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db" open><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready on" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="db-transactions">
+ <div class="crumb">Postgres and Redis</div>
+ <h1>Transactions, ACID and isolation levels</h1>
+ <p class="hook">A transaction is an all-or-nothing bundle of statements. Isolation levels decide how much of other people's half-finished work you are allowed to see.</p>
+ <div class="meta"><span>About 35 min to read, 60 min to practise</span><button class="donebtn" data-done="db-transactions" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>A transaction groups statements so they all happen or none do. ACID means atomic (all or nothing), consistent (constraints always hold), isolated (concurrent transactions don't see each other's half-done work) and durable (committed means it survives a crash). Postgres implements isolation with MVCC: every transaction reads a snapshot of committed data, so readers never block writers. The default level is Read Committed, where each statement gets a fresh snapshot; Repeatable Read keeps one snapshot for the whole transaction; Serializable adds detection of anomalies like write skew. At the higher levels a transaction can fail with a serialization error, and the application must retry the whole transaction.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: the shared whiteboard and the photo</h2>
+  <div class="analogy">
+   <p>Picture a shared whiteboard with account balances. To move money you wipe one number and write another. If someone walks in between those two steps, they see money that has left one account and not yet arrived in the other. A <b>transaction</b> is a rule: "do both edits behind a curtain, then open the curtain". Either both edits show up, or (if something goes wrong) the curtain stays shut and the board is as it was.</p>
+   <p>Postgres goes a step further. Instead of making everyone wait for the curtain, it keeps old versions of the numbers. When you start reading, you are handed a <b>photo</b> of the board as it was. Writers keep working on the real board; your photo doesn't change. <b>Isolation levels</b> decide how often you get a new photo: before every statement (Read Committed), or once for the whole transaction (Repeatable Read).</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>A <b>transaction</b> is a sequence of statements the database treats as one unit. <code>BEGIN</code> starts it, <code>COMMIT</code> makes all its changes permanent and visible, <code>ROLLBACK</code> throws them all away. Without <code>BEGIN</code>, each statement is its own tiny transaction that commits at once. That is <b>autocommit</b>.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Letter</th><th>Promise</th><th>Mechanism in Postgres</th></tr></thead>
+   <tbody>
+    <tr><td><b>A</b>tomicity</td><td>All the statements take effect, or none do.</td><td>Rollback just makes the new row versions invisible.</td></tr>
+    <tr><td><b>C</b>onsistency</td><td>Every committed state satisfies the rules you declared.</td><td>Constraints (<code>CHECK</code>, <code>UNIQUE</code>, foreign keys) are checked, and a violation aborts the statement.</td></tr>
+    <tr><td><b>I</b>solation</td><td>Concurrent transactions don't see each other's half-finished work.</td><td>MVCC snapshots, plus locks for writes.</td></tr>
+    <tr><td><b>D</b>urability</td><td>After <code>COMMIT</code> returns, the data survives a crash.</td><td>The write-ahead log is flushed to disk before the commit is acknowledged.</td></tr>
+   </tbody>
+  </table></div>
+  <p>The "C" is the odd one: the database only enforces the rules <i>you</i> wrote down. It is unrelated to the C in CAP (see <a href="/hld-consistency">consistency, CAP and idempotency</a>).</p>
+  <p>Isolation levels say which odd things can happen when transactions overlap. Four <b>anomalies</b> to know:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Anomaly</th><th>Meaning</th></tr></thead>
+   <tbody>
+    <tr><td>Dirty read</td><td>You read data another transaction hasn't committed.</td></tr>
+    <tr><td>Non-repeatable read</td><td>You read a row twice and get different values, because someone committed in between.</td></tr>
+    <tr><td>Phantom read</td><td>You run the same range query twice and get different <i>sets</i> of rows.</td></tr>
+    <tr><td>Write skew</td><td>Two transactions each read the same data, each write something different based on it, and together they break a rule neither broke alone.</td></tr>
+   </tbody>
+  </table></div>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Level</th><th>Dirty read</th><th>Non-repeatable / phantom</th><th>Write skew</th></tr></thead>
+   <tbody>
+    <tr><td>Read Committed (Postgres default)</td><td>no</td><td>possible</td><td>possible</td></tr>
+    <tr><td>Repeatable Read</td><td>no</td><td>no (in Postgres)</td><td>possible</td></tr>
+    <tr><td>Serializable</td><td>no</td><td>no</td><td>no (a transaction may fail instead)</td></tr>
+   </tbody>
+  </table></div>
+  <p>The SQL standard also lists Read Uncommitted. Postgres accepts the name but treats it as Read Committed, so a dirty read can never happen. The standard allows phantoms at Repeatable Read; Postgres's implementation doesn't.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Real work is rarely one statement. Placing an order means inserting an order, its lines, and reducing stock. If the process dies in the middle, you need to end up with all of it or none of it, and nobody should see the order without its lines. Transactions give you that without you writing cleanup code.</p>
+  <p>Full isolation (as if transactions ran one at a time) is safe but slow if done with locks, because readers wait for writers. So databases offer a dial: weaker levels allow some oddities and run faster. Postgres uses <b>MVCC</b> (multi-version concurrency control): an update writes a <i>new version</i> of the row and keeps the old one for anyone whose snapshot still needs it. The result is that reading never blocks writing and writing never blocks reading; only two writers on the same row wait for each other (see <a href="/db-locks">locks</a>).</p>
+  <p>Why you should care: every backend interview asks about ACID and isolation levels, and real bugs (double bookings, negative stock, money that vanishes) come from transactions that were too small, or isolation that was too weak for the invariant. A web request that does several writes needs a transaction around them; see <a href="/fa-db">database sessions and transactions</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <p>SQL blocks below run in a single session. Anything that needs two sessions at once uses Python with two <code>psycopg</code> connections, against a real Postgres. Those blocks are checked on the server and can't run in the browser editor.</p>
+
+  <h3>1. Atomicity: commit or roll back</h3>
+<pre><code class="language-sql">CREATE TABLE accounts (
+  id int PRIMARY KEY, owner text NOT NULL,
+  balance int NOT NULL CHECK (balance &gt;= 0)
+);
+INSERT INTO accounts VALUES (1, 'asha', 100), (2, 'ravi', 50);
+
+BEGIN;
+UPDATE accounts SET balance = balance - 30 WHERE id = 1;
+UPDATE accounts SET balance = balance + 30 WHERE id = 2;
+SELECT * FROM accounts ORDER BY id;   -- inside the transaction: both changes
+ROLLBACK;
+
+SELECT * FROM accounts ORDER BY id;   -- after: nothing happened</code></pre>
+<pre class="out"> id | owner | balance
+----+-------+---------
+  1 | asha  |      70
+  2 | ravi  |      80
+(2 rows)
+
+ id | owner | balance
+----+-------+---------
+  1 | asha  |     100
+  2 | ravi  |      50
+(2 rows)</pre>
+  <p>Change <code>ROLLBACK</code> to <code>COMMIT</code> and both updates become permanent together. There is no state where the money has left Asha but not reached Ravi.</p>
+
+  <h3>2. Consistency: constraints abort the transaction</h3>
+<pre><code class="language-sql">CREATE TABLE accounts (
+  id int PRIMARY KEY, owner text NOT NULL,
+  balance int NOT NULL CHECK (balance &gt;= 0)
+);
+INSERT INTO accounts VALUES (1, 'asha', 100), (2, 'ravi', 50);
+
+BEGIN;
+UPDATE accounts SET balance = balance + 500 WHERE id = 2;
+UPDATE accounts SET balance = balance - 500 WHERE id = 1;   -- breaks the CHECK
+UPDATE accounts SET balance = balance + 1 WHERE id = 1;     -- refused: transaction is dead
+COMMIT;                                                     -- acts as ROLLBACK
+
+SELECT * FROM accounts ORDER BY id;</code></pre>
+<pre class="out">ERROR:  new row for relation "accounts" violates check constraint "accounts_balance_check"
+DETAIL:  Failing row contains (1, asha, -400).
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ id | owner | balance
+----+-------+---------
+  1 | asha  |     100
+  2 | ravi  |      50
+(2 rows)</pre>
+  <p>In Postgres, an error inside a transaction puts it in an <b>aborted</b> state. Every later statement is refused until you roll back, and even <code>COMMIT</code> just rolls back. Ravi's +500 is gone too, which is exactly what atomicity promises. (Some other databases carry on after an error. Postgres doesn't.)</p>
+
+  <h3>3. Savepoints: undo part of a transaction</h3>
+<pre><code class="language-sql">CREATE TABLE accounts (
+  id int PRIMARY KEY, owner text NOT NULL,
+  balance int NOT NULL CHECK (balance &gt;= 0)
+);
+INSERT INTO accounts VALUES (1, 'asha', 100), (2, 'ravi', 50);
+
+BEGIN;
+UPDATE accounts SET balance = balance - 20 WHERE id = 1;
+SAVEPOINT before_risky;
+UPDATE accounts SET balance = balance - 500 WHERE id = 1;   -- fails
+ROLLBACK TO SAVEPOINT before_risky;                         -- undo only this part
+UPDATE accounts SET balance = balance + 20 WHERE id = 2;
+COMMIT;
+
+SELECT * FROM accounts ORDER BY id;</code></pre>
+<pre class="out">ERROR:  new row for relation "accounts" violates check constraint "accounts_balance_check"
+DETAIL:  Failing row contains (1, asha, -420).
+ id | owner | balance
+----+-------+---------
+  1 | asha  |      80
+  2 | ravi  |      70
+(2 rows)</pre>
+  <p>A <b>savepoint</b> is a bookmark inside a transaction. Rolling back to it revives the transaction and keeps the work done before it. ORMs use savepoints for "nested transactions". Don't create one per row in a big loop; each costs some overhead.</p>
+
+  <h3>4. Transactions from Python</h3>
+<pre><code class="language-python" data-norun>import os
+import psycopg
+
+url = os.environ["DATABASE_URL"]
+with psycopg.connect(url, autocommit=True) as c:
+    c.execute("CREATE TABLE accounts (id int PRIMARY KEY, balance int NOT NULL CHECK (balance &gt;= 0))")
+    c.execute("INSERT INTO accounts VALUES (1, 100), (2, 50)")
+
+def balances():
+    with psycopg.connect(url) as c:
+        return c.execute("SELECT balance FROM accounts ORDER BY id").fetchall()
+
+def transfer(src, dst, amount):
+    with psycopg.connect(url) as conn:     # commits on clean exit, rolls back on an exception
+        conn.execute("UPDATE accounts SET balance = balance + %s WHERE id = %s", (amount, dst))
+        conn.execute("UPDATE accounts SET balance = balance - %s WHERE id = %s", (amount, src))
+
+transfer(1, 2, 30)
+print(balances())
+try:
+    transfer(1, 2, 500)       # the credit works, the debit breaks the CHECK
+except psycopg.errors.CheckViolation as e:
+    print("failed:", type(e).__name__)
+print(balances())
+
+with psycopg.connect(url) as conn:
+    conn.execute("UPDATE accounts SET balance = balance + 1 WHERE id = 1")
+    try:
+        with conn.transaction():              # inside an open transaction this is a SAVEPOINT
+            conn.execute("UPDATE accounts SET balance = -1 WHERE id = 2")
+    except psycopg.errors.CheckViolation:
+        print("inner block rolled back")
+print(balances())</code></pre>
+<pre class="out">[(70,), (80,)]
+failed: CheckViolation
+[(70,), (80,)]
+inner block rolled back
+[(71,), (80,)]</pre>
+  <p>By default psycopg opens a transaction for you on the first statement and keeps it open until you commit. Using the connection as a <code>with</code> block commits on a clean exit and rolls back on an exception: that is a <a href="/py-context-managers">context manager</a> doing cleanup. The failed transfer left no half-done credit behind. SQLAlchemy and FastAPI do the same through a session per request (<a href="/fa-db">database sessions</a>). With <code>autocommit=True</code> every statement commits alone, which is fine for single statements and dangerous for multi-step changes.</p>
+
+  <h3>5. MVCC: updates make new row versions</h3>
+<pre><code class="language-sql">CREATE TABLE notes (id int PRIMARY KEY, body text);
+INSERT INTO notes VALUES (1, 'draft');
+
+SELECT ctid, id, body FROM notes;     -- ctid is the physical address: (page, slot)
+UPDATE notes SET body = 'final' WHERE id = 1;
+SELECT ctid, id, body FROM notes;     -- same id, new physical row</code></pre>
+<pre class="out"> ctid  | id | body
+-------+----+-------
+ (0,1) |  1 | draft
+(1 row)
+
+ ctid  | id | body
+-------+----+-------
+ (0,2) |  1 | final
+(1 row)</pre>
+<pre class="diagram">  time ───────────────────────────────────────────────────────►
+
+  row version 1   'draft'  [created by T1 ........ ended by T2]
+  row version 2   'final'                          [created by T2 ...
+
+  Snapshot taken before T2 commits:  sees version 1
+  Snapshot taken after  T2 commits:  sees version 2
+  Rolled-back T2:                    version 2 never becomes visible</pre>
+  <p>An <code>UPDATE</code> doesn't overwrite. It marks the old version as ended by your transaction and adds a new version. Each transaction decides which version is visible to it by comparing the transaction ids stamped on versions with its snapshot. Rollback costs nothing: the new versions just stay invisible. The old versions nobody can see any more are garbage; <b>VACUUM</b> (run by autovacuum) reclaims them. That is why a transaction left open for hours is harmful: it keeps old versions alive.</p>
+
+  <h3>6. Read Committed vs Repeatable Read, with two connections</h3>
+<pre><code class="language-python" data-norun>import os
+import psycopg
+
+url = os.environ["DATABASE_URL"]
+with psycopg.connect(url, autocommit=True) as setup:
+    setup.execute("CREATE TABLE accounts (id int PRIMARY KEY, balance int NOT NULL)")
+    setup.execute("INSERT INTO accounts VALUES (1, 100)")
+
+def balance(conn):
+    return conn.execute("SELECT balance FROM accounts WHERE id = 1").fetchone()[0]
+
+def demo(level):
+    print("==", level)
+    a, b = psycopg.connect(url), psycopg.connect(url)
+    a.execute(f"SET TRANSACTION ISOLATION LEVEL {level}")
+    print("A reads", balance(a))
+    b.execute("UPDATE accounts SET balance = balance + 50 WHERE id = 1")
+    print("A reads again, B uncommitted:", balance(a))
+    b.commit()
+    print("A reads again, B committed:  ", balance(a))
+    a.commit()
+    print("A in a new transaction:      ", balance(a))
+    a.close(); b.close()
+    with psycopg.connect(url, autocommit=True) as r:
+        r.execute("UPDATE accounts SET balance = 100")
+
+demo("READ COMMITTED")
+demo("REPEATABLE READ")
+demo("READ UNCOMMITTED")</code></pre>
+<pre class="out">== READ COMMITTED
+A reads 100
+A reads again, B uncommitted: 100
+A reads again, B committed:   150
+A in a new transaction:       150
+== REPEATABLE READ
+A reads 100
+A reads again, B uncommitted: 100
+A reads again, B committed:   100
+A in a new transaction:       150
+== READ UNCOMMITTED
+A reads 100
+A reads again, B uncommitted: 100
+A reads again, B committed:   150
+A in a new transaction:       150</pre>
+  <p>Under Read Committed (the default), each <i>statement</i> takes a fresh snapshot, so A's second read after B commits sees 150: a <b>non-repeatable read</b>. Under Repeatable Read A keeps the snapshot from its first query, so it reads 100 until it finishes the transaction. The uncommitted 150 is invisible in all three runs, including "Read Uncommitted", which Postgres treats as Read Committed.</p>
+<pre class="diagram">Read Committed                      Repeatable Read
+
+A: SELECT ─► 100                    A: SELECT ─► 100   (snapshot taken)
+B: UPDATE; COMMIT                   B: UPDATE; COMMIT
+A: SELECT ─► 150  new snapshot      A: SELECT ─► 100   same snapshot
+                                    A: COMMIT; next transaction ─► 150</pre>
+
+  <h3>7. Write skew, and what Serializable adds</h3>
+<pre><code class="language-python" data-norun>import os
+import psycopg
+from psycopg import errors
+
+url = os.environ["DATABASE_URL"]
+
+def reset():
+    with psycopg.connect(url, autocommit=True) as c:
+        c.execute("DROP TABLE IF EXISTS doctors")
+        c.execute("CREATE TABLE doctors (name text PRIMARY KEY, on_call bool NOT NULL)")
+        c.execute("INSERT INTO doctors VALUES ('asha', true), ('ravi', true)")
+
+def on_call(conn):
+    return conn.execute("SELECT count(*) FROM doctors WHERE on_call").fetchone()[0]
+
+def go_off_call(conn, name):
+    # rule: at least one doctor must stay on call
+    if on_call(conn) &gt;= 2:
+        conn.execute("UPDATE doctors SET on_call = false WHERE name = %s", (name,))
+        return "left"
+    return "stayed"
+
+def run(level):
+    reset()
+    a, b = psycopg.connect(url), psycopg.connect(url)
+    for c in (a, b):
+        c.execute(f"SET TRANSACTION ISOLATION LEVEL {level}")
+    print(level, "| A:", go_off_call(a, "asha"), "| B:", go_off_call(b, "ravi"))
+    a.commit()
+    try:
+        b.commit()
+        print("both committed")
+    except errors.SerializationFailure as e:
+        print("B failed:", e.sqlstate, str(e).splitlines()[0])
+        b.rollback()
+    with psycopg.connect(url) as c:
+        print("doctors on call now:", on_call(c))
+
+run("REPEATABLE READ")
+run("SERIALIZABLE")</code></pre>
+<pre class="out">REPEATABLE READ | A: left | B: left
+both committed
+doctors on call now: 0
+SERIALIZABLE | A: left | B: left
+B failed: 40001 could not serialize access due to read/write dependencies among transactions
+doctors on call now: 1</pre>
+  <p>Both transactions see two doctors on call, so both decide it is safe to leave. They update <i>different rows</i>, so there is no write conflict and Repeatable Read lets both commit, leaving nobody on call. That is <b>write skew</b>. Serializable tracks which transactions read what the others wrote, spots that no serial order explains the result, and aborts one with SQLSTATE <code>40001</code>. Serializable doesn't block anything up front; it fails a transaction late, so you must be ready to retry.</p>
+
+  <h3>8. Retrying serialization failures</h3>
+<pre><code class="language-python" data-norun>import os
+import psycopg
+from psycopg import errors
+
+url = os.environ["DATABASE_URL"]
+with psycopg.connect(url, autocommit=True) as c:
+    c.execute("CREATE TABLE counters (id int PRIMARY KEY, n int NOT NULL)")
+    c.execute("INSERT INTO counters VALUES (1, 10)")
+
+def run_with_retry(work, level="REPEATABLE READ", max_tries=3):
+    for attempt in range(1, max_tries + 1):
+        conn = psycopg.connect(url)
+        try:
+            conn.execute(f"SET TRANSACTION ISOLATION LEVEL {level}")
+            result = work(conn, attempt)       # the WHOLE transaction, from the first read
+            conn.commit()
+            return result, attempt
+        except (errors.SerializationFailure, errors.DeadlockDetected) as e:
+            conn.rollback()
+            print(f"attempt {attempt} failed: {str(e).splitlines()[0]}")
+        finally:
+            conn.close()
+    raise RuntimeError("gave up")
+
+def add_one(conn, attempt):
+    n = conn.execute("SELECT n FROM counters WHERE id = 1").fetchone()[0]
+    if attempt == 1:     # a rival commits between our read and our write
+        with psycopg.connect(url) as rival:
+            rival.execute("UPDATE counters SET n = n + 100 WHERE id = 1")
+    conn.execute("UPDATE counters SET n = %s WHERE id = 1", (n + 1,))
+    return n + 1
+
+print(run_with_retry(add_one))
+with psycopg.connect(url) as c:
+    print(c.execute("SELECT n FROM counters").fetchone()[0])</code></pre>
+<pre class="out">attempt 1 failed: could not serialize access due to concurrent update
+(111, 2)
+111</pre>
+  <p>At Repeatable Read, updating a row that someone else changed and committed after your snapshot raises "could not serialize access due to concurrent update". Retrying with a new snapshot reads 110 and writes 111; nothing is lost. Rules for retries: retry the <b>whole</b> transaction, not just the failed statement, because its earlier reads may now be stale. Cap the attempts. And keep side effects (emails, payments to outside services) out of the transaction, or they will run on every attempt.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Read Committed still allows check-then-act bugs</h4>
+    <p>"Read the balance, check it's enough, then write" is a race at the default level: two requests can both pass the check. The fix is a row lock or an atomic <code>UPDATE ... WHERE balance >= x</code>, not a bigger transaction. See <a href="/db-locks">locks</a>.</p></div>
+   <div class="g"><h4>Idle in transaction</h4>
+    <p>A connection that ran <code>BEGIN</code> and then went off to call an API holds its snapshot and any row locks. It blocks other writers and stops vacuum from cleaning up. Keep transactions short, and never wait on the network inside one.</p></div>
+   <div class="g"><h4>Sequences and side effects don't roll back</h4>
+    <p>A rolled-back insert still used up its auto-increment number, so ids can have gaps. Emails sent and API calls made inside a transaction stay done. Exercise 2.</p></div>
+   <div class="g"><h4>An error kills the whole transaction</h4>
+    <p>After any error, Postgres refuses further statements until rollback. If you want to try something and carry on, wrap it in a savepoint (or <code>conn.transaction()</code> in psycopg). Exercise 4.</p></div>
+   <div class="g"><h4>Forgetting to commit</h4>
+    <p>With a driver that opens transactions implicitly, closing the connection without <code>commit()</code> silently discards your changes. The <code>with</code> block form avoids this. Exercise 5 shows the opposite mistake, committing too early.</p></div>
+   <div class="g"><h4>Higher isolation means retries, not magic</h4>
+    <p>Repeatable Read and Serializable can abort a transaction with SQLSTATE <code>40001</code>. If your code has no retry loop, users see random 500 errors under load. Exercise 7.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>Checkout: order, order lines and stock changes in one transaction. A payment call to an outside service stays outside it.</li>
+    <li>FastAPI with SQLAlchemy: one session per request, <code>commit()</code> on success, rollback when an exception escapes. See <a href="/fa-db">database sessions</a>.</li>
+    <li>Migrations are transactional in Postgres: a failed <code>ALTER TABLE</code> leaves the schema untouched.</li>
+    <li>Reports that must be internally consistent (totals that add up) run at Repeatable Read, often on a read-only transaction.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>MVCC is persistent data structures with versions; rollback is "discard the new version". Snapshot isolation is the same idea as copy-on-write.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>A booking or wallet design usually needs "check, then change, atomically". Say which transaction or lock makes it atomic. Python's <a href="/py-context-managers">context managers</a> are the natural shape: <code>with transaction(): ...</code>.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Transactions work inside one database. Across services you need sagas, idempotency keys and the outbox pattern. See <a href="/hld-consistency">consistency, CAP and idempotency</a>.</li>
+    <li>Replicas lag behind the primary, so a read after a write may not see it. That is a different problem from isolation.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://www.postgresql.org/docs/current/transaction-iso.html">PostgreSQL docs: Transaction Isolation</a><span>Precise and short. The tables of what each level allows, with the real error messages.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.postgresql.org/docs/current/mvcc-intro.html">PostgreSQL docs: Concurrency Control, Introduction</a><span>The MVCC idea in a few paragraphs: why readers and writers don't block each other.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.psycopg.org/psycopg3/docs/basic/transactions.html">psycopg 3 docs: Transactions management</a><span>How Python's driver opens, commits and nests transactions, and how <code>with</code> blocks behave.</span></li>
+   <li><span class="tag read">Read</span><a href="https://jepsen.io/consistency">Jepsen: Consistency Models</a><span>A reference map of isolation and consistency models and the anomalies they allow. Good once the basics click.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. What survives?</h4>
+<pre><code class="language-sql">CREATE TABLE log (id int PRIMARY KEY, msg text);
+BEGIN;
+INSERT INTO log VALUES (1, 'a');
+SAVEPOINT s;
+INSERT INTO log VALUES (2, 'b');
+ROLLBACK TO s;
+INSERT INTO log VALUES (3, 'c');
+COMMIT;
+BEGIN;
+INSERT INTO log VALUES (4, 'd');
+ROLLBACK;
+SELECT * FROM log ORDER BY id;</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out"> id | msg
+----+-----
+  1 | a
+  3 | c
+(2 rows)</pre>
+    <p>Rows 1 and 3 survive. Row 2 was rolled back to the savepoint, row 4 was rolled back with its whole transaction.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. The gap in the ids</h4>
+<pre><code class="language-sql">CREATE TABLE tickets (id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY, title text);
+INSERT INTO tickets (title) VALUES ('first');
+BEGIN;
+INSERT INTO tickets (title) VALUES ('rolled back');
+ROLLBACK;
+INSERT INTO tickets (title) VALUES ('second');
+SELECT * FROM tickets ORDER BY id;</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out"> id | title
+----+--------
+  1 | first
+  3 | second
+(2 rows)</pre>
+    <p>The identity counter moved on when the rolled-back insert used id 2, and it is never handed back. Sequences are deliberately outside transactional rollback, because making other sessions wait for your outcome would slow every insert. Never rely on ids being gap-free.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Same query twice at Read Committed vs Repeatable Read</h4>
+<pre><code class="language-python" data-norun>import os
+import psycopg
+
+url = os.environ["DATABASE_URL"]
+with psycopg.connect(url, autocommit=True) as c:
+    c.execute("CREATE TABLE orders (id int PRIMARY KEY, amount int)")
+    c.execute("INSERT INTO orders VALUES (1, 10), (2, 200)")
+
+def count_big(conn):
+    return conn.execute("SELECT count(*) FROM orders WHERE amount &gt; 100").fetchone()[0]
+
+for level in ("READ COMMITTED", "REPEATABLE READ"):
+    a = psycopg.connect(url)
+    a.execute(f"SET TRANSACTION ISOLATION LEVEL {level}")
+    first = count_big(a)
+    with psycopg.connect(url) as b:
+        b.execute("INSERT INTO orders VALUES (%s, 500)", (10 if level == "READ COMMITTED" else 11,))
+    second = count_big(a)
+    print(level, first, second)
+    a.rollback(); a.close()</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">READ COMMITTED 1 2
+REPEATABLE READ 2 2</pre>
+    <p>At Read Committed the second query takes a new snapshot and sees the new big order: a <b>phantom</b> (the set of rows matching changed). At Repeatable Read the snapshot is frozen, so the count stays the same. In Postgres, Repeatable Read prevents phantoms; the SQL standard doesn't require that.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Statement after an error</h4>
+<pre><code class="language-sql">CREATE TABLE users (id int PRIMARY KEY, email text UNIQUE);
+INSERT INTO users VALUES (1, 'a@x.com');
+BEGIN;
+INSERT INTO users VALUES (2, 'b@x.com');
+INSERT INTO users VALUES (3, 'a@x.com');
+INSERT INTO users VALUES (4, 'c@x.com');
+COMMIT;
+SELECT * FROM users ORDER BY id;</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">ERROR:  duplicate key value violates unique constraint "users_email_key"
+DETAIL:  Key (email)=(a@x.com) already exists.
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ id |  email
+----+---------
+  1 | a@x.com
+(1 row)</pre>
+    <p>The duplicate email fails, the transaction is aborted, so the insert of user 4 is refused, and <code>COMMIT</code> acts as a rollback. User 2 is gone too. Only the row from before the transaction remains.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. The transfer that creates money</h4>
+<pre><code class="language-python" data-norun>import os
+import psycopg
+
+url = os.environ["DATABASE_URL"]
+conn = psycopg.connect(url, autocommit=True)       # every statement commits on its own
+conn.execute("CREATE TABLE accounts (id int PRIMARY KEY, balance int NOT NULL CHECK (balance &gt;= 0))")
+conn.execute("INSERT INTO accounts VALUES (1, 100), (2, 50)")
+
+def transfer(src, dst, amount):
+    conn.execute("UPDATE accounts SET balance = balance + %s WHERE id = %s", (amount, dst))
+    conn.execute("UPDATE accounts SET balance = balance - %s WHERE id = %s", (amount, src))
+
+try:
+    transfer(1, 2, 500)
+except psycopg.errors.CheckViolation:
+    pass
+print(conn.execute("SELECT sum(balance) FROM accounts").fetchone()[0])   # expected 150</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">650</pre>
+    <p>With autocommit, the credit committed before the debit failed, so 500 appeared from nowhere. Put both statements in one transaction:</p>
+<pre><code class="language-python" data-norun>import os
+import psycopg
+
+url = os.environ["DATABASE_URL"]
+with psycopg.connect(url, autocommit=True) as setup:
+    setup.execute("CREATE TABLE accounts (id int PRIMARY KEY, balance int NOT NULL CHECK (balance &gt;= 0))")
+    setup.execute("INSERT INTO accounts VALUES (1, 100), (2, 50)")
+
+def transfer(src, dst, amount):
+    with psycopg.connect(url) as conn:        # one transaction for both statements
+        conn.execute("UPDATE accounts SET balance = balance + %s WHERE id = %s", (amount, dst))
+        conn.execute("UPDATE accounts SET balance = balance - %s WHERE id = %s", (amount, src))
+
+try:
+    transfer(1, 2, 500)
+except psycopg.errors.CheckViolation:
+    pass
+with psycopg.connect(url) as c:
+    print(c.execute("SELECT sum(balance) FROM accounts").fetchone()[0])</code></pre>
+<pre class="out">150</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. A report whose totals don't add up</h4>
+<pre><code class="language-python" data-norun>import os
+import psycopg
+
+url = os.environ["DATABASE_URL"]
+with psycopg.connect(url, autocommit=True) as c:
+    c.execute("CREATE TABLE wallets (name text PRIMARY KEY, amount int)")
+    c.execute("INSERT INTO wallets VALUES ('savings', 100), ('checking', 50)")
+
+def amount(conn, name):
+    return conn.execute("SELECT amount FROM wallets WHERE name = %s", (name,)).fetchone()[0]
+
+def report():
+    r = psycopg.connect(url)                          # default: READ COMMITTED
+    savings = amount(r, "savings")
+    with psycopg.connect(url) as mover:               # moves 40 between the two reads
+        mover.execute("UPDATE wallets SET amount = amount - 40 WHERE name = 'savings'")
+        mover.execute("UPDATE wallets SET amount = amount + 40 WHERE name = 'checking'")
+    total = savings + amount(r, "checking")
+    r.rollback(); r.close()
+    return total
+
+print(report())     # real total is 150</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">190</pre>
+    <p>Each read at Read Committed gets its own snapshot, so the report saw savings before the move and checking after it, and counted 40 twice. A report that reads several things needs one snapshot. Use Repeatable Read:</p>
+<pre><code class="language-python" data-norun>import os
+import psycopg
+
+url = os.environ["DATABASE_URL"]
+with psycopg.connect(url, autocommit=True) as c:
+    c.execute("CREATE TABLE wallets (name text PRIMARY KEY, amount int)")
+    c.execute("INSERT INTO wallets VALUES ('savings', 100), ('checking', 50)")
+
+def amount(conn, name):
+    return conn.execute("SELECT amount FROM wallets WHERE name = %s", (name,)).fetchone()[0]
+
+def report():
+    r = psycopg.connect(url)
+    r.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+    savings = amount(r, "savings")
+    with psycopg.connect(url) as mover:
+        mover.execute("UPDATE wallets SET amount = amount - 40 WHERE name = 'savings'")
+        mover.execute("UPDATE wallets SET amount = amount + 40 WHERE name = 'checking'")
+    total = savings + amount(r, "checking")
+    r.rollback(); r.close()
+    return total
+
+print(report())</code></pre>
+<pre class="out">150</pre>
+    <p>Both reads see the state from before the move, so the total is consistent. Alternatively, read both rows in one statement (<code>SELECT sum(amount)</code>), which is one snapshot at any level.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Random failures under load</h4>
+   <p>This function increments a counter at Repeatable Read. Under concurrent use it will sometimes raise <code>SerializationFailure</code>, and the caller sees an error. Here the conflict is forced so it is deterministic. Make the function survive.</p>
+<pre><code class="language-python" data-norun>import os
+import psycopg
+
+url = os.environ["DATABASE_URL"]
+with psycopg.connect(url, autocommit=True) as c:
+    c.execute("CREATE TABLE counters (id int PRIMARY KEY, n int NOT NULL)")
+    c.execute("INSERT INTO counters VALUES (1, 0)")
+
+def bump(rival_first):
+    with psycopg.connect(url) as conn:
+        conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+        n = conn.execute("SELECT n FROM counters WHERE id = 1").fetchone()[0]
+        if rival_first:
+            with psycopg.connect(url) as rival:
+                rival.execute("UPDATE counters SET n = n + 1 WHERE id = 1")
+        conn.execute("UPDATE counters SET n = %s WHERE id = 1", (n + 1,))
+
+try:
+    bump(rival_first=True)
+except psycopg.errors.SerializationFailure as e:
+    print("error:", e.sqlstate)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">error: 40001</pre>
+    <p>Wrap the whole transaction in a retry loop. Only the first attempt has the rival, so the second succeeds:</p>
+<pre><code class="language-python" data-norun>import os
+import psycopg
+
+url = os.environ["DATABASE_URL"]
+with psycopg.connect(url, autocommit=True) as c:
+    c.execute("CREATE TABLE counters (id int PRIMARY KEY, n int NOT NULL)")
+    c.execute("INSERT INTO counters VALUES (1, 0)")
+
+def bump(rival_first):
+    with psycopg.connect(url) as conn:
+        conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+        n = conn.execute("SELECT n FROM counters WHERE id = 1").fetchone()[0]
+        if rival_first:
+            with psycopg.connect(url) as rival:
+                rival.execute("UPDATE counters SET n = n + 1 WHERE id = 1")
+        conn.execute("UPDATE counters SET n = %s WHERE id = 1", (n + 1,))
+
+def bump_with_retry():
+    for attempt in range(1, 4):
+        try:
+            bump(rival_first=(attempt == 1))
+            return attempt
+        except psycopg.errors.SerializationFailure:
+            continue            # the with-block already rolled back; start over
+    raise RuntimeError("too many conflicts")
+
+print("succeeded on attempt", bump_with_retry())
+with psycopg.connect(url) as c:
+    print("n =", c.execute("SELECT n FROM counters").fetchone()[0])</code></pre>
+<pre class="out">succeeded on attempt 2
+n = 2</pre>
+    <p>The final value is 2: the rival's increment and ours, nothing lost. The retry re-reads the counter, which is why you must restart the whole transaction.</p>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. A reusable retry decorator</h4>
+   <p>Write <code>retry_on_conflict(max_tries)</code>, a decorator that re-runs a function when it raises a serialization failure or deadlock, gives up after <code>max_tries</code>, and re-raises any other error immediately. Test it with a fake function that fails twice.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python" data-norun>import functools
+from psycopg import errors
+
+RETRYABLE = (errors.SerializationFailure, errors.DeadlockDetected)
+
+def retry_on_conflict(max_tries=3):
+    def decorator(fn):
+        @functools.wraps(fn)
+        def wrapper(*args, **kwargs):
+            for attempt in range(1, max_tries + 1):
+                try:
+                    return fn(*args, **kwargs)
+                except RETRYABLE:
+                    if attempt == max_tries:
+                        raise
+                    print(f"conflict on attempt {attempt}, retrying")
+        return wrapper
+    return decorator
+
+calls = {"n": 0}
+
+@retry_on_conflict(max_tries=3)
+def flaky():
+    calls["n"] += 1
+    if calls["n"] &lt; 3:
+        raise errors.SerializationFailure("could not serialize access")
+    return "done"
+
+print(flaky(), "after", calls["n"], "calls")
+
+@retry_on_conflict(max_tries=2)
+def always_conflicts():
+    raise errors.DeadlockDetected("deadlock detected")
+
+try:
+    always_conflicts()
+except errors.DeadlockDetected:
+    print("gave up")
+
+@retry_on_conflict()
+def bad_input():
+    raise ValueError("not retryable")
+
+try:
+    bad_input()
+except ValueError as e:
+    print("raised at once:", e)</code></pre>
+<pre class="out">conflict on attempt 1, retrying
+conflict on attempt 2, retrying
+done after 3 calls
+conflict on attempt 1, retrying
+gave up
+raised at once: not retryable</pre>
+    <p>Put a fresh connection or session <i>inside</i> the decorated function, so each attempt starts a new transaction. Real code adds a short random sleep between attempts, so competing transactions don't collide again in lockstep.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. An order placement that is all or nothing</h4>
+   <p>Write the SQL to place an order for 3 units of item 1 and 5 units of item 2: insert the order, insert both lines, and reduce stock, in one transaction. Show that when item 2 has too little stock the whole thing rolls back.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-sql">CREATE TABLE stock (item int PRIMARY KEY, qty int NOT NULL CHECK (qty &gt;= 0));
+CREATE TABLE orders (id int PRIMARY KEY);
+CREATE TABLE order_lines (order_id int REFERENCES orders (id), item int, qty int);
+INSERT INTO stock VALUES (1, 10), (2, 4);
+
+BEGIN;
+INSERT INTO orders VALUES (100);
+INSERT INTO order_lines VALUES (100, 1, 3), (100, 2, 5);
+UPDATE stock SET qty = qty - 3 WHERE item = 1;
+UPDATE stock SET qty = qty - 5 WHERE item = 2;   -- only 4 in stock: fails
+COMMIT;
+
+SELECT (SELECT count(*) FROM orders) AS orders,
+       (SELECT count(*) FROM order_lines) AS lines,
+       (SELECT qty FROM stock WHERE item = 1) AS item1_stock;</code></pre>
+<pre class="out">ERROR:  new row for relation "stock" violates check constraint "stock_qty_check"
+DETAIL:  Failing row contains (2, -1).
+ orders | lines | item1_stock
+--------+-------+-------------
+      0 |     0 |          10
+(1 row)</pre>
+    <p>The failed update aborts the transaction, so no order, no lines, and item 1's stock is still 10. The <code>CHECK (qty >= 0)</code> is doing the consistency job. In app code you'd catch the error, roll back and show "out of stock". Two shoppers racing for the last unit still need a lock or an atomic update; see <a href="/db-locks">locks</a>.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What is ACID?</h4>
+   <div class="say"><b>Say this:</b> "Atomicity: a transaction's statements all happen or none do. Consistency: committed data always satisfies the constraints I declared. Isolation: concurrent transactions don't see each other's unfinished work. Durability: once commit returns, the data survives a crash, because the write-ahead log is flushed first."</div>
+   <p class="fu"><b>Follow-up:</b> "Is that the same C as in CAP?" No. ACID consistency means invariants hold; CAP consistency is about all replicas agreeing.</p></div>
+  <div class="qa"><h4>What isolation levels does Postgres have, and what is the default?</h4>
+   <div class="say"><b>Say this:</b> "Read Committed by default, then Repeatable Read and Serializable. Read Uncommitted is accepted but behaves like Read Committed, so there are no dirty reads. Read Committed takes a new snapshot per statement. Repeatable Read keeps one snapshot for the transaction and also prevents phantoms in Postgres. Serializable adds detection of write skew and similar anomalies."</div>
+   <p class="fu"><b>Follow-up:</b> "What's the cost of Serializable?" Transactions may be aborted with a 40001 error, so the app must retry them.</p></div>
+  <div class="qa"><h4>How does MVCC work, in plain words?</h4>
+   <div class="say"><b>Say this:</b> "An update doesn't overwrite a row; it writes a new version and keeps the old one. Each transaction gets a snapshot and sees only the versions that were committed when the snapshot was taken. So readers don't block writers and writers don't block readers. Old versions are cleaned up later by vacuum."</div></div>
+  <div class="qa"><h4>What is write skew, and how do you prevent it?</h4>
+   <div class="say"><b>Say this:</b> "Two transactions read the same condition, like 'at least two doctors on call', and each updates a different row based on it. There's no write conflict, so Repeatable Read allows both, and the rule breaks. I'd fix it with Serializable and a retry loop, or lock the rows I read with <code>SELECT ... FOR UPDATE</code>, or enforce the rule with a constraint."</div></div>
+  <div class="qa"><h4>A transaction failed with a serialization error. What now?</h4>
+   <div class="say"><b>Say this:</b> "It means the database refused to commit it to keep isolation correct, and it's safe to retry. I roll back, then re-run the whole transaction from the start with a fresh snapshot, with a small cap on attempts. I keep outside side effects, like sending email, out of the transaction so retries don't repeat them."</div></div>
+  <div class="qa"><h4>Why are long-running transactions a problem?</h4>
+   <div class="say"><b>Say this:</b> "They hold locks and their snapshot. Other writers queue behind the locks, and vacuum can't remove old row versions anyone's snapshot might still need, so tables bloat. I keep transactions short and never wait on the network inside one."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

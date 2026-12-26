@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The GIL, threads and processes (Python) · Study hub</title>
+<meta name="description" content="What the GIL blocks and what it doesn&#x27;t, threads for I/O, processes for CPU, concurrent.futures, and the free-threaded build.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/py-concurrency">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="The GIL, threads and processes (Python) · Study hub">
+<meta property="og:description" content="What the GIL blocks and what it doesn&#x27;t, threads for I/O, processes for CPU, concurrent.futures, and the free-threaded build.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/py-concurrency">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="py-concurrency">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready on" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="py-concurrency">
+ <div class="crumb">Python</div>
+ <h1>The GIL, threads and processes</h1>
+ <p class="hook">Python threads can wait in parallel but can't compute in parallel (yet). Knowing why tells you which tool to reach for.</p>
+ <div class="meta"><span>About 35 min to read, 60 min to practise</span><button class="donebtn" data-done="py-concurrency" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>In the standard CPython build, the GIL lets only one thread run Python bytecode at a time, so threads don't speed up CPU-bound code. The GIL is released while a thread waits on I/O, so threads do help with network and disk waits. For CPU-bound work use processes, each with its own interpreter and its own GIL. <code>concurrent.futures</code> gives one API for both: <code>ThreadPoolExecutor</code> and <code>ProcessPoolExecutor</code>. The GIL does not make your code thread-safe: <code>counter += 1</code> is still a race, so shared data needs a <code>Lock</code> or a <code>queue.Queue</code>. Python 3.14 officially supports an opt-in free-threaded build without the GIL, but it isn't the default.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: cooks sharing one chopping board</h2>
+  <div class="analogy">
+   <p>A kitchen has several cooks (<b>threads</b>) but only <b>one chopping board</b> (the <b>GIL</b>). Only the cook holding the board can chop, which means run Python code. Every few milliseconds the board is passed to someone else.</p>
+   <p>If a cook only has to wait for the oven (<b>I/O</b>), they put the board down and walk away. Someone else chops while the first one waits. That's why threads help with waiting, and why five cooks chopping onions are no faster than one.</p>
+   <p>To really chop in parallel you need a second kitchen with its own board: a <b>process</b>. It works, but carrying ingredients between kitchens (copying data between processes) is slow.</p>
+   <p>And the board doesn't protect the recipe book. Two cooks can both read "eggs: 6", each take two, and each write back "4". One withdrawal vanished. That's a <b>race condition</b>, and a <b>lock</b> on the book is the fix.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>The <b>Global Interpreter Lock (GIL)</b> is a mutex inside CPython, the standard Python interpreter. A thread must hold it to run Python bytecode. Only one thread holds it at a time, per process.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Tool</th><th>Runs in</th><th>Good for</th></tr></thead>
+   <tbody>
+    <tr><td><code>threading</code>, <code>ThreadPoolExecutor</code></td><td>One process, many threads, one GIL</td><td>I/O-bound work with blocking libraries</td></tr>
+    <tr><td><code>multiprocessing</code>, <code>ProcessPoolExecutor</code></td><td>Many processes, each with its own GIL</td><td>CPU-bound work</td></tr>
+    <tr><td><code>asyncio</code></td><td>One thread, one event loop</td><td>Lots of I/O with async libraries (see <a href="/py-asyncio">asyncio and the event loop</a>)</td></tr>
+   </tbody>
+  </table></div>
+  <p>Two words to keep straight. <b>Concurrency</b> means several tasks making progress in overlapping time. <b>Parallelism</b> means several things literally running at the same instant on different cores. Threads under the GIL give you concurrency; processes give you parallelism.</p>
+  <h3>What the GIL blocks, and what it doesn't</h3>
+  <ul>
+   <li><b>Blocks:</b> two threads running Python bytecode at the same instant. CPU-bound threads take turns.</li>
+   <li><b>Doesn't block:</b> waiting. Blocking calls such as <code>time.sleep</code>, socket reads, file reads and database driver calls release the GIL while they wait.</li>
+   <li><b>Doesn't block:</b> many C extensions. NumPy and similar libraries release the GIL while they do heavy work in C, so threads can run those in parallel.</li>
+   <li><b>Doesn't give you:</b> thread safety. A thread can lose the GIL between any two bytecodes, so "read, add, write" can be interrupted in the middle.</li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>CPython tracks memory with reference counts: every object carries a number saying how many names point at it. If two threads changed that number at the same time without protection, it would go wrong and objects would be freed too early or never. One global lock made the whole interpreter safe at once, was simple, and kept single-threaded code fast. Lots of C extensions were written assuming it.</p>
+  <p>The price is no parallel Python threads. Removing the lock is hard because every reference-count update, every built-in container and every C extension has to be made safe some other way. That's the work behind the free-threaded build, covered in step 8.</p>
+  <p>Why you should care: "threads or processes?" and "is <code>+= 1</code> thread-safe?" are two of the most common Python backend questions. They also explain how real deployments are shaped: several worker processes per machine, each with some threads or an event loop.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. Threads overlap waiting</h3>
+<pre><code class="language-python" data-norun>import threading, time
+
+def fake_request(i, results):
+    time.sleep(0.2)              # waiting releases the GIL
+    results[i] = f"page {i}"
+
+results = {}
+start = time.perf_counter()
+threads = [threading.Thread(target=fake_request, args=(i, results)) for i in range(5)]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()                     # wait for each thread to finish
+elapsed = time.perf_counter() - start
+
+print(sorted(results.values()))
+print("overlapped:", elapsed &lt; 0.5)    # one after another would take 1.0 s</code></pre>
+<pre class="out">['page 0', 'page 1', 'page 2', 'page 3', 'page 4']
+overlapped: True</pre>
+<pre class="diagram">I/O-bound threads: the waits overlap
+
+thread 1  ██░░░░░░░░░░░░██          █ = holds the GIL, runs Python
+thread 2  ░██░░░░░░░░░░░░██         ░ = waiting for I/O, GIL released
+thread 3  ░░██░░░░░░░░░░░░██
+          └────────────────► time   total ≈ one wait, not three</pre>
+
+  <h3>2. CPU-bound threads take turns</h3>
+  <p>A thread running pure Python never waits, so it keeps the GIL until the interpreter asks it to give it up. By default that request comes every 5 ms (the <b>switch interval</b>).</p>
+<pre><code class="language-python" data-norun>import sys, sysconfig
+
+print(sys.getswitchinterval())
+print("GIL enabled:", sys._is_gil_enabled())
+print("free-threaded build:", bool(sysconfig.get_config_var("Py_GIL_DISABLED")))</code></pre>
+<pre class="out">0.005
+GIL enabled: True
+free-threaded build: False</pre>
+<pre class="diagram">CPU-bound threads: one at a time, even with 8 cores
+
+thread A  ██████░░░░░░██████░░░░░░
+thread B  ░░░░░░██████░░░░░░██████
+          └────────────────► time   same total work as one thread,
+                                    plus the cost of switching</pre>
+  <p>This output is from a standard build. On a free-threaded build, you'd see <code>GIL enabled: False</code> and <code>free-threaded build: True</code>. I'm not printing timings here because they depend on your machine; try it yourself with two threads each counting down from a large number and compare with one thread doing both.</p>
+
+  <h3>3. The GIL does not make your code thread-safe</h3>
+  <p><code>counter += 1</code> looks like one step. It's really three: read the value, add one, write it back. A thread can be paused between any two of them. To make that happen every time, this demo makes both threads read first and write second, using a <code>Barrier</code> that waits until both have arrived.</p>
+<pre><code class="language-python" data-norun>import threading
+
+counter = 0
+barrier = threading.Barrier(2)
+
+def increment():
+    global counter
+    tmp = counter          # read
+    barrier.wait()         # both threads have read 0 by now
+    counter = tmp + 1      # write
+
+threads = [threading.Thread(target=increment) for _ in range(2)]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+print(counter)             # two increments, but...</code></pre>
+<pre class="out">1</pre>
+<pre class="diagram">  thread A            counter            thread B
+  read  0  ◄────────────  0  ────────────► read  0
+  write 1  ────────────►  1
+                          1  ◄──────────── write 1    (B never saw A's write)
+                    one update lost: final value 1, not 2</pre>
+  <p>Without the barrier this bug still exists, it just appears rarely: only when the switch happens at the wrong moment. That's what makes race conditions nasty. Tests pass, production loses the odd update.</p>
+
+  <h3>4. A Lock makes a critical section</h3>
+  <p>A <b>critical section</b> is code that only one thread may run at a time. <code>threading.Lock</code> as a context manager gives you that: a thread that finds it taken waits until it's released.</p>
+<pre><code class="language-python" data-norun>import threading
+
+counter = 0
+lock = threading.Lock()
+
+def work():
+    global counter
+    for _ in range(10_000):
+        with lock:              # read, add and write happen as one unit
+            counter += 1
+
+threads = [threading.Thread(target=work) for _ in range(4)]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+print(counter)</code></pre>
+<pre class="out">40000</pre>
+  <p>Always use <code>with lock:</code>, not manual <code>acquire()</code> and <code>release()</code>. If the code in between raises, <code>with</code> still releases. Keep critical sections short: while one thread holds the lock, all the others wait.</p>
+
+  <h3>5. concurrent.futures: one API for threads and processes</h3>
+  <p><code>ThreadPoolExecutor</code> and <code>ProcessPoolExecutor</code> share the same interface, so switching between them is a one-word change. <code>submit</code> returns a <b>Future</b>, a handle for a result that isn't ready yet. <code>f.result()</code> waits for it, and re-raises any exception the task raised.</p>
+<pre><code class="language-python" data-norun>from concurrent.futures import ThreadPoolExecutor, as_completed
+import time
+
+def fetch(n):
+    time.sleep(0.15 * (4 - n))      # higher n finishes sooner
+    if n == 3:
+        raise ValueError("bad id 3")
+    return n * n
+
+with ThreadPoolExecutor(max_workers=4) as pool:
+    # map: results come back in INPUT order
+    print(list(pool.map(lambda n: n * 10, range(4))))
+
+    # submit + as_completed: results come back in FINISH order
+    futures = {pool.submit(fetch, n): n for n in range(4)}
+    for f in as_completed(futures):
+        n = futures[f]
+        try:
+            print(n, f.result())
+        except ValueError as e:
+            print(n, "failed:", e)</code></pre>
+<pre class="out">[0, 10, 20, 30]
+3 failed: bad id 3
+2 4
+1 1
+0 0</pre>
+  <p>The <code>with</code> block waits for all pending work and shuts the pool down when it exits. Don't create a new pool per request: build one and reuse it.</p>
+
+  <h3>6. Processes for CPU-bound work</h3>
+  <p>Each process is a separate interpreter with its own memory and its own GIL, so they genuinely run in parallel on different cores. The cost: arguments and return values are <b>pickled</b> (turned into bytes) and copied between processes, so they must be picklable, and starting a process is slow compared with a thread.</p>
+<pre><code class="language-python" data-norun>from concurrent.futures import ProcessPoolExecutor
+
+def count_primes(limit):                  # top-level function: picklable
+    total = 0
+    for x in range(2, limit):
+        if all(x % d for d in range(2, int(x ** 0.5) + 1)):
+            total += 1
+    return total
+
+if __name__ == "__main__":                # required: see the note below
+    with ProcessPoolExecutor(max_workers=2) as pool:
+        print(list(pool.map(count_primes, [1000, 2000, 3000])))</code></pre>
+<pre class="out">[168, 303, 430]</pre>
+<pre class="diagram">     main process                     worker processes
+  ┌────────────────┐   pickle    ┌────────────────┐
+  │ pool.map(f, …) ├───────────► │ interpreter 1  │  own GIL, core 1
+  │                │             └────────────────┘
+  │                │   pickle    ┌────────────────┐
+  │                ├───────────► │ interpreter 2  │  own GIL, core 2
+  │  results  ◄────┼─────────────┤                │
+  └────────────────┘   pickle    └────────────────┘</pre>
+  <div class="note">The <code>if __name__ == "__main__":</code> guard matters. On Windows and macOS, and since Python 3.14 on Linux as well, workers are started with <code>spawn</code> or <code>forkserver</code> instead of <code>fork</code>. Those start methods import your main module again in each worker. Without the guard, every worker would try to start its own pool.</div>
+
+  <h3>7. queue.Queue: the safe way to share work</h3>
+  <p>Instead of many threads poking at one shared list, give them a <code>queue.Queue</code>. It has its own locking built in. Producers <code>put</code>, consumers <code>get</code>, and <code>get</code> blocks while the queue is empty. A <b>sentinel</b> value (here <code>None</code>) tells the consumer there's nothing more coming.</p>
+<pre><code class="language-python" data-norun>import queue, threading
+
+q = queue.Queue(maxsize=2)       # bounded: put() blocks when full (back-pressure)
+results = []
+
+def producer():
+    for i in range(1, 6):
+        q.put(i)
+    q.put(None)                  # sentinel: no more work
+
+def consumer():
+    while True:
+        item = q.get()
+        if item is None:
+            break
+        results.append(item * item)
+
+threads = [threading.Thread(target=producer), threading.Thread(target=consumer)]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+print(results)</code></pre>
+<pre class="out">[1, 4, 9, 16, 25]</pre>
+  <p>The bounded size is the useful part: if the producer is faster than the consumer, <code>put</code> blocks instead of letting memory grow without limit. The same producer/consumer shape is what message queues do across machines (<a href="/hld-queues">producers and consumers at scale</a>), and <code>asyncio.Queue</code> is the async version.</p>
+
+  <h3>8. The free-threaded build (Python 3.14)</h3>
+  <p>A <b>free-threaded build</b> of CPython runs without the GIL, so Python threads really can use several cores. What the official docs and PEP 779 say as of Python 3.14:</p>
+  <ul>
+   <li>It is <b>officially supported</b>, but <b>optional</b>. The normal build, with the GIL, is still the default. Making free-threading the default needs a further decision that hasn't been made.</li>
+   <li>It's a separate build. On macOS and Windows the official installers can include it; on Linux you typically get it from your distro, a container image or a source build with <code>--disable-gil</code>. Check at runtime with <code>sys._is_gil_enabled()</code>.</li>
+   <li>Single-threaded code runs a bit slower on it, by roughly 1% to 8% on the docs' benchmark depending on platform, and memory use is higher.</li>
+   <li>C extensions must declare that they're safe without the GIL. If you import one that doesn't, Python turns the GIL back on, with a warning.</li>
+   <li>Built-in types stay safe to use from several threads, but you still need locks for your own multi-step logic. <code>counter += 1</code> is a race there too.</li>
+  </ul>
+  <p>So in interviews: processes are still the default answer for CPU-bound work, and "the GIL is going away" is half true: it's now optional, not gone.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>"The GIL makes it thread-safe" is a myth</h4>
+    <p>The GIL protects the interpreter's own data. Your logic is still a sequence of steps that can be interleaved. Read-modify-write on shared data needs a lock, and so does check-then-act (exercise 5).</p></div>
+   <div class="g"><h4>Threads don't speed up CPU-bound code</h4>
+    <p>On the standard build, four threads crunching numbers take about as long as one, often a little longer because of switching. Use processes, or move the hot loop into a C library such as NumPy.</p></div>
+   <div class="g"><h4>Errors in a pool task vanish until you ask</h4>
+    <p>An exception inside a submitted task is stored in the Future. If nobody calls <code>result()</code>, you never see it. Always collect results, or at least call <code>result()</code> in a loop (exercise 6).</p></div>
+   <div class="g"><h4>Deadlock from lock ordering</h4>
+    <p>Thread A holds lock 1 and wants lock 2; thread B holds lock 2 and wants lock 1. Both wait forever. A <b>deadlock</b> needs no bug in the lock itself, just inconsistent order. Always take several locks in the same order, or use a timeout (exercise 7).</p></div>
+   <div class="g"><h4>Process pools need picklable work and a main guard</h4>
+    <p>Lambdas, nested functions and open files can't be sent to a worker. Define the function at module level, and put the pool creation under <code>if __name__ == "__main__":</code>. Also remember that workers get copies: changing a global in a worker doesn't change it in the parent.</p></div>
+   <div class="g"><h4>A consumer without a sentinel never exits</h4>
+    <p><code>queue.get()</code> blocks forever on an empty queue. Send a sentinel (one per consumer), use <code>get(timeout=...)</code>, or use <code>task_done()</code> with <code>q.join()</code> and daemon threads. A thread stuck like this keeps your program from exiting.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>FastAPI runs plain <code>def</code> endpoints in a thread pool, which is why a blocking database driver still works there. In <code>async def</code>, use <code>await asyncio.to_thread(fn)</code> to push blocking code onto a thread (see <a href="/py-asyncio">asyncio</a>).</li>
+    <li>Web servers like Gunicorn and Uvicorn start several worker <b>processes</b> so a Python app uses all cores. Each has its own memory, so an in-process cache isn't shared between them.</li>
+    <li>Heavy CPU jobs (image resizing, PDF generation, ML inference) go to a process pool or, better, a background job queue.</li>
+    <li>Scrapers and batch scripts calling many slow APIs: a <code>ThreadPoolExecutor</code> with 10–50 workers is the quick win.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Rarely in plain DSA questions, but LeetCode has a concurrency set: Print in Order, Print FooBar Alternately, Building H2O and Web Crawler Multithreaded. They test locks, events, semaphores and queues.</li>
+    <li>Parallel merge sort or summing chunks of a big array: split, send to processes, combine.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>"Make it thread-safe" is a standard follow-up for LRU cache, rate limiter, booking and parking lot designs. Wrap the shared state in a lock, keep the critical section small (see <a href="/lld-concurrency">Concurrency in LLD</a>).</li>
+    <li>A bounded blocking queue, a worker pool and a thread-safe counter are common machine-coding tasks.</li>
+    <li>Check-then-act on a seat or a balance is the classic double-booking bug (exercise 5).</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Scaling a Python service starts with processes per machine, then machines per load balancer (see <a href="/hld-scaling">Scaling</a>). Shared-nothing workers are easy to scale.</li>
+    <li>When two workers can touch the same row, a lock in Python won't help across processes or machines. You need a database lock or optimistic version check (see <a href="/db-locks">Locks, deadlocks and optimistic concurrency</a>).</li>
+    <li>JavaScript sidesteps most of this with one thread and an event loop (see <a href="/event-loop">the event loop</a>).</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://realpython.com/intro-to-python-threading/">An Intro to Threading in Python</a><span>Threads, <code>ThreadPoolExecutor</code>, race conditions, <code>Lock</code>, deadlock and producer/consumer with <code>Queue</code>, all in one walkthrough.</span></li>
+   <li><span class="tag read">Read</span><a href="https://realpython.com/python-gil/">What Is the Python Global Interpreter Lock (GIL)?</a><span>The clearest explanation of why the GIL exists and what it costs.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.python.org/3/library/concurrent.futures.html">concurrent.futures: Launching parallel tasks</a><span>Official reference for both executors, Futures, <code>map</code> and <code>as_completed</code>.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.python.org/3/howto/free-threading-python.html">Python support for free threading</a><span>The official word on the free-threaded build: how to check for it, what's slower, what's unsafe.</span></li>
+   <li><span class="tag read">Read</span><a href="https://peps.python.org/pep-0779/">PEP 779: Criteria for supported status for free-threaded Python</a><span>Why 3.14 made free-threading supported but not the default.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Three threads, one write each</h4>
+<pre><code class="language-python" data-norun>import threading
+
+total = 0
+barrier = threading.Barrier(3)
+
+def add_five():
+    global total
+    seen = total
+    barrier.wait()
+    total = seen + 5
+
+threads = [threading.Thread(target=add_five) for _ in range(3)]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+print(total)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">5</pre>
+    <p>All three threads read 0 before any of them writes, and each writes <code>0 + 5</code>. Three updates, one survives.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. When does map raise?</h4>
+<pre><code class="language-python" data-norun>from concurrent.futures import ThreadPoolExecutor
+
+def f(n):
+    if n == 2:
+        raise ValueError("two")
+    return n
+
+with ThreadPoolExecutor(max_workers=2) as pool:
+    results = pool.map(f, range(4))
+    print("submitted")
+    try:
+        for r in results:
+            print(r)
+    except ValueError as e:
+        print("caught", e)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">submitted
+0
+1
+caught two</pre>
+    <p>The tasks are submitted straight away, but an exception only surfaces when you reach that item's result while iterating. Items 0 and 1 print first, then iterating onto item 2 raises. Item 3 is never printed.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Bounded and LIFO queues</h4>
+<pre><code class="language-python" data-norun>import queue
+
+q = queue.Queue(maxsize=2)
+q.put("a")
+q.put("b")
+try:
+    q.put_nowait("c")
+except queue.Full:
+    print("full")
+print(q.get(), q.qsize())
+
+stack = queue.LifoQueue()
+for x in (1, 2, 3):
+    stack.put(x)
+print(stack.get())
+
+try:
+    queue.Queue().get_nowait()
+except queue.Empty:
+    print("empty")</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">full
+a 1
+3
+empty</pre>
+    <p><code>Queue</code> is first in, first out, so <code>get()</code> returns <code>"a"</code> and one item is left. <code>LifoQueue</code> is a thread-safe stack. The <code>_nowait</code> versions raise instead of blocking.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Lock vs RLock</h4>
+<pre><code class="language-python" data-norun>import threading
+
+lock = threading.Lock()
+print(lock.acquire(), lock.acquire(blocking=False))
+
+rlock = threading.RLock()
+print(rlock.acquire(), rlock.acquire(blocking=False))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">True False
+True True</pre>
+    <p>A plain <code>Lock</code> is already taken, even by the same thread, so the second non-blocking acquire fails. An <b>RLock</b> (reentrant lock) lets the thread that holds it acquire it again. Without <code>blocking=False</code>, the plain lock's second acquire would hang forever. Use an <code>RLock</code> when a locked method calls another locked method on the same object.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. The double withdrawal</h4>
+   <p>Two people withdraw 80 from an account holding 100. The barrier makes both check the balance before either withdraws, which is the same thing a real unlucky switch does. Exactly one withdrawal should succeed.</p>
+<pre><code class="language-python" data-norun>import threading
+
+balance = 100
+results = []
+barrier = threading.Barrier(2)
+
+def withdraw(amount):
+    global balance
+    if balance &gt;= amount:          # check
+        barrier.wait()
+        balance -= amount          # act
+        results.append(True)
+    else:
+        barrier.wait()
+        results.append(False)
+
+threads = [threading.Thread(target=withdraw, args=(80,)) for _ in range(2)]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+print(balance, sorted(results))   # expected 20 [False, True]</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">-60 [True, True]</pre>
+    <p>Both threads checked <code>100 >= 80</code> before either subtracted. This is <b>check-then-act</b>: the check goes stale before the act. The check and the update must be one critical section:</p>
+<pre><code class="language-python" data-norun>import threading
+
+balance = 100
+results = []
+lock = threading.Lock()
+
+def withdraw(amount):
+    global balance
+    with lock:                     # check and act together
+        if balance &gt;= amount:
+            balance -= amount
+            results.append(True)
+        else:
+            results.append(False)
+
+threads = [threading.Thread(target=withdraw, args=(80,)) for _ in range(2)]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+print(balance, sorted(results))</code></pre>
+<pre class="out">20 [False, True]</pre>
+    <p>(The barrier is gone in the fix: it was only there to force the bad timing, and inside a lock it would deadlock.) The same bug with database rows is solved by <code>SELECT ... FOR UPDATE</code> (see <a href="/db-locks">Locks, deadlocks and optimistic concurrency</a>).</p>
+   </div></details></div>
+
+  <div class="ex"><h4>6. The error nobody saw</h4>
+<pre><code class="language-python" data-norun>from concurrent.futures import ThreadPoolExecutor
+
+def parse(text):
+    return 100 / int(text)
+
+with ThreadPoolExecutor(max_workers=2) as pool:
+    pool.submit(parse, "0")
+    pool.submit(parse, "5")
+print("all good")        # expected: the failure should be reported</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">all good</pre>
+    <p>The <code>ZeroDivisionError</code> is stored inside the first Future and nobody asks for it. Keep the futures and call <code>result()</code>:</p>
+<pre><code class="language-python" data-norun>from concurrent.futures import ThreadPoolExecutor
+
+def parse(text):
+    return 100 / int(text)
+
+with ThreadPoolExecutor(max_workers=2) as pool:
+    futures = [pool.submit(parse, t) for t in ("0", "5")]
+    for f in futures:
+        try:
+            print(f.result())
+        except ZeroDivisionError as e:
+            print("failed:", e)</code></pre>
+<pre class="out">failed: division by zero
+20.0</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Two locks, opposite order</h4>
+   <p>Each thread takes one lock and then wants the other. The demo uses a timeout so it reports the deadlock instead of hanging. Make both transfers succeed.</p>
+<pre><code class="language-python" data-norun>import threading
+
+lock_a, lock_b = threading.Lock(), threading.Lock()
+barrier = threading.Barrier(2)
+done = threading.Barrier(2)
+log = []
+
+def transfer(name, first, second):
+    with first:
+        barrier.wait()                       # both now hold their first lock
+        if second.acquire(timeout=0.2):
+            second.release()
+            log.append(f"{name} ok")
+        else:
+            log.append(f"{name} deadlocked")
+        done.wait()                          # keep holding until both have tried
+
+t1 = threading.Thread(target=transfer, args=("t1", lock_a, lock_b))
+t2 = threading.Thread(target=transfer, args=("t2", lock_b, lock_a))
+t1.start(); t2.start(); t1.join(); t2.join()
+print(sorted(log))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">['t1 deadlocked', 't2 deadlocked']</pre>
+    <p>t1 holds A and waits for B, t2 holds B and waits for A. Neither can move. With plain <code>with second:</code> instead of a timeout, this program would hang forever. The fix is one global lock order: everybody takes A, then B.</p>
+<pre><code class="language-python" data-norun>import threading
+
+lock_a, lock_b = threading.Lock(), threading.Lock()
+log = []
+
+def transfer(name):
+    with lock_a:                 # same order in every thread
+        with lock_b:
+            log.append(f"{name} ok")
+
+threads = [threading.Thread(target=transfer, args=(n,)) for n in ("t1", "t2")]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+print(sorted(log))</code></pre>
+<pre class="out">['t1 ok', 't2 ok']</pre>
+    <p>With many locks, order them by something stable, such as account id, and always lock the lower one first.</p>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. A thread-safe counter class</h4>
+   <p>Write <code>SafeCounter</code> with <code>increment()</code> and a <code>value</code> property. Hammer it from 8 threads, 5000 increments each.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python" data-norun>import threading
+
+class SafeCounter:
+    def __init__(self):
+        self._value = 0
+        self._lock = threading.Lock()
+
+    def increment(self, by=1):
+        with self._lock:
+            self._value += by
+
+    @property
+    def value(self):
+        with self._lock:
+            return self._value
+
+counter = SafeCounter()
+
+def work():
+    for _ in range(5000):
+        counter.increment()
+
+threads = [threading.Thread(target=work) for _ in range(8)]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+print(counter.value)</code></pre>
+<pre class="out">40000</pre>
+    <p>The lock lives inside the object, so callers can't forget it. This is the standard shape for "make this class thread-safe" in an LLD round: private state, one lock, small critical sections. Reading under the lock is cheap insurance on builds without the GIL.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. A worker pool from a queue</h4>
+   <p>Build it with <code>queue.Queue</code> and plain threads: put the numbers 1 to 8 on a queue, start 3 workers that square them, shut the workers down cleanly, and print the sorted results.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python" data-norun>import queue, threading
+
+def run_pool(items, fn, num_workers=3):
+    jobs = queue.Queue()
+    results = []
+    results_lock = threading.Lock()
+
+    def worker():
+        while True:
+            item = jobs.get()
+            if item is None:            # sentinel: this worker is done
+                break
+            out = fn(item)
+            with results_lock:
+                results.append(out)
+
+    workers = [threading.Thread(target=worker) for _ in range(num_workers)]
+    for w in workers:
+        w.start()
+    for item in items:
+        jobs.put(item)
+    for _ in workers:
+        jobs.put(None)                  # one sentinel per worker
+    for w in workers:
+        w.join()
+    return results
+
+print(sorted(run_pool(range(1, 9), lambda n: n * n)))</code></pre>
+<pre class="out">[1, 4, 9, 16, 25, 36, 49, 64]</pre>
+    <p>One sentinel per worker, because each worker consumes exactly one and then stops. Results arrive in finish order, so sort them or store the index with each item if order matters. In real code, <code>ThreadPoolExecutor</code> does all of this for you.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>10. Split a CPU job across processes</h4>
+   <p>Write <code>parallel_sum_squares(n, parts)</code> that returns the sum of <code>i * i</code> for <code>i</code> in <code>range(n)</code>, splitting the range into chunks and using a <code>ProcessPoolExecutor</code>.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python" data-norun>from concurrent.futures import ProcessPoolExecutor
+
+def sum_squares(bounds):
+    lo, hi = bounds
+    return sum(i * i for i in range(lo, hi))
+
+def parallel_sum_squares(n, parts=4):
+    step = -(-n // parts)                      # ceiling division
+    chunks = [(lo, min(lo + step, n)) for lo in range(0, n, step)]
+    with ProcessPoolExecutor(max_workers=parts) as pool:
+        return sum(pool.map(sum_squares, chunks))
+
+if __name__ == "__main__":
+    n = 100_000
+    print(parallel_sum_squares(n))
+    print(parallel_sum_squares(n) == sum(i * i for i in range(n)))</code></pre>
+<pre class="out">333328333350000
+True</pre>
+    <p>Split, compute, combine: the same shape as map-reduce. Each chunk is a small tuple, so little data crosses the process boundary. For this tiny job the process start-up cost would outweigh the gain; it pays off when each chunk takes seconds, not milliseconds.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What is the GIL, and what does it block?</h4>
+   <div class="say"><b>Say this:</b> "It's a lock in CPython that lets only one thread execute Python bytecode at a time. It exists because CPython's memory management, reference counting, isn't safe to run from several threads at once. So CPU-bound threads don't run in parallel. But a thread releases the GIL while it waits on I/O, and many C extensions release it too, so threads still help for I/O-bound work."</div>
+   <p class="fu"><b>Follow-up:</b> "So is my code thread-safe because of the GIL?" No. The GIL can switch threads between bytecodes, so read-modify-write and check-then-act still need a lock.</p></div>
+  <div class="qa"><h4>Threads, processes or asyncio: how do you choose?</h4>
+   <div class="say"><b>Say this:</b> "I ask what the work is waiting on. Lots of network or database waiting with async libraries: asyncio. The same waiting but with blocking libraries: a thread pool. CPU-bound work: processes, or a job queue and separate workers, because each process has its own GIL. And I'd measure first, since overhead for tiny tasks can swallow the gain."</div>
+   <p class="fu"><b>Follow-up:</b> "What does a process cost you?" Start-up time, memory per process, and pickling data in and out, so arguments and results must be small and picklable.</p></div>
+  <div class="qa"><h4>Is <code>counter += 1</code> thread-safe in Python?</h4>
+   <div class="say"><b>Say this:</b> "No. It's a read, an add and a write, and the interpreter can switch threads in between, so two threads can both read the same value and one update is lost. I'd protect it with a <code>threading.Lock</code> around the increment, or avoid sharing it and have each thread keep its own count and combine at the end."</div>
+   <p class="fu"><b>Follow-up:</b> "What about <code>list.append</code>?" It happens to be safe as one operation, but I wouldn't build correctness on that. Anything with several steps needs a lock or a <code>Queue</code>.</p></div>
+  <div class="qa"><h4>How does a deadlock happen and how do you prevent it?</h4>
+   <div class="say"><b>Say this:</b> "Two threads each hold a lock the other needs, so both wait forever. The usual cause is taking locks in different orders. I prevent it by always acquiring multiple locks in one global order, holding locks for as short a time as possible, not calling unknown code while holding a lock, and using timeouts where waiting forever isn't acceptable."</div></div>
+  <div class="qa"><h4>What's the status of removing the GIL?</h4>
+   <div class="say"><b>Say this:</b> "Since Python 3.14 there's an officially supported free-threaded build without the GIL, but it's optional and not the default. It runs single-threaded code a bit slower and uses more memory, and C extensions have to be marked as safe for it, otherwise Python turns the GIL back on. So for CPU-bound work, processes are still the safe default, and I'd keep an eye on library support before relying on free-threading."</div>
+   <p class="fu"><b>Follow-up:</b> "Would free-threading remove the need for locks?" No, it makes them more important, because threads really run at the same time now.</p></div>
+  <div class="qa"><h4>Why does a producer/consumer need a bounded queue?</h4>
+   <div class="say"><b>Say this:</b> "If the producer is faster than the consumers and the queue is unbounded, it grows until memory runs out. A bounded queue makes <code>put</code> block when it's full, so the producer slows down to the consumers' speed. That's back-pressure, and it's the same idea at system scale with message queues."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

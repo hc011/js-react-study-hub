@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Background tasks, WebSockets and SSE (FastAPI) · Study hub</title>
+<meta name="description" content="BackgroundTasks, when to use a real job queue, WebSocket endpoints, Server-Sent Events and streaming responses.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/fa-realtime">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Background tasks, WebSockets and SSE (FastAPI) · Study hub">
+<meta property="og:description" content="BackgroundTasks, when to use a real job queue, WebSocket endpoints, Server-Sent Events and streaming responses.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/fa-realtime">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="fa-realtime">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa" open><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready on" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="fa-realtime">
+ <div class="crumb">FastAPI</div>
+ <h1>Background tasks, WebSockets and SSE</h1>
+ <p class="hook">HTTP gives you one answer per question. Real-time features are about answering later, or never stopping.</p>
+ <div class="meta"><span>About 35 min to read, 70 min to practise</span><button class="donebtn" data-done="fa-realtime" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>For small work I don't want the user to wait for, like sending an email, I use <code>BackgroundTasks</code>: it runs after the response, in the same process, with no retries and no memory of a crash. For anything that must survive restarts, retry, or run on other machines, I use a real job queue. When the server needs to push data, I pick between two tools. SSE is one-way, plain HTTP, and reconnects by itself, which fits notifications, progress bars and LLM token streaming. A WebSocket is a two-way connection, which fits chat and collaboration. FastAPI supports all of them, and recent versions have built-in SSE.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: letters, a phone call and a radio</h2>
+  <div class="analogy">
+   <p>A normal HTTP request is a <b>letter</b>: you write, they reply once, the exchange is over.</p>
+   <p><b>BackgroundTasks</b> is the clerk who replies "got it" and then does the filing after you've left, at the same desk. If the clerk faints, the filing is lost. A <b>job queue</b> is a separate back office with a ticket rail: the clerk pins a ticket and goes, and someone else picks it up, retries if it fails, and survives the clerk fainting.</p>
+   <p>A <b>WebSocket</b> is a <b>phone call</b>: both sides can talk at any time until someone hangs up. <b>SSE</b> is a <b>radio station</b>: the server keeps talking, the client only listens, and if the signal drops the radio retunes by itself.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Tool</th><th>Direction</th><th>Use it for</th></tr></thead>
+   <tbody>
+    <tr><td><b>BackgroundTasks</b></td><td>none (after the response)</td><td>Small, quick, loss-tolerable work: a confirmation email, a log line, clearing a cache</td></tr>
+    <tr><td><b>Job queue</b> (Celery, RQ, ARQ, a cloud queue)</td><td>none (separate workers)</td><td>Slow, important or heavy work: reports, video, payments, anything with retries</td></tr>
+    <tr><td><b>WebSocket</b></td><td>two-way</td><td>Chat, multiplayer, collaborative editing, live cursors</td></tr>
+    <tr><td><b>SSE</b> (Server-Sent Events)</td><td>server to client</td><td>Notifications, live dashboards, progress, streaming LLM output</td></tr>
+    <tr><td><b>StreamingResponse</b></td><td>server to client</td><td>Large downloads and any chunked body you generate piece by piece</td></tr>
+   </tbody>
+  </table></div>
+  <p>A <b>WebSocket</b> starts as an HTTP request that asks to "upgrade", then the same TCP connection carries framed messages both ways. <b>SSE</b> is an ordinary long-lived HTTP response with <code>Content-Type: text/event-stream</code> whose body is a stream of small text events. The browser's <code>EventSource</code> API reads it and reconnects automatically.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>HTTP was built for "ask once, answer once". To push, there used to be tricks (polling, long polling). WebSockets and SSE are the clean versions: a connection that stays open on purpose.</p>
+  <p>Why two? <b>Cost and simplicity.</b> SSE is plain HTTP, so proxies, auth headers, logging and HTTP/2 multiplexing all work as normal, and the browser handles reconnects. WebSockets are more flexible but you own more: a custom protocol, heartbeats, reconnects and scaling the connection state. Use the simpler tool unless the client really needs to talk back constantly.</p>
+  <p>Why not do slow work inside the request? The user waits, the connection may time out, and a worker is tied up. Why not just use BackgroundTasks for everything? Because it lives and dies with one process: no durability, no retries, no visibility, no scaling out.</p>
+  <p>Why you should care: "design a notification system" and "design a chat app" are standard interviews (<a href="/web-realtime">real-time on the web</a>, <a href="/hld-chat">a real-time system end to end</a>), and "how would you send the email without making signup slow?" is a classic backend question. This page builds on <a href="/fa-async">async endpoints</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. BackgroundTasks: do it after the response</h3>
+  <p>Declare a <code>BackgroundTasks</code> parameter, call <code>add_task(function, *args)</code>, and FastAPI runs the function after the response has gone out.</p>
+<pre><code class="language-python" data-norun>from fastapi import BackgroundTasks, FastAPI
+from fastapi.testclient import TestClient
+
+log = []
+app = FastAPI()
+
+def send_email(to: str):
+    log.append(f"email sent to {to}")
+
+def broken(to: str):
+    raise RuntimeError("smtp is down")
+
+@app.post("/signup")
+def signup(email: str, tasks: BackgroundTasks):
+    log.append("user saved")
+    tasks.add_task(send_email, email)        # pass the function and its arguments, don't call it
+    log.append("route returning")
+    return {"ok": True}
+
+@app.post("/signup-broken")
+def signup_broken(email: str, tasks: BackgroundTasks):
+    tasks.add_task(broken, email)
+    return {"ok": True}
+
+client = TestClient(app, raise_server_exceptions=False)
+r = client.post("/signup", params={"email": "a@x.com"})
+print(r.status_code, r.json())
+print(log)
+r = client.post("/signup-broken", params={"email": "a@x.com"})
+print(r.status_code, r.json())</code></pre>
+<pre class="out">200 {'ok': True}
+['user saved', 'route returning', 'email sent to a@x.com']
+200 {'ok': True}</pre>
+  <p>The task ran after the route returned. When it crashed, the client still got <code>200</code>, because the response was already sent. That's the trade: the user doesn't wait, but they also never hear about the failure. Tasks added from dependencies and sub-dependencies are merged into the same list, so a dependency can schedule work too.</p>
+  <p>A plain <code>def</code> task runs in a thread pool; an <code>async def</code> task runs on the event loop and must not block it (<a href="/fa-async">async def vs def</a>).</p>
+
+  <h3>2. Where BackgroundTasks stops being enough</h3>
+<pre class="diagram">  BackgroundTasks                        Job queue
+  ┌─────────────────────┐        ┌─────────┐   ┌───────┐   ┌────────┐
+  │ one app process     │        │ API     │──►│ queue │──►│ worker │
+  │  route ► response   │        │ process │   │(Redis,│   │ process│
+  │  then task          │        └─────────┘   │ SQS..)│   └───┬────┘
+  │ crash = task lost   │         can restart  └───────┘  retry, scale,
+  │ no retry, no status │                       durable   report status
+  └─────────────────────┘</pre>
+  <p>Reach for a queue (<a href="/hld-queues">queues and workers</a>) when the answer to any of these is yes:</p>
+  <div class="flow">
+   <div class="fs"><div class="q"><b>Must it still happen if the server restarts or deploys?</b></div><div class="a">Yes: use a queue. BackgroundTasks lives in memory and vanishes with the process.</div></div>
+   <div class="fs"><div class="q"><b>Does it need retries, a status or a result for the user?</b></div><div class="a">Yes: use a queue with a job id the client can poll.</div></div>
+   <div class="fs"><div class="q"><b>Is it heavy on CPU or long (minutes)?</b></div><div class="a">Yes: use a queue and separate workers, so it can't slow the API.</div></div>
+   <div class="fs"><div class="q"><b>Small, fast, fine to lose occasionally?</b></div><div class="a">Then BackgroundTasks is exactly right: an email nudge, a log line, a cache warm-up.</div></div>
+  </div>
+  <p>The FastAPI docs say the same: for heavy computation that doesn't need to share memory with your app, or work spread across servers, use something like Celery. For small jobs that need your app's objects, BackgroundTasks is enough.</p>
+
+  <h3>3. WebSockets: a two-way endpoint</h3>
+  <p>A WebSocket route is <code>@app.websocket(path)</code>. You <code>accept()</code> the connection, then loop on <code>receive_text()</code> and <code>send_text()</code>. When the client leaves, <code>receive_*</code> raises <code>WebSocketDisconnect</code>. <code>TestClient.websocket_connect</code> opens a real session against your app:</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+closed = []
+
+@app.websocket("/echo")
+async def echo(ws: WebSocket):
+    await ws.accept()
+    try:
+        while True:
+            text = await ws.receive_text()
+            await ws.send_json({"echo": text, "length": len(text)})
+    except WebSocketDisconnect as e:
+        closed.append(e.code)
+
+client = TestClient(app)
+with client.websocket_connect("/echo") as ws:
+    ws.send_text("hello")
+    print(ws.receive_json())
+    ws.send_text("again")
+    print(ws.receive_json())
+print("closed with code", closed)</code></pre>
+<pre class="out">{'echo': 'hello', 'length': 5}
+{'echo': 'again', 'length': 5}
+closed with code [1000]</pre>
+  <p>Code 1000 means a normal close. The loop is the whole lifetime of the connection: the handler function doesn't return until the client leaves, so each open socket holds one task on the event loop. That is cheap for async code, which is why WebSocket routes should be <code>async def</code>.</p>
+
+  <h3>4. A broadcast manager and WebSocket auth</h3>
+  <p>To send a message to everyone, keep the open connections somewhere. The usual first version is a small manager class. The second concern is auth: browsers can't set an <code>Authorization</code> header on a WebSocket, so you typically pass a short-lived token in the query string or a cookie (<a href="/fa-auth">auth</a> shows the tokens). Reject <b>before</b> accepting by raising <code>WebSocketException</code>.</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI, Query, WebSocket, WebSocketDisconnect, WebSocketException, status
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+class Manager:
+    def __init__(self):
+        self.conns: dict[str, WebSocket] = {}
+
+    async def connect(self, name: str, ws: WebSocket):
+        await ws.accept()
+        self.conns[name] = ws
+
+    def disconnect(self, name: str):
+        self.conns.pop(name, None)
+
+    async def broadcast(self, text: str):
+        for ws in list(self.conns.values()):
+            await ws.send_text(text)
+
+manager = Manager()
+
+@app.websocket("/ws/{name}")
+async def chat(ws: WebSocket, name: str, token: str = Query(default="")):
+    if token != "demo-token":                                   # real code: verify a JWT here
+        raise WebSocketException(code=status.WS_1008_POLICY_VIOLATION)
+    await manager.connect(name, ws)
+    await manager.broadcast(f"{name} joined")
+    try:
+        while True:
+            msg = await ws.receive_text()
+            await manager.broadcast(f"{name}: {msg}")
+    except WebSocketDisconnect:
+        manager.disconnect(name)
+        await manager.broadcast(f"{name} left")
+
+with TestClient(app) as client:      # one client = one event loop shared by all the sockets
+    with client.websocket_connect("/ws/asha?token=demo-token") as a:
+        print(a.receive_text())
+        with client.websocket_connect("/ws/ravi?token=demo-token") as b:
+            print(a.receive_text(), "|", b.receive_text())
+            a.send_text("hi")
+            print(a.receive_text(), "|", b.receive_text())
+        print(a.receive_text())
+    try:
+        with client.websocket_connect("/ws/mallory?token=nope"):
+            pass
+    except WebSocketDisconnect as e:
+        print("rejected with code", e.code)
+
+print("still connected:", list(manager.conns))</code></pre>
+<pre class="out">asha joined
+ravi joined | ravi joined
+asha: hi | asha: hi
+ravi left
+rejected with code 1008
+still connected: []
+</pre>
+  <p>In the test, <code>with TestClient(app) as client:</code> keeps one event loop alive for all the sockets. Without it, every <code>websocket_connect</code> gets its own loop, and a handler on one loop writing to a socket owned by another can hang. Real servers have one loop per worker, so this is only a testing detail.</p>
+  <p>The manager keeps connections in one process's memory. That is fine for one worker and breaks as soon as you run two: a message sent to server A never reaches users connected to server B. The fix is a shared pub/sub channel (Redis, a broker, the database's <code>LISTEN/NOTIFY</code>), where every server subscribes and forwards messages to its own sockets. That's a big part of the <a href="/hld-chat">chat system design</a> answer. Two more habits: send heartbeats (ping) so dead connections get noticed, and remove a connection from the manager as soon as sending to it fails.</p>
+<pre class="diagram">  1 process:              2+ processes (needs a shared channel):
+
+  A ─┐                     A ──► server 1 ─┐
+  B ─┼─► server ─► all     B ──► server 1 ─┼─► Redis pub/sub ─┐
+  C ─┘                     C ──► server 2 ─┘        ▲         │
+                                                    └─────────┘
+                           each server forwards channel messages
+                           to the sockets it holds</pre>
+
+  <h3>5. SSE with FastAPI's built-in support</h3>
+  <p>Recent FastAPI versions have Server-Sent Events built in (the docs say it arrived in 0.135.0). You write an async generator, set <code>response_class=EventSourceResponse</code>, and every <code>yield</code> becomes one event. Each yielded item is JSON-encoded into a <code>data:</code> line. Wrap it in <code>ServerSentEvent</code> when you need a named event, an id or a retry hint.</p>
+<pre><code class="language-python" data-norun>from collections.abc import AsyncIterable
+from fastapi import FastAPI
+from fastapi.sse import EventSourceResponse, ServerSentEvent
+from fastapi.testclient import TestClient
+from pydantic import BaseModel
+
+app = FastAPI()
+
+class Tick(BaseModel):
+    n: int
+
+@app.get("/ticks", response_class=EventSourceResponse)
+async def ticks() -&gt; AsyncIterable[Tick]:
+    for n in range(3):
+        yield Tick(n=n)
+
+@app.get("/job", response_class=EventSourceResponse)
+async def job() -&gt; AsyncIterable[ServerSentEvent]:
+    yield ServerSentEvent(data={"pct": 50}, event="progress", id="1")
+    yield ServerSentEvent(raw_data="[DONE]", event="done", id="2")
+
+client = TestClient(app)
+with client.stream("GET", "/ticks") as r:
+    print(r.status_code, r.headers["content-type"], r.headers["cache-control"])
+    print(repr(r.read().decode()))
+with client.stream("GET", "/job") as r:
+    print(r.read().decode())</code></pre>
+<pre class="out">200 text/event-stream; charset=utf-8 no-cache
+'data: {"n":0}\n\ndata: {"n":1}\n\ndata: {"n":2}\n\n'
+event: progress
+data: {"pct": 50}
+id: 1
+
+event: done
+data: [DONE]
+id: 2
+</pre>
+  <p>That's the whole SSE wire format: lines of <code>field: value</code>, with a blank line ending each event. In the browser, <code>new EventSource("/job")</code> turns those into events (<code>es.addEventListener("progress", ...)</code>), and reconnects after a drop, sending the last <code>id</code> it saw in a <code>Last-Event-ID</code> header. According to the FastAPI docs, it also sends a keep-alive comment every 15 seconds when idle, and turns off proxy buffering for you. Use <code>raw_data</code> for text that must not be JSON-encoded, like an LLM's <code>[DONE]</code> marker. SSE also works over POST in FastAPI, which matters for chat-style streaming where the prompt goes in the body.</p>
+  <p>If you're on an older FastAPI without <code>fastapi.sse</code>, you can produce the same format by hand: return a <code>StreamingResponse</code> with <code>media_type="text/event-stream"</code> and yield strings like <code>"data: ...\n\n"</code> (step 7).</p>
+
+  <h3>6. Resuming after a reconnect with Last-Event-ID</h3>
+  <p>Give every event an id, and let the endpoint read the <code>Last-Event-ID</code> header. A reconnecting client then gets only what it missed.</p>
+<pre><code class="language-python" data-norun>from collections.abc import AsyncIterable
+from typing import Annotated
+from fastapi import FastAPI, Header
+from fastapi.sse import EventSourceResponse, ServerSentEvent
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+MESSAGES = ["one", "two", "three", "four"]
+
+@app.get("/feed", response_class=EventSourceResponse)
+async def feed(last_event_id: Annotated[int | None, Header()] = None) -&gt; AsyncIterable[ServerSentEvent]:
+    start = 0 if last_event_id is None else last_event_id + 1
+    for i in range(start, len(MESSAGES)):
+        yield ServerSentEvent(data=MESSAGES[i], id=str(i))
+
+def ids_and_data(text):
+    return [line for line in text.splitlines() if line.startswith(("id:", "data:"))]
+
+client = TestClient(app)
+with client.stream("GET", "/feed") as r:
+    print(ids_and_data(r.read().decode()))
+with client.stream("GET", "/feed", headers={"Last-Event-ID": "1"}) as r:      # reconnect after id 1
+    print(ids_and_data(r.read().decode()))</code></pre>
+<pre class="out">['data: "one"', 'id: 0', 'data: "two"', 'id: 1', 'data: "three"', 'id: 2', 'data: "four"', 'id: 3']
+['data: "three"', 'id: 2', 'data: "four"', 'id: 3']
+</pre>
+  <p>Resuming only works if your server can regenerate or look up what was missed (a database, a log, a stream with offsets). That's the real engineering cost behind the one-line header.</p>
+
+  <h3>7. StreamingResponse: any generator becomes a body</h3>
+  <p><code>StreamingResponse</code> takes an iterator (sync or async) and sends each chunk as it's produced, without building the whole body in memory. It's the base for file downloads, CSV exports and the hand-written SSE format. The generator is lazy, exactly as in <a href="/py-iterators">iterators and generators</a>.</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.responses import StreamingResponse
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/words")
+async def words():
+    async def gen():
+        for word in ["alpha", "beta", "gamma"]:
+            yield word + "\n"            # each chunk is sent as soon as it exists
+    return StreamingResponse(gen(), media_type="text/plain")
+
+@app.get("/manual-sse")
+async def manual_sse():
+    async def gen():
+        for n in range(2):
+            yield f"data: {n}\n\n"       # the blank line ends an event
+    return StreamingResponse(gen(), media_type="text/event-stream")
+
+client = TestClient(app)
+r = client.get("/words")
+print(repr(r.text), r.headers["content-type"])
+print(repr(client.get("/manual-sse").text))</code></pre>
+<pre class="out">'alpha\nbeta\ngamma\n' text/plain; charset=utf-8
+'data: 0\n\ndata: 1\n\n'</pre>
+  <p>Streaming a response means the status line and headers go out first. If the generator fails halfway, you can't change the status to 500 any more; the client just sees a broken stream. Validate things before you start streaming.</p>
+
+  <h3>8. Choosing between them</h3>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>You need</th><th>Pick</th><th>Why</th></tr></thead>
+   <tbody>
+    <tr><td>Send an email after signup</td><td>BackgroundTasks (or a queue if it must not be lost)</td><td>Not real-time at all</td></tr>
+    <tr><td>Notifications, live scores, a progress bar</td><td>SSE</td><td>One-way, plain HTTP, auto-reconnect</td></tr>
+    <tr><td>Stream LLM tokens to the page</td><td>SSE (over GET or POST)</td><td>One-way text stream</td></tr>
+    <tr><td>Chat, multiplayer, collaborative editing</td><td>WebSocket</td><td>Both sides send often, low latency</td></tr>
+    <tr><td>Big file or export</td><td>StreamingResponse</td><td>Don't build it in memory</td></tr>
+    <tr><td>Updates every minute or so</td><td>Plain polling</td><td>Simplest, and good enough</td></tr>
+   </tbody>
+  </table></div>
+  <p>The wider comparison, including long polling and HTTP/2 details, is in <a href="/web-realtime">real-time on the web</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Calling the function instead of passing it</h4>
+    <p><code>tasks.add_task(send_email(addr))</code> runs <code>send_email</code> immediately, inside the request, and schedules its return value. Pass the function and its arguments separately. Exercise 5.</p></div>
+   <div class="g"><h4>Background tasks die with the process</h4>
+    <p>A restart, a crash or a deploy loses queued tasks, and exceptions are only logged. No retries, no status. If losing it would hurt, use a real queue.</p></div>
+   <div class="g"><h4>Blocking the event loop in an <code>async def</code> task or socket handler</h4>
+    <p><code>time.sleep</code> or a sync HTTP call freezes every request and every WebSocket on that worker. Use async libraries or a plain <code>def</code> (which runs in a thread pool).</p></div>
+   <div class="g"><h4>Not handling <code>WebSocketDisconnect</code></h4>
+    <p>The dead socket stays in your manager, and the next broadcast raises. Catch the disconnect, remove the connection, and guard sends. Exercise 6.</p></div>
+   <div class="g"><h4>An in-memory manager with several workers</h4>
+    <p>Each process only knows its own sockets. Behind a load balancer with 2+ workers you need shared pub/sub, and often sticky routing or reconnect logic.</p></div>
+   <div class="g"><h4>Auth on a WebSocket</h4>
+    <p>You can't set headers from browser JavaScript. Check the token before <code>accept()</code> (a handshake rejection). Don't put long-lived secrets in the URL, since URLs end up in logs. Exercise 7.</p></div>
+   <div class="g"><h4>Proxies that buffer or time out</h4>
+    <p>nginx and some CDNs buffer responses or close idle connections, which silently breaks SSE and WebSockets. Disable buffering for the stream, raise idle timeouts, and send keep-alives (FastAPI's SSE does this for you).</p></div>
+   <div class="g"><h4>SSE and the six-connection limit</h4>
+    <p>Over HTTP/1.1, a browser allows only about six connections per domain, shared by all tabs. Several tabs each holding an SSE stream can starve the rest. HTTP/2 raises the limit a lot.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In FastAPI apps</h4><ul>
+    <li>Signup flows: save the user, schedule the welcome email, return fast.</li>
+    <li>Live order status, build logs and LLM chat use SSE.</li>
+    <li>Chat, presence and collaborative tools use WebSockets, with a Redis pub/sub layer once you run more than one worker.</li>
+   </ul></div>
+   <div class="w"><h4>In interviews</h4><ul>
+    <li>"Design a notification system", "design a chat app", "how do you stream ChatGPT-style output?", "BackgroundTasks vs Celery".</li>
+    <li>Be ready to say why you picked SSE over WebSockets, not just what each is.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>The connection manager is the observer pattern: subscribers register, a publisher broadcasts.</li>
+    <li>A worker pulling from a queue is the producer-consumer pattern (Exercise 8).</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Connection counts and memory per connection decide how many servers you need. Millions of sockets need a gateway tier.</li>
+    <li>Queues decouple the API from slow work and absorb spikes. See <a href="/hld-queues">queues and workers</a> and <a href="/hld-chat">chat</a>.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://fastapi.tiangolo.com/tutorial/server-sent-events/">Server-Sent Events (SSE) (FastAPI docs)</a><span>The official guide to the built-in SSE support, with named events, ids and resuming.</span></li>
+   <li><span class="tag read">Read</span><a href="https://fastapi.tiangolo.com/tutorial/background-tasks/">Background Tasks (FastAPI docs)</a><span>Short and clear, including when to reach for Celery instead.</span></li>
+   <li><span class="tag read">Read</span><a href="https://fastapi.tiangolo.com/advanced/websockets/">WebSockets (FastAPI docs)</a><span>The connection manager pattern and WebSocket dependencies and auth.</span></li>
+   <li><span class="tag read">Read</span><a href="https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events">Using server-sent events (MDN)</a><span>The browser side: <code>EventSource</code>, the event format, reconnects and the connection limit.</span></li>
+   <li><span class="tag read">Read</span><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API">WebSocket API (WebSockets) (MDN)</a><span>How the browser API works, plus the honest note about missing backpressure.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Two tasks, one from a dependency</h4>
+<pre><code class="language-python" data-norun>from fastapi import BackgroundTasks, Depends, FastAPI
+from fastapi.testclient import TestClient
+
+log = []
+app = FastAPI()
+
+def note(msg: str):
+    log.append(msg)
+
+def audit(tasks: BackgroundTasks):
+    log.append("dependency runs")
+    tasks.add_task(note, "audit task")
+
+@app.post("/order")
+def order(tasks: BackgroundTasks, _=Depends(audit)):
+    log.append("route runs")
+    tasks.add_task(note, "email task")
+    return {"ok": True}
+
+TestClient(app).post("/order")
+print(log)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">['dependency runs', 'route runs', 'audit task', 'email task']</pre>
+    <p>The dependency runs first and adds its task, then the route adds its own. FastAPI hands both the same <code>BackgroundTasks</code> object, and the tasks run in the order they were added, after the response.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. What does the client see?</h4>
+<pre><code class="language-python" data-norun>from collections.abc import AsyncIterable
+from fastapi import FastAPI
+from fastapi.sse import EventSourceResponse, ServerSentEvent
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/e", response_class=EventSourceResponse)
+async def e() -&gt; AsyncIterable[ServerSentEvent]:
+    yield ServerSentEvent(data="hi", event="greet")
+    yield ServerSentEvent(raw_data="hi")
+
+with TestClient(app).stream("GET", "/e") as r:
+    print(repr(r.read().decode()))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">'event: greet\ndata: "hi"\n\ndata: hi\n\n'</pre>
+    <p><code>data</code> is JSON-encoded, so the string <code>hi</code> arrives with quotes. <code>raw_data</code> is sent as it is. Each event ends with a blank line. If your client expects plain text (an LLM stream, a <code>[DONE]</code> marker), use <code>raw_data</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Message order on a WebSocket</h4>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI, WebSocket
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.websocket("/ws")
+async def ws(socket: WebSocket):
+    await socket.accept()
+    await socket.send_text("ready")
+    for _ in range(2):
+        text = await socket.receive_text()
+        await socket.send_text(text.upper())
+    await socket.close()
+
+with TestClient(app).websocket_connect("/ws") as s:
+    print(s.receive_text())
+    s.send_text("a")
+    s.send_text("b")
+    print(s.receive_text(), s.receive_text())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">ready
+A B</pre>
+    <p>The server speaks first ("ready"), because it sends right after accepting. Messages on one socket keep their order. After two echoes the server closes the connection, so the <code>with</code> block exits cleanly.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Does a streamed response know its length?</h4>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/stream")
+async def stream():
+    async def gen():
+        yield "a"
+        yield "b"
+    return StreamingResponse(gen(), media_type="text/plain")
+
+@app.get("/json")
+async def plain():
+    return JSONResponse({"a": 1})
+
+c = TestClient(app)
+print("content-length" in c.get("/stream").headers, "content-length" in c.get("/json").headers)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">False True
+</pre>
+    <p>A normal response is built whole, so its size is known. A streamed one is produced piece by piece, so the server can't say how long it will be and sends it in chunks instead. It also means a client can't show a percentage for a streamed download unless you send the size yourself.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. The email goes out before the user is saved</h4>
+<pre><code class="language-python" data-norun>from fastapi import BackgroundTasks, FastAPI
+from fastapi.testclient import TestClient
+
+log = []
+app = FastAPI()
+
+def send_email(to: str):
+    log.append(f"email to {to}")
+
+@app.post("/signup")
+def signup(email: str, tasks: BackgroundTasks):
+    tasks.add_task(send_email(email))
+    log.append("user saved")
+    return {"ok": True}
+
+TestClient(app, raise_server_exceptions=False).post("/signup", params={"email": "a@x.com"})
+print(log)       # expected ['user saved', 'email to a@x.com']</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">['email to a@x.com', 'user saved']</pre>
+    <p><code>send_email(email)</code> is a call, so it ran right there in the request, and <code>add_task</code> was handed its return value (<code>None</code>). That also hid a second bug: running a <code>None</code> task later fails quietly. Pass the function and its arguments separately:</p>
+<pre><code class="language-python" data-norun>from fastapi import BackgroundTasks, FastAPI
+from fastapi.testclient import TestClient
+
+log = []
+app = FastAPI()
+
+def send_email(to: str):
+    log.append(f"email to {to}")
+
+@app.post("/signup")
+def signup(email: str, tasks: BackgroundTasks):
+    tasks.add_task(send_email, email)
+    log.append("user saved")
+    return {"ok": True}
+
+TestClient(app).post("/signup", params={"email": "a@x.com"})
+print(log)</code></pre>
+<pre class="out">['user saved', 'email to a@x.com']</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. One dead socket silences everyone</h4>
+   <p>A hub broadcasts to every connection. One client has dropped without the server noticing. The others never get the message.</p>
+<pre><code class="language-python">import asyncio
+
+class Dead:
+    async def send_text(self, text):
+        raise ConnectionError("closed")
+
+class Alive:
+    def __init__(self):
+        self.got = []
+    async def send_text(self, text):
+        self.got.append(text)
+
+class Hub:
+    def __init__(self):
+        self.conns = []
+    async def broadcast(self, text):
+        for ws in self.conns:
+            await ws.send_text(text)
+
+async def main():
+    hub = Hub()
+    a, b = Alive(), Alive()
+    hub.conns = [a, Dead(), b]
+    try:
+        await hub.broadcast("hello")
+    except ConnectionError as e:
+        print("broadcast failed:", e)
+    print(a.got, b.got)         # expected ['hello'] ['hello']
+
+asyncio.run(main())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">broadcast failed: closed
+['hello'] []</pre>
+    <p>The exception from the dead socket escapes the loop, so everyone after it is skipped. Treat a failed send as "that client is gone": drop it and carry on.</p>
+<pre><code class="language-python">import asyncio
+
+class Dead:
+    async def send_text(self, text):
+        raise ConnectionError("closed")
+
+class Alive:
+    def __init__(self):
+        self.got = []
+    async def send_text(self, text):
+        self.got.append(text)
+
+class Hub:
+    def __init__(self):
+        self.conns = []
+    async def broadcast(self, text):
+        for ws in list(self.conns):          # copy: we may remove while looping
+            try:
+                await ws.send_text(text)
+            except Exception:
+                self.conns.remove(ws)
+
+async def main():
+    hub = Hub()
+    a, b = Alive(), Alive()
+    hub.conns = [a, Dead(), b]
+    await hub.broadcast("hello")
+    print(a.got, b.got, len(hub.conns))
+
+asyncio.run(main())</code></pre>
+<pre class="out">['hello'] ['hello'] 2</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Rejected, but only after connecting</h4>
+   <p>The endpoint checks the token after <code>accept()</code>. A bad client still completes the handshake and holds a connection open for a moment.</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.websocket("/ws")
+async def ws(socket: WebSocket, token: str = ""):
+    await socket.accept()
+    if token != "ok":
+        await socket.close(code=1008)
+        return
+    await socket.send_text("welcome")
+
+with TestClient(app).websocket_connect("/ws?token=bad") as s:
+    print("connected")
+    try:
+        s.receive_text()
+    except WebSocketDisconnect as e:
+        print("closed", e.code)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">connected
+closed 1008
+</pre>
+    <p>After <code>accept()</code> the client believes it's in. Raise <code>WebSocketException</code> <b>before</b> accepting, and the handshake itself is refused. The client never gets a usable connection:</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI, WebSocket, WebSocketDisconnect, WebSocketException, status
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.websocket("/ws")
+async def ws(socket: WebSocket, token: str = ""):
+    if token != "ok":
+        raise WebSocketException(code=status.WS_1008_POLICY_VIOLATION)
+    await socket.accept()
+    await socket.send_text("welcome")
+
+try:
+    with TestClient(app).websocket_connect("/ws?token=bad") as s:
+        print("connected")
+except WebSocketDisconnect as e:
+    print("refused", e.code)</code></pre>
+<pre class="out">refused 1008</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. A tiny job queue with retries</h4>
+   <p>Using <code>asyncio.Queue</code>, write a worker that takes jobs, retries a job that raises (up to 3 tries, putting it at the back of the queue), and records results. Make the job <code>"report"</code> fail twice before it succeeds. This is what BackgroundTasks lacks, in miniature.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">import asyncio
+
+attempts = {}
+
+async def run_job(name):
+    attempts[name] = attempts.get(name, 0) + 1
+    if name == "report" and attempts[name] &lt; 3:
+        raise RuntimeError("temporary failure")
+    return f"{name} done"
+
+async def worker(queue, results, max_tries=3):
+    while True:
+        name, tries = await queue.get()
+        try:
+            results.append(await run_job(name))
+        except RuntimeError:
+            if tries + 1 &lt; max_tries:
+                await queue.put((name, tries + 1))        # retry later
+            else:
+                results.append(f"{name} gave up")
+        finally:
+            queue.task_done()
+
+async def main():
+    queue, results = asyncio.Queue(), []
+    task = asyncio.create_task(worker(queue, results))
+    for name in ["email", "report", "resize"]:
+        await queue.put((name, 0))
+    await queue.join()                  # wait until every job (and retry) is finished
+    task.cancel()
+    print(results)
+    print(attempts)
+
+asyncio.run(main())</code></pre>
+<pre class="out">['email done', 'resize done', 'report done']
+{'email': 1, 'report': 3, 'resize': 1}</pre>
+    <p>The failed job goes to the back of the line, so the others aren't blocked behind it. A real queue (Celery, RQ, SQS) adds what this toy lacks: it survives restarts, runs workers on other machines, backs off between retries and keeps a dead-letter list.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. Chat rooms</h4>
+   <p>Extend the broadcast manager with rooms: <code>/ws/{room}/{name}</code>. A message should reach only people in the same room. Test with two clients in room <code>a</code> and one in room <code>b</code>.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python" data-norun>from collections import defaultdict
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+rooms: dict[str, list[WebSocket]] = defaultdict(list)
+
+async def broadcast(room: str, text: str):
+    for ws in list(rooms[room]):
+        await ws.send_text(text)
+
+@app.websocket("/ws/{room}/{name}")
+async def chat(ws: WebSocket, room: str, name: str):
+    await ws.accept()
+    rooms[room].append(ws)
+    await broadcast(room, f"{name} joined {room}")
+    try:
+        while True:
+            await broadcast(room, f"{name}: {await ws.receive_text()}")
+    except WebSocketDisconnect:
+        rooms[room].remove(ws)
+        await broadcast(room, f"{name} left")
+
+with TestClient(app) as client:
+    with client.websocket_connect("/ws/a/asha") as asha:
+        print(asha.receive_text())
+        with client.websocket_connect("/ws/a/ravi") as ravi, client.websocket_connect("/ws/b/zoya") as zoya:
+            print(asha.receive_text(), "|", ravi.receive_text(), "|", zoya.receive_text())
+            ravi.send_text("hello")
+            print(asha.receive_text(), "|", ravi.receive_text())
+            zoya.send_text("anyone?")
+            print(zoya.receive_text())
+print({room: len(sockets) for room, sockets in rooms.items()})</code></pre>
+<pre class="out">asha joined a
+ravi joined a | ravi joined a | zoya joined b
+ravi: hello | ravi: hello
+zoya: anyone?
+{'a': 0, 'b': 0}
+</pre>
+    <p>The room is just a key in the dictionary. The same idea scales to "one room per document" or "one channel per user", and across several servers it becomes a pub/sub channel name.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>BackgroundTasks or Celery?</h4>
+   <div class="say"><b>Say this:</b> "BackgroundTasks runs a function after the response, inside the same process. It's great for small things like a confirmation email, but it's lost if the process dies, it has no retries and no status. Celery or another queue puts the job in a broker, and separate workers run it, so it survives restarts, retries on failure, and scales out. If losing the job would matter, I use a queue."</div>
+   <p class="fu"><b>Follow-up:</b> "How does the user find out the job finished?" Return a job id immediately, store status in a database or Redis, and let the client poll it or listen over SSE. See <a href="/hld-queues">queues and workers</a>.</p></div>
+  <div class="qa"><h4>WebSockets or SSE: how do you choose?</h4>
+   <div class="say"><b>Say this:</b> "If only the server needs to push, like notifications, progress or LLM streaming, I use SSE. It's plain HTTP, so auth, proxies and HTTP/2 just work, and the browser reconnects and resumes on its own. If both sides send a lot, like chat or collaborative editing, I use a WebSocket. It's more powerful but I have to handle heartbeats, reconnects and scaling myself."</div>
+   <p class="fu"><b>Follow-up:</b> "Can SSE send data from the client?" Not on the same stream. The client makes ordinary requests for that.</p></div>
+  <div class="qa"><h4>How do you scale WebSockets across servers?</h4>
+   <div class="say"><b>Say this:</b> "Each server only holds its own sockets, so a message on server A can't reach a user on server B directly. I put a shared pub/sub channel between them, like Redis: every server subscribes, and when a message arrives it publishes once and each server forwards it to its local sockets. I also plan for reconnects, heartbeats to detect dead clients, and a gateway tier if connection counts get huge."</div></div>
+  <div class="qa"><h4>How do you stream an LLM answer to the browser in FastAPI?</h4>
+   <div class="say"><b>Say this:</b> "I use SSE. The route is an async generator that yields each token or chunk as the model produces it, with <code>EventSourceResponse</code> (or a <code>StreamingResponse</code> with <code>text/event-stream</code> on older versions). The browser reads it with <code>EventSource</code> or <code>fetch</code> streaming and appends the text. I send a final event so the client knows it's done."</div>
+   <p class="fu"><b>Follow-up:</b> "What if the client disconnects?" The server should stop generating, so I watch for cancellation and clean up, otherwise I keep paying for tokens nobody reads.</p></div>
+  <div class="qa"><h4>Does a BackgroundTask failure affect the response?</h4>
+   <div class="say"><b>Say this:</b> "No. The response has already been sent, so the client sees success even if the task crashes. The error just gets logged. That's why I wrap tasks with my own logging or error reporting, and move anything important to a real queue with retries."</div></div>
+  <div class="qa"><h4>How do you authenticate a WebSocket?</h4>
+   <div class="say"><b>Say this:</b> "Browsers can't set an Authorization header on a WebSocket, so I pass a short-lived token in the query string, or rely on a cookie. I verify it before accepting the connection, and raise <code>WebSocketException</code> with a 1008 code if it's bad. I keep the token short-lived because URLs get logged. See <a href="/fa-auth">auth</a> for issuing the tokens."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

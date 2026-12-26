@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Git beyond add, commit, push (Dev tooling) · Study hub</title>
+<meta name="description" content="Branches, rebase vs merge, resolving conflicts, reset vs revert, and a clean pull request.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/ops-git">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Git beyond add, commit, push (Dev tooling) · Study hub">
+<meta property="og:description" content="Branches, rebase vs merge, resolving conflicts, reset vs revert, and a clean pull request.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/ops-git">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="ops-git">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops" open><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready on" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="ops-git">
+ <div class="crumb">Delivery and tooling</div>
+ <h1>Git beyond add, commit, push</h1>
+ <p class="hook">A branch is a tiny file with one commit id in it. Once you see that, rebase and reset stop being scary.</p>
+ <div class="meta"><span>About 30 min to read, 60 min to practise</span><button class="donebtn" data-done="ops-git" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>Git stores snapshots: each commit points to a full tree of files and to its parent commits, which makes history a directed acyclic graph. A branch is just a movable pointer to a commit, and HEAD says which branch you're on. Merge joins two lines of history and keeps both; rebase replays your commits on a new base and creates new commits, so I never rebase commits other people build on. To undo, I use revert on shared history and reset on my own, and the reflog gets me back if I get it wrong.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: save points and bookmarks</h2>
+  <div class="analogy">
+   <p>Think of a game with <b>save points</b>. Each save is a complete picture of the world at that moment, and it remembers which save you made it from. You can't edit an old save. You can only make new ones.</p>
+   <p>A <b>branch</b> is a bookmark stuck on one save. When you save again, the bookmark moves forward. Try a risky route with a second bookmark and the first one stays put.</p>
+   <p><b>HEAD</b> is "you are here". Undoing is mostly moving a bookmark back, not destroying saves, which is why lost work is usually still there.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>Git is a database of objects, each named by a hash of its content. A <b>blob</b> is a file's contents, a <b>tree</b> is a folder listing, and a <b>commit</b> points to one tree, its parent commits, an author and a message.</p>
+  <p>Three places matter day to day:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Place</th><th>What it holds</th><th>Moves forward with</th></tr></thead>
+   <tbody>
+    <tr><td><b>Working tree</b></td><td>the files you edit</td><td>your editor</td></tr>
+    <tr><td><b>Staging area</b> (the index)</td><td>the snapshot you're building</td><td><code>git add</code></td></tr>
+    <tr><td><b>Repository</b></td><td>commits and branches, in <code>.git</code></td><td><code>git commit</code></td></tr>
+   </tbody>
+  </table></div>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Snapshots make switching branches and comparing any two points cheap, because Git never has to replay a long chain of changes to know what a file looked like. Unchanged files cost nothing extra: the new tree points at the same blob.</p>
+  <p>Content hashing means history can't be changed quietly. A commit's id depends on its tree and its parent ids, so "editing" an old commit really creates a new one, and every commit after it gets a new id too. That single fact explains why rewriting shared history causes pain.</p>
+  <p>Why you should care: every team uses Git daily, "rebase vs merge" and "reset vs revert" are standard questions, and <a href="/ops-cicd">CI/CD</a> runs off your pushes and merges.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. A commit is a snapshot plus parents</h3>
+  <p>Look inside one. This is the second commit of a tiny repo:</p>
+<pre><code class="language-bash">git cat-file -p HEAD</code></pre>
+<pre class="out">tree 8ba177e8dedd37e29cc091554e952ac7c9460af7
+parent 3b3163c1896fc7c6aae97acf91b806153debcf74
+author Dev &lt;dev@example.com&gt; 1767241800 +0530
+committer Dev &lt;dev@example.com&gt; 1767241800 +0530
+
+Add host</pre>
+  <p>No diff is stored in the commit. Git works out diffs when you ask, by comparing two trees. Follow parent pointers and you get a <b>DAG</b> (directed acyclic graph): arrows point back in time and never loop. It's the same structure you study in <a href="/dsa-graphs">graphs</a>.</p>
+<pre class="diagram">A ◄── B ◄── C ◄────── M     M is a merge commit: two parents
+       ▲               │
+       └──── D ◄── E ◄─┘</pre>
+
+  <h3>2. Branches are pointers, HEAD points at a branch</h3>
+<pre><code class="language-bash">cat .git/HEAD
+cat .git/refs/heads/main</code></pre>
+<pre class="out">ref: refs/heads/main
+f866688063bf8d87dfdb5826cf142e714593a509</pre>
+<pre class="diagram">on main, after two commits      after git switch -c feature, commit
+
+HEAD ──► main                   main ──────────┐
+          │                                    ▼
+          ▼                     A ◄── B ◄───── C ◄── D
+A ◄── B ◄─C                                          ▲
+                                HEAD ──► feature ────┘</pre>
+  <p>Creating a branch writes one small pointer, so it's instant. Committing moves only the branch HEAD points to. If HEAD points straight at a commit instead of a branch, that's a <b>detached HEAD</b>: commits made there have no branch holding them.</p>
+
+  <h3>3. Staging lets you choose what goes in</h3>
+  <p>Commit <code>a=1</code>, stage <code>a=2</code>, then edit the file again to <code>a=3</code>:</p>
+<pre><code class="language-bash">git status --short     # left letter: staged, right: not staged
+git diff               # working tree vs staging
+git diff --staged      # staging vs last commit</code></pre>
+<pre class="out">MM f
+diff --git a/f b/f
+index 67c3fdf..cee2fd0 100644
+--- a/f
++++ b/f
+@@ -1 +1 @@
+-a=2
++a=3
+diff --git a/f b/f
+index 73cdb8b..67c3fdf 100644
+--- a/f
++++ b/f
+@@ -1 +1 @@
+-a=1
++a=2</pre>
+  <p><code>git commit</code> now would record <code>a=2</code>. Use <code>git add -p</code> to stage a file in pieces, so one commit holds one idea.</p>
+
+  <h3>4. Merge: fast-forward or merge commit</h3>
+  <p>If <code>main</code> hasn't moved since you branched, merging just slides the pointer forward: a <b>fast-forward</b>. If both sides have new commits, Git makes a <b>merge commit</b> with two parents.</p>
+<pre><code class="language-bash">git switch main
+git merge feat               # main has its own commit C
+git log --oneline --graph</code></pre>
+<pre class="out">*   c7fd314 Merge branch 'feat'
+|\
+| * 492564f B
+* | 08f6084 C
+|/
+* bb1d904 A</pre>
+  <p><code>git merge --no-ff</code> forces a merge commit even when a fast-forward is possible, if you want the branch visible in history.</p>
+
+  <h3>5. Rebase: replay your commits on a new base</h3>
+  <p>Same starting point, but this time rebase <code>feat</code> onto <code>main</code>. Commit <code>B</code> was <code>492564f</code> before:</p>
+<pre><code class="language-bash">git switch feat
+git rebase main
+git log --oneline --graph</code></pre>
+<pre class="out">Successfully rebased and updated refs/heads/feat.
+* 5d4ca21 B
+* 08f6084 C
+* bb1d904 A</pre>
+<pre class="diagram">before                      after git rebase main
+
+A ◄── C   (main)            A ◄── C ◄── B'   (feat)
+▲                           ▲
+└──── B   (feat)            └──── B    old commit, no branch now</pre>
+  <p><code>B'</code> has the same change and message but a new parent, so it's a <b>new commit with a new id</b>. History is now a straight line, and merging <code>feat</code> into <code>main</code> is a fast-forward.</p>
+  <div class="note"><b>The golden rule:</b> don't rebase commits that others have pulled and built on. They still have the old commits, you have replacements, and the next merge brings both back. Rebasing your own branch is fine; push it with <code>git push --force-with-lease</code>, which refuses if the remote moved since you last fetched.</div>
+  <p><b>Interactive rebase</b>, <code>git rebase -i main</code>, opens a list of your commits. Change the word in front of each one: <code>pick</code> keeps it, <code>reword</code> edits the message, <code>squash</code> folds it into the one above and combines messages, <code>fixup</code> folds it and drops its message, <code>drop</code> removes it. Reorder lines to reorder commits.</p>
+
+  <h3>6. A real conflict</h3>
+  <p><code>main</code> set <code>timeout = 10</code> to fail fast. <code>feat</code> set it to <code>60</code> for slow reports. Same line, two answers, so Git stops and asks:</p>
+<pre><code class="language-bash">git merge feat
+cat app.cfg</code></pre>
+<pre class="out">Auto-merging app.cfg
+CONFLICT (content): Merge conflict in app.cfg
+Automatic merge failed; fix conflicts and then commit the result.
+&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+timeout = 10
+=======
+timeout = 60
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; feat</pre>
+  <p>Above <code>=======</code> is your current branch, below is the branch coming in. Don't just pick a side: find out why each change was made (<code>git log -p</code>), write the line that satisfies both, delete the markers, run the tests, then:</p>
+<pre><code class="language-bash">git add app.cfg            # marks it resolved
+git commit --no-edit       # finishes the merge
+# or back out completely:  git merge --abort</code></pre>
+  <p>During a <b>rebase</b> the sides feel swapped: <code>HEAD</code> is the branch you're replaying onto, and the incoming side is your own commit. Finish with <code>git rebase --continue</code>.</p>
+
+  <h3>7. Undo: restore, reset, revert</h3>
+  <p><code>reset</code> moves your current branch to another commit. The mode decides what else it changes. Starting from three commits, after <code>git reset HEAD~1</code>:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Mode</th><th>Staging area</th><th>Your files</th></tr></thead>
+   <tbody>
+    <tr><td><code>--soft</code></td><td>keeps the undone change staged</td><td>untouched</td></tr>
+    <tr><td><code>--mixed</code> (default)</td><td>unstaged</td><td>untouched</td></tr>
+    <tr><td><code>--hard</code></td><td>reset</td><td><b>overwritten</b>, uncommitted work is lost</td></tr>
+   </tbody>
+  </table></div>
+  <p><code>git revert</code> doesn't move anything back. It adds a new commit that applies the opposite change, so it's safe on shared branches:</p>
+<pre><code class="language-bash">git revert --no-edit HEAD
+git log --oneline</code></pre>
+<pre class="out">[main 43dc597] Revert "three"
+ Date: Thu Jan 1 10:00:00 2026 +0530
+ 1 file changed, 1 deletion(-)
+43dc597 Revert "three"
+3d80c77 three
+8800aac two
+e7d2267 one</pre>
+  <p><code>git restore</code> works on files only: <code>git restore f</code> throws away unstaged edits, <code>git restore --staged f</code> unstages and keeps the edits.</p>
+
+  <h3>8. Reflog, stash and cherry-pick</h3>
+  <p>The <b>reflog</b> records every place HEAD has been in your local repo. A hard reset that "lost" two commits is easy to undo:</p>
+<pre><code class="language-bash">git reset --hard HEAD~2
+git reflog
+git reset --hard HEAD@{1}
+git log --oneline</code></pre>
+<pre class="out">HEAD is now at e7d2267 one
+e7d2267 HEAD@{0}: reset: moving to HEAD~2
+3d80c77 HEAD@{1}: commit: three
+8800aac HEAD@{2}: commit: two
+e7d2267 HEAD@{3}: commit (initial): one
+HEAD is now at 3d80c77 three
+3d80c77 three
+8800aac two
+e7d2267 one</pre>
+  <p><b>Stash</b> shelves uncommitted work so you can switch tasks: <code>git stash -u</code> (the <code>-u</code> includes new, untracked files), then <code>git stash pop</code>. <b>Cherry-pick</b> copies one commit onto your branch, for example a hotfix that must reach a release branch: <code>git cherry-pick 57d741a</code>. Like rebase, the copy gets a new id.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>.gitignore doesn't untrack files</h4><p>It only affects files Git isn't tracking yet. To stop tracking one, <code>git rm --cached file</code> and commit.</p></div>
+   <div class="g"><h4>A deleted secret is still in history</h4><p>Removing a key in a new commit leaves it in the old one. <b>Rotate the key first</b>; cleaning history (with a tool like <code>git filter-repo</code>) comes second.</p></div>
+   <div class="g"><h4>reflog is local and temporary</h4><p>It isn't pushed or cloned, and old entries expire. It also can't bring back changes you never committed or staged.</p></div>
+   <div class="g"><h4>Plain --force can erase a teammate's commits</h4><p>It overwrites the remote branch with yours. Prefer <code>--force-with-lease</code>, and protect <code>main</code> on the server.</p></div>
+   <div class="g"><h4>pull is fetch plus integrate</h4><p><code>git pull</code> merges or rebases depending on your settings. <code>git fetch</code> first, look, then decide. <code>git pull --rebase</code> avoids noise merge commits on your own branch.</p></div>
+   <div class="g"><h4>Clean merge doesn't mean working code</h4><p>Git compares lines, not meaning. One branch renames a function, another adds a call to the old name: no conflict, broken build. Tests in CI catch it.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Daily work</h4><ul>
+    <li>A clean pull request: small, one purpose, rebased on the latest <code>main</code>, noise commits squashed, and a description that says what, why and how you tested it.</li>
+    <li>Squash-merge on the hosting site turns a whole PR into one commit on <code>main</code>.</li>
+   </ul></div>
+   <div class="w"><h4>CI/CD</h4><ul>
+    <li>Pushes and pull requests trigger pipelines. See <a href="/ops-cicd">CI/CD with GitHub Actions</a>.</li>
+    <li>Build artifacts are often tagged with the commit id, so you know exactly what's running.</li>
+   </ul></div>
+   <div class="w"><h4>Data structures</h4><ul>
+    <li>History is a DAG. <code>git merge-base</code> finds the best common ancestor of two branches, a graph problem.</li>
+    <li>Objects named by content hash are a key-value store; the same idea powers build caches and <a href="/ops-docker">Docker layers</a>.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag play">Practice</span><a href="https://learngitbranching.js.org/">Learn Git Branching</a><span>Type commands and watch the commit graph move. The fastest way to make rebase and reset intuitive.</span></li>
+   <li><span class="tag read">Read</span><a href="https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell">Git - Branches in a Nutshell</a><span>The Pro Git chapter on what commits and branches really are.</span></li>
+   <li><span class="tag read">Read</span><a href="https://git-scm.com/book/en/v2/Git-Tools-Reset-Demystified">Git - Reset Demystified</a><span>Soft, mixed and hard explained through the three trees.</span></li>
+   <li><span class="tag read">Read</span><a href="https://jvns.ca/blog/2024/01/05/do-we-think-of-git-commits-as-diffs--snapshots--or-histories/">Julia Evans: Do we think of git commits as diffs, snapshots, and/or histories?</a><span>Clears up the snapshot vs diff confusion.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/getting-started/helping-others-review-your-changes">Helping others review your changes</a><span>GitHub's short guide to a reviewable pull request.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict what happens</h3>
+  <div class="ex"><h4>1. Edit after add</h4>
+<pre><code class="language-bash">echo "v1" &gt; notes &amp;&amp; git add notes &amp;&amp; git commit -m one
+echo "v2" &gt; notes &amp;&amp; git add notes
+echo "v3" &gt; notes
+git commit -m two
+git show HEAD:notes
+git status --short</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p><code>git show</code> prints <code>v2</code> and status shows <code> M notes</code> (modified, not staged). <code>git add</code> took a copy of the content at that moment; commit records the staging area, not your files.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Which merge?</h4>
+   <p>You branch <code>feat</code> from <code>main</code> and add one commit. Nobody touches <code>main</code>. You run <code>git merge feat</code> on <code>main</code>. How many new commits appear?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>None. Git prints <code>Fast-forward</code> and moves <code>main</code> to your commit. With <code>--no-ff</code> you'd get one merge commit.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Three resets</h4>
+   <p>Commits <code>one</code>, <code>two</code>, <code>three</code> each append a line to file <code>f</code>. What do <code>cat f</code> and <code>git status --short</code> show after <code>git reset --soft HEAD~1</code>? After <code>--mixed</code>? After <code>--hard</code>?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">--soft    f has 3 lines, "M  f"  (staged)
+--mixed   f has 3 lines, " M f"  (not staged)
+--hard    f has 2 lines, clean</pre>
+    <p>All three move the branch to <code>two</code>. They differ only in how far the change propagates: nowhere, to staging, to your files.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. The ignored file that isn't</h4>
+<pre><code class="language-bash"># .env is already committed
+echo ".env" &gt; .gitignore
+echo "KEY=2" &gt; .env
+git status --short</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out"> M .env
+?? .gitignore</pre>
+    <p><code>.env</code> is tracked, so ignore rules don't apply. Run <code>git rm --cached .env</code> (your local file stays), commit, and rotate the key because it's still in history.</p>
+   </div></details></div>
+
+  <h3>Fix it</h3>
+  <div class="ex"><h4>5. You committed to main by mistake</h4>
+   <p>Your last commit on <code>main</code> (not pushed) belongs on a new branch <code>feature/export</code>. Move it without losing it.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-bash">git branch feature/export    # new pointer at the current commit
+git reset --hard HEAD~1      # move main back (commit your other edits first)
+git switch feature/export</code></pre>
+    <p>The commit never moved; you only moved pointers. If it was already pushed to a shared <code>main</code>, use <code>git revert</code> instead of reset.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>6. Push rejected</h4>
+<pre class="out"> ! [rejected]        main -&gt; main (fetch first)
+error: failed to push some refs</pre>
+   <p>A teammate pushed first. Get your commit up without destroying theirs.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-bash">git pull --rebase     # fetch theirs, replay yours on top
+# resolve any conflict, git rebase --continue, run tests
+git push</code></pre>
+    <p>Never answer this with <code>--force</code>: it would delete their commit from the remote branch.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Commits vanished from a detached HEAD</h4>
+   <p>You ran <code>git checkout HEAD~1</code>, committed an experiment, then <code>git switch main</code>. Git warned about leaving a commit behind. Get it back.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-bash">git reflog                       # find the line "commit: experiment"
+git branch rescue &lt;that-id&gt;      # give it a branch so it's kept</code></pre>
+    <p>The commit still exists; nothing pointed to it. Unreferenced commits are eventually garbage-collected, so give it a branch now.</p>
+   </div></details></div>
+
+  <h3>Build it</h3>
+  <div class="ex"><h4>8. Make and resolve your own conflict</h4>
+   <p>In a temporary folder, script a repo where two branches change the same line, merge, resolve it, and end with a graph showing the merge commit.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-bash">cd "$(mktemp -d)" &amp;&amp; git init -q -b main
+echo "timeout = 30" &gt; app.cfg
+git add . &amp;&amp; git commit -qm "Add timeout"
+git switch -qc feat
+echo "timeout = 60" &gt; app.cfg &amp;&amp; git commit -qam "Raise timeout"
+git switch -q main
+echo "timeout = 10" &gt; app.cfg &amp;&amp; git commit -qam "Fail fast"
+git merge feat                      # conflict
+echo "timeout = 60" &gt; app.cfg       # your considered answer
+git add app.cfg &amp;&amp; git commit --no-edit
+git log --oneline --graph</code></pre>
+    <p>Then repeat with <code>git rebase main</code> from <code>feat</code> and notice which side the markers call <code>HEAD</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. Clean up a branch before review</h4>
+   <p>Your branch has <code>Add login form</code>, then <code>wip</code>, then <code>fix typo</code>, and <code>main</code> has moved. Produce one tidy commit on top of the latest <code>main</code> and update the remote branch safely.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-bash">git fetch origin
+git rebase -i origin/main
+# in the editor:
+#   pick  Add login form
+#   fixup wip
+#   fixup fix typo
+git push --force-with-lease</code></pre>
+    <p><code>fixup</code> folds each commit into the one above. The force is needed because the ids changed, and the lease protects you if someone else pushed to the branch.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>Merge vs rebase?</h4>
+   <div class="say"><b>Say this:</b> "Both bring in changes from another branch. Merge keeps history as it happened and adds a commit with two parents. Rebase replays my commits on the new base, giving a straight history but new commit ids. I rebase my own unshared branch to tidy it, and merge into shared branches."</div>
+   <p class="fu"><b>Follow-up:</b> "Why not rebase shared branches?" Others hold the old commits, so their next merge brings duplicates back.</p></div>
+  <div class="qa"><h4>Reset vs revert?</h4>
+   <div class="say"><b>Say this:</b> "Reset moves the branch pointer back, so commits drop out of the branch. Revert adds a new commit that undoes an earlier one, so history only grows. On anything already pushed and shared I use revert."</div>
+   <p class="fu"><b>Follow-up:</b> soft, mixed, hard: say what each does to staging and working files.</p></div>
+  <div class="qa"><h4>What is a branch in Git?</h4>
+   <div class="say"><b>Say this:</b> "A movable pointer to a commit. HEAD usually points at the current branch, and committing moves that branch forward. That's why branching is instant: nothing is copied."</div></div>
+  <div class="qa"><h4>How do you resolve a merge conflict?</h4>
+   <div class="say"><b>Say this:</b> "I read both sides and find out why each change was made, sometimes by asking the author. I write the combined result, remove the markers, run the tests, then stage and continue. If it's going badly I abort and start again."</div></div>
+  <div class="qa"><h4>You pushed a secret. What now?</h4>
+   <div class="say"><b>Say this:</b> "First I revoke and rotate it, because I have to assume it's been read. Then I remove it from the code, rewrite history if the team agrees, and add secret scanning so it doesn't happen again."</div></div>
+  <div class="qa"><h4>What makes a good pull request?</h4>
+   <div class="say"><b>Say this:</b> "Small and about one thing, with a description that says what changed, why, and how I tested it. I review my own diff first, keep unrelated refactors out, and point the reviewer to the risky part."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

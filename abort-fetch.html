@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fetch, AbortController and race conditions (JavaScript) · Study hub</title>
+<meta name="description" content="fetch basics and error handling, cancelling requests with AbortController, and stale responses in search boxes.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/abort-fetch">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Fetch, AbortController and race conditions (JavaScript) · Study hub">
+<meta property="og:description" content="fetch basics and error handling, cancelling requests with AbortController, and stale responses in search boxes.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/abort-fetch">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="abort-fetch">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready on" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="abort-fetch">
+ <div class="crumb">JavaScript core</div>
+ <h1>Fetch, AbortController and race conditions</h1>
+ <p class="hook">A 500 error counts as success to <code>fetch</code>, and your search box can show answers to a question you're no longer asking.</p>
+ <div class="meta"><span>About 25 min to read, 55 min to practise</span><button class="donebtn" data-done="abort-fetch" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p><code>fetch</code> returns a promise that resolves as soon as the response headers arrive, even for a 404 or 500, so I check <code>response.ok</code> and then read the body with a second await. It rejects when no response can be had, such as a network or CORS failure, or when aborted. To cancel, I pass an <code>AbortController</code>'s signal and call <code>abort()</code>, and <code>AbortSignal.timeout</code> gives me a deadline. In search boxes, responses can arrive out of order, so I abort the previous request or ignore any result that isn't from the latest one.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: ordering food on an app</h2>
+  <div class="analogy">
+   <p>A delivery reaching your door means the <b>delivery worked</b>, not that the food is right. The box might say "sorry, sold out". That's a 404 or 500: a response arrived, and it's bad news. Only "the rider never reached you" counts as the delivery failing.</p>
+   <p><b>Abort</b> is pressing cancel. You stop waiting, but the kitchen may already have cooked it.</p>
+   <p>The <b>race</b>: you order, change your mind and order again. If the first order arrives after the second and you eat whatever came last, you eat the wrong thing.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p><code>fetch(url, options)</code> is the built-in way to make <a href="/web-http">HTTP requests</a> in browsers and in Node. It returns a <a href="/promises-async">promise</a> for a <b>Response</b> object: <code>status</code>, <code>ok</code> (true for 200–299), <code>headers</code>, and a body you read with <code>json()</code>, <code>text()</code> or <code>blob()</code>.</p>
+  <p>An <b>AbortController</b> is a remote control for cancelling. It has a <code>signal</code> that you hand to whoever does the work, and an <code>abort()</code> method that you keep.</p>
+<pre class="diagram">your code ── abort() ──► controller
+                            │ flips
+                            ▼
+                          signal ──► fetch(url, { signal })
+                                     rejects with AbortError</pre>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>What happened</th><th>fetch promise</th><th>How you detect it</th></tr></thead>
+   <tbody>
+    <tr><td>200 OK</td><td>resolves</td><td><code>response.ok</code> is true</td></tr>
+    <tr><td>404, 500</td><td>resolves</td><td><code>response.ok</code> is false</td></tr>
+    <tr><td>Offline, DNS, CORS block</td><td>rejects</td><td><code>TypeError</code></td></tr>
+    <tr><td><code>abort()</code> called</td><td>rejects</td><td><code>err.name === "AbortError"</code></td></tr>
+    <tr><td><code>AbortSignal.timeout</code> fired</td><td>rejects</td><td><code>err.name === "TimeoutError"</code></td></tr>
+   </tbody>
+  </table></div>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p><code>fetch</code> is a transport tool. Getting a 404 means the transport worked: the server received you and answered. Whether that answer is a failure is your application's call.</p>
+  <p>It resolves at the headers because a body can be large or streamed. You decide how to read it, or whether to read it at all.</p>
+  <p>Promises have no cancel method, because a promise is only a view of a result, and others may be waiting on it. So cancellation is a separate object passed <b>into</b> the operation, which anything async can listen to.</p>
+  <p>Why you should care: error handling and the search-box race come up in almost every frontend round, and they're real bugs that survive testing on a fast local network.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <p>So that these run anywhere, a <code>fakeFetch</code> <b>stands in for</b> <code>fetch</code>. It returns real <code>Response</code> objects after a delay, and rejects with the signal's reason when aborted, as the real one does. In your app, delete it and call <code>fetch</code>.</p>
+
+  <h3>1. Two awaits: headers, then body</h3>
+<pre><code class="language-js">function fakeFetch(url) {
+  return new Promise((resolve) =&gt; setTimeout(() =&gt; resolve(
+    new Response(JSON.stringify({ id: 1, name: "Asha" }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    })), 20));
+}
+
+async function main() {
+  const response = await fakeFetch("/users/1");   // headers are here
+  console.log(response.status, response.ok);
+  console.log(response.headers.get("content-type"));
+  const user = await response.json();             // now read the body
+  console.log(user.name, response.bodyUsed);
+}
+main();</code></pre>
+<pre class="out">200 true
+application/json
+Asha true</pre>
+  <p>The body is a stream, so you can read it <b>once</b>. Use <code>response.clone()</code> before reading if two places need it.</p>
+
+  <h3>2. Turn bad statuses into errors</h3>
+  <p>Write this wrapper once and use it everywhere.</p>
+<pre><code class="language-js">function fakeFetch(url) {
+  return new Promise((resolve, reject) =&gt; setTimeout(() =&gt; {
+    if (url === "/offline") return reject(new TypeError("fetch failed"));
+    const status = url === "/users/1" ? 200 : 404;
+    const body = status === 200 ? { name: "Asha" } : { detail: "No user" };
+    resolve(new Response(JSON.stringify(body), { status }));
+  }, 20));
+}
+
+class HttpError extends Error {
+  constructor(status, body) {
+    super(`HTTP ${status}`);
+    this.name = "HttpError";
+    this.status = status;
+    this.body = body;
+  }
+}
+
+async function getJSON(url, options) {
+  const res = await fakeFetch(url, options);   // network errors throw here
+  if (!res.ok) {
+    throw new HttpError(res.status, await res.text());
+  }
+  return res.json();
+}
+
+async function main() {
+  for (const url of ["/users/1", "/users/9", "/offline"]) {
+    try {
+      console.log((await getJSON(url)).name);
+    } catch (e) {
+      console.log(e.name, e.message, e.status ?? "no status");
+    }
+  }
+}
+main();</code></pre>
+<pre class="out">Asha
+HttpError HTTP 404 404
+TypeError fetch failed no status</pre>
+  <p>Reading the error body as <code>text()</code> is deliberate. A gateway's 502 page is often HTML, and <code>json()</code> would throw a confusing <code>SyntaxError</code> that hides the real status. The exact message of a network <code>TypeError</code> differs between browsers, so don't match on it.</p>
+
+  <h3>3. Sending data</h3>
+<pre><code class="language-js" data-norun>await fetch("/api/users", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ name: "Asha" }),
+  credentials: "include",        // send cookies cross-origin too
+});</code></pre>
+  <p>By default, cookies are sent only to your own origin (<code>credentials: "same-origin"</code>). Cross-origin cookies also need the server to allow it: see <a href="/web-cors">CORS</a>. For file uploads, pass a <code>FormData</code> and don't set <code>Content-Type</code> yourself, so the browser can add the boundary.</p>
+
+  <h3>4. Cancel with AbortController</h3>
+<pre><code class="language-js">function fakeFetch(url, { signal } = {}) {
+  return new Promise((resolve, reject) =&gt; {
+    if (signal?.aborted) return reject(signal.reason);
+    const timer = setTimeout(() =&gt; resolve(new Response("ok " + url)), 100);
+    signal?.addEventListener("abort", () =&gt; {
+      clearTimeout(timer);
+      reject(signal.reason);
+    }, { once: true });
+  });
+}
+
+const controller = new AbortController();
+const { signal } = controller;
+const report = (p) =&gt;
+  p.then(() =&gt; console.log("done"), (e) =&gt; console.log(e.name));
+
+report(fakeFetch("/a", { signal }));
+report(fakeFetch("/b", { signal }));       // one signal, many requests
+setTimeout(() =&gt; {
+  controller.abort();
+  console.log("aborted?", signal.aborted);
+  report(fakeFetch("/c", { signal }));     // already aborted
+}, 30);</code></pre>
+<pre class="out">aborted? true
+AbortError
+AbortError
+AbortError</pre>
+  <p>A controller is <b>single use</b>. Once aborted, its signal stays aborted, so make a new one for the next request. Aborting after the request has finished does nothing to it. Aborting after the headers but before you've read the body makes the body read reject too.</p>
+
+  <h3>5. Timeouts</h3>
+  <p>Don't count on <code>fetch</code> to give up when you'd want it to. <code>AbortSignal.timeout(ms)</code> gives you a signal that aborts itself.</p>
+<pre><code class="language-js">function fakeFetch(url, { signal } = {}) {
+  return new Promise((resolve, reject) =&gt; {
+    const timer = setTimeout(() =&gt; resolve(new Response("ok")), 200);
+    signal?.addEventListener("abort", () =&gt; {
+      clearTimeout(timer);
+      reject(signal.reason);
+    }, { once: true });
+  });
+}
+
+async function main() {
+  try {
+    await fakeFetch("/slow", { signal: AbortSignal.timeout(50) });
+  } catch (e) {
+    console.log(e.name, e instanceof DOMException);
+  }
+}
+main();</code></pre>
+<pre class="out">TimeoutError true</pre>
+
+  <h3>6. Combine a timeout with a cancel button</h3>
+  <p><code>AbortSignal.any([...])</code> returns a signal that aborts when the first of its inputs does, and takes that one's reason. MDN lists both <code>timeout</code> and <code>any</code> as widely available, in all major browsers since 2024; very old devices need a manual <code>setTimeout</code> plus <code>abort()</code>.</p>
+<pre><code class="language-js">function fakeFetch(url, { signal } = {}) {
+  return new Promise((resolve, reject) =&gt; {
+    const timer = setTimeout(() =&gt; resolve(new Response("ok")), 200);
+    signal?.addEventListener("abort", () =&gt; {
+      clearTimeout(timer);
+      reject(signal.reason);
+    }, { once: true });
+  });
+}
+
+async function load(userSignal, timeoutMs) {
+  const signal = AbortSignal.any([userSignal, AbortSignal.timeout(timeoutMs)]);
+  try {
+    await fakeFetch("/report", { signal });
+    return "loaded";
+  } catch (e) {
+    if (e.name === "AbortError") return "cancelled by user";
+    if (e.name === "TimeoutError") return "too slow, try again";
+    throw e;                                  // a real failure
+  }
+}
+
+async function main() {
+  const user = new AbortController();
+  setTimeout(() =&gt; user.abort(), 30);
+  console.log(await load(user.signal, 500));
+  console.log(await load(new AbortController().signal, 50));
+}
+main();</code></pre>
+<pre class="out">cancelled by user
+too slow, try again</pre>
+
+  <h3>7. The stale-response race</h3>
+  <p>The user types "re", then "react". The server happens to be slower for the shorter query.</p>
+<pre><code class="language-js">const delay = { re: 100, react: 30 };
+function fakeFetch(q) {
+  return new Promise((resolve) =&gt;
+    setTimeout(() =&gt; resolve(new Response("results for " + q)), delay[q]));
+}
+
+let screen = "";
+async function search(q) {
+  const res = await fakeFetch(q);
+  screen = await res.text();            // whoever arrives last wins
+  console.log("screen:", screen);
+}
+
+search("re");
+setTimeout(() =&gt; search("react"), 10);</code></pre>
+<pre class="out">screen: results for react
+screen: results for re</pre>
+<pre class="diagram">send "re"     ├──────────────────────────────► arrives 2nd, wins (bad)
+send "react"      ├─────────► arrives 1st
+                  0    time ──►</pre>
+
+  <h3>8. Fix 1: abort the previous request</h3>
+<pre><code class="language-js">const delay = { re: 100, react: 30 };
+function fakeFetch(q, { signal } = {}) {
+  return new Promise((resolve, reject) =&gt; {
+    const timer = setTimeout(
+      () =&gt; resolve(new Response("results for " + q)), delay[q]);
+    signal?.addEventListener("abort", () =&gt; {
+      clearTimeout(timer);
+      reject(signal.reason);
+    }, { once: true });
+  });
+}
+
+let current;
+async function search(q) {
+  current?.abort();                        // the old answer is useless now
+  current = new AbortController();
+  try {
+    const res = await fakeFetch(q, { signal: current.signal });
+    console.log("screen:", await res.text());
+  } catch (e) {
+    if (e.name !== "AbortError") throw e;  // cancelling isn't an error
+    console.log("aborted:", q);
+  }
+}
+
+search("re");
+setTimeout(() =&gt; search("react"), 10);</code></pre>
+<pre class="out">aborted: re
+screen: results for react</pre>
+
+  <h3>9. Fix 2: ignore stale results</h3>
+  <p>When you can't cancel (a library call with no signal), number the requests and accept only the newest.</p>
+<pre><code class="language-js">const delay = { re: 100, react: 30 };
+const lookup = (q) =&gt; new Promise((resolve) =&gt;
+  setTimeout(() =&gt; resolve("results for " + q), delay[q]));
+
+let latest = 0;
+async function search(q) {
+  const mine = ++latest;                  // closed over by this call
+  const result = await lookup(q);
+  if (mine !== latest) return console.log("ignored:", q);
+  console.log("screen:", result);
+}
+
+search("re");
+setTimeout(() =&gt; search("react"), 10);</code></pre>
+<pre class="out">screen: results for react
+ignored: re</pre>
+  <p>Aborting also saves bandwidth and frees the connection, so prefer it, and add a debounce to send fewer requests in the first place (<a href="/debounce-throttle">Debounce and throttle</a>). In React, both fixes live in the effect cleanup: see <a href="/data-fetching">Data fetching and TanStack Query</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>try/catch alone doesn't catch a 500</h4>
+    <p>No check on <code>res.ok</code> means the error body flows on as data, and your UI breaks somewhere far away.</p></div>
+   <div class="g"><h4>Showing "Something went wrong" on abort</h4>
+    <p>An abort you asked for lands in the same <code>catch</code>. Check for <code>AbortError</code> first and return quietly.</p></div>
+   <div class="g"><h4>abort(reason) changes what you catch</h4>
+    <p>If you pass a reason, <code>fetch</code> rejects with that value instead of an <code>AbortError</code>, so a name check stops matching. Check <code>signal.aborted</code> or call <code>abort()</code> with nothing.</p></div>
+   <div class="g"><h4>Abort doesn't undo the server's work</h4>
+    <p>A POST you aborted may still create the order. For retries of writes, send an idempotency key so the server can spot duplicates.</p></div>
+   <div class="g"><h4>A try block without await</h4>
+    <p><code>return res.json()</code> inside <code>try</code> hands back the promise, so a parse error skips your <code>catch</code>. Use <code>return await</code> there.</p></div>
+   <div class="g"><h4>Relative URLs on the server</h4>
+    <p><code>fetch("/api/x")</code> works in a browser, which has a page URL to resolve against. In plain Node there's none, so use a full URL.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>A small API client that adds auth headers, checks <code>ok</code>, parses errors and applies a timeout.</li>
+    <li>TanStack Query passes an <code>AbortSignal</code> to your query function; forward it to <code>fetch</code>.</li>
+    <li><code>addEventListener(..., { signal })</code> removes listeners when the signal aborts.</li>
+    <li>Python's version of cancellation is task cancel and timeouts in <a href="/py-asyncio">asyncio</a>.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Typeahead: debounce, abort, cache by query, loading and error states.</li>
+    <li>Promise pool or retry helper that accepts a signal.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Every network call needs a timeout, or one slow dependency ties up everything behind it.</li>
+    <li>Retries need backoff and idempotent writes.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch">Using the Fetch API</a><span>The official guide: errors, bodies, credentials and cancelling on one page.</span></li>
+   <li><span class="tag read">Read</span><a href="https://javascript.info/fetch-abort">Fetch: Abort</a><span>A short walkthrough of <code>AbortController</code>, including using it for your own tasks.</span></li>
+   <li><span class="tag read">Read</span><a href="https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/timeout_static">AbortSignal: timeout() static method</a><span>The deadline signal and the error it throws.</span></li>
+   <li><span class="tag read">Read</span><a href="https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/any_static">AbortSignal: any() static method</a><span>Combining signals, with browser support.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Which branch runs?</h4>
+<pre><code class="language-js">const fakeFetch = async () =&gt; new Response("boom", { status: 500 });
+
+fakeFetch("/x")
+  .then((res) =&gt; { console.log("then", res.ok, res.status); })
+  .catch(() =&gt; console.log("catch"))
+  .finally(() =&gt; console.log("finally"));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">then false 500
+finally</pre>
+    <p>A response arrived, so the promise fulfils. <code>catch</code> never runs.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Reading twice</h4>
+<pre><code class="language-js">async function main() {
+  const res = new Response('{"a":1}');
+  const copy = res.clone();
+  console.log(await res.json());
+  console.log(await copy.text());
+  try {
+    await res.text();
+  } catch (e) {
+    console.log(e.name, res.bodyUsed);
+  }
+}
+main();</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">{ a: 1 }
+{"a":1}
+TypeError true</pre>
+    <p>Each body can be consumed once. The clone, made before reading, has its own.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. A signal's life</h4>
+<pre><code class="language-js">const c = new AbortController();
+c.signal.addEventListener("abort", () =&gt; console.log("listener"));
+console.log("before", c.signal.aborted);
+c.abort();
+c.abort();
+console.log("after", c.signal.aborted, c.signal.reason.name);
+c.signal.addEventListener("abort", () =&gt; console.log("late listener"));
+console.log("end");</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">before false
+listener
+after true AbortError
+end</pre>
+    <p>Listeners run synchronously inside the first <code>abort()</code>. The second call does nothing, and a listener added afterwards never fires. That's why anything that accepts a signal must check <code>signal.aborted</code> first.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Custom reason</h4>
+<pre><code class="language-js">const c = new AbortController();
+const work = new Promise((_, reject) =&gt; {
+  c.signal.addEventListener("abort", () =&gt; reject(c.signal.reason));
+});
+work.catch((e) =&gt; console.log(e === "user left", e.name));
+c.abort("user left");</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">true undefined</pre>
+    <p>The rejection value is exactly what you passed, here a bare string with no <code>name</code>. Real <code>fetch</code> behaves the same way.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. "undefined" on the profile page</h4>
+<pre><code class="language-js">const fakeFetch = async () =&gt;
+  new Response('{"detail":"Not found"}', { status: 404 });
+
+async function showUser() {
+  try {
+    const res = await fakeFetch("/users/9");
+    const user = await res.json();
+    console.log("Name:", user.name);
+  } catch (e) {
+    console.log("Could not load user");
+  }
+}
+showUser();</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">Name: undefined</pre>
+    <p>The 404 body is valid JSON, so nothing throws. Check the status before using the data:</p>
+<pre><code class="language-js">const fakeFetch = async () =&gt;
+  new Response('{"detail":"Not found"}', { status: 404 });
+
+async function showUser() {
+  try {
+    const res = await fakeFetch("/users/9");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const user = await res.json();
+    console.log("Name:", user.name);
+  } catch (e) {
+    console.log("Could not load user:", e.message);
+  }
+}
+showUser();</code></pre>
+<pre class="out">Could not load user: HTTP 404</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. Wrong tab's data</h4>
+   <p>Clicking "Orders" then quickly "Profile" ends up showing orders.</p>
+<pre><code class="language-js">const delay = { orders: 80, profile: 20 };
+const load = (tab) =&gt; new Promise((r) =&gt; setTimeout(() =&gt; r(tab), delay[tab]));
+
+let selected, shown;
+async function open(tab) {
+  selected = tab;
+  shown = await load(tab);
+}
+open("orders");
+open("profile");
+setTimeout(() =&gt; console.log(selected, "shows", shown), 150);</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">profile shows orders</pre>
+    <p>Check, after the await, that the answer is still wanted:</p>
+<pre><code class="language-js">const delay = { orders: 80, profile: 20 };
+const load = (tab) =&gt; new Promise((r) =&gt; setTimeout(() =&gt; r(tab), delay[tab]));
+
+let selected, shown;
+async function open(tab) {
+  selected = tab;
+  const data = await load(tab);
+  if (tab !== selected) return;      // the user has moved on
+  shown = data;
+}
+open("orders");
+open("profile");
+setTimeout(() =&gt; console.log(selected, "shows", shown), 150);</code></pre>
+<pre class="out">profile shows profile</pre>
+    <p>Comparing by value is fine here. If the same tab can be requested twice with different results, use a request number as in step 9.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Every search after the first fails</h4>
+<pre><code class="language-js">const fakeFetch = (q, { signal }) =&gt; new Promise((resolve, reject) =&gt; {
+  if (signal.aborted) return reject(signal.reason);
+  const t = setTimeout(() =&gt; resolve(q), 30);
+  signal.addEventListener("abort", () =&gt; {
+    clearTimeout(t);
+    reject(signal.reason);
+  });
+});
+
+const controller = new AbortController();
+function search(q) {
+  controller.abort();
+  fakeFetch(q, { signal: controller.signal })
+    .then((r) =&gt; console.log("got", r))
+    .catch((e) =&gt; console.log(q, e.name));
+}
+search("a");
+search("ab");</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">a AbortError
+ab AbortError</pre>
+    <p>There's only one controller, and it's aborted before the first request even starts. A controller can't be reset:</p>
+<pre><code class="language-js">const fakeFetch = (q, { signal }) =&gt; new Promise((resolve, reject) =&gt; {
+  if (signal.aborted) return reject(signal.reason);
+  const t = setTimeout(() =&gt; resolve(q), 30);
+  signal.addEventListener("abort", () =&gt; {
+    clearTimeout(t);
+    reject(signal.reason);
+  });
+});
+
+let controller;
+function search(q) {
+  controller?.abort();                    // cancel the previous one
+  controller = new AbortController();     // fresh one for this request
+  fakeFetch(q, { signal: controller.signal })
+    .then((r) =&gt; console.log("got", r))
+    .catch((e) =&gt; console.log(q, e.name));
+}
+search("a");
+search("ab");</code></pre>
+<pre class="out">a AbortError
+got ab</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. An abortable sleep</h4>
+   <p>Write <code>sleep(ms, signal)</code> that resolves after <code>ms</code>, or rejects with the signal's reason. Don't leave timers or listeners behind.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">function sleep(ms, signal) {
+  return new Promise((resolve, reject) =&gt; {
+    if (signal?.aborted) return reject(signal.reason);
+    const onAbort = () =&gt; {
+      clearTimeout(timer);
+      reject(signal.reason);
+    };
+    const timer = setTimeout(() =&gt; {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+async function main() {
+  await sleep(10);
+  console.log("slept");
+  try {
+    await sleep(5000, AbortSignal.timeout(20));
+  } catch (e) {
+    console.log(e.name);
+  }
+}
+main();</code></pre>
+<pre class="out">slept
+TimeoutError</pre>
+    <p>This is the pattern for making any async work cancellable: check first, listen, clean up both ways.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. latestOnly(fn)</h4>
+   <p>Wrap an async <code>fn(arg, signal)</code> so that each call aborts the one before. Superseded calls resolve to <code>undefined</code>; real errors still throw.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">function latestOnly(fn) {
+  let controller;
+  return async function (arg) {
+    controller?.abort();
+    controller = new AbortController();
+    const { signal } = controller;            // keep MY signal
+    try {
+      const result = await fn(arg, signal);
+      return signal.aborted ? undefined : result;
+    } catch (e) {
+      if (signal.aborted) return undefined;
+      throw e;
+    }
+  };
+}
+
+const delay = { a: 60, ab: 20 };
+// this one ignores the signal, and the wrapper still protects us
+const lookup = latestOnly((q) =&gt;
+  new Promise((r) =&gt; setTimeout(() =&gt; r(q.toUpperCase()), delay[q])));
+
+async function main() {
+  console.log(await Promise.all([lookup("a"), lookup("ab")]));
+}
+main();</code></pre>
+<pre class="out">[ undefined, 'AB' ]</pre>
+    <p>Each call must capture its own <code>signal</code>. Reading <code>controller.signal</code> after the await would look at the newest request's signal.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>10. Retry with backoff</h4>
+   <p>Retry on network errors and 5xx, never on 4xx. Double the wait each time.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">const sleep = (ms) =&gt; new Promise((r) =&gt; setTimeout(r, ms));
+
+async function fetchRetry(doFetch, { retries = 3, base = 10 } = {}) {
+  for (let attempt = 0; ; attempt++) {
+    let res, error;
+    try {
+      res = await doFetch();
+      if (res.status &lt; 500) return res;          // success or a 4xx
+    } catch (e) {
+      if (e.name === "AbortError") throw e;      // never retry a cancel
+      error = e;
+    }
+    if (attempt === retries) {
+      if (res) return res;
+      throw error;
+    }
+    console.log("retry in", base * 2 ** attempt);
+    await sleep(base * 2 ** attempt);
+  }
+}
+
+const statuses = [503, 502, 200];
+let i = 0;
+fetchRetry(async () =&gt; new Response(null, { status: statuses[i++] }))
+  .then((res) =&gt; console.log("final", res.status));</code></pre>
+<pre class="out">retry in 10
+retry in 20
+final 200</pre>
+    <p>In production add random jitter, so many clients don't retry in step, and only retry requests that are safe to repeat.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>Does fetch reject on a 404?</h4>
+   <div class="say"><b>Say this:</b> "No. It rejects when it can't get a usable response, like a network or CORS failure, or when aborted. Any HTTP status resolves, so I check <code>response.ok</code> and throw my own error with the status."</div></div>
+  <div class="qa"><h4>How do you cancel a request?</h4>
+   <div class="say"><b>Say this:</b> "I create an <code>AbortController</code>, pass its signal to fetch and call <code>abort</code>. The promise rejects with an <code>AbortError</code>, which I treat as expected. It stops the client waiting, but the server may already have processed it."</div>
+   <p class="fu"><b>Follow-up:</b> "Add a 5 second timeout." <code>AbortSignal.timeout(5000)</code>, combined with the user's signal through <code>AbortSignal.any</code>.</p></div>
+  <div class="qa"><h4>How do you handle race conditions in a search box?</h4>
+   <div class="say"><b>Say this:</b> "Responses can come back out of order. I abort the previous request on each new one, or I tag requests and ignore anything but the latest. In React that goes in the effect cleanup. I'd also debounce, but that only reduces how often it happens."</div></div>
+  <div class="qa"><h4>Why are there two awaits with fetch?</h4>
+   <div class="say"><b>Say this:</b> "The first resolves when the status and headers arrive. The body may still be downloading, so <code>json()</code> returns a second promise that reads the stream and parses it. It can only be read once."</div></div>
+  <div class="qa"><h4>What would your API client wrapper do?</h4>
+   <div class="say"><b>Say this:</b> "Set the base URL and auth, apply a default timeout and accept the caller's signal, turn non-OK statuses into a typed error that keeps the body, and retry only safe requests on network or 5xx errors with backoff."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

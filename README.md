@@ -1,23 +1,23 @@
 # Study hub: full-stack interview prep
 
-A single-page study site covering JavaScript, React, TypeScript, Python, FastAPI, Postgres and Redis,
-web APIs, system design, LLD, DSA, delivery, security, AI in apps, and behavioural interviews.
+Live site: https://js-react-study-hub.vercel.app
 
-All 107 topics are written.
-Each written topic has an intuition-first explanation, memory diagrams, a 30-second interview answer,
-gotchas, where it shows up (real code, DSA, LLD, HLD), curated resources, and exercises with hidden
-answers. A connection map links every topic to what it builds on, what it leads to, and where the same
-idea appears elsewhere in the stack.
+Free interview prep for full-stack developers: 107 topics across JavaScript, React, TypeScript, Python, FastAPI, Postgres and Redis, web and APIs, system design, LLD and machine coding, DSA patterns, tooling, security, AI in apps and behavioural rounds. 932 exercises with worked answers, 583 interview questions with model answers, and a built-in editor that runs JavaScript, TypeScript, React, Python and SQL (a real Postgres) in the browser.
 
-The page also has hover definitions for key terms, four colour themes, a built-in editor that runs
-JavaScript, TypeScript, React (with a live preview), Python (via Pyodide) and SQL (real Postgres via PGlite),
-per-topic notes, and progress tracking. Every runnable example on the site was run before it went in.
+Every runnable example and exercise answer is executed before it's published: JavaScript in Node 22, Python 3.13, TypeScript, React 19 and a real Postgres database.
 
-## Run it
+## Files
 
-It's static files with no build step: `index.html` (the page and half the topics), `topics-b.js`
-(the other half, loaded by the page) and `sucrase.js` (the TypeScript/JSX compiler, loaded the first time
-you run TS or React code). Deploy the repo to any static host (Vercel: framework preset "Other", no build
-command, output directory `.`).
+A plain static site; there's no build step on the host. Every file sits at the root so clean URLs work (`/closures` serves `closures.html`).
 
-Progress, code and notes are saved in the browser's local storage.
+- `index.html`: home. `map.html`: the connection map. `about.html`, `privacy.html`, `contact.html`, `404.html`
+- `<topic-id>.html`: one page per topic
+- `app.css`, `app.js`: shared styles and script (curriculum, glossary, editor and runners)
+- `sucrase.js`: the TypeScript/JSX compiler, loaded the first time TS or React code runs
+- `sitemap.xml`, `robots.txt`, `vercel.json` (clean URLs)
+
+Old links like `/#closures` redirect to `/closures`.
+
+## Request a topic or report a mistake
+
+https://forms.gle/eSCR5EKRYJ2NFTyT8

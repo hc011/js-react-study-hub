@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dynamic programming (DSA in Python) · Study hub</title>
+<meta name="description" content="From recursion to memo to table, 1D and 2D DP, and the classic patterns.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/dsa-dp">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Dynamic programming (DSA in Python) · Study hub">
+<meta property="og:description" content="From recursion to memo to table, 1D and 2D DP, and the classic patterns.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/dsa-dp">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="dsa-dp">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa" open><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready on" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="dsa-dp">
+ <div class="crumb">DSA patterns (in Python)</div>
+ <h1>Dynamic programming</h1>
+ <p class="hook">Dynamic programming is recursion that writes down its answers, so it never solves the same small problem twice.</p>
+ <div class="meta"><span>About 40 min to read, 90 min to practise</span><button class="donebtn" data-done="dsa-dp" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p><b>Dynamic programming</b> (DP) solves a problem by combining answers to smaller versions of itself, and it works when those smaller versions <i>overlap</i>, so the same one is needed many times. You define the <b>state</b> (what identifies a sub-problem), write the <b>transition</b> (how a state's answer comes from smaller states), and pick base cases. Then there are two ways to run it: top-down (plain recursion plus <code>@functools.cache</code>) or bottom-up (fill a table in order). Top-down is quicker to write; bottom-up avoids recursion limits and lets you keep only the last row or two. Time is the number of states times the work per state.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: the notebook</h2>
+  <div class="analogy">
+   <p>Someone asks you "what's 1+1+1+1+1+1+1+1?" and you say 8. Then they add "+1" and ask again. You don't count from scratch. You say 9, because you remember the last answer. That's the whole idea.</p>
+   <p>Plain recursion is a person with no memory. Asked the same question ten thousand times, they work it out ten thousand times. DP gives them a <b>notebook</b>: before working anything out, look it up; after working it out, write it down.</p>
+   <p>It only helps if the questions repeat. "List every route through a maze" has no repeats, so a notebook is useless (that's <a href="/dsa-backtracking">backtracking</a>). "What's the cheapest route from here to the exit?" asked from the same junction by many different paths does repeat, and that's DP.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>A problem is a DP problem when it has both of these:</p>
+  <ul>
+   <li><b>Overlapping sub-problems:</b> the recursive solution asks for the same smaller problem many times (<code>fib(3)</code> is needed by <code>fib(5)</code> and by <code>fib(4)</code>).</li>
+   <li><b>Optimal substructure:</b> the best answer for the whole problem is built from best answers to its parts. (The cheapest way to make 11 using coins is "one coin plus the cheapest way to make what's left".)</li>
+  </ul>
+  <p>Every DP solution is described by four things. Say them out loud, in words, before writing any code:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Part</th><th>Question to ask</th><th>Example: house robber</th></tr></thead>
+   <tbody>
+    <tr><td><b>State</b></td><td>What do I need to know to describe a sub-problem?</td><td><code>i</code>: the houses from <code>i</code> onwards</td></tr>
+    <tr><td><b>Meaning</b></td><td>What does <code>dp[state]</code> hold?</td><td>Best loot from houses <code>i..end</code></td></tr>
+    <tr><td><b>Transition</b></td><td>How is it built from smaller states?</td><td>Skip: <code>dp[i+1]</code>. Rob: <code>nums[i] + dp[i+2]</code>. Take the max.</td></tr>
+    <tr><td><b>Base cases and answer</b></td><td>Where does it stop, and which state is the answer?</td><td><code>dp[n] = 0</code>; answer is <code>dp[0]</code></td></tr>
+   </tbody>
+  </table></div>
+  <p>Two ways to compute it:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Top-down (memoisation)</th><th>Bottom-up (tabulation)</th></tr></thead>
+   <tbody>
+    <tr><td>Write the recursion, cache results by arguments</td><td>Fill an array from the smallest state up to the answer</td></tr>
+    <tr><td>Only computes states that are actually reached</td><td>Computes every state in the table</td></tr>
+    <tr><td>Easy to write; limited by recursion depth (about 1000 by default)</td><td>No recursion; easy to shrink memory</td></tr>
+   </tbody>
+  </table></div>
+  <div class="note"><b>How to recognise it:</b> "how many ways", "minimum cost", "maximum value", "is it possible", on a sequence, string, grid or set of items, where each choice leaves you with a smaller version of the same problem. If the brute force is exponential but the number of <i>different</i> situations is small (say n or n²), it's DP.</div>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Naive recursion for Fibonacci makes two calls per call, so the call tree doubles each level: about 2ⁿ calls. But there are only n+1 <i>different</i> values of <code>n</code>. Almost all that work is repeats. Caching each answer the first time collapses 2ⁿ calls into n, and that's the entire trick.</p>
+  <p>The running time of any DP is <b>number of states × work per state</b>. Edit distance has m×n states and O(1) work each: O(m·n). Knapsack has n×W states: O(n·W). That's a quick way to check your plan before coding.</p>
+  <p>Why you should care: DP questions are the ones people fear most in interviews, mostly because they get taught as a bag of tricks. They aren't. Once you can state the state and transition in a sentence, the code is mechanical. Prerequisite: <a href="/dsa-backtracking">Backtracking</a>, since a DP is a backtracking tree with the repeated branches merged. Python's built-in cache is covered in <a href="/py-decorators">Scope, closures and decorators</a>. The same idea (remember results, key them by inputs) shows up as <a href="/memoization"><code>useMemo</code> in React</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. See the repeats first</h3>
+  <p>Count how often plain recursion calls each argument.</p>
+<pre><code class="language-python">from collections import Counter
+
+calls = Counter()
+
+def fib(n):
+    calls[n] += 1
+    return n if n &lt; 2 else fib(n - 1) + fib(n - 2)
+
+print(fib(10))
+print(sum(calls.values()), "calls for", len(calls), "different inputs")
+print(sorted(calls.items())[:5])</code></pre>
+<pre class="out">55
+177 calls for 11 different inputs
+[(0, 34), (1, 55), (2, 34), (3, 21), (4, 13)]</pre>
+<pre class="diagram">                     fib(5)
+                   ┌────┴────┐
+               fib(4)        fib(3)  ◄── computed again
+             ┌───┴───┐      ┌──┴──┐
+          fib(3)   fib(2) fib(2) fib(1)
+          ┌──┴──┐
+       fib(2) fib(1)   ... fib(2) shows up three times</pre>
+  <p class="cap">Same sub-problems, drawn again and again. DP keeps one copy of each.</p>
+
+  <h3>2. Top-down: add a cache</h3>
+  <p>Keep the recursion exactly as it is and let <code>functools.cache</code> do the notebook work (see <a href="/py-decorators">decorators</a>). The arguments must be hashable, so numbers, strings and tuples are fine and lists are not.</p>
+<pre><code class="language-python">from functools import cache
+
+calls = 0
+
+@cache
+def fib(n):
+    global calls
+    calls += 1
+    return n if n &lt; 2 else fib(n - 1) + fib(n - 2)
+
+print(fib(10), calls)
+print(fib(80), calls)</code></pre>
+<pre class="out">55 11
+23416728348467685 81</pre>
+  <p>Eleven real computations for <code>fib(10)</code>, not 177. And <code>fib(80)</code> needs only 70 more, because everything up to 10 is already stored.</p>
+
+  <h3>3. Bottom-up: fill a table</h3>
+  <p>Instead of asking "what do I need?", start from the base cases and build upwards in an order where every dependency is already filled in.</p>
+<pre><code class="language-python">def fib_table(n):
+    if n &lt; 2:
+        return n
+    dp = [0] * (n + 1)
+    dp[1] = 1
+    for i in range(2, n + 1):
+        dp[i] = dp[i - 1] + dp[i - 2]
+    return dp[n]
+
+print(fib_table(10), fib_table(80))</code></pre>
+<pre class="out">55 23416728348467685</pre>
+
+  <h3>4. Space optimisation: keep only what the next step reads</h3>
+  <p><code>dp[i]</code> reads only <code>dp[i-1]</code> and <code>dp[i-2]</code>. Two variables are enough: O(n) memory becomes O(1).</p>
+<pre><code class="language-python">def fib_two_vars(n):
+    prev, cur = 0, 1                 # fib(0), fib(1)
+    for _ in range(n):
+        prev, cur = cur, prev + cur
+    return prev
+
+print(fib_two_vars(10), fib_two_vars(80))</code></pre>
+<pre class="out">55 23416728348467685</pre>
+  <p>That's the usual route in an interview: recursion, then <code>@cache</code>, then table, then shrink the table. You can stop at any step, but say that the next one exists. Climbing stairs (ways to climb n steps taking 1 or 2 at a time) is exactly this recurrence, <code>ways(n) = ways(n-1) + ways(n-2)</code>.</p>
+
+  <h3>5. State and transition in words first: house robber</h3>
+  <p>You can't rob two adjacent houses. Maximise loot. Words: "<code>best(i)</code> is the most I can take from houses <code>i</code> onwards. At house <code>i</code> I either skip it (<code>best(i+1)</code>) or rob it and must skip the next (<code>nums[i] + best(i+2)</code>). Take the larger."</p>
+<pre><code class="language-python">from functools import cache
+
+def rob(nums):
+    n = len(nums)
+
+    @cache
+    def best(i):
+        if i &gt;= n:
+            return 0
+        return max(best(i + 1), nums[i] + best(i + 2))
+
+    return best(0)
+
+def rob_bottom_up(nums):
+    skip, take = 0, 0                 # best from i+1 and from i+2 onwards
+    for x in reversed(nums):
+        skip, take = max(skip, x + take), skip
+    return skip
+
+print(rob([2, 7, 9, 3, 1]), rob_bottom_up([2, 7, 9, 3, 1]))
+print(rob([]), rob([5]), rob([1, 2]))</code></pre>
+<pre class="out">12 12
+0 5 2</pre>
+  <p>Writing the sentence first is the habit that matters. If you can't say it plainly, the code won't save you.</p>
+
+  <h3>6. More 1D: coin change and longest increasing subsequence</h3>
+  <p><b>Coin change.</b> Fewest coins to make an amount, unlimited supply of each. State: <code>amount</code>. Meaning: <code>dp[a]</code> is the fewest coins for <code>a</code>. Transition: try each coin <code>c</code> as the last coin, so <code>dp[a] = 1 + min(dp[a - c])</code>. Base: <code>dp[0] = 0</code>. Unreachable amounts stay at infinity.</p>
+<pre><code class="language-python">def coin_change(coins, amount):
+    INF = float("inf")
+    dp = [0] + [INF] * amount
+    for a in range(1, amount + 1):
+        for c in coins:
+            if c &lt;= a and dp[a - c] + 1 &lt; dp[a]:
+                dp[a] = dp[a - c] + 1
+    return dp[amount] if dp[amount] != INF else -1
+
+print(coin_change([1, 2, 5], 11))
+print(coin_change([2], 3))
+print(coin_change([1, 3, 4], 6))      # greedy would pick 4+1+1</code></pre>
+<pre class="out">3
+-1
+2</pre>
+  <p>Time O(amount × number of coins), space O(amount). The last line is why this needs DP: greedily taking the biggest coin gives 3 coins (4+1+1), but 3+3 is 2.</p>
+  <p><b>Longest increasing subsequence (LIS).</b> State: <code>i</code>. Meaning: <code>dp[i]</code> is the length of the longest increasing subsequence <i>ending at</i> index <code>i</code>. Transition: look at every earlier <code>j</code> with a smaller value and extend the best one. The answer is the max over all <code>i</code>, not <code>dp[n-1]</code>.</p>
+<pre><code class="language-python">def lis(nums):
+    if not nums:
+        return 0
+    dp = [1] * len(nums)
+    for i in range(len(nums)):
+        for j in range(i):
+            if nums[j] &lt; nums[i]:
+                dp[i] = max(dp[i], dp[j] + 1)
+    return max(dp)
+
+print(lis([10, 9, 2, 5, 3, 7, 101, 18]))
+print(lis([5, 4, 3]), lis([]))</code></pre>
+<pre class="out">4
+1 0</pre>
+  <p>That's O(n²). There is an O(n log n) version that keeps a list of the smallest possible tail for each length and uses <code>bisect</code> (see <a href="/py-stdlib-dsa">collections, heapq and bisect</a>). Know it exists, and write the O(n²) one unless asked.</p>
+
+  <h3>7. 2D: unique paths</h3>
+  <p>A robot moves only right or down on an m×n grid. How many paths from the top-left to the bottom-right? State: the cell <code>(r, c)</code>. Meaning: <code>dp[r][c]</code> is the number of paths to that cell. Transition: you arrived from above or from the left, so <code>dp[r][c] = dp[r-1][c] + dp[r][c-1]</code>. The first row and column are all 1.</p>
+<pre><code class="language-python">def unique_paths(m, n):
+    dp = [[1] * n for _ in range(m)]       # a comprehension, not [[1]*n]*m
+    for r in range(1, m):
+        for c in range(1, n):
+            dp[r][c] = dp[r - 1][c] + dp[r][c - 1]
+    return dp[m - 1][n - 1]
+
+def unique_paths_1row(m, n):
+    row = [1] * n                          # one row, updated in place
+    for _ in range(1, m):
+        for c in range(1, n):
+            row[c] += row[c - 1]           # row[c] was "from above", row[c-1] is "from left"
+    return row[-1]
+
+print(unique_paths(3, 7), unique_paths_1row(3, 7))
+print(unique_paths(3, 3))</code></pre>
+<pre class="out">28 28
+6</pre>
+  <p>Two rows' worth of information is all you ever need, because a row only reads the row above it. The one-row version is the same idea: the old value of <code>row[c]</code> <i>is</i> the cell above, until you overwrite it.</p>
+
+  <h3>8. 2D on two strings: longest common subsequence (LCS)</h3>
+  <p>State: <code>(i, j)</code>, the first <code>i</code> characters of <code>a</code> and the first <code>j</code> of <code>b</code>. Meaning: <code>dp[i][j]</code> is the LCS length of those two prefixes. Transition: if the last characters match, they extend the LCS of the shorter prefixes (<code>dp[i-1][j-1] + 1</code>). If not, drop one character from either string and take the better (<code>max(dp[i-1][j], dp[i][j-1])</code>). Row 0 and column 0 are zero (an empty string has nothing in common).</p>
+<pre><code class="language-python">def lcs(a, b):
+    dp = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            if a[i - 1] == b[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1] + 1
+            else:
+                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])
+    return dp
+
+table = lcs("abcde", "ace")
+print(table[-1][-1])</code></pre>
+<pre class="out">3</pre>
+  <p>The table is indexed by <i>prefix length</i> (that's why it's one bigger than the strings, and why we read <code>a[i - 1]</code>). Printing it is the best way to check your understanding, and a good thing to do in an interview:</p>
+<pre><code class="language-python">def lcs_table(a, b):
+    dp = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            if a[i - 1] == b[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1] + 1
+            else:
+                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])
+    return dp
+
+a, b = "abcde", "ace"
+print("  " + " ".join(" " + b))
+for label, row in zip(" " + a, lcs_table(a, b)):
+    print(label, " ".join(str(x) for x in row))</code></pre>
+<pre class="out">    a c e
+  0 0 0 0
+a 0 1 1 1
+b 0 1 1 1
+c 0 1 2 2
+d 0 1 2 2
+e 0 1 2 3</pre>
+  <p>Read it as: each cell is the LCS of "the first i letters of <code>abcde</code>" and "the first j letters of <code>ace</code>". It only ever goes up by 1 when two letters match (a diagonal step), and the bottom-right cell is the answer. Time and space O(m·n); you can keep two rows to get space down to O(min(m, n)).</p>
+
+  <h3>9. Edit distance</h3>
+  <p>Fewest single-character insert, delete or replace operations to turn <code>a</code> into <code>b</code>. Same table shape as LCS. <code>dp[i][j]</code> is the distance between the first <code>i</code> letters of <code>a</code> and the first <code>j</code> of <code>b</code>. If the last letters match, it costs nothing extra: <code>dp[i-1][j-1]</code>. Otherwise it's 1 plus the best of three moves: delete (<code>dp[i-1][j]</code>), insert (<code>dp[i][j-1]</code>) or replace (<code>dp[i-1][j-1]</code>). Base: <code>dp[i][0] = i</code> (delete everything) and <code>dp[0][j] = j</code> (insert everything).</p>
+<pre><code class="language-python">def edit_distance(a, b):
+    dp = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i in range(len(a) + 1):
+        dp[i][0] = i
+    for j in range(len(b) + 1):
+        dp[0][j] = j
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            if a[i - 1] == b[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1]
+            else:
+                dp[i][j] = 1 + min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1])
+    return dp[-1][-1]
+
+print(edit_distance("horse", "ros"))
+print(edit_distance("kitten", "sitting"), edit_distance("", "abc"))</code></pre>
+<pre class="out">3
+3 3</pre>
+
+  <h3>10. 0/1 knapsack: items and a capacity</h3>
+  <p>Each item has a weight and a value; you can take it or leave it (once only). Maximise value within a weight limit <code>W</code>. State: <code>(i, w)</code>, the first <code>i</code> items with capacity <code>w</code>. Transition: leave item <code>i</code> (<code>dp[i-1][w]</code>), or, if it fits, take it (<code>value + dp[i-1][w - weight]</code>), and keep the max.</p>
+<pre><code class="language-python">def knapsack(weights, values, W):
+    n = len(weights)
+    dp = [[0] * (W + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1):
+        for w in range(W + 1):
+            dp[i][w] = dp[i - 1][w]                       # leave it
+            if weights[i - 1] &lt;= w:                       # take it
+                dp[i][w] = max(dp[i][w], values[i - 1] + dp[i - 1][w - weights[i - 1]])
+    return dp[n][W]
+
+def knapsack_1d(weights, values, W):
+    dp = [0] * (W + 1)
+    for wt, val in zip(weights, values):
+        for w in range(W, wt - 1, -1):                    # backwards!
+            dp[w] = max(dp[w], val + dp[w - wt])
+    return dp[W]
+
+print(knapsack([1, 3, 4, 5], [1, 4, 5, 7], 7), knapsack_1d([1, 3, 4, 5], [1, 4, 5, 7], 7))</code></pre>
+<pre class="out">9 9</pre>
+  <p>The 1D version loops capacity <b>backwards</b>. Going backwards means <code>dp[w - wt]</code> still holds the value from <i>before</i> this item, so the item is used at most once. Going forwards would let <code>dp[w - wt]</code> already include this item, so you could take it again: that turns 0/1 knapsack into <i>unbounded</i> knapsack (which is what coin change is). Exercise 7 shows the bug.</p>
+
+  <h3>11. Top-down or bottom-up? Plus the Python details</h3>
+  <ul>
+   <li><b>Top-down</b> is the fastest way to a correct answer: copy the recurrence from your words, add <code>@cache</code>. It also only visits reachable states.</li>
+   <li><b>Recursion depth</b> is Python's limit (about 1000 frames). A top-down DP over a 5000-long string raises <code>RecursionError</code>. Switch to bottom-up, or raise the limit with <code>sys.setrecursionlimit</code> if you must.</li>
+   <li><b>Cache arguments must be hashable.</b> Pass indexes and tuples, never lists. If the state includes a list, convert it to a tuple.</li>
+   <li><b>Define the cache inside the function</b> (as in house robber above) when the recursion closes over the input. A module-level <code>@cache</code> on a function that takes a list can't work, and one that reads a global input would silently reuse stale results across test cases.</li>
+   <li><b>Bottom-up</b> needs the right <i>order</i>: every cell must be computed after the cells it reads. For 2D grids that's usually row by row; for "from the end" recurrences it's reversed.</li>
+  </ul>
+  <div class="flow">
+   <div class="fs"><div class="q"><b>Does the brute-force recursion repeat sub-problems?</b></div><div class="a">No: it's backtracking or divide and conquer. Yes: go on.</div></div>
+   <div class="fs"><div class="q"><b>What identifies a sub-problem?</b></div><div class="a">That's the state: an index, two indexes, (index, remaining), a cell. Few numbers means few states.</div></div>
+   <div class="fs"><div class="q"><b>What does one state's answer depend on?</b></div><div class="a">Write the transition in words. Check the base cases.</div></div>
+   <div class="fs"><div class="q"><b>Quick to write, or must it be fast and deep?</b></div><div class="a"><code>@cache</code> first. Convert to a table if depth or memory is a problem.</div></div>
+   <div class="fs"><div class="q"><b>Does each row only read the previous one?</b></div><div class="a">Keep just that row (or two variables).</div></div>
+  </div>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Problem</th><th>State</th><th>Complexity</th></tr></thead>
+   <tbody>
+    <tr><td><a href="https://leetcode.com/problems/climbing-stairs/">Climbing Stairs</a></td><td><code>i</code></td><td>O(n) time, O(1) space</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/house-robber/">House Robber</a></td><td><code>i</code></td><td>O(n) time, O(1) space</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/coin-change/">Coin Change</a></td><td><code>amount</code></td><td>O(amount × coins)</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/longest-increasing-subsequence/">Longest Increasing Subsequence</a></td><td><code>i</code> (ends here)</td><td>O(n²), or O(n log n) with bisect</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/unique-paths/">Unique Paths</a></td><td><code>(r, c)</code></td><td>O(m·n) time, O(n) space</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/longest-common-subsequence/">Longest Common Subsequence</a></td><td><code>(i, j)</code> prefixes</td><td>O(m·n)</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/edit-distance/">Edit Distance</a></td><td><code>(i, j)</code> prefixes</td><td>O(m·n)</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/partition-equal-subset-sum/">Partition Equal Subset Sum</a></td><td><code>(i, sum)</code>, 0/1 knapsack</td><td>O(n · sum)</td></tr>
+   </tbody>
+  </table></div>
+  <p><b>Edge cases to say out loud:</b> empty input; a single element; target or capacity 0; an unreachable amount (keep infinity, convert to -1 at the end); strings of different lengths; and what the answer cell is (the last cell, or the max over all cells as in LIS).</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>A wrong or fuzzy state</h4>
+    <p>Most failures are here. If two situations with the same state have different answers, you're missing something in the state (for example "can I rob the previous house?"). If the state has more numbers than needed, you get a table too big to fill. Write what <code>dp[...]</code> means before the code.</p></div>
+   <div class="g"><h4>Off-by-one with prefix tables</h4>
+    <p>A table of size <code>len+1</code> is indexed by prefix length, so the character at that position is <code>a[i - 1]</code>. Mixing "index" and "length" is the top source of off-by-one errors in LCS and edit distance.</p></div>
+   <div class="g"><h4><code>[[0] * n] * m</code></h4>
+    <p>Builds m names for one row, so writing one cell writes the whole column. Use a comprehension. See <a href="/py-references">Names, references and mutability</a>.</p></div>
+   <div class="g"><h4>Knapsack loop direction</h4>
+    <p>Backwards for 0/1 (each item once), forwards for unbounded (unlimited). Getting it the wrong way round gives a plausible but wrong answer. Exercise 7.</p></div>
+   <div class="g"><h4>Greedy looks right on small cases</h4>
+    <p>Coin change with <code>[1, 3, 4]</code> and amount 6 fools greedy. If "take the best option now" can be shown wrong by one counter-example, you need DP.</p></div>
+   <div class="g"><h4>The answer isn't always the last cell</h4>
+    <p>LIS wants the maximum of <code>dp</code>. Some problems want the best over the whole last row. And don't forget to return <code>-1</code> (or similar) for unreachable states instead of leaking <code>inf</code>.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>Unix <code>diff</code> and <code>git diff</code> are built on longest-common-subsequence ideas. Spell-checkers and fuzzy search use edit distance.</li>
+    <li>Text wrapping, route and price optimisation, spell correction and speech recognition (Viterbi) are DP at their core.</li>
+    <li><code>functools.cache</code> and React's <code>useMemo</code> are the same remember-by-inputs idea applied to everyday code, see <a href="/memoization">useMemo, useCallback and React.memo</a>.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>1D: stairs, house robber, coin change, LIS, word break, decode ways.</li>
+    <li>2D: grid paths, LCS, edit distance, knapsack, partition equal subset sum.</li>
+    <li>Every "min / max / count the ways" question where plain recursion is exponential. It sits right after <a href="/dsa-backtracking">backtracking</a> in most study plans for a reason.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Rarely asked directly. Pricing and discount engines ("cheapest combination of offers") and text justification or line-breaking questions can be DP.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>The remember-the-answer idea scales up as caching, see <a href="/hld-caching">caching at system scale</a>: key by inputs, check first, store after. Same trade-off between memory and recomputation.</li>
+   </ul></div>
+  </div>
+ </section>
+
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://www.hellointerview.com/learn/code/dynamic-programming/fundamentals">Dynamic Programming Fundamentals | Hello Interview</a><span>Climbing stairs taken from recursion to memo to table to O(1) space, with the two DP properties explained.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=oBt53YbR9Kk">freeCodeCamp: Dynamic Programming - Learn to Solve Algorithmic Problems &amp; Coding Challenges</a><span>A long, patient course that builds the memoise-then-tabulate habit on many problems.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=Y0lT9Fck7qI">NeetCode: Climbing Stairs - Dynamic Programming - Leetcode 70 - Python</a><span>The first DP problem, short and clear.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=H9bfqozjoqs">NeetCode: Coin Change - Dynamic Programming Bottom Up - Leetcode 322</a><span>Why greedy fails and how the table fills.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=Ua0GhsJSlWM">NeetCode: Longest Common Subsequence - Dynamic Programming - Leetcode 1143</a><span>The 2D table over two strings, drawn out.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=XYi2-LPrwm4">NeetCode: Edit Distance - Dynamic Programming - Leetcode 72 - Python</a><span>The three moves (insert, delete, replace) and the base cases.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.python.org/3/library/functools.html">Python docs: functools</a><span>The reference for <code>cache</code> and <code>lru_cache</code>, including <code>cache_info()</code>.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Hits and misses</h4>
+<pre><code class="language-python">from functools import cache
+
+@cache
+def fib(n):
+    return n if n &lt; 2 else fib(n - 1) + fib(n - 2)
+
+fib(5)
+print(fib.cache_info())
+fib(5)
+fib(3)
+print(fib.cache_info())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">CacheInfo(hits=3, misses=6, maxsize=None, currsize=6)
+CacheInfo(hits=5, misses=6, maxsize=None, currsize=6)</pre>
+    <p>A miss is a real computation, a hit is a lookup. Six different arguments (0 to 5) mean six misses. The first run also gets three hits from the repeated sub-calls. Calling <code>fib(5)</code> and <code>fib(3)</code> again are two more hits, and nothing new is computed.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. A coin change table</h4>
+<pre><code class="language-python">coins, amount = [1, 3, 4], 6
+INF = float("inf")
+dp = [0] + [INF] * amount
+for a in range(1, amount + 1):
+    for c in coins:
+        if c &lt;= a:
+            dp[a] = min(dp[a], dp[a - c] + 1)
+print(dp)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[0, 1, 2, 1, 1, 2, 2]</pre>
+    <p><code>dp[a]</code> is the fewest coins for amount <code>a</code>. Amount 3 is one coin, 4 is one coin, 5 is 4+1 (two), and 6 is 3+3 (two). Reading the table, the answer for 6 is the last cell.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. LIS ending at each index</h4>
+<pre><code class="language-python">nums = [3, 1, 2, 1, 4]
+dp = [1] * len(nums)
+for i in range(len(nums)):
+    for j in range(i):
+        if nums[j] &lt; nums[i]:
+            dp[i] = max(dp[i], dp[j] + 1)
+print(dp, max(dp))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[1, 1, 2, 1, 3] 3</pre>
+    <p>Each entry is the longest increasing run <i>ending at that index</i>. The 4 at the end extends <code>1, 2</code> (length 2) to give 3. The answer is the max over the list, which happens to be the last entry here but isn't in general.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. The path-count grid</h4>
+<pre><code class="language-python">m = n = 3
+dp = [[1] * n for _ in range(m)]
+for r in range(1, m):
+    for c in range(1, n):
+        dp[r][c] = dp[r - 1][c] + dp[r][c - 1]
+for row in dp:
+    print(row)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[1, 1, 1]
+[1, 2, 3]
+[1, 3, 6]</pre>
+    <p>Each inner cell is the cell above plus the cell to its left. The bottom-right 6 is the answer (also C(4, 2) = 6: choose which 2 of the 4 moves go down).</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. LIS that returns the wrong cell</h4>
+<pre><code class="language-python">def lis(nums):
+    if not nums:
+        return 0
+    dp = [1] * len(nums)
+    for i in range(len(nums)):
+        for j in range(i):
+            if nums[j] &lt; nums[i]:
+                dp[i] = max(dp[i], dp[j] + 1)
+    return dp[-1]
+
+print(lis([1, 2, 3, 0]))</code></pre>
+<pre class="out">1</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>The right answer is 3 (<code>1, 2, 3</code>). Here <code>dp[i]</code> is the best run <i>ending at</i> <code>i</code>, and the last element, 0, ends a run of length 1. The best run can end anywhere, so the answer is <code>max(dp)</code>, not the last cell. Always check what your answer cell is.</p>
+<pre><code class="language-python">def lis(nums):
+    if not nums:
+        return 0
+    dp = [1] * len(nums)
+    for i in range(len(nums)):
+        for j in range(i):
+            if nums[j] &lt; nums[i]:
+                dp[i] = max(dp[i], dp[j] + 1)
+    return max(dp)
+
+print(lis([1, 2, 3, 0]))</code></pre>
+<pre class="out">3</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. Edit distance with no base cases</h4>
+<pre><code class="language-python">def edit_distance(a, b):
+    dp = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            if a[i - 1] == b[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1]
+            else:
+                dp[i][j] = 1 + min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1])
+    return dp[-1][-1]
+
+print(edit_distance("horse", "ros"), edit_distance("", "abc"))</code></pre>
+<pre class="out">2 0</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>The expected answers are 3 and 3. Row 0 and column 0 are the "one string is empty" cases: turning <code>i</code> characters into nothing costs <code>i</code>, and nothing into <code>j</code> characters costs <code>j</code>. Leaving them at 0 says those are free, which makes every neighbouring cell too small. (The empty-string call even returns 0, because the loops never run.) Fill the first row and column before the main loops.</p>
+<pre><code class="language-python">def edit_distance(a, b):
+    dp = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i in range(len(a) + 1):
+        dp[i][0] = i
+    for j in range(len(b) + 1):
+        dp[0][j] = j
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            if a[i - 1] == b[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1]
+            else:
+                dp[i][j] = 1 + min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1])
+    return dp[-1][-1]
+
+print(edit_distance("horse", "ros"), edit_distance("", "abc"))</code></pre>
+<pre class="out">3 3</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>7. The knapsack that takes an item twice</h4>
+<pre><code class="language-python">def knapsack_1d(weights, values, W):
+    dp = [0] * (W + 1)
+    for wt, val in zip(weights, values):
+        for w in range(wt, W + 1):
+            dp[w] = max(dp[w], val + dp[w - wt])
+    return dp[W]
+
+# one item: weight 3, value 5. Capacity 7
+print(knapsack_1d([3], [5], 7))</code></pre>
+<pre class="out">10</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>There's one item, so the best is 5. The forward loop lets <code>dp[w - wt]</code> already include the item from an earlier <code>w</code> in the same pass, so it's taken twice (3 + 3 = 6 fits in 7). Loop capacity backwards so each <code>dp[w - wt]</code> is still the "before this item" value.</p>
+<pre><code class="language-python">def knapsack_1d(weights, values, W):
+    dp = [0] * (W + 1)
+    for wt, val in zip(weights, values):
+        for w in range(W, wt - 1, -1):
+            dp[w] = max(dp[w], val + dp[w - wt])
+    return dp[W]
+
+print(knapsack_1d([3], [5], 7))</code></pre>
+<pre class="out">5</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. Word break</h4>
+   <p>Given a string <code>s</code> and a list of words, can <code>s</code> be split into a sequence of dictionary words (words reusable)? Say the state and transition first.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>State: <code>i</code>, the length of the prefix. <code>dp[i]</code> is True if the first <code>i</code> characters can be split. Transition: <code>dp[i]</code> is True if some earlier <code>j</code> has <code>dp[j]</code> True and <code>s[j:i]</code> is a word. Base: <code>dp[0] = True</code>. O(n²) pairs, with a set for O(1) word lookup (and slicing costs up to O(n), so it's O(n³) strictly).</p>
+<pre><code class="language-python">def word_break(s, words):
+    word_set = set(words)
+    dp = [False] * (len(s) + 1)
+    dp[0] = True
+    for i in range(1, len(s) + 1):
+        for j in range(i):
+            if dp[j] and s[j:i] in word_set:
+                dp[i] = True
+                break
+    return dp[len(s)]
+
+print(word_break("leetcode", ["leet", "code"]))
+print(word_break("catsandog", ["cats", "dog", "sand", "and", "cat"]))
+print(word_break("", ["a"]))</code></pre>
+<pre class="out">True
+False
+True</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>9. Partition equal subset sum</h4>
+   <p>Can an array be split into two subsets with equal sums? Hint: it's 0/1 knapsack in disguise. Is there a subset that sums to half the total?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>If the total is odd, the answer is no. Otherwise ask "can I reach sum <code>total / 2</code> using each number at most once?". State: sums reachable so far. For each number, every reachable sum <code>s</code> makes <code>s + x</code> reachable. Using a set and building a new one per number keeps "once only" without the backward-loop care.</p>
+<pre><code class="language-python">def can_partition(nums):
+    total = sum(nums)
+    if total % 2:
+        return False
+    target = total // 2
+    reachable = {0}
+    for x in nums:
+        reachable |= {s + x for s in reachable if s + x &lt;= target}
+    return target in reachable
+
+print(can_partition([1, 5, 11, 5]))
+print(can_partition([1, 2, 3, 5]))
+print(can_partition([]))</code></pre>
+<pre class="out">True
+False
+True</pre>
+    <p>The set comprehension reads the old <code>reachable</code> before the union happens, so each <code>x</code> is used at most once. O(n · target) time and O(target) space.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What is dynamic programming, and how do you know when to use it?</h4>
+   <div class="say"><b>Say this:</b> "It's recursion with memory. A problem fits when the brute-force recursion solves the same smaller problems over and over, and the best answer is built from best answers to those smaller ones. I define a state that identifies a sub-problem, write how its answer comes from smaller states, set the base cases, and then either cache the recursion or fill a table. The tell-tale signs are 'count the ways', 'minimum' or 'maximum', and a brute force that's exponential but has only a polynomial number of different situations."</div>
+   <p class="fu"><b>Follow-up:</b> "DP versus greedy?" Greedy makes one local choice and never reconsiders, so it needs a proof that it's safe. DP considers all the choices at each state. Coin change with <code>[1, 3, 4]</code> for 6 is the standard counter-example to greedy.</p></div>
+
+  <div class="qa"><h4>Top-down versus bottom-up: which would you pick?</h4>
+   <div class="say"><b>Say this:</b> "I'd start top-down because it's the recurrence plus <code>@cache</code>, so it's quick to get right, and it only computes states it actually needs. I'd switch to bottom-up if the recursion could be thousands deep, since Python's limit is about 1000 frames, or if I want to cut memory by keeping just the last row. Both have the same time complexity: states times work per state."</div></div>
+
+  <div class="qa"><h4>Walk me through coin change.</h4>
+   <div class="say"><b>Say this:</b> "The state is the amount. <code>dp[a]</code> is the fewest coins to make <code>a</code>. For each coin that's no bigger than <code>a</code>, I try it as the last coin, so <code>dp[a]</code> is one plus the best of <code>dp[a - coin]</code>. <code>dp[0]</code> is 0, everything else starts at infinity, and if the target is still infinity at the end I return -1. Time is amount times the number of coins, space is the amount. Greedy fails on something like <code>[1, 3, 4]</code> for 6."</div>
+   <p class="fu"><b>Follow-up:</b> "Count the number of ways instead?" Put the coin loop on the outside and the amount loop inside, adding <code>dp[a - c]</code>. Coin-outer counts combinations; amount-outer would count orderings.</p></div>
+
+  <div class="qa"><h4>Explain edit distance and the table.</h4>
+   <div class="say"><b>Say this:</b> "<code>dp[i][j]</code> is the fewest edits to turn the first <code>i</code> letters of one word into the first <code>j</code> of the other. If the last letters match, it's the diagonal cell, no cost. Otherwise it's one plus the cheapest of three neighbours: delete from the first word, insert into it, or replace a letter. The first row and column are the cases where one side is empty, so they're just 0, 1, 2, and so on. It's O(m·n) time, and I can keep two rows if memory matters."</div></div>
+
+  <div class="qa"><h4>How do you reduce space in a DP, and when can't you?</h4>
+   <div class="say"><b>Say this:</b> "Look at which earlier states each cell reads. If a row only reads the row above, I keep one or two rows. If it only reads the last two values, like Fibonacci or house robber, two variables do. For 0/1 knapsack I use one array and loop capacity backwards so each item counts once. The limit is when I need to rebuild the actual answer, such as the edit sequence or the LCS string itself, because that needs the whole table to trace back through."</div></div>
+
+  <div class="qa"><h4>You get a new problem and don't recognise it. How do you find the DP?</h4>
+   <div class="say"><b>Say this:</b> "I write the brute-force recursion first, and ask what the function's arguments are. Those arguments are the state. Then I check whether the same arguments repeat, and if so, I add a cache. Only after that do I think about a table. If the state has too many dimensions, I ask whether some argument can be derived from the others. Writing 'f(i, j) means...' as a sentence before any code is what keeps it manageable."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

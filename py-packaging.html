@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Environments and packaging (Python) · Study hub</title>
+<meta name="description" content="venv, pip, uv, pyproject.toml, lock files, and keeping dependencies reproducible.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/py-packaging">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Environments and packaging (Python) · Study hub">
+<meta property="og:description" content="venv, pip, uv, pyproject.toml, lock files, and keeping dependencies reproducible.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/py-packaging">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="py-packaging">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready on" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="py-packaging">
+ <div class="crumb">Python</div>
+ <h1>Environments and packaging</h1>
+ <p class="hook">"Works on my machine" is a dependency problem. A virtual environment, a <code>pyproject.toml</code> and a lock file are the cure.</p>
+ <div class="meta"><span>About 30 min to read, 50 min to practise</span><button class="donebtn" data-done="py-packaging" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>A virtual environment (<code>venv</code>) is a private folder of packages for one project, so projects don't fight over versions. <code>pip</code> installs packages into it. <code>pyproject.toml</code> is the standard project file: it lists what you depend on, as ranges, plus the Python version and build tool. A lock file records the exact versions of everything, including indirect dependencies, so every machine and CI run installs the same thing. <code>uv</code> is a fast modern tool that does all of this: <code>uv add</code>, <code>uv lock</code>, <code>uv sync</code>, <code>uv run</code>. Commit <code>pyproject.toml</code> and the lock file, never the <code>.venv</code> folder.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: a lunchbox per project</h2>
+  <div class="analogy">
+   <p>Picture a shared fridge for the whole flat (your computer's global Python). If one housemate needs milk from last week and another needs it fresh, somebody loses. A <b>virtual environment</b> is a <b>lunchbox per project</b>: each project packs exactly the versions it needs, and nobody touches anyone else's.</p>
+   <p><code>pyproject.toml</code> is the <b>shopping list</b>: "some milk, any brand from this dairy, fresh enough". The <b>lock file</b> is the <b>receipt</b>: "this brand, this batch, this date". With only the list, two people shopping a month apart bring home different things. With the receipt, anyone can rebuild the same lunchbox.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Thing</th><th>What it is</th></tr></thead>
+   <tbody>
+    <tr><td><b>Package / distribution</b></td><td>Code someone published on PyPI (the public index), such as <code>httpx</code>. Installing it puts it in <code>site-packages</code>.</td></tr>
+    <tr><td><b>Virtual environment</b></td><td>A folder (usually <code>.venv</code>) with its own Python entry point and its own <code>site-packages</code>.</td></tr>
+    <tr><td><b>pip</b></td><td>The standard installer. Ships with Python.</td></tr>
+    <tr><td><b>requirements.txt</b></td><td>A plain list of packages for <code>pip install -r</code>. Simple, but only a convention.</td></tr>
+    <tr><td><b>pyproject.toml</b></td><td>The standard project file: metadata, dependencies, build system, and tool settings.</td></tr>
+    <tr><td><b>Lock file</b></td><td>Exact resolved versions (and file hashes) of everything installed, so installs are repeatable. <code>uv.lock</code> for uv.</td></tr>
+    <tr><td><b>uv</b></td><td>A fast, all-in-one tool from Astral, written in Rust. It manages Python versions, environments, dependencies and the lock file, and has a pip-compatible mode.</td></tr>
+   </tbody>
+  </table></div>
+  <p>Two kinds of dependency matter. <b>Direct</b> dependencies are the ones you chose. <b>Transitive</b> dependencies are what those packages need in turn. You pin and review the first; the lock file captures both.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Python looks for imports in the <code>site-packages</code> of the interpreter that runs. If everything goes into one global folder, two projects needing different versions of the same library can't both be right. An environment per project removes the conflict, and it also keeps your system Python (which the OS may depend on) clean.</p>
+  <p>Ranges in <code>pyproject.toml</code> (<code>httpx&gt;=0.27</code>) keep your declared needs loose so upgrades are possible. But a range means "whatever is newest today", and the newest version tomorrow may differ. A <b>lock file</b> fixes that: everyone installs the version that was resolved and tested. Libraries stay loose (they have to work with other libraries); applications get locked (they have to behave the same in CI and production).</p>
+  <p>Why you should care: "it works on my machine" and "CI is green but production broke" are usually dependency drift. Setting up a project cleanly, and explaining why, is a standard signal of experience.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. Create and use a virtual environment</h3>
+<pre><code class="language-bash">$ python3 -m venv .venv
+$ source .venv/bin/activate          # Windows: .venv\Scripts\activate
+(.venv) $ which python
+/home/you/app/.venv/bin/python
+(.venv) $ pip install "httpx&gt;=0.27,&lt;1"
+(.venv) $ pip freeze
+anyio==4.16.0
+certifi==2026.11.20
+h11==0.16.0
+httpcore==1.0.9
+httpx==0.29.0
+idna==3.22
+typing_extensions==4.16.0
+(.venv) $ deactivate</code></pre>
+  <p class="cap">Run with Python 3.13 and pip at the time of writing, so version numbers will differ for you.</p>
+  <p><code>activate</code> doesn't do magic. It puts <code>.venv/bin</code> first on your <code>PATH</code>, so <code>python</code> and <code>pip</code> now mean the environment's copies. You can skip activating and call <code>.venv/bin/python -m pip ...</code> directly, which is what scripts and CI often do. Quote version specifiers in a shell, because <code>&gt;</code> and <code>&lt;</code> are redirection characters.</p>
+<pre class="diagram">system Python                    project A/.venv       project B/.venv
+┌──────────────────┐             ┌────────────────┐    ┌────────────────┐
+│ python 3.13      │             │ httpx 0.29     │    │ httpx 0.24     │
+│ (leave it alone) │             │ fastapi 0.x    │    │ requests 2.x   │
+└──────────────────┘             └────────────────┘    └────────────────┘
+                                  own site-packages     own site-packages</pre>
+
+  <h3>2. requirements.txt and its limits</h3>
+  <p>The classic approach: <code>pip freeze &gt; requirements.txt</code> writes every installed package with its exact version, and <code>pip install -r requirements.txt</code> reinstalls it. It works, but <code>freeze</code> mixes your direct choices with transitive ones in one flat list, so a month later nobody knows which lines are yours. Tools like <code>pip-tools</code> exist to fix that, and lock files go further.</p>
+<pre><code class="language-text">httpx==0.29.0        # pinned: exact
+requests&gt;=2.31       # floor only: gets whatever is newest
+flask                # unpinned: anything, and it will drift</code></pre>
+  <p><code>pip install --require-hashes</code> (or <code>--hash</code> lines in the file) additionally checks each downloaded file against a hash, which protects against a tampered or swapped package.</p>
+
+  <h3>3. pyproject.toml</h3>
+  <p><code>pyproject.toml</code> is a TOML file with a few standard tables. <code>[project]</code> holds your metadata and dependencies (defined by PEP 621), <code>[build-system]</code> says how to build the package, and <code>[tool.xxx]</code> holds settings for tools like pytest or ruff. Python can read it: <code>tomllib</code> has been in the standard library since 3.11.</p>
+<pre><code class="language-python">import tomllib
+
+text = """
+[project]
+name = "shop-api"
+version = "0.1.0"
+requires-python = "&gt;=3.12"
+dependencies = [
+    "fastapi&gt;=0.115",
+    "httpx&gt;=0.27",
+]
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]&gt;=3.2"]
+
+[dependency-groups]
+dev = ["pytest&gt;=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+"""
+
+cfg = tomllib.loads(text)
+print(cfg["project"]["name"], cfg["project"]["requires-python"])
+print(cfg["project"]["dependencies"])
+print(list(cfg["project"]["optional-dependencies"]), list(cfg["dependency-groups"]))
+print(cfg["tool"]["pytest"]["ini_options"])</code></pre>
+<pre class="out">shop-api &gt;=3.12
+['fastapi&gt;=0.115', 'httpx&gt;=0.27']
+['postgres'] ['dev']
+{'testpaths': ['tests']}</pre>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Where</th><th>Meaning</th><th>Who sees it</th></tr></thead>
+   <tbody>
+    <tr><td><code>[project] dependencies</code></td><td>What your code needs to run</td><td>Everyone who installs your package</td></tr>
+    <tr><td><code>[project.optional-dependencies]</code></td><td>Extras, installed as <code>shop-api[postgres]</code></td><td>Users who ask for the extra</td></tr>
+    <tr><td><code>[dependency-groups]</code></td><td>Local groups like <code>dev</code>, <code>test</code>, <code>lint</code> (PEP 735)</td><td>Only people working on the project; not published</td></tr>
+   </tbody>
+  </table></div>
+  <p>Use a dependency group for pytest, linters and type checkers: they're for developing, not for running, so they shouldn't ship to production (exercise 6). Recent pip can install a group with <code>pip install --group dev</code>, and uv syncs the <code>dev</code> group by default.</p>
+
+  <h3>4. Version specifiers</h3>
+  <p>These are the operators in a dependency line:</p>
+  <ul>
+   <li><code>==2.3.1</code> exactly that version. <code>&gt;=2.3</code> that or newer. <code>&lt;3</code> below 3.</li>
+   <li><code>~=2.3</code> the "compatible release": <code>&gt;=2.3</code> and <code>==2.*</code>. A handy way to allow minor and patch updates, but not a new major.</li>
+   <li><code>!=2.4.0</code> skip one known-bad release.</li>
+   <li><code>httpx[http2]&gt;=0.27</code> an extra. <code>uvicorn; python_version &gt;= "3.10"</code> an environment marker.</li>
+  </ul>
+  <p>Versions are not strings. <code>"1.10" &gt; "1.9"</code> is false as text, but version 1.10 is newer than 1.9. The <code>packaging</code> library (the one pip uses) knows the rules:</p>
+<pre><code class="language-python" data-norun>from packaging.specifiers import SpecifierSet
+from packaging.version import Version
+
+spec = SpecifierSet("~=2.3")            # &gt;=2.3 and ==2.*
+for v in ["2.3", "2.9.1", "3.0", "2.2"]:
+    print(v, Version(v) in spec)
+
+print(Version("1.10") &gt; Version("1.9"), "1.10" &gt; "1.9")</code></pre>
+<pre class="out">2.3 True
+2.9.1 True
+3.0 False
+2.2 False
+True False</pre>
+
+  <h3>5. Lock files: from ranges to exact versions</h3>
+<pre class="diagram">pyproject.toml            resolver               uv.lock
+┌──────────────────┐    ┌──────────┐    ┌───────────────────────────┐
+│ httpx&amp;gt;=0.27      │───►│ finds one│───►│ httpx 0.29.0   + hashes   │
+│ (what I want:    │    │ version  │    │ anyio 4.16.0   + hashes   │
+│  a range)        │    │ for each │    │ h11   0.16.0   + hashes   │
+└──────────────────┘    │ package  │    │ (exact, incl. indirect)   │
+                        └──────────┘    └─────────────┬─────────────┘
+                                                      ▼
+                                           uv sync: same install on
+                                           your laptop, CI and prod</pre>
+  <p>The <b>resolver</b> is the part that picks versions that satisfy everybody's constraints at once. If two packages need incompatible versions of a third, the resolver fails and tells you. The lock file records its answer. Commit it, and treat changes to it in a pull request as real changes: a one-line bump of a library is a risk worth seeing.</p>
+
+  <h3>6. uv: the everyday commands</h3>
+  <p>These are the commands from uv's own workflow, run for real while writing this page (uv 0.13):</p>
+<pre><code class="language-bash">$ uv init --app demo &amp;&amp; cd demo      # new project: pyproject.toml, .python-version
+$ uv add httpx                       # edits pyproject.toml, creates .venv and uv.lock
+Resolved 8 packages in 284ms
+ + httpx==0.29.0
+ ...
+$ uv add --dev pytest                # goes in [dependency-groups] dev
+$ uv run pytest                      # runs inside the project's environment
+$ uv tree                            # dependency tree
+demo v0.1.0
+└── httpx v0.29.0
+    ├── anyio v4.16.0
+    │   ├── idna v3.22
+    │   └── typing-extensions v4.16.0
+    ├── certifi v2026.11.20
+    ├── httpcore v1.0.9
+    │   ├── certifi v2026.11.20
+    │   └── h11 v0.16.0
+    └── idna v3.22
+$ uv remove httpx                    # removes it from pyproject, lock and .venv
+$ uv sync                            # make .venv match uv.lock exactly
+$ uv sync --locked                   # same, but fail if uv.lock is out of date
+$ uv sync --no-dev                   # skip the dev group (production images)</code></pre>
+  <p class="cap">Trimmed output; <code>uv tree</code> output reordered only by removing the dev group for brevity.</p>
+  <ul>
+   <li><code>uv run</code> locks and syncs for you first, so you rarely activate anything. Try <code>uv run python -c "..."</code> or <code>uv run uvicorn app:app</code>.</li>
+   <li><code>--locked</code> means "don't touch <code>uv.lock</code>; error if it doesn't match <code>pyproject.toml</code>". Use it in CI so a forgotten lock update fails the build. <code>--frozen</code> means "use <code>uv.lock</code> as it is without checking it's up to date".</li>
+   <li><code>uv python install 3.13</code> and the <code>.python-version</code> file manage the interpreter itself, so you aren't tied to whatever Python the OS ships.</li>
+   <li><code>uv pip install ...</code> is a drop-in, much faster <code>pip</code> for when you have a plain venv and a <code>requirements.txt</code>. <code>uv export</code> writes the lock out as a <code>requirements.txt</code> (or <code>pylock.toml</code>) for tools that need one.</li>
+   <li><code>uvx ruff</code> (or <code>uv tool run</code>) runs a command-line tool in a throwaway environment.</li>
+  </ul>
+  <div class="note">Defaults change between uv releases. For example, recent versions of <code>uv init</code> generate a <code>src/</code> layout and a build backend for apps, and older ones didn't. Check <code>uv init --help</code> and the docs for your installed version rather than copying a tutorial exactly.</div>
+
+  <h3>7. Editable installs</h3>
+  <p>When you build a library or a multi-package repo, you want to import it from your source folder and see edits immediately. <code>pip install -e .</code> installs the project in <b>editable</b> mode: it adds a link to your source instead of copying files.</p>
+<pre><code class="language-bash">(.venv) $ pip install -e .
+(.venv) $ python -c "import mylib; print(mylib.hello())"
+v1
+# edit mylib/__init__.py so hello() returns "v2" ... no reinstall needed
+(.venv) $ python -c "import mylib; print(mylib.hello())"
+v2
+(.venv) $ pip list
+Package           Version    Editable project location
+mylib             0.1.0      /home/you/mylib</code></pre>
+  <p>A uv project installs itself editable into its <code>.venv</code> automatically. This is also the clean fix for "ModuleNotFoundError when I run my tests": install your package instead of hacking <code>sys.path</code> (see <a href="/py-testing">Testing with pytest</a>).</p>
+
+  <h3>8. Reproducible in a container and in CI</h3>
+  <p>The goal is: the same lock file gives the same environment on every machine. In a Dockerfile, copy the dependency files first so Docker caches that layer until they change (see <a href="/ops-docker">Docker and Docker Compose</a>). A typical shape, following uv's own Docker guide:</p>
+<pre><code class="language-docker">FROM python:3.13-slim
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
+WORKDIR /app
+
+COPY pyproject.toml uv.lock ./
+RUN uv sync --locked --no-dev --no-install-project   # dependencies only: cached layer
+
+COPY . .
+RUN uv sync --locked --no-dev                        # now install the project itself
+ENV PATH="/app/.venv/bin:$PATH"</code></pre>
+  <p>In CI, the pipeline step is typically "install uv, <code>uv sync --locked</code>, <code>uv run pytest</code>" (see <a href="/ops-cicd">CI/CD</a>). Pin the uv version in both places so the tool itself doesn't drift.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Installing into the global Python</h4>
+    <p>Running <code>pip install</code> without an active environment changes the system Python, and recent Linux distros refuse it on purpose. Check <code>which python</code> before installing, or use <code>uv add</code> and <code>uv run</code>, which always use the project's environment.</p></div>
+   <div class="g"><h4>Committing <code>.venv</code></h4>
+    <p>A virtual environment holds absolute paths and compiled files for one OS. It's not portable. Add <code>.venv/</code> to <code>.gitignore</code> (and <code>.dockerignore</code>), and commit <code>pyproject.toml</code> and the lock file instead.</p></div>
+   <div class="g"><h4>Unpinned means "different tomorrow"</h4>
+    <p>A bare <code>flask</code> or <code>&gt;=2.0</code> installs whatever is newest at install time. A CI run next month can break with no code change. Lock it (exercise 5).</p></div>
+   <div class="g"><h4>Dev tools in the production dependencies</h4>
+    <p>Putting pytest and linters in <code>[project] dependencies</code> ships them to production, adds attack surface and slows images. Use a dependency group and install with <code>--no-dev</code> (exercise 6).</p></div>
+   <div class="g"><h4>Forgetting the lock file when you change <code>pyproject.toml</code></h4>
+    <p>If you edit dependencies by hand and don't re-lock, the lock no longer matches. <code>uv sync --locked</code> catches this in CI by failing, which is exactly what you want.</p></div>
+   <div class="g"><h4>Mixing tools on one environment</h4>
+    <p>Using <code>pip install</code> inside a uv-managed <code>.venv</code> puts packages in that aren't in the lock file, and the next <code>uv sync</code> may remove them. Pick one tool for managing a project's dependencies.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In real projects</h4><ul>
+    <li>Every Python repo has some version of this: a <code>.venv</code> that's ignored by git, a <code>pyproject.toml</code> or <code>requirements.txt</code>, and (increasingly) a lock file.</li>
+    <li>Onboarding a new teammate should be "clone, <code>uv sync</code>, <code>uv run pytest</code>". If it takes a page of steps, the packaging isn't done.</li>
+    <li>Tool settings for pytest, ruff, mypy and coverage live under <code>[tool.*]</code> in the same file (see <a href="/py-testing">Testing with pytest</a>).</li>
+   </ul></div>
+   <div class="w"><h4>In Docker and CI</h4><ul>
+    <li>Copy the lock file first and install dependencies in their own cached layer, so rebuilds are fast (see <a href="/ops-docker">Docker and Docker Compose</a>).</li>
+    <li>CI installs from the lock with <code>--locked</code>, so a stale lock fails the build instead of shipping surprises (see <a href="/ops-cicd">CI/CD</a>).</li>
+   </ul></div>
+   <div class="w"><h4>In interviews</h4><ul>
+    <li>"How do you set up a Python project?" and "how do you keep builds reproducible?" are common backend questions.</li>
+    <li>Be ready to explain the difference between a range and a pin, direct and transitive dependencies, and why the lock file is committed.</li>
+   </ul></div>
+   <div class="w"><h4>HLD and supply chain</h4><ul>
+    <li>A build that produces the same artifact from the same inputs is the base of safe deployments and rollbacks.</li>
+    <li>Hash checking and reviewing lock-file diffs are the small, practical defences against a malicious or hijacked package.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://docs.astral.sh/uv/">uv documentation</a><span>Official docs for uv: projects, locking, Python versions, tools and the pip interface.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.astral.sh/uv/concepts/projects/sync/">uv: Locking and syncing</a><span>Exactly what <code>uv run</code>, <code>uv sync</code>, <code>--locked</code> and <code>--frozen</code> do.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.astral.sh/uv/concepts/projects/dependencies/">uv: Managing dependencies</a><span>Direct dependencies, extras, dependency groups and editable installs, with the commands for each.</span></li>
+   <li><span class="tag read">Read</span><a href="https://packaging.python.org/en/latest/guides/writing-pyproject-toml/">Writing your pyproject.toml</a><span>The Python Packaging User Guide's reference for every table and field.</span></li>
+   <li><span class="tag read">Read</span><a href="https://pip.pypa.io/en/stable/cli/pip_install/">pip install</a><span>Official pip reference: requirements files, <code>-e</code>, constraints, hashes and dependency groups.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Which versions match?</h4>
+<pre><code class="language-python" data-norun>from packaging.specifiers import SpecifierSet
+from packaging.version import Version
+
+spec = SpecifierSet("&gt;=1.4,&lt;2.0,!=1.7.0")
+for v in ["1.4", "1.7.0", "1.7.1", "2.0", "1.10"]:
+    print(v, Version(v) in spec)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">1.4 True
+1.7.0 False
+1.7.1 True
+2.0 False
+1.10 True</pre>
+    <p>Every clause must hold. 1.7.0 is excluded by <code>!=</code>, 2.0 is not below 2.0, and 1.10 is newer than 1.4 (versions compare by number, not text), so it matches.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Reading a pyproject</h4>
+<pre><code class="language-python">import tomllib
+
+cfg = tomllib.loads("""
+[project]
+name = "tool"
+dependencies = ["rich"]
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+lint = ["ruff"]
+""")
+print(cfg["project"].get("version"))
+print(sum(len(v) for v in cfg["dependency-groups"].values()))
+print("pytest" in cfg["project"]["dependencies"])</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">None
+3
+False</pre>
+    <p>There's no <code>version</code> key, so <code>.get</code> returns <code>None</code>. The groups hold 2 + 1 = 3 entries. pytest is only in the <code>dev</code> group, not the runtime dependencies, which is where it belongs.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Where does it install?</h4>
+   <p>You open a new terminal (no environment active), run <code>pip install httpx</code>, then <code>cd project && source .venv/bin/activate && python -c "import httpx"</code>. The project's <code>.venv</code> was created earlier and has no packages. What happens, and why?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>The import fails with <code>ModuleNotFoundError: No module named 'httpx'</code>. The first <code>pip install</code> went to whatever Python was first on <code>PATH</code> (the system one, or it was refused), not into the project's <code>.venv</code>. After <code>activate</code>, <code>python</code> is the venv's own and it has an empty <code>site-packages</code>. Habit to build: <code>which python</code> before installing, or use <code>uv add</code>, which always targets the project environment.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Locked or not?</h4>
+   <p>Your <code>pyproject.toml</code> says <code>httpx&gt;=0.27</code>. You run <code>uv sync --locked</code> on a laptop where someone added <code>requests</code> to <code>pyproject.toml</code> without re-locking. What happens, and what does <code>uv sync</code> (without <code>--locked</code>) do instead?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p><code>--locked</code> refuses to continue: the lock file doesn't match <code>pyproject.toml</code>, so it reports an error and changes nothing. Plain <code>uv sync</code> instead re-resolves, updates <code>uv.lock</code> to include <code>requests</code>, and installs it. That's why CI should use <code>--locked</code>: a mismatch is caught as a failed build rather than silently rewritten.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. It broke with no code change</h4>
+   <p>A service's <code>requirements.txt</code> is below. CI was green on Monday; on Friday a fresh build fails inside a library nobody touched. Why can that happen, and how do you fix it?</p>
+<pre><code class="language-text">fastapi
+httpx&gt;=0.27
+sqlalchemy&gt;=2.0</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Nothing is pinned, so each fresh install resolves "the newest allowed" version of every package, and indirect dependencies aren't listed at all. A new release in the last week changed behaviour. The fix is to make installs repeatable: keep ranges in <code>pyproject.toml</code>, generate a lock file (<code>uv lock</code>) and install from it (<code>uv sync --locked</code>). With plain pip, <code>pip freeze</code> or <code>pip-compile</code> into a fully pinned <code>requirements.txt</code>:</p>
+<pre><code class="language-text">anyio==4.16.0
+fastapi==0.115.0
+httpx==0.29.0
+sqlalchemy==2.0.36
+...                  # every indirect dependency too</code></pre>
+    <p>Upgrade deliberately, in its own pull request, and let tests run against the new lock.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>6. pytest in production</h4>
+   <p>This <code>pyproject.toml</code> deploys pytest, ruff and mypy into the production image. Fix it.</p>
+<pre><code class="language-python">import tomllib
+
+before = tomllib.loads("""
+[project]
+name = "orders"
+dependencies = ["fastapi", "pytest", "ruff", "mypy"]
+""")
+print(before["project"]["dependencies"])</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">['fastapi', 'pytest', 'ruff', 'mypy']</pre>
+    <p>Move the development tools into a dependency group. The runtime list keeps only what the app needs:</p>
+<pre><code class="language-python">import tomllib
+
+after = tomllib.loads("""
+[project]
+name = "orders"
+dependencies = ["fastapi"]
+
+[dependency-groups]
+dev = ["pytest", "ruff", "mypy"]
+""")
+print(after["project"]["dependencies"], after["dependency-groups"]["dev"])</code></pre>
+<pre class="out">['fastapi'] ['pytest', 'ruff', 'mypy']</pre>
+    <p>Locally, <code>uv sync</code> installs the <code>dev</code> group too. In the production image use <code>uv sync --locked --no-dev</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. A string where a list belongs</h4>
+   <p>A teammate wrote the dependencies as one string. The tool complains. What did Python actually read?</p>
+<pre><code class="language-python">import tomllib
+
+cfg = tomllib.loads("""
+[project]
+name = "x"
+dependencies = "httpx&gt;=0.27"
+""")
+deps = cfg["project"]["dependencies"]
+print(type(deps).__name__, list(deps)[:5])</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">str ['h', 't', 't', 'p', 'x']</pre>
+    <p>TOML happily parsed a string, and iterating a string gives characters, so a naive tool would see the "dependencies" <code>h</code>, <code>t</code>, <code>t</code>... Real tools validate and reject it. The fix is a list:</p>
+<pre><code class="language-toml">dependencies = ["httpx&gt;=0.27"]</code></pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. A pin checker</h4>
+   <p>Write <code>unpinned(lines)</code> that takes the lines of a <code>requirements.txt</code> and returns the ones that aren't pinned with <code>==</code>. Ignore blank lines and comments, and allow trailing comments.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">def unpinned(lines):
+    bad = []
+    for line in lines:
+        line = line.split("#", 1)[0].strip()      # drop comments
+        if not line:
+            continue
+        if line.startswith("-"):                  # options like -r other.txt
+            continue
+        if "==" not in line:
+            bad.append(line)
+    return bad
+
+reqs = """
+# web
+fastapi
+httpx==0.29.0      # pinned
+sqlalchemy&gt;=2.0
+
+anyio~=4.0
+pytest==9.2.0
+""".splitlines()
+
+print(unpinned(reqs))</code></pre>
+<pre class="out">['fastapi', 'sqlalchemy&gt;=2.0', 'anyio~=4.0']</pre>
+    <p>A real CI check would use <code>packaging.requirements.Requirement</code> to parse each line properly (extras, markers, URLs). But this is the idea: fail the build when something isn't exact. A lock file makes the check unnecessary because everything in it is exact by construction.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. A pyproject for a FastAPI service</h4>
+   <p>Write the <code>pyproject.toml</code> for a service called <code>orders-api</code>: Python 3.12 or newer, FastAPI and uvicorn at runtime, a Postgres extra using psycopg, and pytest plus httpx in a dev group. Parse it with <code>tomllib</code> to prove it's valid.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">import tomllib
+
+PYPROJECT = """
+[project]
+name = "orders-api"
+version = "0.1.0"
+description = "Orders service"
+requires-python = "&gt;=3.12"
+dependencies = [
+    "fastapi&gt;=0.115",
+    "uvicorn&gt;=0.30",
+]
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]&gt;=3.2"]
+
+[dependency-groups]
+dev = [
+    "pytest&gt;=8",
+    "httpx&gt;=0.27",      # used by FastAPI's TestClient
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+"""
+
+cfg = tomllib.loads(PYPROJECT)
+print(cfg["project"]["name"], cfg["project"]["requires-python"])
+print(cfg["project"]["dependencies"])
+print(cfg["project"]["optional-dependencies"])
+print(cfg["dependency-groups"]["dev"])</code></pre>
+<pre class="out">orders-api &gt;=3.12
+['fastapi&gt;=0.115', 'uvicorn&gt;=0.30']
+{'postgres': ['psycopg[binary]&gt;=3.2']}
+['pytest&gt;=8', 'httpx&gt;=0.27']</pre>
+    <p>A real file for an app you want to build as a package would also have a <code>[build-system]</code> table. Pure applications you only run from source, with <code>uv run</code>, can leave it out, depending on your tool and layout.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>10. From empty folder to reproducible</h4>
+   <p>List the commands and files you'd use to start a new FastAPI project so that a teammate can clone it and run the tests with two commands. Name what goes in git and what doesn't.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-bash">uv init orders-api &amp;&amp; cd orders-api
+uv add fastapi "uvicorn[standard]"
+uv add --dev pytest httpx
+# write code and tests, then:
+uv run pytest
+git init &amp;&amp; git add . &amp;&amp; git commit -m "Initial commit"</code></pre>
+    <p><b>In git:</b> <code>pyproject.toml</code>, <code>uv.lock</code>, <code>.python-version</code>, your source and tests, a <code>.gitignore</code>. <b>Not in git:</b> <code>.venv/</code>, <code>__pycache__/</code>, <code>.env</code> files with secrets.</p>
+    <p><b>Teammate:</b> <code>git clone ... && cd orders-api</code>, then <code>uv sync</code> and <code>uv run pytest</code>. They get the same versions as you because of <code>uv.lock</code>. In CI, use <code>uv sync --locked</code> so a forgotten lock update fails the build.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What is a virtual environment and why use one?</h4>
+   <div class="say"><b>Say this:</b> "It's an isolated folder with its own Python entry point and its own installed packages. Each project gets one, so two projects can need different versions of the same library without conflict, and the system Python stays clean. Activating it just puts its <code>bin</code> folder first on the PATH, so <code>python</code> and <code>pip</code> mean its copies."</div></div>
+  <div class="qa"><h4>What goes in <code>pyproject.toml</code>, and how is it different from <code>requirements.txt</code>?</h4>
+   <div class="say"><b>Say this:</b> "<code>pyproject.toml</code> is the standard project file: name, version, the Python version it needs, dependencies as ranges, optional extras, dev dependency groups, the build system and tool settings. <code>requirements.txt</code> is just a list for pip, usually exact pins. I use <code>pyproject.toml</code> for what I want and a lock file for exactly what was installed."</div></div>
+  <div class="qa"><h4>Why do you need a lock file if you already have version ranges?</h4>
+   <div class="say"><b>Say this:</b> "A range like <code>&gt;=0.27</code> means the newest matching version at install time, so the same file gives different results next month, and indirect dependencies aren't covered at all. A lock file records the exact version and hash of every package, direct and indirect, so laptop, CI and production install the same thing. Applications should lock; libraries keep ranges loose and test against several versions."</div>
+   <p class="fu"><b>Follow-up:</b> "How do you update a locked dependency?" Deliberately: <code>uv lock --upgrade-package name</code> or <code>uv add</code> a new range, review the lock diff, run tests, commit it on its own.</p></div>
+  <div class="qa"><h4>Why would you use uv over pip and venv?</h4>
+   <div class="say"><b>Say this:</b> "uv does the whole workflow in one tool: it installs Python versions, creates the environment, resolves and locks dependencies, and syncs from the lock file. It's much faster because it's written in Rust and caches aggressively. pip and venv still work and are everywhere, so I know both, but for a new project I'd reach for uv and commit its lock file."</div></div>
+  <div class="qa"><h4>An app works on your laptop and breaks in CI. How do you track down the dependency angle?</h4>
+   <div class="say"><b>Say this:</b> "First compare the Python version and the installed package versions: <code>pip freeze</code> or <code>uv tree</code> on both. If the versions differ, the dependencies weren't locked. I'd add a lock file and install from it with <code>--locked</code> in CI. I'd also check for a package that's only installed locally by hand and isn't declared in <code>pyproject.toml</code>."</div></div>
+  <div class="qa"><h4>What's the difference between optional dependencies and dependency groups?</h4>
+   <div class="say"><b>Say this:</b> "Optional dependencies, or extras, are published with the package, and users opt in with something like <code>pkg[postgres]</code>. Dependency groups are local to the repo and aren't published. They're for development: test, lint, docs. So pytest goes in a group, and a database driver that users might choose goes in an extra."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

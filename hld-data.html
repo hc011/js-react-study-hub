@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Databases at scale (System design) · Study hub</title>
+<meta name="description" content="SQL vs NoSQL, replication, sharding keys, and choosing storage for the access pattern.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/hld-data">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Databases at scale (System design) · Study hub">
+<meta property="og:description" content="SQL vs NoSQL, replication, sharding keys, and choosing storage for the access pattern.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/hld-data">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="hld-data">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld" open><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready on" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="hld-data">
+ <div class="crumb">System design (HLD)</div>
+ <h1>Databases at scale</h1>
+ <p class="hook">There is no best database. There is only the one whose shape matches the questions you will ask it.</p>
+ <div class="meta"><span>About 30 min to read, 60 min to practise</span><button class="donebtn" data-done="hld-data" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>I pick storage from the access patterns: what I read, what I write, how fast, how consistent. Default is Postgres, because it handles joins, transactions and a lot of scale. I add read replicas for read load, accepting lag. When one primary can't take the writes or the data, I shard by a key that spreads load and appears in most queries, using fixed buckets or consistent hashing so adding servers moves little data. Leaderless stores like Cassandra use quorums: if R + W > N, a read overlaps the latest write. Big files go to object storage, with only a pointer in the database.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: the library and the lockers</h2>
+  <div class="analogy">
+   <p>A <b>library catalogue</b> lets you ask almost anything: books by an author, books on a topic, who has borrowed what. That flexibility costs effort to keep tidy. A <b>locker room</b> only answers one question, "what's in locker 417?", but it answers it instantly, and you can add a thousand more lockers without rethinking anything.</p>
+   <p>SQL databases are the catalogue. Key-value and wide-column stores are the lockers. Neither is better. You choose by the questions you will ask.</p>
+   <p><b>Replication</b> is photocopying the register and keeping a copy at each branch, so more people can read at once and a fire at one branch doesn't lose everything. <b>Sharding</b> is splitting the register itself (surnames A–M here, N–Z there) because it no longer fits in one building.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>"Databases at scale" is three decisions, made in this order:</p>
+  <ol>
+   <li><b>What kind of store?</b> Decided by the access pattern.</li>
+   <li><b>How many copies?</b> <b>Replication</b>: the same data on several machines, for read capacity and survival.</li>
+   <li><b>How many pieces?</b> <b>Sharding</b> (also called partitioning): different data on different machines, for write capacity and size.</li>
+  </ol>
+  <p>Start with the questions, not the product names:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Access pattern</th><th>Good fit</th><th>Examples</th></tr></thead>
+   <tbody>
+    <tr><td>Many entity types, joins, ad hoc queries, transactions</td><td>Relational</td><td>Postgres, MySQL</td></tr>
+    <tr><td>Fetch a whole self-contained record by id</td><td>Document store</td><td>MongoDB, Postgres <code>jsonb</code></td></tr>
+    <tr><td>Get/put by key at huge volume, tiny latency</td><td>Key-value</td><td>Redis, DynamoDB</td></tr>
+    <tr><td>Enormous write rate, query by partition key then a sorted range</td><td>Wide-column</td><td>Cassandra, ScyllaDB, Bigtable</td></tr>
+    <tr><td>Free-text and faceted search</td><td>Search index</td><td>Elasticsearch, OpenSearch</td></tr>
+    <tr><td>Scans and aggregates over billions of rows</td><td>Column store / warehouse</td><td>ClickHouse, BigQuery</td></tr>
+    <tr><td>Large files: images, video, backups</td><td>Object storage</td><td>S3, GCS</td></tr>
+   </tbody>
+  </table></div>
+  <p>Three replication models, and how each handles a write:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Model</th><th>Who accepts writes</th><th>Main cost</th></tr></thead>
+   <tbody>
+    <tr><td><b>Leader-follower</b></td><td>One leader; followers copy it</td><td>Replica lag; failover is delicate</td></tr>
+    <tr><td><b>Multi-leader</b></td><td>Several leaders (often one per region)</td><td>Write conflicts you must resolve</td></tr>
+    <tr><td><b>Leaderless</b></td><td>Any replica; reads and writes use quorums</td><td>Stale reads unless R + W > N; repair work</td></tr>
+   </tbody>
+  </table></div>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>One machine has hard limits: disk size, memory, CPU, and the network card. You hit one of two walls. If you hit the <b>read wall</b>, copies fix it, because reads can go to any copy. If you hit the <b>write wall</b> or the <b>size wall</b>, copies don't help, because every copy must still apply every write. Only splitting the data does.</p>
+  <p>The catch in both cases is the same: once data lives on several machines, the network can fail between them, and you have to choose what the system does when it does. Copies mean "which copy is right?". Splits mean "which machine has it?" and "what about a query that needs two machines?". Every technique below is an answer to one of those questions.</p>
+  <p>Why you should care: "pick a database" is the first real decision in almost every design round. Interviewers want to hear the access pattern first, a boring default second, and the cost of each scaling step third. The single-database version of this story is in <a href="/db-scaling">Replication, sharding and connection pooling</a>; here we zoom out to whole-system choices. Scaling the stateless app tier is covered in <a href="/hld-scaling">Scaling: load balancers and stateless services</a>; data is the part that's hard to scale.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+
+  <h3>1. Choose storage from the access pattern</h3>
+  <p>Write down the five or six queries the product needs, with rough rates. Then match. A typical shop:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Data</th><th>Access pattern</th><th>Store</th></tr></thead>
+   <tbody>
+    <tr><td>Orders, payments, stock</td><td>Joins, transactions, must never be wrong</td><td>Postgres</td></tr>
+    <tr><td>Product catalogue</td><td>Read-heavy by id, occasional edit</td><td>Postgres + cache</td></tr>
+    <tr><td>Product search</td><td>Text, filters, ranking</td><td>Elasticsearch, fed from Postgres</td></tr>
+    <tr><td>Carts and sessions</td><td>Get/put by id, expiry, tiny latency</td><td>Redis</td></tr>
+    <tr><td>Product images</td><td>Big blobs, served by URL</td><td>S3 + CDN</td></tr>
+    <tr><td>Click events</td><td>Append-only, huge volume, analytics</td><td>Kafka, then a column store</td></tr>
+   </tbody>
+  </table></div>
+  <p>Using several stores is normal. The rule is that <b>one of them is the source of truth</b> for each fact, and the others are derived copies you can rebuild. The usual default for the source of truth is Postgres; see <a href="/db-schema">Schema design and normalisation</a> for modelling it, and <a href="/db-indexes">Indexes</a> for making its queries fast. People pick NoSQL for scale reasons less often than they think: a single well-indexed Postgres machine handles thousands of writes per second and terabytes of data. NoSQL is justified when the access pattern is narrow and the volume is beyond one machine, not because it sounds modern.</p>
+
+  <h3>2. Leader-follower replication, and what lag costs</h3>
+  <p>The leader takes every write and appends it to a log. Followers replay the log. With <b>asynchronous</b> replication the leader confirms a write as soon as it has it, so followers are a little behind. With <b>synchronous</b> replication it waits for a follower first: safer, but one slow follower slows every write. Many systems use "one synchronous follower, the rest async".</p>
+  <p>The sharp edge is failover. If the leader dies and you promote a follower that was behind, the writes it hadn't received are gone. Here is that in miniature:</p>
+<pre><code class="language-python">class Node:
+    def __init__(self, name):
+        self.name, self.data, self.applied = name, {}, 0
+
+log = []                          # the leader's write log
+leader, follower = Node("leader"), Node("follower")
+
+def write(key, value):
+    leader.data[key] = value
+    log.append((key, value))      # async: confirm to the client right here
+
+def replicate(node, upto):        # the follower replays the log up to some point
+    for key, value in log[node.applied:upto]:
+        node.data[key] = value
+    node.applied = upto
+
+for i in range(5):
+    write(f"order{i}", "paid")
+replicate(follower, 3)            # the follower is two writes behind
+
+print("follower sees:", sorted(follower.data))
+print("leader dies. promote follower. lost writes:", [k for k, _ in log[follower.applied:]])</code></pre>
+<pre class="out">follower sees: ['order0', 'order1', 'order2']
+leader dies. promote follower. lost writes: ['order3', 'order4']</pre>
+  <p>Those two orders were confirmed to customers and now don't exist. That's the price of async replication, and why "what happens to in-flight writes on failover?" is a favourite follow-up. The same lag causes the read-your-writes problem described in <a href="/db-scaling">the scaling topic</a>: a user writes, then reads from a replica that hasn't caught up.</p>
+  <pre class="diagram">            writes                    reads
+              │                    ┌────┴──────────┐
+              ▼                    ▼               ▼
+         ┌─────────┐  log     ┌──────────┐    ┌──────────┐
+         │ leader  │ ───────► │ follower │    │ follower │
+         └─────────┘ ───────► └──────────┘    └──────────┘
+   confirms the write before the followers have applied it (async)</pre>
+
+  <h3>3. Multi-leader: faster writes, and conflicts</h3>
+  <p>With one leader per region, users write to the nearest one. The leaders then copy each other's writes. Two users can edit the same record in different regions at the same moment, and neither leader knows. You need a <b>conflict resolution</b> rule. <b>Last write wins</b> (compare timestamps) is simple and quietly throws data away. Merging (union of cart items, CRDTs, or asking the user) keeps it.</p>
+<pre><code class="language-python">mumbai = {"cart": {"ts": 100, "items": {"book"}}}
+london = {"cart": {"ts": 101, "items": {"pen"}}}    # same moment, other region
+
+# last write wins: keep the entry with the larger timestamp
+winner = max(mumbai["cart"], london["cart"], key=lambda e: e["ts"])
+print("LWW:", sorted(winner["items"]))
+
+# merge: a cart is a set, so take the union
+print("merge:", sorted(mumbai["cart"]["items"] | london["cart"]["items"]))</code></pre>
+<pre class="out">LWW: ['pen']
+merge: ['book', 'pen']</pre>
+  <p>LWW also trusts clocks, and clocks on different machines disagree. Avoid multi-leader unless you truly need writes in several regions, and when you use it, design data so that conflicts are rare or mergeable.</p>
+
+  <h3>4. Leaderless replication and quorums</h3>
+  <p>In Dynamo-style stores (Cassandra, Riak, DynamoDB's ancestor) there is no leader. A client sends each write to <b>N</b> replicas and counts it successful when <b>W</b> acknowledge. A read asks <b>R</b> replicas and takes the newest answer. The rule:</p>
+  <p><b>If R + W > N, every read set overlaps every write set in at least one replica</b>, so a read sees the latest successful write. With N = 3, the common choice is W = 2 and R = 2. It also tolerates one replica being down. Let's brute-force every possible pair of sets instead of trusting the formula:</p>
+<pre><code class="language-python">from itertools import combinations
+
+N = 3
+replicas = range(N)
+
+def stale_cases(w, r):
+    stale = total = 0
+    for wset in combinations(replicas, w):        # which replicas got the new value
+        for rset in combinations(replicas, r):    # which replicas the read asks
+            total += 1
+            if not set(wset) &amp; set(rset):         # read missed every updated replica
+                stale += 1
+    return stale, total
+
+for w, r in [(1, 1), (2, 1), (1, 2), (2, 2), (3, 1), (1, 3)]:
+    stale, total = stale_cases(w, r)
+    print(f"W={w} R={r} R+W&gt;N: {r + w &gt; N!s:5}  stale reads in {stale} of {total} combos")</code></pre>
+<pre class="out">W=1 R=1 R+W&gt;N: False  stale reads in 6 of 9 combos
+W=2 R=1 R+W&gt;N: False  stale reads in 3 of 9 combos
+W=1 R=2 R+W&gt;N: False  stale reads in 3 of 9 combos
+W=2 R=2 R+W&gt;N: True   stale reads in 0 of 9 combos
+W=3 R=1 R+W&gt;N: True   stale reads in 0 of 3 combos
+W=1 R=3 R+W&gt;N: True   stale reads in 0 of 3 combos</pre>
+  <p>Notice (1, 3) and (3, 1): "write to one, read from all" and "write to all, read from one" also satisfy the rule. You choose where to pay. Cheap reads mean W = N, but then one down replica blocks all writes.</p>
+  <p>Two honest caveats. First, a quorum is not full linearizability: concurrent writes, sloppy quorums (writing to stand-in nodes during a failure) and failed partial writes can still give odd results. Second, replicas that missed a write catch up through <b>read repair</b> (the reader fixes stale replicas it notices) and background anti-entropy. The Cassandra page in the resources shows this in practice.</p>
+
+  <h3>5. Sharding strategies</h3>
+  <p>Once one primary can't hold the data or the writes, you split rows across shards by a <b>shard key</b>. Four ways to route a key, and when each shines:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Strategy</th><th>Good at</th><th>Bad at</th></tr></thead>
+   <tbody>
+    <tr><td><b>Range</b> (ids 0–250 here, 250–500 there)</td><td>Range scans; easy to split a range</td><td>Hot spots when keys grow in order</td></tr>
+    <tr><td><b>Hash</b> (<code>hash(key) % N</code>)</td><td>Even spread</td><td>Range scans hit every shard; changing N moves nearly everything</td></tr>
+    <tr><td><b>Fixed buckets + lookup table</b></td><td>Even spread; adding a shard moves whole buckets</td><td>You run and cache the table</td></tr>
+    <tr><td><b>Consistent hashing</b> (ring)</td><td>Adding or removing a node moves only about 1/N of keys</td><td>Needs many virtual nodes for balance</td></tr>
+   </tbody>
+  </table></div>
+  <p>The classic range-sharding trap is a key that only goes up, such as a timestamp or auto-increment id. All new writes land on the last shard:</p>
+<pre><code class="language-python">import hashlib
+from collections import Counter
+
+def h(key):
+    return int(hashlib.md5(str(key).encode()).hexdigest(), 16)
+
+new_ids = range(900, 1000)             # the latest 100 inserts, ids grow upward
+range_shard = lambda i: min(i // 250, 3)   # shard 0 holds 0-249 ... shard 3 holds 750+
+hash_shard = lambda i: h(i) % 4
+
+print("range:", sorted(Counter(range_shard(i) for i in new_ids).items()))
+print("hash :", sorted(Counter(hash_shard(i) for i in new_ids).items()))
+
+scan = range(100, 140)                 # "ids 100 to 139"
+print("scan touches range shards:", sorted({range_shard(i) for i in scan}))
+print("scan touches hash shards :", sorted({hash_shard(i) for i in scan}))</code></pre>
+<pre class="out">range: [(3, 100)]
+hash : [(0, 29), (1, 23), (2, 24), (3, 24)]
+scan touches range shards: [0]
+scan touches hash shards : [0, 1, 2, 3]</pre>
+  <p>Range keeps a scan on one shard but piles all new writes on one machine. Hash is the opposite. Pick by which query you can't live without. Many wide-column stores take both: hash the partition key to choose the shard, then keep rows sorted inside the partition so a range read of "one user's last 50 events" is cheap.</p>
+  <p>Now the resharding question. The <a href="/db-scaling">scaling topic</a> showed fixed buckets. The other standard answer is <b>consistent hashing</b>: place nodes (many <b>virtual nodes</b> each) at points on a circle, and give each key to the next node clockwise. Adding a node takes over only the arcs just before its points:</p>
+<pre><code class="language-python">import hashlib
+from bisect import bisect
+
+def h(s):
+    return int(hashlib.md5(s.encode()).hexdigest(), 16)
+
+def build_ring(nodes, vnodes=100):
+    ring = sorted((h(f"{n}#{i}"), n) for n in nodes for i in range(vnodes))
+    return [p for p, _ in ring], [n for _, n in ring]
+
+def owner(ring, key):
+    points, names = ring
+    return names[bisect(points, h(key)) % len(points)]
+
+keys = [f"user{i}" for i in range(10000)]
+before = build_ring(["A", "B", "C"])
+after = build_ring(["A", "B", "C", "D"])
+
+moved = [k for k in keys if owner(before, k) != owner(after, k)]
+print("keys that moved:", len(moved), "of", len(keys))
+print("all moved keys went to D:", all(owner(after, k) == "D" for k in moved))
+print("load before:", sorted((n, sum(owner(before, k) == n for k in keys)) for n in "ABC"))</code></pre>
+<pre class="out">keys that moved: 2392 of 10000
+all moved keys went to D: True
+load before: [('A', 3194), ('B', 3375), ('C', 3431)]</pre>
+  <p>About a quarter of the keys move (the ideal for going from 3 to 4 nodes is exactly 1 in 4), all of them to the new node, and nobody else reshuffles. Even with 100 virtual nodes each, the load isn't perfectly even (3194 to 3431 keys); with one point per node it would be far lumpier, which is why real systems use many virtual nodes. Dynamo and Cassandra work this way. Whichever method you use, the shard key rules from the scaling topic still apply: high cardinality, present in most queries, and keeps related rows together.</p>
+
+  <h3>6. Secondary indexes across shards</h3>
+  <p>You sharded users by <code>user_id</code>. Now someone logs in by <code>email</code>. The email says nothing about which shard holds the user. Two designs:</p>
+  <ul>
+   <li><b>Local index</b> (document-partitioned): each shard indexes only its own rows. Writes are simple and atomic with the row. A query by email must ask <b>every shard</b> and merge (scatter-gather), so latency is the slowest shard and cost grows with shard count.</li>
+   <li><b>Global index</b> (term-partitioned): one index over all rows, itself split by the indexed value (<code>email</code>). A lookup asks one index shard, then one data shard. But a write now updates two places on different machines, usually asynchronously, so the index can briefly lag the data.</li>
+  </ul>
+<pre><code class="language-python">import hashlib
+
+def h(s):
+    return int(hashlib.md5(str(s).encode()).hexdigest(), 16)
+
+SHARDS = 3
+data = [dict() for _ in range(SHARDS)]            # user_id -&gt; row, sharded by user_id
+local_idx = [dict() for _ in range(SHARDS)]       # per-shard: email -&gt; user_id
+global_idx = [dict() for _ in range(SHARDS)]      # sharded by email: email -&gt; user_id
+
+for uid, email in [(1, "a@x.in"), (2, "b@x.in"), (3, "c@x.in"), (4, "d@x.in")]:
+    s = h(uid) % SHARDS
+    data[s][uid] = {"email": email}
+    local_idx[s][email] = uid                     # same shard, same write
+    global_idx[h(email) % SHARDS][email] = uid    # a second write, maybe another shard
+
+def find_local(email):
+    hits = [idx[email] for idx in local_idx if email in idx]   # must ask every shard
+    return (hits[0] if hits else None), SHARDS                 # SHARDS calls made
+
+def find_global(email):
+    uid = global_idx[h(email) % SHARDS].get(email)    # call 1: the index shard
+    return uid, 2 if uid else 1                       # call 2: the data shard
+
+print("local  (user, shard calls):", find_local("d@x.in"))
+print("global (user, shard calls):", find_global("d@x.in"))</code></pre>
+<pre class="out">local  (user, shard calls): (4, 3)
+global (user, shard calls): (4, 2)</pre>
+  <p>With 3 shards the difference is small. With 300 shards the local index asks 300 and the global one still asks 2. The price of the global index is that second write: if it fails or lags, a new user can't be found by email for a moment. Elasticsearch and Cassandra's classic secondary indexes are local. DynamoDB's global secondary indexes are the global kind, updated asynchronously.</p>
+
+  <h3>7. Blob storage: files don't belong in the database</h3>
+  <p><b>Object storage</b> (S3, GCS) stores immutable blobs under a key, cheaply, with very high durability, and serves them over HTTP. You don't put images, videos or PDFs in Postgres rows: they bloat backups and replication, and every download ties up a database connection. Instead:</p>
+  <ul>
+   <li>Store the file in the bucket under a key like <code>users/42/avatar-9f3a.jpg</code>.</li>
+   <li>Store only the key and metadata (owner, size, content type) in the database.</li>
+   <li>Let the client upload straight to the bucket with a <b>pre-signed URL</b>: your server signs a time-limited URL, so the bytes never pass through your API servers.</li>
+   <li>Serve downloads through a CDN so popular files come from an edge cache near the user.</li>
+  </ul>
+<pre><code class="language-python" data-norun>import boto3
+
+s3 = boto3.client("s3")
+upload_url = s3.generate_presigned_url(
+    "put_object",
+    Params={"Bucket": "app-uploads", "Key": "users/42/avatar-9f3a.jpg",
+            "ContentType": "image/jpeg"},
+    ExpiresIn=300,                     # valid for five minutes
+)
+# return upload_url to the browser; it PUTs the file there directly</code></pre>
+  <p>Objects are replaced whole, never edited in place, which is why a new upload gets a new key. For big files, clients use <b>multipart upload</b>: split into parts, upload in parallel, retry a failed part, and have the store stitch them together.</p>
+
+  <h3>8. Putting it together: the order you scale in</h3>
+  <div class="flow">
+   <div class="fs"><div class="q"><b>Is one tuned Postgres machine (indexes, pooling, bigger box) enough?</b></div><div class="a">Stop here. Most products never leave this step.</div></div>
+   <div class="fs"><div class="q"><b>Is it read-heavy?</b></div><div class="a">Add a cache and read replicas. Accept lag; route read-your-writes traffic to the primary.</div></div>
+   <div class="fs"><div class="q"><b>Is one table huge but one machine still copes?</b></div><div class="a">Partition it on that machine.</div></div>
+   <div class="fs"><div class="q"><b>Writes or data exceed one machine?</b></div><div class="a">Shard by a key that spreads load and appears in most queries, or move that workload to a store built for it.</div></div>
+   <div class="fs"><div class="q"><b>Users in several regions need fast writes?</b></div><div class="a">Multi-leader or a globally distributed database, with a conflict plan.</div></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>"We need NoSQL for scale" is usually wrong</h4>
+    <p>A tuned Postgres primary plus replicas goes a long way. NoSQL buys you horizontal writes by taking away joins, ad hoc queries and often transactions. Say what you give up.</p></div>
+   <div class="g"><h4>Replicas are not backups</h4>
+    <p>A bad <code>DELETE</code> replicates to every copy in milliseconds. You still need point-in-time backups, and you should test restoring them.</p></div>
+   <div class="g"><h4>R + W > N is necessary, not magic</h4>
+    <p>It gives you overlap between read and write sets. It does not make concurrent writes safe, and with sloppy quorums or clock-based conflict resolution you can still read old or lost data. Don't say "quorums give strong consistency" without these caveats.</p></div>
+   <div class="g"><h4>A monotonically increasing shard key makes a hot shard</h4>
+    <p>Timestamps and auto-increment ids under range sharding send every new write to the last shard. Hash the key, or add a prefix (such as user id) so writes spread.</p></div>
+   <div class="g"><h4>Cross-shard queries and transactions are the hidden bill</h4>
+    <p>Sharding by <code>user_id</code> makes "all orders for a seller" a scatter-gather, and moving money between users on different shards a distributed transaction. List your top queries before you pick the key.</p></div>
+   <div class="g"><h4>Files in the database</h4>
+    <p>Large blobs in rows slow backups and replication and tie up connections. Put the file in object storage and keep a key in the row.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>A FastAPI app with two SQLAlchemy engines: writes to the primary, safe reads to a replica.</li>
+    <li>Multi-tenant SaaS sharded by <code>tenant_id</code>, so a tenant's rows and joins stay on one shard.</li>
+    <li>Uploads via pre-signed URLs, with only the object key stored in the table.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Hash maps are the in-memory version of key-value stores; see <a href="/dsa-hashing">hashing</a>.</li>
+    <li>Consistent hashing is a sorted array plus binary search (<code>bisect</code> above).</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>A repository interface lets you swap Postgres for another store without touching business logic.</li>
+    <li>An in-memory cache or store with a shard-selection function is a common machine-coding twist.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Every design round: "what's the data model, what's the access pattern, what's the store, how does it scale?" Used in <a href="/hld-url-shortener">Design: URL shortener</a> and <a href="/hld-chat">Design: chat and notifications</a>.</li>
+    <li>Next up: <a href="/hld-queues">queues</a> for async work, and <a href="/hld-consistency">consistency</a> for what replication and sharding cost you.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://dataintensive.net/">Designing Data-Intensive Applications (Martin Kleppmann)</a><span>The book behind most of this page. Its replication and partitioning (sharding) chapters are exactly this topic.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html">Amazon's Dynamo (All Things Distributed)</a><span>The post that announced the Dynamo paper, the origin of quorums and consistent hashing in industry.</span></li>
+   <li><span class="tag read">Read</span><a href="https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html">Dynamo (Apache Cassandra documentation)</a><span>How a real leaderless database does the ring, replication and tunable consistency (W + R > RF).</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.postgresql.org/docs/current/high-availability.html">PostgreSQL docs: High Availability, Load Balancing, and Replication</a><span>Plain overview of standby servers, synchronous vs asynchronous replication and failover.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Estimate it</h3>
+  <div class="ex"><h4>1. How much storage does a photo app need?</h4>
+   <p>10 million people use the app daily and each uploads one photo a day. Average original is 2 MB and you also store 300 KB of thumbnails. Estimate daily and yearly storage, average upload rate, and a peak rate (assume peak is 3 times average).</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">uploads_per_day = 10_000_000 * 1
+bytes_per_photo = 2_000_000 + 300_000          # original + thumbnails (decimal units)
+
+per_day_tb = uploads_per_day * bytes_per_photo / 1e12
+per_year_pb = per_day_tb * 365 / 1000
+avg_qps = uploads_per_day / 86_400
+print(f"{per_day_tb:.0f} TB/day, {per_year_pb:.1f} PB/year")
+print(f"avg {avg_qps:.0f} uploads/s, peak about {avg_qps * 3:.0f}/s")
+print(f"avg ingest {avg_qps * 2:.0f} MB/s of originals")</code></pre>
+<pre class="out">23 TB/day, 8.4 PB/year
+avg 116 uploads/s, peak about 347/s
+avg ingest 231 MB/s of originals</pre>
+    <p>About 23 TB a day and 8 PB a year. That settles the storage choice by itself: it can't live in a database, so it goes to object storage with a CDN, and the database holds only metadata (a few hundred bytes per photo, about 3 GB a day). The upload rate of roughly 116 per second (about 350 at peak) is easy, but only because clients upload straight to the bucket with pre-signed URLs and your API servers never carry the bytes. A good estimate says which design choice the numbers force.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. How many shards?</h4>
+   <p>Your orders table sees 30,000 writes per second at peak. One primary comfortably takes 4,000 writes per second. You expect traffic to double within two years. How many shards, and how many logical buckets?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">import math
+
+peak_writes = 30_000
+per_shard = 4_000
+now = math.ceil(peak_writes / per_shard)
+in_two_years = math.ceil(peak_writes * 2 / per_shard)
+print("shards needed now:", now)
+print("shards needed after doubling:", in_two_years)
+print("logical buckets (fixed, far more than shards):", 1024)
+print("with 16 shards, buckets per shard:", 1024 // 16)</code></pre>
+<pre class="out">shards needed now: 8
+shards needed after doubling: 15
+logical buckets (fixed, far more than shards): 1024
+with 16 shards, buckets per shard: 64</pre>
+    <p>8 now, 15 later. Start with 16 shards (or fewer machines hosting several shards each) so you don't reshard soon. Use many more logical buckets than shards, say 1024, mapped to shards by a table. Growing means moving whole buckets, never rehashing keys. Also say the other half: per-shard capacity is a measured number, not a guess, and 30,000 writes per second may be better solved first by batching or a queue.</p>
+   </div></details></div>
+
+  <h3>Spot the flaw</h3>
+  <div class="ex"><h4>3. Sharded by country</h4>
+   <p>"We'll shard users by <code>country_code</code>: India on shard 1, US on shard 2, and so on." What's wrong?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Low cardinality and skew. There are only about 200 values and a few countries hold most of the users, so shard 1 gets far more data and traffic than the rest: a <b>hot shard</b>. You also can't add capacity inside a country without a second scheme. Shard by <code>user_id</code> (hashed, or via buckets) and keep country as an ordinary column. If data-residency law needs users in a region, use the region as a placement rule on top, not the shard key itself.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Fast, and "never stale"</h4>
+   <p>A team runs a 3-node leaderless store with W = 1 and R = 1 "for speed", and says users will always read their own latest profile edit. Is that true?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>No. R + W = 2, which isn't more than N = 3, so a read can miss the one replica that took the write. The brute-force table in step 4 shows 6 of 9 combinations are stale. Fixes: W = 2 and R = 2 (R + W = 4 > 3), or keep W = 1 and read from all (R = 3), or pin a user's reads to the replica they wrote to. Say what you pay: higher latency and lower availability when a replica is down.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>5. Resumes in the table</h4>
+   <p>A hiring app stores uploaded resume PDFs (average 1.5 MB) in a <code>bytea</code> column on <code>candidates</code>, which is read-replicated. Listing candidates is getting slow, and replicas keep lagging after bulk uploads. Why, and what do you change?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Every PDF is part of the table's data and the write-ahead log, so bulk uploads create huge replication traffic (lag), backups grow fast, and large values being read hold connections open for a long time. Move the files to object storage. Keep <code>resume_key</code>, <code>size</code> and <code>content_type</code> on the row, upload with a pre-signed URL, and serve downloads with short-lived signed GET URLs behind a CDN. The candidates table becomes small and fast again.</p>
+   </div></details></div>
+
+  <h3>Design it</h3>
+  <div class="ex"><h4>6. Storage for an order-history service</h4>
+   <p>500 million orders, 3,000 new orders per second at peak. Users view their own order list and a single order. Sellers view the orders for their shop. Support looks up an order by id. Design the storage.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p><b>Requirements.</b> Writes: 3,000/s, must not be lost. Reads: by user (most common), by order id, by seller. Orders are never deleted; old ones are read rarely. Strong consistency matters for the order itself, not for the seller dashboard.</p>
+    <p><b>Data model.</b> <code>orders(order_id, user_id, seller_id, status, total, created_at, ...)</code> and <code>order_items(order_id, ...)</code>. Orders are small and relational (items, payments), so Postgres is a fine source of truth, sharded because 3,000 writes/s plus hundreds of millions of rows and years of growth will outgrow one machine.</p>
+    <p><b>Shard key: <code>user_id</code>, hashed into 1024 buckets.</b> "My orders" and "order detail" then hit one shard, and an order and its items live together so the order transaction stays on one shard. Make <code>order_id</code> carry the shard: e.g. embed the bucket in the id so lookup by id needs no index.</p>
+    <pre class="diagram">   API ──► router: bucket = hash(user_id) % 1024
+              │       bucket ──► shard (lookup table, cached)
+              ▼
+   ┌────────────┐ ┌────────────┐ ┌────────────┐
+   │ shard 1    │ │ shard 2    │ │ shard N    │   each: primary
+   │ + 2 replica│ │ + 2 replica│ │ + 2 replica│   + async replicas
+   └────────────┘ └────────────┘ └────────────┘
+         │ change stream (outbox / CDC)
+         ▼
+   seller_orders index (global, partitioned by seller_id)</pre>
+    <p><b>Seller view.</b> Sharding by user makes "orders for seller" a scatter-gather. Instead, feed a separate <b>global index</b> (a table or search store partitioned by <code>seller_id</code>) from a change stream. It is eventually consistent by a second or two, which is fine for a dashboard.</p>
+    <p><b>Trade-offs to say.</b> Reads for a user's own orders go to the primary for a few seconds after a write (read-your-writes), then to replicas. Old orders move to cheaper storage after a year. Cross-user queries (analytics) run on a warehouse fed from the same stream, never on the shards. Resharding is bucket moves, not rehashing.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Pick the store for each workload</h4>
+   <p>For each, name a store and one-line reason: (a) wallet balances, (b) a "recently viewed" list per user, capped at 20, (c) search over 10 million job posts, (d) 2 billion sensor readings a day, queried by device and time range, (e) user-uploaded videos.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <ul>
+     <li><b>(a) Postgres.</b> Money needs transactions and constraints. Correctness beats raw scale.</li>
+     <li><b>(b) Redis list or sorted set</b> with a trim to 20. Tiny, hot, expendable, rebuildable from events.</li>
+     <li><b>(c) Elasticsearch or OpenSearch</b>, fed from the jobs table. Text relevance and filters are what an inverted index does.</li>
+     <li><b>(d) Wide-column (Cassandra, Bigtable) or a time-series/column store (ClickHouse).</b> Partition by device, sort by time, append-only writes at about 23,000 per second.</li>
+     <li><b>(e) Object storage + CDN</b>, with metadata in Postgres.</li>
+    </ul>
+    <p>If an interviewer says "why not just Postgres for all of it?", the honest answer is "for (a) yes, and for most small versions of the others too; the rest are volume or access-pattern reasons".</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>SQL or NoSQL for this system?</h4>
+   <div class="say"><b>Say this:</b> "I start from the access patterns. If I need joins, transactions and flexible queries, I use Postgres, and it scales further than people expect. I'd reach for a key-value or wide-column store when the access pattern is narrow, like get by key or a partition plus a sorted range, and the volume is beyond one machine. I'd often use both, with one source of truth per fact."</div>
+   <p class="fu"><b>Follow-up:</b> "Isn't NoSQL more scalable?" It trades joins, ad hoc queries and often multi-row transactions for horizontal writes. Postgres can shard too, at a cost; say which one you'd choose for this workload and why.</p></div>
+  <div class="qa"><h4>How does replication work, and what goes wrong?</h4>
+   <div class="say"><b>Say this:</b> "The leader appends writes to a log and followers replay it. With async replication, followers lag, so reads from them can be stale and a failover can lose recent writes. Synchronous replication avoids the loss but slows writes and blocks if the follower is down. Most setups use one synchronous follower and the rest async."</div>
+   <p class="fu"><b>Follow-up:</b> "How do you give users read-your-writes?" Read from the primary for a short window after a write, or track the log position the user wrote at and only read from a replica that has passed it.</p></div>
+  <div class="qa"><h4>Explain quorums. What does R + W > N mean?</h4>
+   <div class="say"><b>Say this:</b> "A write goes to N replicas and succeeds when W confirm. A read asks R replicas. If R plus W is bigger than N, any read set must share at least one replica with any write set, so the read sees the latest write. With N of 3, W of 2 and R of 2 tolerates one node down. It isn't full linearizability, though: concurrent writes and sloppy quorums can still surprise you."</div>
+   <p class="fu"><b>Follow-up:</b> "What if a replica missed a write?" Read repair when a read notices it, plus background anti-entropy that compares replicas and copies missing data.</p></div>
+  <div class="qa"><h4>How do you choose a shard key?</h4>
+   <div class="say"><b>Say this:</b> "I want high cardinality so load spreads evenly, and I want the key in most queries so each one hits one shard. I also want related rows together, like all of a tenant's data. I avoid sequential keys under range sharding because they create a hot shard. For routing I'd use fixed logical buckets or consistent hashing, so adding a server moves a small fraction of the data."</div>
+   <p class="fu"><b>Follow-up:</b> "What about queries on another column?" A local index means scatter-gather. A global index, partitioned by that column, means two hops and an async second write.</p></div>
+  <div class="qa"><h4>Where do you store images and videos?</h4>
+   <div class="say"><b>Say this:</b> "In object storage like S3, never in the database. The row keeps the object key and metadata. Clients upload directly with a pre-signed URL so the bytes skip my servers, and downloads go through a CDN. Large files use multipart upload so a failed part can be retried alone."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

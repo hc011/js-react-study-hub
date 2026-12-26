@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Working with AI coding tools (AI in apps) · Study hub</title>
+<meta name="description" content="Using assistants without losing the skill, reviewing AI-written code, and testing what it produces.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/ai-coding">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Working with AI coding tools (AI in apps) · Study hub">
+<meta property="og:description" content="Using assistants without losing the skill, reviewing AI-written code, and testing what it produces.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/ai-coding">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="ai-coding">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai" open><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready on" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="ai-coding">
+ <div class="crumb">AI in apps</div>
+ <h1>Working with AI coding tools</h1>
+ <p class="hook">The assistant can type faster than you. It can't be the one who answers for what ships.</p>
+ <div class="meta"><span>About 25 min to read, 50 min to practise</span><button class="donebtn" data-done="ai-coding" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>I treat an AI assistant like a quick colleague who is new to the codebase and sometimes confidently wrong. I give it context, constraints and a way to check itself, ideally tests I've agreed first. I ask for small changes, read every diff, and run it, paying extra attention to edge cases, security and invented APIs or packages. I don't ship code I can't explain. It saves me time on boilerplate and exploration, and I keep my own skills up by designing and debugging things myself.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: the fast new joiner</h2>
+  <div class="analogy">
+   <p>Picture a <b>new teammate</b> who has read an enormous amount of code, types instantly and never says "I'm not sure". They haven't seen your product, your users or last month's outage.</p>
+   <p>You wouldn't tell them "fix the checkout" and merge whatever comes back. You'd explain the goal, point at the right files, say what must not change, ask for a small pull request, and review it.</p>
+   <p>And you'd still need to know how checkout works, because when it breaks at night, the question comes to you.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>AI coding tools are built on <b>large language models</b>: programs that predict likely text from what they're given. They come in three broad shapes, and the more they do alone, the more your checking matters.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Shape</th><th>What it does</th><th>Your check</th></tr></thead>
+   <tbody>
+    <tr><td>Inline completion</td><td>Suggests the next lines as you type</td><td>Read before accepting</td></tr>
+    <tr><td>Chat</td><td>Explains, drafts, reviews</td><td>Verify claims, run the code</td></tr>
+    <tr><td><b>Coding agent</b></td><td>Reads files, edits, runs commands in a loop</td><td>Limit permissions, review the whole diff</td></tr>
+   </tbody>
+  </table></div>
+  <p>The model only knows its training data plus what is in its <b>context window</b> (the text it can see right now). Anything else it fills in with something plausible. A <b>hallucination</b> is when that filler is false: a method, option or package that doesn't exist.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Plausible and correct overlap a lot, which is why the tools are useful. They part ways where your case is unusual: business rules, edge cases, security, a library that changed recently. The output looks equally polished in both cases, so <b>how good it looks tells you nothing</b>.</p>
+  <p>Speed is also easy to misjudge. In a 2025 study by the research group METR, experienced open-source developers working on their own projects took about 19% longer with early-2025 AI tools. In early 2026 the same group said developers are probably faster with newer tools, but that its new data was too weak to say by how much. The lesson is to measure by working, reviewed changes, not by lines generated.</p>
+  <p>Why you should care: many teams expect you to use these tools, and interviewers want to know whether you can still think without them and catch them when they're wrong.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. Give context and constraints</h3>
+  <p>Compare "write a rate limiter" with this:</p>
+<pre><code class="language-text">Goal: limit POST /login to 5 failed tries per account per 15 minutes.
+Context: FastAPI app, Redis already in use. See auth/routes.py and
+         core/redis.py. Follow the style of the existing dependencies.
+Constraints: no new packages. Must work with several app instances.
+             Do not change the response shape.
+Done when: the tests in tests/test_login_limit.py pass, plus you list
+           any assumption you made.
+First: give me a short plan. Don't write code yet.</code></pre>
+  <p>Goal, context, constraints, a definition of done, and a plan first. Correcting a five-line plan is far cheaper than correcting 300 lines of code. If a chat has gone down a wrong path, start a fresh one with what you learned.</p>
+
+  <h3>2. Keep the steps small</h3>
+  <p>One behaviour per change. Commit when it works, so you can throw away a bad attempt with one command (<a href="/ops-git">Git</a>). A diff you can't review in one sitting is too big.</p>
+
+  <h3>3. Write or agree the tests first</h3>
+  <p>A test is a precise specification the tool can't talk its way around. Write the examples yourself, especially the awkward ones:</p>
+<pre><code class="language-python">def split_bill(paise, people):
+    if paise &lt; 0 or people &lt; 1:
+        raise ValueError("bad input")
+    share, extra = divmod(paise, people)
+    return [share + 1] * extra + [share] * (people - extra)
+
+# written BEFORE the code above
+cases = [(900, 3), (1000, 3), (2, 5), (0, 1)]
+for total, n in cases:
+    shares = split_bill(total, n)
+    assert sum(shares) == total and len(shares) == n
+    assert max(shares) - min(shares) &lt;= 1
+    print(total, n, shares)</code></pre>
+<pre class="out">900 3 [300, 300, 300]
+1000 3 [334, 333, 333]
+2 5 [1, 1, 0, 0, 0]
+0 1 [0]</pre>
+  <p>If the tool writes the tests too, read them. Tests produced from the code tend to confirm whatever the code does, bugs included. Watch for an agent that makes a failing test pass by weakening or deleting it (<a href="/py-testing">pytest</a>, <a href="/testing">Testing: RTL and Playwright</a>).</p>
+
+  <h3>4. Review it like a stranger's pull request</h3>
+  <p>This looks fine. It has three problems:</p>
+<pre><code class="language-js">function topScores(scores, n) {
+  return scores.sort().reverse().slice(0, n);
+}
+async function saveAll(items, save) {
+  items.forEach(async (item) =&gt; await save(item));
+  return "all saved";
+}
+
+const scores = [9, 100, 25];
+console.log(topScores(scores, 2));
+console.log(scores);
+
+const saved = [];
+const slowSave = (x) =&gt;
+  new Promise((r) =&gt; setTimeout(() =&gt; { saved.push(x); r(); }, 10));
+saveAll([1, 2], slowSave).then((msg) =&gt; console.log(msg, saved.length));</code></pre>
+<pre class="out">[ 9, 25 ]
+[ 9, 25, 100 ]
+all saved 0</pre>
+  <p><code>sort()</code> with no comparator compares strings, it changes the caller's array, and <code>forEach</code> ignores the promises, so "all saved" is a lie (<a href="/promises-async">Promises and async/await</a>). A happy-path demo with single-digit scores would have shown none of it.</p>
+  <p>A checklist to run on every diff:</p>
+  <div class="flow">
+   <div class="fs"><div class="q"><b>Right problem?</b></div><div class="a">Does it do what was asked, and nothing extra? Check for unrelated edits.</div></div>
+   <div class="fs"><div class="q"><b>Edges?</b></div><div class="a">Empty, one, many, duplicates, negative, very large, unicode, time zones.</div></div>
+   <div class="fs"><div class="q"><b>Failures?</b></div><div class="a">Timeouts, partial writes, swallowed exceptions, missing <code>await</code>.</div></div>
+   <div class="fs"><div class="q"><b>Concurrency?</b></div><div class="a">Two requests at once: check-then-act, double spend, shared mutable state.</div></div>
+   <div class="fs"><div class="q"><b>Security?</b></div><div class="a">Input validated, queries parameterised, ownership checked, no secrets.</div></div>
+   <div class="fs"><div class="q"><b>Real APIs?</b></div><div class="a">Every unfamiliar function, flag and package checked in the official docs.</div></div>
+   <div class="fs"><div class="q"><b>Can I explain it?</b></div><div class="a">Line by line. If not, ask, read up, or simplify before merging.</div></div>
+  </div>
+
+  <h3>5. Test what it writes</h3>
+  <p>Run it. Then attack it. A cheap and strong trick: compare it with a slow, obviously correct version on many random inputs.</p>
+<pre><code class="language-python">import random
+
+def max_window(nums, k):        # generated: looks like sliding window
+    best = window = 0
+    for i, x in enumerate(nums):
+        window += x
+        if i &gt;= k:
+            window -= nums[i - k]
+        best = max(best, window)
+    return best
+
+def brute(nums, k):             # slow but easy to trust
+    return max(sum(nums[i:i + k]) for i in range(len(nums) - k + 1))
+
+random.seed(1)
+for trial in range(1000):
+    nums = [random.randint(-5, 5) for _ in range(4)]
+    if max_window(nums, 2) != brute(nums, 2):
+        print("fails on", nums, max_window(nums, 2), brute(nums, 2))
+        break</code></pre>
+<pre class="out">fails on [4, -5, 2, -1] 4 1</pre>
+  <p>The answer is 1, not 4: the code counted a window of one item. There's a second bug behind it: <code>best = 0</code> is wrong when every window is negative. All-positive examples would pass both (<a href="/dsa-sliding-window">sliding window</a>).</p>
+
+  <h3>6. Security, privacy and licences</h3>
+  <p><b>Made-up packages.</b> A USENIX Security 2025 study of 576,000 generated samples found invented package names at average rates of at least 5.2% for commercial models and 21.7% for open-source ones. An attacker can register such a name and wait (<b>slopsquatting</b>). Before installing, check the package exists, is the one you mean and is maintained.</p>
+<pre><code class="language-python">APPROVED = {"fastapi", "httpx", "pydantic", "sqlalchemy"}
+suggested = ["fastapi", "httpx", "fastapi-auth-helperz"]
+
+print([p for p in suggested if p not in APPROVED])</code></pre>
+<pre class="out">['fastapi-auth-helperz']</pre>
+  <ul>
+   <li><b>Secrets and private code:</b> don't paste keys, customer data or proprietary code into a tool your team hasn't approved. Know its data retention and training settings.</li>
+   <li><b>Prompt injection:</b> an agent reads web pages, issues and files, and text in them can steer it. Give it the least access it needs, no production credentials, and approve risky commands yourself.</li>
+   <li><b>Licences:</b> generated code can resemble existing code. Follow your company's policy, check the licence of anything added, and don't ask a tool to reproduce someone else's project.</li>
+  </ul>
+
+  <h3>7. Don't lose the skill</h3>
+  <p>If you only ever accept answers, you stop being able to produce or judge them. Some habits:</p>
+  <ul>
+   <li>Sketch the design and name the edge cases before you ask.</li>
+   <li>When debugging, form your own hypothesis first and give it ten honest minutes.</li>
+   <li>Ask "why this and not that?" and check the answer against docs.</li>
+   <li>Practise interview skills with completion switched off: write <code>debounce</code>, a BFS or an LRU cache from a blank file (<a href="/lld-lru">LRU cache</a>).</li>
+  </ul>
+  <p>Delegate freely what you could review in your sleep (boilerplate, format conversion). Go slowly on what you're still learning or what can lose money or data.</p>
+
+  <h3>8. Talking about it in interviews</h3>
+  <p>Be honest and concrete: what you use it for, how you check it, and one time it was wrong and how you caught it. Never claim work you can't explain, and never use it in a round that doesn't allow it.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>"It runs" is not "it works"</h4><p>Code that handles your one example can fail on empty input, concurrency or a second user.</p></div>
+   <div class="g"><h4>Out-of-date APIs</h4><p>Models can suggest old or removed options with full confidence. Check the docs for the version you actually have.</p></div>
+   <div class="g"><h4>It agrees with you</h4><p>Ask "isn't this a race condition?" and it may say yes even when it isn't. Ask open questions and demand a test that shows the problem.</p></div>
+   <div class="g"><h4>Big diffs get rubber-stamped</h4><p>The more it writes at once, the less carefully you read. Ask for less.</p></div>
+   <div class="g"><h4>AI review isn't a second human</h4><p>It's useful for catching things, but it can miss what the author model missed. Tests and people still decide.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>Scaffolding components, API clients, migrations and test data.</li>
+    <li>Explaining unfamiliar code, then you confirm by reading and running it.</li>
+    <li>A first-pass review before asking a teammate.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Use it after your attempt: ask for a counterexample or a complexity check, not the answer.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>You own requirements and interfaces; it can fill in bodies where the round allows tools.</li>
+    <li>Interviewers ask you to extend the code. That only goes well if you understand it.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Good for listing options and failure modes. Check every number and product limit yourself.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://simonwillison.net/2025/Mar/11/using-llms-for-code/">Here's how I use LLMs to help me write code</a><span>Practical, honest habits from a heavy user: context, precise asks, testing.</span></li>
+   <li><span class="tag read">Read</span><a href="https://simonwillison.net/2025/Dec/18/code-proven-to-work/">Your job is to deliver code you have proven to work</a><span>Why the proof is your job, not the reviewer's.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.github.com/en/copilot/tutorials/review-ai-generated-code">Review AI-generated code - GitHub Docs</a><span>A review checklist that applies to any tool.</span></li>
+   <li><span class="tag read">Read</span><a href="https://genai.owasp.org/llmrisk/llm01-prompt-injection/">LLM01:2025 Prompt Injection - OWASP Gen AI Security Project</a><span>The main risk once a model can read outside text and act.</span></li>
+   <li><span class="tag read">Read</span><a href="https://metr.org/blog/2026-02-24-uplift-update/">METR's 2026 update on measuring AI speed-up</a><span>A useful caution about judging your own speed.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <p>Each snippet is the kind of thing an assistant might hand you. Read it as a reviewer.</p>
+  <div class="ex"><h4>1. Remove the negatives</h4>
+<pre><code class="language-python">def drop_negatives(nums):
+    for n in nums:
+        if n &lt; 0:
+            nums.remove(n)
+    return nums
+
+print(drop_negatives([1, -2, -3, 4]))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[1, -3, 4]</pre>
+    <p>Removing while iterating shifts the items left, so <code>-3</code> is skipped. It also changes the caller's list. Use <code>[n for n in nums if n >= 0]</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Default quantity</h4>
+<pre><code class="language-js">const qty = (item) =&gt; item.quantity || 1;
+
+console.log(qty({ quantity: 3 }), qty({}), qty({ quantity: 0 }));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">3 1 1</pre>
+    <p>0 is falsy, so a real zero becomes 1. <code>??</code> falls back only for <code>null</code> and <code>undefined</code> (<a href="/equality-coercion">Equality and coercion</a>).</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. A tidy cache</h4>
+<pre><code class="language-python">from functools import lru_cache
+
+PRICES = {"tea": 10}
+
+@lru_cache
+def price(item):
+    return PRICES[item]
+
+print(price("tea"))
+PRICES["tea"] = 15
+print(price("tea"))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">10
+10</pre>
+    <p>The cache is correct Python and wrong for the product: nothing invalidates it, so the old price stays until restart. Ask what changes the data before caching it.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>4. Page 1 is missing</h4>
+<pre><code class="language-python">def page(items, number, size=2):     # pages start at 1
+    start = number * size
+    return items[start:start + size]
+
+print(page(["a", "b", "c", "d", "e"], 1))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">['c', 'd']</pre>
+    <p>Page numbers start at 1, offsets at 0. Also reject page 0 and negative numbers, which slicing would silently accept.</p>
+<pre><code class="language-python">def page(items, number, size=2):     # pages start at 1
+    if number &lt; 1 or size &lt; 1:
+        raise ValueError("number and size must be positive")
+    start = (number - 1) * size
+    return items[start:start + size]
+
+letters = ["a", "b", "c", "d", "e"]
+print(page(letters, 1), page(letters, 3), page(letters, 4))</code></pre>
+<pre class="out">['a', 'b'] ['e'] []</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>5. The money doesn't add up</h4>
+<pre><code class="language-js">const total = (prices) =&gt; prices.reduce((sum, p) =&gt; sum + p, 0);
+
+console.log(total([0.1, 0.2]), total([0.1, 0.2]) === 0.3);</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">0.30000000000000004 false</pre>
+    <p>Binary floating point can't hold most decimal fractions exactly. Store money in the smallest unit as integers and format only for display:</p>
+<pre><code class="language-js">const total = (paise) =&gt; paise.reduce((sum, p) =&gt; sum + p, 0);
+
+const t = total([10, 20]);
+console.log(t === 30, (t / 100).toFixed(2));</code></pre>
+<pre class="out">true 0.30</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. Improve the prompt</h4>
+   <p>"The users page is slow, fix it." Rewrite this request.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>"The users page takes about 4 s with 10,000 rows. The React table is in UsersTable.tsx and calls GET /users. First find out where the time goes (network, query or rendering) and show me the evidence. Don't change the API response or add libraries. Propose a fix and wait before editing."</p>
+    <p>It gives numbers, files, constraints, and asks for measurement before a solution.</p>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>7. Tests that catch a wrong implementation</h4>
+   <p>Someone's generated <code>is_palindrome</code> should ignore case, spaces and punctuation. Write a checker that takes an implementation and reports failing cases, then run it on a naive and a correct version.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">CASES = [("level", True), ("Level", True), ("nurses run", True),
+         ("Madam, I'm Adam", True), ("python", False), ("", True)]
+
+def failures(fn):
+    return [text for text, want in CASES if fn(text) != want]
+
+def naive(s):
+    return s == s[::-1]
+
+def correct(s):
+    clean = [c for c in s.casefold() if c.isalnum()]
+    return clean == clean[::-1]
+
+print(failures(naive))
+print(failures(correct))</code></pre>
+<pre class="out">['Level', 'nurses run', "Madam, I'm Adam"]
+[]</pre>
+    <p>The cases come from the requirement, one per rule, so they're independent of any implementation.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>8. A guard for an agent's commands</h4>
+   <p>Write <code>decide(command)</code> that returns <code>"run"</code> for a short allowlist of read-only or test commands and <code>"ask"</code> for everything else.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">import shlex
+
+SAFE = {("git", "status"), ("ls",), ("pytest",)}
+
+def decide(command):
+    if any(ch in command for ch in ";|&amp;$`&gt;&lt;\n"):
+        return "ask"                  # chaining or redirection
+    try:
+        words = tuple(shlex.split(command))
+    except ValueError:
+        return "ask"
+    return "run" if words in SAFE else "ask"
+
+for c in ["git status", "pytest", "git push", "ls; rm -rf build", "ls 'x"]:
+    print(f"{c!r}: {decide(c)}")</code></pre>
+<pre class="out">'git status': run
+'pytest': run
+'git push': ask
+'ls; rm -rf build': ask
+"ls 'x": ask</pre>
+    <p>Deny by default and match the whole command. It's a teaching toy: <code>pytest</code> runs project code, so a real agent also needs a sandbox with limited files, network and credentials.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>How do you use AI tools in your work?</h4>
+   <div class="say"><b>Say this:</b> "For boilerplate, exploring unfamiliar code, drafting tests and as a first reviewer. I give it the files and constraints, ask for a plan, take small diffs, and run and read everything. Design decisions and anything I can't verify stay with me."</div>
+   <p class="fu"><b>Follow-up:</b> "Give an example of it being wrong." Have a real one ready: the bug, how you noticed, what you changed in your process.</p></div>
+  <div class="qa"><h4>How do you review AI-generated code?</h4>
+   <div class="say"><b>Say this:</b> "Like a pull request from someone new to the codebase. Does it solve the right thing, what happens at the edges and on failure, is it safe under concurrency and hostile input, and are the APIs and packages real. Then tests I trust, and I don't merge what I can't explain."</div></div>
+  <div class="qa"><h4>What are the security risks of coding assistants?</h4>
+   <div class="say"><b>Say this:</b> "Leaking secrets or private code into the tool, insecure generated code, invented packages that someone could register, and prompt injection when an agent reads outside content. I limit what it can access, keep production credentials away, and review commands and diffs."</div></div>
+  <div class="qa"><h4>Aren't you worried you'll forget how to code?</h4>
+   <div class="say"><b>Say this:</b> "It's a fair risk, so I'm deliberate. I design and debug first, ask for explanations I can check, and practise core things without assistance. The test is whether I can explain and change what I merged."</div></div>
+  <div class="qa"><h4>Does it make you faster?</h4>
+   <div class="say"><b>Say this:</b> "For some work clearly, for some not: reviewing and fixing can eat the gain, especially in code I know well. I judge it by how quickly a correct, reviewed change lands, not by how fast code appears."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

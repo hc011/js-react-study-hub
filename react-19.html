@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>React 19: Actions, use, useOptimistic (React) · Study hub</title>
+<meta name="description" content="Actions, useActionState, useOptimistic, the use API, and Server Components in plain words.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/react-19">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="React 19: Actions, use, useOptimistic (React) · Study hub">
+<meta property="og:description" content="Actions, useActionState, useOptimistic, the use API, and Server Components in plain words.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/react-19">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="react-19">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react" open><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready on" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="react-19">
+ <div class="crumb">React</div>
+ <h1>React 19: Actions, use, useOptimistic</h1>
+ <p class="hook">React 19 made "submit a form, show pending, handle errors, update optimistically" a built-in feature instead of a pile of <code>useState</code> flags.</p>
+ <div class="meta"><span>About 35 min to read, 70 min to practise</span><button class="donebtn" data-done="react-19" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>React 19 introduces <b>Actions</b>: async functions that run inside a transition, so React tracks pending state, errors and the final result for you. You pass one to <code>&lt;form action&gt;</code>. <code>useActionState</code> wraps an action and gives you its latest result and a pending flag, <code>useFormStatus</code> lets a child button read the parent form's pending state, and <code>useOptimistic</code> shows the expected result at once and rolls it back if the action fails. <code>use</code> reads a promise or a context during render, and unlike hooks it can sit inside an <code>if</code>. <code>ref</code> is now a normal prop, so <code>forwardRef</code> is no longer needed. Server Components and Server Functions are the other half of the release, but they need a framework.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: the restaurant order slip</h2>
+  <div class="analogy">
+   <p>In React 18 you were the waiter and the bookkeeper. You carried the order to the kitchen, kept a tally of "is it cooking?" (<code>loading</code>), "did it burn?" (<code>error</code>), and "what did they order?" yourself, and remembered to reset all of it afterwards.</p>
+   <p>In React 19 you hand the kitchen an <b>order slip</b> (an Action). The restaurant tracks the slip. It knows whether it's in progress, it catches a burnt dish and routes it to the manager (an Error Boundary), and it wipes the table (resets the form) when the dish is served.</p>
+   <p><code>useOptimistic</code> is the waiter saying "your coffee is coming" and putting the cup on your table <b>before</b> the barista has made it. If the barista fails, the cup is quietly taken away. And <code>use</code> is "wait here until the kitchen has what I need, and show the sign 'please wait' meanwhile".</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>An <b>Action</b> is just an async function that React runs inside a <a href="/react-rendering">transition</a>. While it runs, <code>isPending</code> is true. If it throws, the nearest Error Boundary shows. When it finishes, the updates it made are applied together. You don't write the plumbing.</p>
+  <p>Everything else in the release builds on that one idea:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>API</th><th>What it does</th><th>Where it lives</th></tr></thead>
+   <tbody>
+    <tr><td><code>&lt;form action={fn}&gt;</code></td><td>Calls <code>fn(formData)</code> as an Action, then resets uncontrolled fields.</td><td>React DOM</td></tr>
+    <tr><td><code>useActionState(fn, initial)</code></td><td>Returns <code>[state, formAction, isPending]</code>. The action gets the previous state first.</td><td><code>react</code></td></tr>
+    <tr><td><code>useFormStatus()</code></td><td>Returns <code>{ pending, data, method, action }</code> for the parent form.</td><td><code>react-dom</code></td></tr>
+    <tr><td><code>useOptimistic(value, reducer?)</code></td><td>A temporary copy of <code>value</code> that shows while an Action runs.</td><td><code>react</code></td></tr>
+    <tr><td><code>use(promise)</code> / <code>use(context)</code></td><td>Reads a promise (suspends) or a context during render. Can be conditional.</td><td><code>react</code></td></tr>
+    <tr><td><code>ref</code> as a prop</td><td>Function components receive <code>ref</code> like any prop. Ref callbacks can return a cleanup function.</td><td>core</td></tr>
+    <tr><td>Server Components, Server Functions</td><td>Components that render ahead of time on a server, and functions the client can call on it.</td><td>needs a framework</td></tr>
+   </tbody>
+  </table></div>
+  <p>A few smaller changes ride along: <code>&lt;Context value=...&gt;</code> works as a provider (no <code>.Provider</code>), <code>useDeferredValue</code> takes an <code>initialValue</code>, and <code>&lt;title&gt;</code>, <code>&lt;meta&gt;</code> and <code>&lt;link&gt;</code> tags rendered in a component are hoisted into the document head.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Look at any React 18 form. It has <code>const [loading, setLoading]</code>, <code>const [error, setError]</code>, a <code>try / catch / finally</code>, a manual reset, and a bug where a second click races the first. Every team wrote that same code slightly differently. The React team's answer is to make "an async update with pending, error and result" a first-class thing, so the library handles the ordering and the cleanup.</p>
+  <p>Running Actions inside <b>transitions</b> is what makes it safe. A transition is low priority and interruptible, so the page stays responsive while the Action works, and the UI only switches to the new state once the whole Action is done. That's also why <code>useOptimistic</code> can exist: the optimistic value lives only while the transition is pending and disappears on its own.</p>
+  <p><code>use</code> exists because Suspense needs a way to read async data from inside render. It's not a hook (it doesn't have to follow the order rules), so you can call it after an early return or inside a loop. That is the one thing <code>useContext</code> couldn't do.</p>
+  <p>Why you should care: "what's new in React 19?" is now a standard question, and forms plus data loading are most of what real apps do. These APIs also show up in machine-coding rounds ("add a todo with an optimistic update").</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <p>Every example below runs in the page's React 19 demo harness (no network: <code>setTimeout</code> stands in for a server), and the output was produced by real runs. The harness gives you <code>render</code>, <code>click</code>, <code>type</code>, <code>text</code> and <code>wait</code>. There's no StrictMode here. In development StrictMode renders components twice to catch impure code, but it doesn't call a <code>useActionState</code> action twice.</p>
+
+  <h3>1. An Action: an async function in a transition</h3>
+<pre><code class="language-jsx">import { useState, useTransition } from "react";
+
+const save = (n) =&gt; new Promise((r) =&gt; setTimeout(() =&gt; r(n), 40));
+
+function Counter() {
+  const [saved, setSaved] = useState(0);
+  const [isPending, startTransition] = useTransition();
+
+  function onSave() {
+    startTransition(async () =&gt; {
+      const result = await save(saved + 1);
+      startTransition(() =&gt; setSaved(result));
+    });
+  }
+
+  return (
+    &lt;div&gt;
+      &lt;button onClick={onSave} disabled={isPending}&gt;{isPending ? "Saving..." : "Save"}&lt;/button&gt;
+      &lt;p&gt;saved: {saved}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Counter /&gt;);
+console.log(text("button"), "|", text("p"));
+click("Save");
+console.log(text("button"), "|", text("p"));
+await wait(80);
+console.log(text("button"), "|", text("p"));</code></pre>
+<pre class="out">Save | saved: 0
+Saving... | saved: 0
+Save | saved: 1</pre>
+  <p>Passing an <code>async</code> function to <code>startTransition</code> is what React 18 didn't allow. <code>isPending</code> stays true until the function's promise settles and the final state is on screen. One catch from the docs: state updates after an <code>await</code> lose their "transition" label, so wrap them in a second <code>startTransition</code>, as above. If the async function throws, the error goes to the nearest Error Boundary (the component calling <code>useTransition</code> must be inside one).</p>
+  <pre class="diagram">  click ──► startTransition(async fn)
+                 │
+                 ▼
+          isPending = true ──► await work ──► startTransition(setState)
+                 │                                   │
+                 │ throws?                           ▼
+                 ▼                          new UI committed,
+          Error Boundary shows              isPending = false</pre>
+
+  <h3>2. <code>&lt;form action={fn}&gt;</code></h3>
+  <p>Pass a function to a form's <code>action</code> and React calls it with the form's <code>FormData</code>, inside a transition. You no longer need <code>onSubmit</code>, <code>preventDefault</code> or a controlled input per field.</p>
+<pre><code class="language-jsx">function App() {
+  function search(formData) {
+    window.__got = formData.get("q");
+  }
+  return (
+    &lt;form action={search}&gt;
+      &lt;input name="q" aria-label="Query" /&gt;
+      &lt;button&gt;Go&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+type("Query", "react");
+console.log("before:", document.querySelector("input").value);
+click("Go");
+await wait(20);
+console.log("action got:", window.__got);
+console.log("after:", JSON.stringify(document.querySelector("input").value));</code></pre>
+<pre class="out">before: react
+action got: react
+after: ""</pre>
+  <p>Look at the last line. After a successful action React <b>resets the form's uncontrolled fields</b> to their <code>defaultValue</code>. That's a nice default for "add a comment" forms and a surprise for "edit profile" forms. Controlled inputs (with <code>value</code> and <code>onChange</code>) aren't reset, and if the action throws, no reset happens. To keep values after a failed validation, return them from the action (next step) and feed them back as <code>defaultValue</code>.</p>
+  <div class="note">A string <code>action</code>, like <code>action="/search"</code>, still behaves like a normal HTML form. Only functions get the Action treatment. The submit method is always POST for function actions.</div>
+
+  <h3>3. <code>useActionState</code>: result and pending in one hook</h3>
+  <p><code>useActionState(action, initialState)</code> returns <code>[state, formAction, isPending]</code>. You give <code>formAction</code> to the form. Your action receives <b>two</b> arguments: the previous state first, then the <code>FormData</code>. Whatever it returns becomes the next <code>state</code>.</p>
+<pre><code class="language-jsx">import { useActionState } from "react";
+
+async function save(prev, formData) {
+  await new Promise((r) =&gt; setTimeout(r, 30));
+  const name = formData.get("name");
+  if (!name) return { error: "Name is required", saved: prev.saved };
+  return { error: null, saved: name };
+}
+
+function App() {
+  const [state, formAction, isPending] = useActionState(save, { error: null, saved: "nobody" });
+  return (
+    &lt;form action={formAction}&gt;
+      &lt;input name="name" aria-label="Name" /&gt;
+      &lt;button&gt;{isPending ? "Saving..." : "Save"}&lt;/button&gt;
+      &lt;p className="saved"&gt;{state.saved}&lt;/p&gt;
+      &lt;p className="err"&gt;{state.error}&lt;/p&gt;
+    &lt;/form&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+click("Save");
+console.log(text("button"));
+await wait(60);
+console.log(JSON.stringify(text(".err")), "|", text(".saved"));
+type("Name", "Asha");
+click("Save");
+await wait(60);
+console.log(JSON.stringify(text(".err")), "|", text(".saved"), "|", JSON.stringify(document.querySelector("input").value));</code></pre>
+<pre class="out">Saving...
+"Name is required" | nobody
+"" | Asha | ""</pre>
+  <p>Validation errors are returned, not thrown: an error is just a new state. (A thrown error goes to an Error Boundary and cancels queued actions, which is right for a crash and wrong for "name is required".) Two more things from the docs. Calls to the same action run <b>one after another</b>, each getting the previous call's result, so rapid double-clicks can't race (Exercise 2). And there's no built-in reset: to start over, change the component's <code>key</code>.</p>
+
+  <h3>4. <code>useFormStatus</code>: a button that knows its form</h3>
+  <p>A shared <code>SubmitButton</code> should disable itself while its form submits, without the form passing <code>isPending</code> down. <code>useFormStatus</code> (imported from <code>react-dom</code>) reads the status of the <b>parent</b> form, as if the form were a context provider.</p>
+<pre><code class="language-jsx">import { useFormStatus } from "react-dom";
+
+function SubmitButton() {
+  const { pending, data } = useFormStatus();
+  return &lt;button disabled={pending}&gt;{pending ? "Sending " + data.get("msg") : "Send"}&lt;/button&gt;;
+}
+
+function App() {
+  // WRONG place: this component renders the form, it isn't inside it
+  const { pending } = useFormStatus();
+
+  async function send() {
+    await new Promise((r) =&gt; setTimeout(r, 30));
+  }
+  return (
+    &lt;form action={send}&gt;
+      &lt;input name="msg" aria-label="Message" defaultValue="hi" /&gt;
+      &lt;SubmitButton /&gt;
+      &lt;p className="outer"&gt;outer pending: {String(pending)}&lt;/p&gt;
+    &lt;/form&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+console.log(text("button"));
+click("Send");
+console.log(text("button"), "|", text(".outer"));
+await wait(60);
+console.log(text("button"));</code></pre>
+<pre class="out">Send
+Sending hi | outer pending: false
+Send</pre>
+  <p>The hook returns <code>{ pending, data, method, action }</code>. <code>data</code> is the <code>FormData</code> being submitted, which is handy for "Sending hi...". It only works in a component rendered <b>inside</b> a <code>&lt;form&gt;</code>. In the component that renders the form itself, it always says <code>pending: false</code>, as the last line of the page shows.</p>
+
+  <h3>5. <code>useOptimistic</code>: show the result before it's true</h3>
+  <p><code>useOptimistic(value, reducer?)</code> returns <code>[optimisticValue, setOptimistic]</code>. Normally <code>optimisticValue</code> is just <code>value</code>. While an Action is running, it's whatever you set (or what your reducer computes from the current value). When the Action ends, React drops the optimistic layer and shows the real <code>value</code> again. If you updated the real state, that's the new truth. If the action failed and you didn't, it snaps back.</p>
+<pre><code class="language-jsx">import { useOptimistic, useState } from "react";
+
+let fail = false;
+const api = (item) =&gt;
+  new Promise((res, rej) =&gt; setTimeout(() =&gt; (fail ? rej(new Error("server said no")) : res(item)), 40));
+
+function Todos() {
+  const [todos, setTodos] = useState(["milk"]);
+  const [error, setError] = useState("");
+  const [optimistic, addOptimistic] = useOptimistic(todos, (current, item) =&gt; [...current, item + " (saving)"]);
+
+  async function add(formData) {
+    const item = formData.get("item");
+    addOptimistic(item);
+    try {
+      await api(item);
+      setTodos((t) =&gt; [...t, item]);
+      setError("");
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+
+  return (
+    &lt;form action={add}&gt;
+      &lt;input name="item" aria-label="Item" /&gt;
+      &lt;button&gt;Add&lt;/button&gt;
+      &lt;ul&gt;{optimistic.map((t) =&gt; &lt;li key={t}&gt;{t}&lt;/li&gt;)}&lt;/ul&gt;
+      &lt;p className="err"&gt;{error}&lt;/p&gt;
+    &lt;/form&gt;
+  );
+}
+
+render(&lt;Todos /&gt;);
+type("Item", "eggs");
+click("Add");
+console.log("during:", text("ul"));
+await wait(80);
+console.log("after ok:", text("ul"));
+
+fail = true;
+type("Item", "bread");
+click("Add");
+console.log("during:", text("ul"));
+await wait(80);
+console.log("after fail:", text("ul"), "|", text(".err"));</code></pre>
+<pre class="out">during: milkeggs (saving)
+after ok: milkeggs
+during: milkeggsbread (saving)
+after fail: milkeggs | server said no</pre>
+  <p>(<code>text("ul")</code> glues list items together, so "milkeggs (saving)" is two items.) The failed add shows up for 40 ms, then disappears, and the error message appears: nothing to undo by hand. Two rules. First, call the setter <b>inside an Action</b>: a form action, or a <code>startTransition(async ...)</code> callback. Outside one, React warns and the optimistic value flashes and reverts (Exercise 6). Second, the reducer should be pure and based on the current value, so that if the real value changes while the Action runs, the optimistic copy is recomputed on top of the new value.</p>
+  <pre class="diagram">  real value:        [milk]            [milk]          [milk, eggs]
+  optimistic view:   [milk]  ──►  [milk, eggs…]  ──►   [milk, eggs]
+                      idle        action running        action done
+                                  (shows guess)         (guess replaced
+                                                         by the truth)</pre>
+
+  <h3>6. <code>use(promise)</code> with Suspense</h3>
+  <p><code>use(promise)</code> returns the promise's value. If it hasn't resolved, the component <b>suspends</b>: React shows the nearest <code>&lt;Suspense&gt;</code> fallback. If it rejects, the nearest Error Boundary shows. Don't wrap it in <code>try / catch</code>.</p>
+<pre><code class="language-jsx">import { Suspense, use, useState, useTransition } from "react";
+
+const cache = new Map();
+const finish = {};                       // lets this demo resolve each promise by hand
+
+function getUser(id) {
+  if (!cache.has(id)) {
+    cache.set(id, new Promise((resolve) =&gt; {
+      finish[id] = () =&gt; resolve({ id, name: "User " + id });
+    }));
+  }
+  return cache.get(id);
+}
+
+function Profile({ promise }) {
+  const user = use(promise);
+  return &lt;h2&gt;{user.name}&lt;/h2&gt;;
+}
+
+function App() {
+  const [id, setId] = useState(1);
+  const [isPending, startTransition] = useTransition();
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; startTransition(() =&gt; setId(id + 1))}&gt;next&lt;/button&gt;
+      &lt;p className="status"&gt;{isPending ? "switching" : "idle"}&lt;/p&gt;
+      &lt;Suspense fallback={&lt;p&gt;Loading...&lt;/p&gt;}&gt;
+        &lt;Profile promise={getUser(id)} /&gt;
+      &lt;/Suspense&gt;
+    &lt;/div&gt;
+  );
+}
+
+const show = () =&gt;
+  console.log(text(".status"), "|", document.querySelector("h2")?.textContent ?? "(fallback)");
+
+await act(async () =&gt; { render(&lt;App /&gt;); });
+show();
+finish[1]();
+await wait(10);
+show();
+await act(async () =&gt; { click("next"); });
+show();
+finish[2]();
+await wait(10);
+show();</code></pre>
+<pre class="out">idle | (fallback)
+idle | User 1
+switching | User 1
+idle | User 2</pre>
+  <p>The demo resolves each promise by hand with <code>finish[id]()</code> so the timing is exact. The first load shows the fallback. For "next", the click is wrapped in <code>startTransition</code>, so React keeps the old profile on screen (and <code>isPending</code> is true) instead of flashing the fallback again. (The <code>act(async ...)</code> wrapper is only needed in this demo harness, because the component suspends during <code>render</code>.)</p>
+  <p>The big rule: <b>the promise must be stable across renders</b>. Here it comes from a cache keyed by id. If you write <code>use(fetch(...))</code> directly in a component, every render makes a new promise, React suspends on it, and the page never settles (Exercise 4). In real apps the promise comes from a cache or a router, a data library like <a href="/data-fetching">TanStack Query</a>, or a Server Component that passes it down as a prop. Rejections work through an Error Boundary:</p>
+<pre><code class="language-jsx">import { Component, Suspense, use } from "react";
+
+class Boundary extends Component {
+  state = { error: null };
+  static getDerivedStateFromError(error) { return { error }; }
+  render() { return this.state.error ? &lt;p&gt;Oops: {this.state.error.message}&lt;/p&gt; : this.props.children; }
+}
+
+const failing = new Promise((_, rej) =&gt; setTimeout(() =&gt; rej(new Error("not found")), 20));
+failing.catch(() =&gt; {});
+
+function Profile() { return &lt;h2&gt;{use(failing).name}&lt;/h2&gt;; }
+
+await act(async () =&gt; {
+  render(&lt;Boundary&gt;&lt;Suspense fallback={&lt;p&gt;Loading...&lt;/p&gt;}&gt;&lt;Profile /&gt;&lt;/Suspense&gt;&lt;/Boundary&gt;);
+});
+await wait(60);
+console.log(text());</code></pre>
+<pre class="out">Oops: not found</pre>
+
+  <h3>7. <code>use(context)</code> and the new provider syntax</h3>
+  <p><code>use(Context)</code> does what <code>useContext</code> does, with one extra power: it can be called <b>conditionally</b>, after an early return or inside a loop, because it isn't a hook. Also, you render the context itself as the provider: <code>&lt;ThemeContext value="dark"&gt;</code>. The old <code>&lt;ThemeContext.Provider&gt;</code> still works for now.</p>
+<pre><code class="language-jsx">import { createContext, use, useState } from "react";
+
+const Theme = createContext("light");
+
+function Badge({ show }) {
+  if (!show) return &lt;p&gt;hidden&lt;/p&gt;;
+  const theme = use(Theme);
+  return &lt;p&gt;theme: {theme}&lt;/p&gt;;
+}
+
+function App() {
+  const [show, setShow] = useState(false);
+  return (
+    &lt;Theme value="dark"&gt;
+      &lt;button onClick={() =&gt; setShow(true)}&gt;show&lt;/button&gt;
+      &lt;Badge show={show} /&gt;
+    &lt;/Theme&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+console.log(text("p"));
+click("show");
+console.log(text("p"));</code></pre>
+<pre class="out">hidden
+theme: dark</pre>
+  <p>With <code>useContext</code> that early return before the hook would break the <a href="/react-rendering">rules of hooks</a>. <code>use</code> is exempt. Note that <code>use</code> doesn't make the component subscribe any differently: it still re-renders when the context value changes.</p>
+
+  <h3>8. <code>ref</code> as a prop, and ref cleanup</h3>
+  <p>In React 18 a function component couldn't receive <code>ref</code>, so you wrapped it in <code>forwardRef</code>. In 19 it's an ordinary prop. The docs say <code>forwardRef</code> will be deprecated in a future release, and it still works today, so old code isn't broken.</p>
+<pre><code class="language-jsx">import { useRef } from "react";
+
+function Field({ label, ref }) {
+  return &lt;label&gt;{label}&lt;input ref={ref} /&gt;&lt;/label&gt;;
+}
+
+function App() {
+  const inputRef = useRef(null);
+  return (
+    &lt;div&gt;
+      &lt;Field label="Name" ref={inputRef} /&gt;
+      &lt;button onClick={() =&gt; inputRef.current.focus()}&gt;focus&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+click("focus");
+console.log(document.activeElement.tagName);</code></pre>
+<pre class="out">INPUT</pre>
+  <p>Callback refs can now <b>return a cleanup function</b>, which React calls when the element is removed. That replaces the old "called with <code>null</code>" dance. See <a href="/use-ref">useRef and the DOM</a> for refs in general.</p>
+<pre><code class="language-jsx">const log = [];
+
+function Box({ show }) {
+  return show
+    ? &lt;div ref={(el) =&gt; { log.push("attach " + el.tagName); return () =&gt; log.push("cleanup"); }} /&gt;
+    : null;
+}
+
+render(&lt;Box show={true} /&gt;);
+render(&lt;Box show={false} /&gt;);
+console.log(log.join(", "));</code></pre>
+<pre class="out">attach DIV, cleanup</pre>
+  <p>One consequence: an arrow ref callback like <code>ref={el => (instance = el)}</code> now <b>returns</b> a value, and React treats a returned function as cleanup. TypeScript rejects other returns. Write it with braces: <code>ref={el => { instance = el; }}</code>.</p>
+
+  <h3>9. Server Components and Server Functions, in plain words</h3>
+  <p>These are the other half of React 19, and they only work inside a framework or bundler that implements them (Next.js is the best-known one; plain Vite apps don't have them). The docs warn that the low-level APIs for building such a framework can change between 19.x releases.</p>
+  <p>A <b>Server Component</b> is a component that runs <b>only on the server</b>, ahead of time (at build time or on each request). Its code and its heavy imports never reach the browser: only its rendered output does. Because it runs on the server, it can be <code>async</code> and read a database directly:</p>
+<pre><code class="language-jsx" data-norun>// Server Component: no directive, server is the default in a framework that supports RSC
+async function NoteList() {
+  const notes = await db.notes.getAll();     // runs on the server only
+  return (
+    &lt;ul&gt;
+      {notes.map((n) =&gt; &lt;li key={n.id}&gt;{n.title}&lt;/li&gt;)}
+    &lt;/ul&gt;
+  );
+}</code></pre>
+  <p>A Server Component can't use <code>useState</code>, effects or event handlers, since nothing runs in the browser. For interactivity you write a <b>Client Component</b>: a file that starts with <code>"use client"</code>. That line marks a boundary: that file and everything it imports ship to the browser, and the props that cross the boundary must be serialisable (plain data, JSX, promises, or Server Functions, not arbitrary functions or class instances). The server can start a fetch and pass the promise down for <code>use</code> to read:</p>
+<pre><code class="language-jsx" data-norun>// Server Component
+function Page() {
+  const commentsPromise = db.comments.getAll();       // not awaited
+  return (
+    &lt;Suspense fallback={&lt;p&gt;Loading comments...&lt;/p&gt;}&gt;
+      &lt;Comments commentsPromise={commentsPromise} /&gt;
+    &lt;/Suspense&gt;
+  );
+}
+
+// comments.jsx: Client Component
+"use client";
+import { use } from "react";
+
+export function Comments({ commentsPromise }) {
+  const comments = use(commentsPromise);               // suspends until resolved
+  return comments.map((c) =&gt; &lt;p key={c.id}&gt;{c.text}&lt;/p&gt;);
+}</code></pre>
+  <p>A <b>Server Function</b> (called <b>Server Action</b> in older docs and in a lot of blog posts) is an async function marked <code>"use server"</code> that lives on the server but that client code can call. The framework turns the import into a reference, and calling it from the browser sends a request. Passed to a form's <code>action</code>, it works like the client-side Actions above, and it can even run before the JavaScript has loaded.</p>
+<pre><code class="language-jsx" data-norun>// actions.js
+"use server";
+
+export async function createNote(prevState, formData) {
+  const title = formData.get("title");
+  if (typeof title !== "string" || !title.trim()) {
+    return { error: "Title is required" };
+  }
+  await db.notes.create({ title });
+  return { error: null };
+}
+
+// NoteForm.jsx
+"use client";
+import { useActionState } from "react";
+import { createNote } from "./actions";
+
+export function NoteForm() {
+  const [state, formAction, isPending] = useActionState(createNote, { error: null });
+  return (
+    &lt;form action={formAction}&gt;
+      &lt;input name="title" /&gt;
+      &lt;button disabled={isPending}&gt;Add&lt;/button&gt;
+      {state.error &amp;&amp; &lt;p&gt;{state.error}&lt;/p&gt;}
+    &lt;/form&gt;
+  );
+}</code></pre>
+  <p>Treat every Server Function as a <b>public HTTP endpoint</b>. Anyone can call it with any arguments, so check the user is logged in and validate the input inside it, exactly as in a <a href="/fa-basics">FastAPI</a> route. Hiding the button doesn't protect anything. The mental model: Server Components are "server-rendered UI you don't have to ship", Server Functions are "RPC calls that look like function calls".</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Directive</th><th>Marks</th><th>Common mix-up</th></tr></thead>
+   <tbody>
+    <tr><td><code>"use client"</code></td><td>The boundary where client code starts.</td><td>It doesn't mean "no server rendering": client components still render to HTML on the server first in most frameworks.</td></tr>
+    <tr><td><code>"use server"</code></td><td>A Server Function (or a file of them).</td><td>It does <b>not</b> mark a Server Component. There is no directive for those.</td></tr>
+   </tbody>
+  </table></div>
+
+  <h3>10. What changed from React 18</h3>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>React 18</th><th>React 19</th></tr></thead>
+   <tbody>
+    <tr><td>Manual <code>loading</code>, <code>error</code>, reset state around every submit</td><td>Actions, <code>useActionState</code>, form <code>action</code></td></tr>
+    <tr><td><code>startTransition</code> takes a sync function only</td><td>It accepts an async function</td></tr>
+    <tr><td>Hand-rolled optimistic UI and rollback</td><td><code>useOptimistic</code></td></tr>
+    <tr><td><code>forwardRef</code> to pass a ref</td><td><code>ref</code> is a prop</td></tr>
+    <tr><td><code>&lt;Ctx.Provider value&gt;</code>, and <code>useContext</code> only at top level</td><td><code>&lt;Ctx value&gt;</code>, and <code>use(Ctx)</code> anywhere</td></tr>
+    <tr><td>Data via <code>useEffect</code> + state, or a library</td><td><code>use(promise)</code> with Suspense (still needs a stable promise)</td></tr>
+    <tr><td>Head tags need react-helmet or a framework</td><td><code>&lt;title&gt;</code>, <code>&lt;meta&gt;</code>, <code>&lt;link&gt;</code> hoist to the head</td></tr>
+    <tr><td>Errors in render were re-thrown</td><td>Uncaught errors go to <code>window.reportError</code>, caught ones to <code>console.error</code>. Options <code>onUncaughtError</code> and <code>onCaughtError</code> on <code>createRoot</code> let you handle them.</td></tr>
+   </tbody>
+  </table></div>
+  <p>The upgrade guide also lists removals. <code>propTypes</code> and <code>defaultProps</code> on function components, string refs, legacy context, <code>createFactory</code>, <code>ReactDOM.render</code> / <code>hydrate</code> / <code>unmountComponentAtNode</code> / <code>findDOMNode</code> are gone. The new JSX transform is required. <code>act</code> now comes from <code>react</code>, and <code>useRef()</code> needs an argument in TypeScript (<code>useRef(null)</code>). If you're still on a 17-style app, those are the things that break first.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>The action's arguments change with <code>useActionState</code></h4>
+    <p>A plain form action gets <code>(formData)</code>. Wrapped in <code>useActionState</code> it gets <code>(prevState, formData)</code>. Copying a plain action into the hook, or the other way round, gives "formData.get is not a function" or a state object where you expected a form. Exercise 5.</p></div>
+   <div class="g"><h4>The form resets itself after success</h4>
+    <p>Uncontrolled fields go back to their <code>defaultValue</code> once the action finishes, even when your action returned a validation error. The user's typing vanishes unless you return it in state and use it as <code>defaultValue</code>. Controlled inputs aren't reset. Exercise 1.</p></div>
+   <div class="g"><h4><code>useFormStatus</code> in the wrong component</h4>
+    <p>It reads the form <b>above</b> the calling component. Call it in the same component that renders the <code>&lt;form&gt;</code> and <code>pending</code> is always false. Move the button into its own component.</p></div>
+   <div class="g"><h4>A new promise on every render breaks <code>use</code></h4>
+    <p><code>use(fetch(url))</code> inside a component creates a fresh promise each render, so React suspends forever (or loops). Make the promise outside render: a cache, a router or data library, or a prop from a parent or a Server Component. Exercise 4.</p></div>
+   <div class="g"><h4>Optimistic updates need an Action, and only last as long as it does</h4>
+    <p>Call the setter inside a form action or <code>startTransition(async ...)</code>. Outside one, React logs a warning and the optimistic value flashes and reverts. And since the optimistic value always disappears when the Action ends, you still have to update the real state on success. Exercise 6.</p></div>
+   <div class="g"><h4>"Server Actions" are not "Server Components"</h4>
+    <p>Different things, different directives. <code>"use server"</code> marks functions the client can call, and nothing marks a Server Component (it's the default in an RSC framework). Mixing these up in an interview is a quick way to look like you only read headlines. Also never trust a Server Function's input: it's a public endpoint.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In React apps</h4><ul>
+    <li>Any form: sign-up, comments, settings. See <a href="/forms">Forms</a> for controlled vs uncontrolled inputs and when a form library still earns its place.</li>
+    <li>Like buttons, todo lists, chat messages: anything where the user expects instant feedback while the server catches up.</li>
+    <li>Data loading with Suspense: <code>use</code> pairs with <a href="/data-fetching">data libraries</a> and routers that hand out stable promises. Plain <code>useEffect</code> fetching is still fine for small apps (see <a href="/use-effect">useEffect</a>).</li>
+   </ul></div>
+   <div class="w"><h4>Frameworks</h4><ul>
+    <li>Next.js (App Router) is the main place Server Components and Server Functions are used today. The browser-only parts (Actions, <code>use</code>, <code>useOptimistic</code>) work in any React 19 app, including a plain Vite one.</li>
+    <li>Libraries like TanStack Query and React Hook Form can live next to these APIs. They don't conflict, but you'll pick one primary way to submit.</li>
+   </ul></div>
+   <div class="w"><h4>In your tests</h4><ul>
+    <li>Form actions work in jsdom, so RTL can drive them with <code>userEvent</code>: type, click, then <code>await findBy…</code> for the result. See <a href="/testing">Testing: RTL and Playwright</a>.</li>
+    <li>Optimistic UI needs a test for the failure path too: assert the item disappears and the error shows.</li>
+   </ul></div>
+   <div class="w"><h4>In interviews</h4><ul>
+    <li>"What's new in React 19?" Lead with Actions, then the four hooks, then <code>use</code>, ref as a prop, and Server Components.</li>
+    <li>Machine-coding rounds: a todo or comment box with an optimistic add and rollback.</li>
+    <li>"How do you handle form submit state without three <code>useState</code>s?"</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://react.dev/blog/2024/12/05/react-19">React v19</a><span>The official release post: every feature with before and after code. Read this first.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/reference/react/useActionState">useActionState</a><span>Exact behaviour: queued actions, errors, the reducer arguments.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/reference/react/useOptimistic">useOptimistic</a><span>When the optimistic value reverts, and why the setter must run in an Action.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/reference/react/use">use</a><span>Promises, context, and the "promise must be cached" warning.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/reference/rsc/server-components">Server Components</a><span>The official plain-language explanation, with the <code>use client</code> and <code>use server</code> split.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/blog/2024/04/25/react-19-upgrade-guide">React 19 Upgrade Guide</a><span>The full list of removals and breaking changes from 18.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <p>Run any of these in the editor: they use the same demo harness as the lesson.</p>
+
+  <h3>Predict the output</h3>
+
+  <div class="ex"><h4>1. Controlled vs uncontrolled after a submit</h4>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function App() {
+  const [v, setV] = useState("");
+  async function go(formData) {
+    await new Promise((r) =&gt; setTimeout(r, 10));
+  }
+  return (
+    &lt;form action={go}&gt;
+      &lt;input name="a" aria-label="Controlled" value={v} onChange={(e) =&gt; setV(e.target.value)} /&gt;
+      &lt;input name="b" aria-label="Uncontrolled" /&gt;
+      &lt;button&gt;Go&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+type("Controlled", "one");
+type("Uncontrolled", "two");
+click("Go");
+await wait(40);
+const [a, b] = document.querySelectorAll("input");
+console.log(JSON.stringify(a.value), JSON.stringify(b.value));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">"one" ""</pre>
+    <p>After a successful action React resets the form, but only <b>uncontrolled</b> fields go back to their default. The controlled input's value lives in state, and state wasn't touched. So <code>"one"</code> stays and <code>"two"</code> is cleared.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Three quick clicks on an action</h4>
+<pre><code class="language-jsx">import { useActionState } from "react";
+
+async function add(prev, formData) {
+  await new Promise((r) =&gt; setTimeout(r, 20));
+  return prev + Number(formData.get("n"));
+}
+
+function App() {
+  const [total, action] = useActionState(add, 0);
+  return (
+    &lt;form action={action}&gt;
+      &lt;input name="n" defaultValue="5" /&gt;
+      &lt;button&gt;Add 5&lt;/button&gt;
+      &lt;p&gt;total {total}&lt;/p&gt;
+    &lt;/form&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+click("Add 5");
+click("Add 5");
+click("Add 5");
+await wait(120);
+console.log(text("p"));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">total 15</pre>
+    <p>All three actions run, <b>one after another</b>, and each receives the previous one's result: 0, 5, 10, then 15. No click is lost and none read a stale total. With a plain <code>useState</code> and an <code>await</code> in the handler, three fast clicks could all start from <code>0</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. An optimistic like that fails</h4>
+<pre><code class="language-jsx">import { useOptimistic, useState, startTransition } from "react";
+
+function Like() {
+  const [likes] = useState(10);
+  const [optimistic, addOptimistic] = useOptimistic(likes, (n, delta) =&gt; n + delta);
+  const [error, setError] = useState("");
+
+  function onClick() {
+    startTransition(async () =&gt; {
+      addOptimistic(1);
+      try {
+        await new Promise((_, rej) =&gt; setTimeout(() =&gt; rej(new Error("offline")), 40));
+      } catch (e) {
+        setError(e.message);
+      }
+    });
+  }
+  return &lt;div&gt;&lt;button onClick={onClick}&gt;Like&lt;/button&gt;&lt;p className="n"&gt;{optimistic}&lt;/p&gt;&lt;p className="e"&gt;{error}&lt;/p&gt;&lt;/div&gt;;
+}
+
+render(&lt;Like /&gt;);
+click("Like");
+console.log(text(".n"), "|", text(".e"));
+await wait(80);
+console.log(text(".n"), "|", text(".e"));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">11 |
+10 | offline</pre>
+    <p>Straight after the click the button shows <code>11</code> (the guess). When the action ends, React drops the optimistic layer and the real value, still <code>10</code>, is back. Nobody wrote a rollback line. The error text is set after the <code>await</code>, which is why it's useful to catch the error yourself: the user needs to know why the like vanished.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+
+  <div class="ex"><h4>4. The profile that never loads</h4>
+<pre><code class="language-jsx">import { Suspense, use } from "react";
+
+function Profile() {
+  const user = use(new Promise((r) =&gt; setTimeout(() =&gt; r({ name: "Asha" }), 20)));
+  return &lt;h2&gt;{user.name}&lt;/h2&gt;;
+}
+
+await act(async () =&gt; {
+  render(&lt;Suspense fallback={&lt;p&gt;Loading...&lt;/p&gt;}&gt;&lt;Profile /&gt;&lt;/Suspense&gt;);
+});
+await wait(100);
+console.log(text());</code></pre>
+<pre class="out">Loading...</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Each time <code>Profile</code> tries to render, it makes a <b>new</b> promise and suspends on it. When that promise resolves React retries the render, which makes yet another promise, so it never gets past the fallback. <code>use</code> needs the same promise across renders. Create it outside the component (or in a cache, a router loader, a parent that holds it, or a Server Component):</p>
+<pre><code class="language-jsx">import { Suspense, use } from "react";
+
+const userPromise = new Promise((r) =&gt; setTimeout(() =&gt; r({ name: "Asha" }), 20));
+
+function Profile() {
+  const user = use(userPromise);
+  return &lt;h2&gt;{user.name}&lt;/h2&gt;;
+}
+
+await act(async () =&gt; {
+  render(&lt;Suspense fallback={&lt;p&gt;Loading...&lt;/p&gt;}&gt;&lt;Profile /&gt;&lt;/Suspense&gt;);
+});
+await wait(100);
+console.log(text());</code></pre>
+<pre class="out">Asha</pre>
+    <p>A module-level promise is fine for a demo. In a real app you'd key a cache by the id, like <code>getUser(id)</code> in step 6, and clear it when data should refresh.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>5. "formData.get is not a function"</h4>
+<pre><code class="language-jsx">import { useActionState } from "react";
+
+async function add(formData) {
+  return formData.get("n");
+}
+
+function App() {
+  const [state, action] = useActionState(add, "none");
+  return (
+    &lt;form action={action}&gt;
+      &lt;input name="n" defaultValue="5" /&gt;
+      &lt;button&gt;Add&lt;/button&gt;
+      &lt;p&gt;{state}&lt;/p&gt;
+    &lt;/form&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+click("Add");
+await wait(30);
+console.log(text());</code></pre>
+<pre class="out">TypeError: formData.get is not a function</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>With <code>useActionState</code> the first argument is the <b>previous state</b> (<code>"none"</code>, a string), and the form data is second. Add the parameter:</p>
+<pre><code class="language-jsx">import { useActionState } from "react";
+
+async function add(prevState, formData) {
+  return formData.get("n");
+}
+
+function App() {
+  const [state, action] = useActionState(add, "none");
+  return (
+    &lt;form action={action}&gt;
+      &lt;input name="n" defaultValue="5" /&gt;
+      &lt;button&gt;Add&lt;/button&gt;
+      &lt;p&gt;{state}&lt;/p&gt;
+    &lt;/form&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+click("Add");
+await wait(30);
+console.log(text("p"));</code></pre>
+<pre class="out">5</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. The like that flickers</h4>
+<pre><code class="language-jsx">import { useOptimistic, useState } from "react";
+
+function Like() {
+  const [likes, setLikes] = useState(10);
+  const [optimistic, addOptimistic] = useOptimistic(likes, (n, delta) =&gt; n + delta);
+
+  async function onClick() {
+    addOptimistic(1);
+    await new Promise((r) =&gt; setTimeout(r, 40));
+    setLikes((n) =&gt; n + 1);
+  }
+  return &lt;div&gt;&lt;button onClick={onClick}&gt;Like&lt;/button&gt;&lt;p&gt;{optimistic}&lt;/p&gt;&lt;/div&gt;;
+}
+
+const warnings = [];
+console.error = (msg) =&gt; warnings.push(String(msg).split(". ")[0]);
+
+render(&lt;Like /&gt;);
+click("Like");
+console.log("right after click:", text("p"));
+await wait(60);
+console.log("after request:", text("p"));
+console.log(warnings.join(" / "));</code></pre>
+<pre class="out">right after click: 10
+after request: 11
+An optimistic state update occurred outside a transition or action</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>The count doesn't hold 11 while the server works, so it isn't optimistic at all (it may flash 11 for an instant, which is the flicker). <code>addOptimistic</code> was called in a plain async click handler, not inside an Action, so React warns and drops the optimistic value straight away. Wrap the work in <code>startTransition</code>, and wrap the final state update after the <code>await</code> in another one:</p>
+<pre><code class="language-jsx">import { useOptimistic, useState, startTransition } from "react";
+
+function Like() {
+  const [likes, setLikes] = useState(10);
+  const [optimistic, addOptimistic] = useOptimistic(likes, (n, delta) =&gt; n + delta);
+
+  function onClick() {
+    startTransition(async () =&gt; {
+      addOptimistic(1);
+      await new Promise((r) =&gt; setTimeout(r, 40));
+      startTransition(() =&gt; setLikes((n) =&gt; n + 1));
+    });
+  }
+  return &lt;div&gt;&lt;button onClick={onClick}&gt;Like&lt;/button&gt;&lt;p&gt;{optimistic}&lt;/p&gt;&lt;/div&gt;;
+}
+
+render(&lt;Like /&gt;);
+click("Like");
+console.log("right after click:", text("p"));
+await wait(20);
+console.log("during request:", text("p"));
+await wait(60);
+console.log("after request:", text("p"));</code></pre>
+<pre class="out">right after click: 11
+during request: 11
+after request: 11</pre>
+    <p>Now 11 shows at once, stays during the request, and stays after, because the real state caught up.</p>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+
+  <div class="ex"><h4>7. A comment box with an optimistic add and rollback</h4>
+   <p>Build a form with one input, an "Add" button, and a list. Adding appends the comment to the list at once with the text "(sending)" after it. The fake server takes 40 ms and rejects any comment containing "spam". On failure the comment disappears and an error line appears. On success it stays, without "(sending)". Test one good and one bad comment.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-jsx">import { useOptimistic, useState } from "react";
+
+const postComment = (text) =&gt;
+  new Promise((resolve, reject) =&gt;
+    setTimeout(() =&gt; (text.includes("spam") ? reject(new Error("Rejected as spam")) : resolve(text)), 40)
+  );
+
+function Comments() {
+  const [comments, setComments] = useState([]);
+  const [error, setError] = useState("");
+  const [shown, addOptimistic] = useOptimistic(comments, (list, text) =&gt; [
+    ...list,
+    { text, sending: true },
+  ]);
+
+  async function add(formData) {
+    const text = formData.get("comment");
+    addOptimistic(text);
+    try {
+      await postComment(text);
+      setComments((list) =&gt; [...list, { text, sending: false }]);
+      setError("");
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+
+  return (
+    &lt;form action={add}&gt;
+      &lt;input name="comment" aria-label="Comment" /&gt;
+      &lt;button&gt;Add&lt;/button&gt;
+      &lt;ul&gt;
+        {shown.map((c, i) =&gt; (
+          &lt;li key={i}&gt;{c.text}{c.sending ? " (sending)" : ""}&lt;/li&gt;
+        ))}
+      &lt;/ul&gt;
+      &lt;p className="err"&gt;{error}&lt;/p&gt;
+    &lt;/form&gt;
+  );
+}
+
+const list = () =&gt; [...document.querySelectorAll("li")].map((li) =&gt; li.textContent);
+
+render(&lt;Comments /&gt;);
+type("Comment", "nice post");
+click("Add");
+console.log(list());
+await wait(80);
+console.log(list());
+
+type("Comment", "buy spam now");
+click("Add");
+console.log(list());
+await wait(80);
+console.log(list(), text(".err"));</code></pre>
+<pre class="out">[ 'nice post (sending)' ]
+[ 'nice post' ]
+[ 'nice post', 'buy spam now (sending)' ]
+[ 'nice post' ] Rejected as spam</pre>
+    <p>The form action does the work, so <code>addOptimistic</code> is legal there. The reducer builds the optimistic list from the current real list. On success we add the real item to state, which replaces the optimistic one in the same render, so there's no flicker or duplicate. On failure we only set the error, and React removes the optimistic item itself. Using the index as a key is fine for an append-only list like this one.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>8. A sign-up form with field errors</h4>
+   <p>Use <code>useActionState</code> and a separate <code>SubmitButton</code> that uses <code>useFormStatus</code>. Rules: the email must contain "@", the password needs at least 8 characters. On errors, show each message next to its field and <b>keep the email the user typed</b>. On success show "Welcome!".</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-jsx">import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
+
+function SubmitButton({ children }) {
+  const { pending } = useFormStatus();
+  return &lt;button disabled={pending}&gt;{pending ? "Please wait..." : children}&lt;/button&gt;;
+}
+
+async function signup(prev, formData) {
+  await new Promise((r) =&gt; setTimeout(r, 30));
+  const email = String(formData.get("email") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+  const errors = {};
+  if (!email.includes("@")) errors.email = "Enter a valid email";
+  if (password.length &lt; 8) errors.password = "At least 8 characters";
+  if (Object.keys(errors).length &gt; 0) return { errors, email, done: false };
+  return { errors: {}, email: "", done: true };
+}
+
+function Signup() {
+  const [state, action] = useActionState(signup, { errors: {}, email: "", done: false });
+  if (state.done) return &lt;p&gt;Welcome!&lt;/p&gt;;
+  return (
+    &lt;form action={action}&gt;
+      &lt;label&gt;Email &lt;input name="email" defaultValue={state.email} /&gt;&lt;/label&gt;
+      &lt;p className="e-email"&gt;{state.errors.email}&lt;/p&gt;
+      &lt;label&gt;Password &lt;input name="password" type="password" /&gt;&lt;/label&gt;
+      &lt;p className="e-pw"&gt;{state.errors.password}&lt;/p&gt;
+      &lt;SubmitButton&gt;Sign up&lt;/SubmitButton&gt;
+    &lt;/form&gt;
+  );
+}
+
+render(&lt;Signup /&gt;);
+type("Email", "bad");
+type("Password", "short");
+click("Sign up");
+console.log(text("button"));
+await wait(60);
+console.log(text(".e-email"), "|", text(".e-pw"));
+console.log("email kept:", document.querySelector("[name=email]").value, "| password kept:", JSON.stringify(document.querySelector("[name=password]").value));
+
+type("Email", "@x.com");
+type("Password", "longenough");
+click("Sign up");
+await wait(60);
+console.log(text());</code></pre>
+<pre class="out">Please wait...
+Enter a valid email | At least 8 characters
+email kept: bad | password kept: ""
+Welcome!</pre>
+    <p>The action returns the email it saw, and the form feeds it back as <code>defaultValue</code>. That's what survives the automatic reset (the second submit appends to "bad", giving a valid-looking "bad@x.com"). The password field resets on purpose: never echo a password back. The button reads <code>pending</code> from the form it sits in, so the form component stays simple.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What's new in React 19?</h4>
+   <div class="say"><b>Say this:</b> "The headline is Actions: async functions that run in a transition, so React tracks pending, errors and the result. Around that: form actions that pass FormData, useActionState for result and pending state, useFormStatus for child buttons, and useOptimistic for instant UI with automatic rollback. Then the use API for reading promises and context, ref as a normal prop so forwardRef is no longer needed, and stable Server Components and Server Functions for frameworks."</div>
+   <p class="fu"><b>Follow-up:</b> "Does it break my React 18 app?" Mostly no, but removed things like propTypes on function components, string refs, <code>ReactDOM.render</code> and legacy context matter. There's a codemod-assisted upgrade guide.</p></div>
+
+  <div class="qa"><h4>What does useActionState do, and how is its action different from a normal form handler?</h4>
+   <div class="say"><b>Say this:</b> "It wraps an action and returns the latest result, a function to pass to the form's action, and a pending flag. The action receives the previous state first and the FormData second, and whatever it returns becomes the next state. Calls queue and run in order, so double submits can't race. I return validation errors as state, and I only throw for real failures, which go to an Error Boundary."</div>
+   <p class="fu"><b>Follow-up:</b> "How do you keep the user's input after an error?" The form resets uncontrolled fields after any completed action, so I return the values in state and use them as <code>defaultValue</code>.</p></div>
+
+  <div class="qa"><h4>How does useOptimistic work, and what happens if the request fails?</h4>
+   <div class="say"><b>Say this:</b> "It gives you a temporary version of some state that only exists while an Action is running. I set it at the start of the action, so the UI updates instantly. When the action ends, React throws the temporary version away and renders the real state. If the request succeeded I updated the real state, so it looks the same. If it failed I didn't, so the UI snaps back by itself, and I just show an error."</div>
+   <p class="fu"><b>Follow-up:</b> "Why must it be in an Action?" The optimistic layer is tied to the transition's lifetime. Outside one, React warns and the value reverts at once.</p></div>
+
+  <div class="qa"><h4>What's the difference between use and useContext, or use and await?</h4>
+   <div class="say"><b>Say this:</b> "use can read a promise or a context during render, and it isn't a hook, so I can call it inside an if or a loop. With a promise, the component suspends until it resolves and a rejection goes to an Error Boundary. Unlike await in a Server Component, it works in Client Components, but the promise has to be stable across renders: cached, or passed down from a parent or a Server Component. Making a new promise in render causes endless suspending."</div>
+   <p class="fu"><b>Follow-up:</b> "Where does that promise come from?" A data library or router cache, or the server. Creating it in the component is the classic mistake.</p></div>
+
+  <div class="qa"><h4>What are Server Components, and what's a Server Action?</h4>
+   <div class="say"><b>Say this:</b> "A Server Component renders only on the server, at build or request time, so its code and heavy dependencies never ship to the browser, and it can await a database directly. It can't hold state or handlers. For interactivity you add a Client Component with use client, and props crossing that boundary must be serialisable. A Server Function, called a Server Action in older docs, is an async function with use server that the client can call like a normal function, and it works as a form action. Both need a framework like Next.js, and a Server Function is a public endpoint, so I validate and authorise inside it."</div>
+   <p class="fu"><b>Follow-up:</b> "Does use server mark Server Components?" No. Components are server by default in such a framework, and there's no directive for that.</p></div>
+
+  <div class="qa"><h4>How do you pass a ref to a child component in React 19?</h4>
+   <div class="say"><b>Say this:</b> "Just as a prop. A function component receives ref in its props and passes it to a DOM node, so forwardRef isn't needed. forwardRef still works and the docs say it'll be deprecated later. Callback refs can also return a cleanup function now, and that means I should use braces and not an implicit return in a ref arrow function."</div>
+   <p class="fu"><b>Follow-up:</b> "What about useImperativeHandle?" Still the way to expose a limited API instead of the raw DOM node. It just takes <code>ref</code> from props now.</p></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

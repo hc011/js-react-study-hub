@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The 4-step LLD framework (LLD and machine coding) · Study hub</title>
+<meta name="description" content="Requirements as testable sentences, entities from nouns, classes from what the orchestrator needs, then happy path and edge cases.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/lld-framework">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="The 4-step LLD framework (LLD and machine coding) · Study hub">
+<meta property="og:description" content="Requirements as testable sentences, entities from nouns, classes from what the orchestrator needs, then happy path and edge cases.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/lld-framework">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="lld-framework">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld" open><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready on" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="lld-framework">
+ <div class="crumb">LLD and machine coding</div>
+ <h1>The 4-step LLD framework</h1>
+ <p class="hook">Most LLD rounds are lost in the first five minutes, before a single class exists.</p>
+ <div class="meta"><span>About 30 min to read, 75 min to practise</span><button class="donebtn" data-done="lld-framework" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>I run every LLD round in four steps. First, requirements: plain, testable sentences starting "The system should", including the failure cases, and an out-of-scope list, which I confirm with the interviewer. Second, entities: I pull the nouns out of those sentences and test each one to decide if it's a class, a plain field, an enum, or a duplicate. Third, class design: state and methods for each class, shaped by what the orchestrator needs, then relationships, the main flow, and a word on extensibility and concurrency. Fourth, implementation: happy path first, then edge cases, then a demo of one success and one failure, and what I'd test.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: the architect's brief</h2>
+  <div class="analogy">
+   <p>An architect doesn't start by laying bricks. First comes the <b>brief</b>: what the client wants, what they definitely don't want, what's not part of this job. Then a <b>list of rooms</b>, taken straight from the brief. Then a <b>floor plan</b>: what each room holds and which door leads where. Only then does the building start, one room at a time, with a walk-through at the end.</p>
+   <p>Skip the brief and you build a beautiful room nobody asked for. Skip the room list and you forget the kitchen. The four steps are the same order: requirements, entities, class design, implementation.</p>
+   <p>The analogy breaks in one place: in an interview, the client is sitting next to you. You are allowed, and expected, to check the brief with them out loud.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>An LLD (low-level design) or machine-coding round gives you a small problem (a URL shortener, a library, a parking lot) and asks for classes and working code, usually in 35–60 minutes. The interviewer isn't hunting for a clever trick. They're watching whether you can turn a fuzzy sentence into clean, testable, extensible code without panicking.</p>
+  <p>The framework is four steps, always in this order:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Step</th><th>You produce</th><th>You say out loud</th></tr></thead>
+   <tbody>
+    <tr><td><b>1. Requirements</b></td><td>"The system should ..." sentences, failure cases, an out-of-scope list</td><td>"I'm assuming X, right?"</td></tr>
+    <tr><td><b>2. Entities</b></td><td>A noun table: class, field, enum or merge</td><td>"The nouns here are ..."</td></tr>
+    <tr><td><b>3. Class design</b></td><td>State and methods per class, relationships, the main flow</td><td>"The orchestrator needs ..."</td></tr>
+    <tr><td><b>4. Implementation</b></td><td>Core code, edge cases, a demo run, test ideas</td><td>"I'll do the core flow first, sound good?"</td></tr>
+   </tbody>
+  </table></div>
+  <p>The worked example on this page is the URL shortener, the same problem you may already know from <a href="/hld-url-shortener">the system design version</a>. Here the question is classes and code, not servers and databases.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Each step removes one kind of mistake before it can cost you. Vague requirements cause the wrong design, so you pin them down first. Missing entities cause a God class that does everything, so you list nouns before writing a class. Unplanned classes cause code you have to rewrite halfway, so you decide who owns what before typing. And an implementation with no demo gives the interviewer no evidence that it works.</p>
+  <p>The order also gives you a script when nerves hit. If you freeze, you never ask "what do I do now?". You ask "which step am I on?".</p>
+  <p>Why you should care: this is the same habit as <a href="/hld-basics">running a system design round</a> (requirements first, then pieces, then detail), just one level lower. And "entities become classes" is the same thought as <a href="/db-schema">entities becoming tables</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+
+  <h3>1. Requirements: testable sentences, then confirm</h3>
+  <p>Write the requirements as short sentences that each start with "The system should ...". Each one must be <b>testable</b>: someone could write a test that passes or fails. "The system should handle URLs correctly" fails that bar, because nobody can say what "correctly" means. "The system should return the same short URL if the long URL was already shortened" passes.</p>
+  <p>Cover four things: the <b>core action</b>, what <b>success</b> looks like, what <b>failure</b> looks like (name the concrete cause, not a broad outcome), and how errors are <b>reported</b> (an exception type, a return value). Finish with an <b>out-of-scope</b> list so nobody expects what you won't build.</p>
+  <p>For the URL shortener:</p>
+  <div class="note"><p>1. The system should accept a long URL and return a unique short URL for it.<br>
+  2. The system should store the mapping between long and short URLs and support lookup in both directions.<br>
+  3. The system should return the original long URL for a given short URL.<br>
+  4. If a long URL has already been shortened, the system should return the existing short URL; otherwise it should create a new one.<br>
+  5. If the short URL does not exist when resolving, the system should raise a not-found error.<br>
+  6. If the long URL is empty or does not start with <code>http://</code> or <code>https://</code>, the system should raise <code>InvalidURLError</code>.<br>
+  <b>Out of scope:</b> UI, HTTP, caching, custom codes, expiry, analytics, auth, persistence, URL normalisation, concurrency.</p></div>
+  <p>Notice sentence 6 names the cause (empty, wrong scheme), not just "bad input". And notice what the interviewer hears you do: <b>state your understanding and let them correct you</b>. Don't ask "what is a URL shortener?". Say it:</p>
+  <div class="note"><p>"I'm assuming we only need to shorten and resolve, in memory, no expiry or analytics, and a duplicate long URL gives back the same short URL. Right?"</p></div>
+  <p>That takes ten seconds, shows judgement, and locks the scope. An open question hands the thinking to the interviewer; a stated assumption hands them a one-word job (yes or no).</p>
+
+  <h3>2. Entities: pull out the nouns, then test each one</h3>
+  <p>Underline every noun in your requirement sentences. Then run each through this test:</p>
+  <div class="flow">
+   <div class="fs"><div class="q"><b>Does it hold data that changes over time?</b></div><div class="a">Yes: it's a <b>class</b> (it has state).</div></div>
+   <div class="fs"><div class="q"><b>Does it do or decide something?</b></div><div class="a">Yes: it's a <b>class</b> (it has behaviour).</div></div>
+   <div class="fs"><div class="q"><b>Is it just a value?</b></div><div class="a">Then it's a plain <b>field</b> on some class, not a class of its own.</div></div>
+   <div class="fs"><div class="q"><b>Is it a fixed set of options?</b></div><div class="a">Then it's an <b>enum</b>.</div></div>
+   <div class="fs"><div class="q"><b>Is it the same thing as another noun?</b></div><div class="a"><b>Merge</b> them.</div></div>
+  </div>
+  <p>Applied to the six sentences:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Noun</th><th>Test</th><th>Verdict</th></tr></thead>
+   <tbody>
+    <tr><td>system</td><td>Does something: coordinates the whole flow</td><td>Class: <code>URLShortener</code> (the <b>orchestrator</b>)</td></tr>
+    <tr><td>mapping</td><td>Holds data that changes (grows with each URL)</td><td>Class: <code>URLStore</code></td></tr>
+    <tr><td>short code</td><td>Something has to decide how it's made</td><td>Class: <code>CodeGenerator</code></td></tr>
+    <tr><td>long URL, short URL</td><td>Just values (strings)</td><td>Plain fields / parameters</td></tr>
+    <tr><td>existing short URL</td><td>Same thing as "short URL"</td><td>Merge</td></tr>
+    <tr><td>errors</td><td>Fixed kinds of failure, each its own name</td><td>Exception classes</td></tr>
+   </tbody>
+  </table></div>
+  <p>Resist the urge to make <code>LongURL</code> and <code>ShortURL</code> classes. They hold nothing that changes and decide nothing. A class that is only a wrapper around a string is noise in a 40-minute round.</p>
+  <p>If a "status" or "type" noun shows up with a closed list of values (<code>PENDING</code>, <code>CONFIRMED</code>), make it an enum. The <a href="/lld-state-machine">state machine topic</a> goes deep on those.</p>
+
+  <h3>3. Class design: state, behaviour, and what the orchestrator needs</h3>
+  <p>Now give each class <b>state</b> (what it remembers) and <b>behaviour</b> (methods). The trick is to design from the top: ask <b>what does the orchestrator need to do its job?</b> and give the other classes exactly those methods. That's how you avoid classes with a pile of methods nobody calls.</p>
+<pre class="diagram">  shorten_url(long)  /  resolve_url(short)
+            │
+            ▼
+ ┌──────────────────────────┐
+ │  URLShortener            │  orchestrator: validates, decides,
+ │  (has a store and a      │  retries, raises errors
+ │   generator)             │
+ └───────┬───────────┬──────┘
+         │ has-a     │ has-a
+         ▼           ▼
+ ┌─────────────┐ ┌──────────────────┐
+ │ URLStore    │ │ CodeGenerator    │
+ │ short→long  │ │ generate_code()  │
+ │ long→short  │ │ (random base62)  │
+ │ get_long_url│ └──────────────────┘
+ │ get_short_url│
+ │ save        │
+ └─────────────┘</pre>
+  <p class="cap">Relationships here are <b>has-a</b> (composition): the orchestrator holds a store and a generator. Nothing needs <b>is-a</b> (inheritance) yet.</p>
+  <p>Then write down the <b>main flow</b> in words: validate, look up the long URL, return the existing short URL if there is one, otherwise generate a code, check it isn't taken, save, return. Two design decisions are worth saying out loud:</p>
+  <ul>
+   <li><b>The store refuses to overwrite.</b> <code>save</code> raises if either key already exists, so a bug can never silently replace a mapping.</li>
+   <li><b>Collisions are the orchestrator's job.</b> The generator stays single-purpose (make a code). The orchestrator loops: generate, check the store, retry, with a cap on retries. A counter plus base62 would never collide but is guessable, which is a nice trade-off to mention.</li>
+  </ul>
+  <p>End this step with a sentence on <b>extensibility</b> ("custom codes or expiry would be a new generator or a field on the store entry, the orchestrator barely changes") and <b>concurrency</b> ("out of scope, but two threads could both pass the check and save the same code, so I'd put a lock around check-and-save"). Patterns like strategy (swap generators) or observer only get a mention where they fit naturally. See <a href="/lld-solid">SOLID and the patterns that matter</a>.</p>
+
+  <h3>4. Implementation: happy path, edge cases, demo, tests</h3>
+  <p>Propose the order before you type: "I'll do the core flow first, then the edge cases. Sound good?" Then write each class with a single responsibility. Here is the whole thing, with a demo of one success and one failure at the bottom:</p>
+<pre><code class="language-python">import random
+import string
+
+BASE62 = string.digits + string.ascii_letters
+
+
+class InvalidURLError(Exception):
+    pass
+
+
+class NotFoundError(Exception):
+    pass
+
+
+class CodeGenerationError(Exception):
+    pass
+
+
+class CodeGenerator:
+    def __init__(self, length=6):
+        self._length = length
+
+    def generate_code(self):
+        return "".join(random.choice(BASE62) for _ in range(self._length))
+
+
+class URLStore:
+    def __init__(self):
+        self._short_to_long = {}   # per instance, created in __init__
+        self._long_to_short = {}
+
+    def get_long_url(self, short_url):
+        return self._short_to_long.get(short_url)
+
+    def get_short_url(self, long_url):
+        return self._long_to_short.get(long_url)
+
+    def save(self, short_url, long_url):
+        if short_url in self._short_to_long or long_url in self._long_to_short:
+            raise ValueError("mapping already exists")
+        self._short_to_long[short_url] = long_url
+        self._long_to_short[long_url] = short_url
+
+
+class URLShortener:
+    PREFIX = "https://sho.rt/"
+    MAX_RETRIES = 5
+
+    def __init__(self, store, generator):
+        self._store = store
+        self._generator = generator
+
+    def shorten_url(self, long_url):
+        self._validate(long_url)
+        existing = self._store.get_short_url(long_url)
+        if existing is not None:
+            return existing
+        for _ in range(self.MAX_RETRIES):
+            short_url = self.PREFIX + self._generator.generate_code()   # local, not self.
+            if self._store.get_long_url(short_url) is None:
+                self._store.save(short_url, long_url)
+                return short_url
+        raise CodeGenerationError("could not find a free code")
+
+    def resolve_url(self, short_url):
+        long_url = self._store.get_long_url(short_url)
+        if long_url is None:
+            raise NotFoundError(short_url)
+        return long_url
+
+    @staticmethod
+    def _validate(long_url):
+        if not long_url or not long_url.startswith(("http://", "https://")):
+            raise InvalidURLError(f"invalid url: {long_url!r}")
+
+
+# demo: one success flow, one failure flow
+shortener = URLShortener(URLStore(), CodeGenerator())
+short = shortener.shorten_url("https://example.com/a/very/long/path")
+print(short.startswith("https://sho.rt/"), len(short) - len("https://sho.rt/"))
+print(shortener.resolve_url(short))
+print(shortener.shorten_url("https://example.com/a/very/long/path") == short)
+
+for bad in ["", "ftp://example.com", "example.com"]:
+    try:
+        shortener.shorten_url(bad)
+    except InvalidURLError as e:
+        print("InvalidURLError:", e)
+try:
+    shortener.resolve_url("https://sho.rt/nope00")
+except NotFoundError as e:
+    print("NotFoundError:", e)</code></pre>
+<pre class="out">True 6
+https://example.com/a/very/long/path
+True
+InvalidURLError: invalid url: ''
+InvalidURLError: invalid url: 'ftp://example.com'
+InvalidURLError: invalid url: 'example.com'
+NotFoundError: https://sho.rt/nope00</pre>
+  <p>Note the habits baked in: the short code lives in a <b>local variable</b> (a per-call value on <code>self</code> would be a bug), the dicts are created in <code>__init__</code> (a class-level dict would be shared by every store), and failures use <code>raise</code> with consistent exception names.</p>
+
+  <h3>5. Test the collision retry with a fake generator</h3>
+  <p>Random codes make the retry loop nearly impossible to hit by accident, which is exactly why you inject the generator. Pass a fake one that returns a scripted list, and the rare path becomes a one-line test. This only works because step 3 gave the orchestrator a generator to hold instead of calling <code>random</code> itself.</p>
+<pre><code class="language-python">class InvalidURLError(Exception): pass
+class NotFoundError(Exception): pass
+class CodeGenerationError(Exception): pass
+
+class URLStore:
+    def __init__(self):
+        self._short_to_long = {}
+        self._long_to_short = {}
+    def get_long_url(self, short_url):
+        return self._short_to_long.get(short_url)
+    def get_short_url(self, long_url):
+        return self._long_to_short.get(long_url)
+    def save(self, short_url, long_url):
+        if short_url in self._short_to_long or long_url in self._long_to_short:
+            raise ValueError("mapping already exists")
+        self._short_to_long[short_url] = long_url
+        self._long_to_short[long_url] = short_url
+
+class URLShortener:
+    PREFIX = "https://sho.rt/"
+    MAX_RETRIES = 3
+    def __init__(self, store, generator):
+        self._store = store
+        self._generator = generator
+    def shorten_url(self, long_url):
+        existing = self._store.get_short_url(long_url)
+        if existing is not None:
+            return existing
+        for _ in range(self.MAX_RETRIES):
+            short_url = self.PREFIX + self._generator.generate_code()
+            if self._store.get_long_url(short_url) is None:
+                self._store.save(short_url, long_url)
+                return short_url
+        raise CodeGenerationError("could not find a free code")
+
+
+class FakeGenerator:
+    def __init__(self, codes):
+        self._codes = list(codes)
+        self.calls = 0
+    def generate_code(self):
+        self.calls += 1
+        return self._codes.pop(0)
+
+
+# a collision on the second URL: first try 'aaaaaa' is taken, second try is free
+gen = FakeGenerator(["aaaaaa", "aaaaaa", "bbbbbb"])
+s = URLShortener(URLStore(), gen)
+print(s.shorten_url("https://one.com"))
+print(s.shorten_url("https://two.com"), "after", gen.calls, "generator calls")
+
+# every code collides: the retry cap stops the loop
+gen = FakeGenerator(["cccccc"] * 10)
+s = URLShortener(URLStore(), gen)
+s.shorten_url("https://one.com")
+try:
+    s.shorten_url("https://two.com")
+except CodeGenerationError as e:
+    print("CodeGenerationError:", e, "| calls:", gen.calls)</code></pre>
+<pre class="out">https://sho.rt/aaaaaa
+https://sho.rt/bbbbbb after 3 generator calls
+CodeGenerationError: could not find a free code | calls: 4</pre>
+  <p>Say what else you'd test: invalid inputs (empty, wrong scheme), resolving an unknown short URL, shortening the same URL twice, and that <code>save</code> refuses to overwrite either key. That's your closing sentence for step 4.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Vague requirement words</h4>
+    <p>"Handle errors properly", "works correctly", "fast". None can be tested. Replace each with a concrete cause and a concrete result: "if the short URL does not exist, raise <code>NotFoundError</code>". Name the cause of failure, not the broad outcome.</p></div>
+   <div class="g"><h4>Forgetting the out-of-scope list</h4>
+    <p>Without it, the interviewer keeps adding features mid-round and you have no polite reply. With it, you can say "that's on my out-of-scope list, I can extend it at the end".</p></div>
+   <div class="g"><h4>Inconsistent exception names</h4>
+    <p>Defining <code>NotFoundError</code> in the design and raising <code>KeyNotFound</code> in the code looks sloppy. Fix the names when you write requirements, then copy them. And use <code>raise</code>, not <code>return "error"</code>.</p></div>
+   <div class="g"><h4>Per-call values stored on <code>self</code></h4>
+    <p>A value that belongs to one call (the code you just generated) should be a local variable. Putting it on <code>self</code> leaks it into the next call, and into other threads. Keep <code>self</code> for state that really lives as long as the object.</p></div>
+   <div class="g"><h4>Dicts at class level</h4>
+    <p><code>class URLStore: data = {}</code> creates one dict shared by every instance, the same trap as the <a href="/py-references">mutable default argument</a>. Create dicts in <code>__init__</code>. See <a href="/py-classes">classes in Python</a>.</p></div>
+   <div class="g"><h4>A class for every noun</h4>
+    <p>Wrapping a string in a class "to be object-oriented" adds code and no behaviour. If a noun holds nothing that changes and decides nothing, it's a field.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In interviews</h4><ul>
+    <li>Every LLD and machine-coding round: library, parking lot, ATM, rate limiter, LRU cache, elevator. See <a href="/lld-lru">LRU cache</a> and <a href="/lld-rate-limiter">rate limiter</a> for the same four steps.</li>
+    <li>Some companies hand you the problem on paper and want running code in about an hour, so the steps also work as a time plan.</li>
+   </ul></div>
+   <div class="w"><h4>Real code</h4><ul>
+    <li>A short design note before a feature: what it should do, what it won't, which classes own what. That's steps 1 to 3 in a pull-request description.</li>
+    <li>Fakes and injected dependencies, like the scripted generator above, are how real services test rare paths.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Requirements first is also the right start for a coding problem: confirm input size, duplicates, empty input, then code.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li><a href="/hld-basics">System design</a> uses the same habit one level up: requirements, then components, then detail. The <a href="/db-schema">schema</a> you'd design for this problem is the entity table again, with classes turned into tables.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://www.hellointerview.com/learn/low-level-design/in-a-hurry/delivery">Low Level Design Interview Delivery Framework | Hello Interview Low Level Design</a><span>A pacing guide for the same stages: requirements, entities, class design, implementation, extensibility.</span></li>
+   <li><span class="tag read">Read</span><a href="https://realpython.com/solid-principles-python/">SOLID Design Principles: Improve Object-Oriented Code in Python – Real Python</a><span>Read it after this page for the "why" behind good class boundaries.</span></li>
+   <li><span class="tag read">Read</span><a href="https://refactoring.guru/design-patterns/python">Design Patterns in Python</a><span>Annotated Python examples of the patterns you'll mention in step 3.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. The shared store</h4>
+<pre><code class="language-python">class Store:
+    data = {}
+
+    def save(self, key, value):
+        self.data[key] = value
+
+a = Store()
+b = Store()
+a.save("x", 1)
+print(b.data)
+print(a.data is b.data)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">{'x': 1}
+True</pre>
+    <p><code>data</code> is a class attribute, so there is one dict for every instance. Saving through <code>a</code> shows up in <code>b</code>. Create the dict in <code>__init__</code> as <code>self.data = {}</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Per-call value on self</h4>
+<pre><code class="language-python">class Shortener:
+    def __init__(self):
+        self.last_code = None
+        self.store = {}
+
+    def start(self, url):
+        self.last_code = "c" + str(len(self.store))
+        return url
+
+    def finish(self, url):
+        self.store[self.last_code] = url
+        return self.last_code
+
+s = Shortener()
+s.start("https://a.com")
+s.start("https://b.com")
+print(s.finish("https://a.com"), s.finish("https://b.com"))
+print(s.store)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">c0 c0
+{'c0': 'https://b.com'}</pre>
+    <p>Both <code>start</code> calls write to the same <code>self.last_code</code>, and both <code>finish</code> calls read it. The second URL overwrote the first. A per-call value like the code should be a local variable that's returned, not state on the object.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Class, field, enum or merge?</h4>
+   <p>Requirement: "The system should let a member borrow a book if a copy is available. A loan is either ACTIVE or RETURNED. The member's name is shown on the receipt." Classify <i>member</i>, <i>book</i>, <i>copy</i>, <i>loan status</i>, <i>name</i>.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p><b>Member</b>: class (holds loans that change). <b>Book</b>: class (holds available copies, which change). <b>Copy</b>: a count field on <code>Book</code> unless you need to track individual copies; say your assumption. <b>Loan status</b>: enum, a fixed set of two options. <b>Name</b>: plain field on <code>Member</code>.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>4. Untestable requirement</h4>
+   <p>Rewrite this requirement so it passes the "testable sentence" bar: "The system should handle bad input correctly."</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>"If the long URL is empty or does not start with <code>http://</code> or <code>https://</code>, the system should raise <code>InvalidURLError</code>." It names the concrete cause (empty, wrong scheme) and the concrete result (one named exception), so a test either passes or fails. If you also want other cases, add one sentence per cause rather than one vague one.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>5. The error that disappears</h4>
+<pre><code class="language-python">class NotFoundError(Exception):
+    pass
+
+class Store:
+    def __init__(self):
+        self._data = {"abc": "https://a.com"}
+
+    def resolve(self, key):
+        if key not in self._data:
+            return NotFoundError(key)      # bug
+        return self._data[key]
+
+url = Store().resolve("zzz")
+print(type(url).__name__)
+print(isinstance(url, str))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">NotFoundError
+False</pre>
+    <p>The method <i>returns</i> an exception object instead of raising it, so the caller gets an error object where it expected a string and nothing stops it. Use <code>raise</code>:</p>
+<pre><code class="language-python">class NotFoundError(Exception):
+    pass
+
+class Store:
+    def __init__(self):
+        self._data = {"abc": "https://a.com"}
+
+    def resolve(self, key):
+        if key not in self._data:
+            raise NotFoundError(key)
+        return self._data[key]
+
+try:
+    Store().resolve("zzz")
+except NotFoundError as e:
+    print("NotFoundError:", e)</code></pre>
+<pre class="out">NotFoundError: zzz</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>6. Library: borrow and return</h4>
+   <p>Run all four steps on this prompt: "Design a small library. Members borrow and return books." Write requirements, the noun table, the classes, then code with a demo of one success and one failure.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p><b>Step 1, requirements.</b> I'm assuming in-memory, one library, books identified by title. Right?</p>
+    <ol>
+     <li>The system should let a librarian add a book with a title and a number of copies.</li>
+     <li>The system should let a member borrow a book if at least one copy is available, and reduce the available copies by one.</li>
+     <li>If no copy is available, the system should raise <code>NoCopiesAvailableError</code>.</li>
+     <li>If a member already holds 3 books, the system should raise <code>BorrowLimitError</code>.</li>
+     <li>The system should let a member return a book they hold, and increase the available copies by one.</li>
+     <li>If the member does not hold that book, the system should raise <code>NotBorrowedError</code>. If the title is unknown, it should raise <code>BookNotFoundError</code>.</li>
+    </ol>
+    <p><b>Out of scope:</b> fines, due dates, search, reservations, persistence, concurrency.</p>
+    <p><b>Step 2, nouns.</b> Library (does something: orchestrator, class). Book (available copies change: class). Member (loans change: class). Title, name, copy count (values: fields). Errors: exception classes.</p>
+    <p><b>Step 3, classes.</b> <code>Library</code> holds <code>books</code> and <code>members</code> dicts and exposes <code>add_book</code>, <code>borrow</code>, <code>return_book</code>. <code>Book</code> has <code>title</code>, <code>available</code>, with <code>take()</code> and <code>give_back()</code>. <code>Member</code> has <code>name</code> and a set of borrowed titles, with <code>can_borrow()</code>, <code>add_loan()</code>, <code>remove_loan()</code>. The orchestrator asks the member and the book; it doesn't poke at their fields.</p>
+    <p><b>Step 4, code.</b></p>
+<pre><code class="language-python">class BookNotFoundError(Exception): pass
+class NoCopiesAvailableError(Exception): pass
+class BorrowLimitError(Exception): pass
+class NotBorrowedError(Exception): pass
+
+
+class Book:
+    def __init__(self, title, copies):
+        self.title = title
+        self.available = copies
+
+    def take(self):
+        if self.available == 0:
+            raise NoCopiesAvailableError(self.title)
+        self.available -= 1
+
+    def give_back(self):
+        self.available += 1
+
+
+class Member:
+    MAX_LOANS = 3
+
+    def __init__(self, name):
+        self.name = name
+        self._loans = set()
+
+    def add_loan(self, title):
+        if len(self._loans) &gt;= self.MAX_LOANS:
+            raise BorrowLimitError(self.name)
+        self._loans.add(title)
+
+    def remove_loan(self, title):
+        if title not in self._loans:
+            raise NotBorrowedError(title)
+        self._loans.remove(title)
+
+
+class Library:
+    def __init__(self):
+        self._books = {}
+        self._members = {}
+
+    def add_book(self, title, copies):
+        self._books[title] = Book(title, copies)
+
+    def add_member(self, name):
+        self._members[name] = Member(name)
+
+    def _book(self, title):
+        if title not in self._books:
+            raise BookNotFoundError(title)
+        return self._books[title]
+
+    def borrow(self, name, title):
+        book, member = self._book(title), self._members[name]
+        member.add_loan(title)          # limit check first
+        try:
+            book.take()
+        except NoCopiesAvailableError:
+            member.remove_loan(title)   # undo, so state stays consistent
+            raise
+
+    def return_book(self, name, title):
+        book, member = self._book(title), self._members[name]
+        member.remove_loan(title)
+        book.give_back()
+
+    def available(self, title):
+        return self._book(title).available
+
+
+lib = Library()
+lib.add_book("Dune", 1)
+lib.add_member("asha")
+lib.add_member("ravi")
+lib.borrow("asha", "Dune")
+print("available:", lib.available("Dune"))
+try:
+    lib.borrow("ravi", "Dune")
+except NoCopiesAvailableError as e:
+    print("NoCopiesAvailableError:", e)
+try:
+    lib.return_book("ravi", "Dune")
+except NotBorrowedError as e:
+    print("NotBorrowedError:", e)
+lib.return_book("asha", "Dune")
+print("available:", lib.available("Dune"))</code></pre>
+<pre class="out">available: 0
+NoCopiesAvailableError: Dune
+NotBorrowedError: Dune
+available: 1</pre>
+    <p>Say what you'd test: the limit of 3, unknown title, double return, and that a failed borrow leaves the member's loans unchanged (the undo in <code>borrow</code>). Extensibility: fines or due dates mean a <code>Loan</code> class with dates, which is the first thing to add once the out-of-scope list is lifted.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Ticket booking: seats and bookings</h4>
+   <p>Same four steps for: "Design a small ticket-booking system for one show with fixed seats." Pay attention to which noun becomes an enum.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p><b>Requirements.</b> Assuming one show, in-memory, no payment. Right?</p>
+    <ol>
+     <li>The system should let an admin create a show with a list of seat labels.</li>
+     <li>The system should let a user book an available seat and return a booking with a unique id.</li>
+     <li>If the seat label does not exist, the system should raise <code>SeatNotFoundError</code>. If the seat is already booked, it should raise <code>SeatTakenError</code>.</li>
+     <li>The system should let a user cancel a booking by id, making the seat available again. An unknown id raises <code>BookingNotFoundError</code>.</li>
+     <li>The system should list the seats that are currently available.</li>
+    </ol>
+    <p><b>Out of scope:</b> payment, seat holds and timeouts, several shows, users and auth, concurrency (though two users booking the same seat at once is the first thing I'd raise).</p>
+    <p><b>Nouns.</b> Show (holds seats: class, also the orchestrator here). Seat (status changes: class). Seat status (fixed set, AVAILABLE or BOOKED: enum). Booking (holds seat and id: class). Seat label, booking id: fields.</p>
+<pre><code class="language-python">from enum import Enum
+
+
+class SeatNotFoundError(Exception): pass
+class SeatTakenError(Exception): pass
+class BookingNotFoundError(Exception): pass
+
+
+class SeatStatus(Enum):
+    AVAILABLE = "available"
+    BOOKED = "booked"
+
+
+class Seat:
+    def __init__(self, label):
+        self.label = label
+        self.status = SeatStatus.AVAILABLE
+
+
+class Booking:
+    def __init__(self, booking_id, seat):
+        self.id = booking_id
+        self.seat = seat
+
+
+class Show:
+    def __init__(self, labels):
+        self._seats = {label: Seat(label) for label in labels}
+        self._bookings = {}
+        self._next_id = 1
+
+    def book(self, label):
+        seat = self._seats.get(label)
+        if seat is None:
+            raise SeatNotFoundError(label)
+        if seat.status is SeatStatus.BOOKED:
+            raise SeatTakenError(label)
+        seat.status = SeatStatus.BOOKED
+        booking = Booking(self._next_id, seat)
+        self._bookings[booking.id] = booking
+        self._next_id += 1
+        return booking
+
+    def cancel(self, booking_id):
+        booking = self._bookings.pop(booking_id, None)
+        if booking is None:
+            raise BookingNotFoundError(booking_id)
+        booking.seat.status = SeatStatus.AVAILABLE
+
+    def available_seats(self):
+        return sorted(s.label for s in self._seats.values()
+                      if s.status is SeatStatus.AVAILABLE)
+
+
+show = Show(["A1", "A2", "A3"])
+b = show.book("A2")
+print(b.id, show.available_seats())
+try:
+    show.book("A2")
+except SeatTakenError as e:
+    print("SeatTakenError:", e)
+show.cancel(b.id)
+print(show.available_seats())</code></pre>
+<pre class="out">1 ['A1', 'A3']
+SeatTakenError: A2
+['A1', 'A2', 'A3']</pre>
+    <p>Concurrency talking point: <code>book</code> checks then writes, so two threads could both see the seat as available. A lock around the check-and-set fixes it (see <a href="/lld-concurrency">concurrency in LLD</a>). Extensibility: payment and seat holds add a <code>HELD</code> status, which starts to look like a <a href="/lld-state-machine">state machine</a>.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>How do you approach an LLD problem?</h4>
+   <div class="say"><b>Say this:</b> "I follow four steps. Requirements first, as testable sentences with the failure cases and an out-of-scope list, and I confirm them with you. Then I pull the nouns out and decide which are classes, fields or enums. Then I design the classes around what the orchestrator needs and sketch the main flow. Last I implement the happy path, then the edge cases, and finish with a demo and what I'd test."</div>
+   <p class="fu"><b>Follow-up:</b> "What if the requirements are vague?" State your assumptions out loud and ask for a yes or no, rather than asking open questions.</p></div>
+  <div class="qa"><h4>How do you decide what becomes a class?</h4>
+   <div class="say"><b>Say this:</b> "I take the nouns from my requirements. If a noun holds data that changes over time, or does or decides something, it's a class. If it's just a value, it's a field. A fixed set of options is an enum. Two nouns for the same thing get merged."</div>
+   <p class="fu"><b>Follow-up:</b> "Why isn't <code>ShortURL</code> a class?" It has no changing state and no behaviour, so it's a string field. It becomes a class the moment it carries expiry or click counts.</p></div>
+  <div class="qa"><h4>Why does the orchestrator handle the collision retry, not the generator?</h4>
+   <div class="say"><b>Say this:</b> "The generator's one job is making a code. Whether a code is taken is knowledge the store has, so the orchestrator, which holds both, checks and retries. That keeps each class single-purpose, lets me swap in a counter-based generator later, and lets me test the retry with a fake generator that returns scripted codes."</div>
+   <p class="fu"><b>Follow-up:</b> "Is the retry loop safe?" Not under concurrency, since check and save are separate steps, so I'd lock around them. And I cap the retries so a broken generator can't loop forever.</p></div>
+  <div class="qa"><h4>Where do you mention design patterns and concurrency?</h4>
+   <div class="say"><b>Say this:</b> "In the class design step, and only where they fit. Strategy for swapping the code generator, say, or state if an entity has real lifecycle states. For concurrency I say whether it's in scope. If it isn't, I still name the exact race, which is two threads passing the check before either saves, and the fix, a lock around check-and-save."</div></div>
+  <div class="qa"><h4>What would you test?</h4>
+   <div class="say"><b>Say this:</b> "The happy path, each named failure (invalid input, not found), the idempotent case where the same long URL returns the same short URL, and the store refusing to overwrite. For the retry path I inject a fake generator with scripted codes, including one that always collides, to check the retry cap."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

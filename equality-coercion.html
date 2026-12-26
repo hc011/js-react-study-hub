@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Types, equality and coercion (JavaScript) · Study hub</title>
+<meta name="description" content="== vs ===, truthy and falsy values, the coercion rules, NaN, Object.is and typeof quirks.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/equality-coercion">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Types, equality and coercion (JavaScript) · Study hub">
+<meta property="og:description" content="== vs ===, truthy and falsy values, the coercion rules, NaN, Object.is and typeof quirks.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/equality-coercion">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="equality-coercion">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready on" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="equality-coercion">
+ <div class="crumb">JavaScript core</div>
+ <h1>Types, equality and coercion</h1>
+ <p class="hook">JavaScript will happily compare a string with an array. Knowing exactly how it decides is the difference between a puzzle and a rule.</p>
+ <div class="meta"><span>About 30 min to read, 60 min to practise</span><button class="donebtn" data-done="equality-coercion" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p><code>===</code> compares without converting: different types means false. <code>==</code> converts first, following a fixed algorithm: <code>null</code> and <code>undefined</code> equal only each other, strings and booleans become numbers, and objects become primitives through <code>valueOf</code> and <code>toString</code>. I use <code>===</code> everywhere, with <code>x == null</code> as the one deliberate exception. Eight values are falsy (<code>false</code>, <code>0</code>, <code>-0</code>, <code>0n</code>, <code>""</code>, <code>null</code>, <code>undefined</code>, <code>NaN</code>); everything else, including <code>"0"</code>, <code>[]</code> and <code>{}</code>, is truthy. <code>NaN</code> is never equal to itself, so use <code>Number.isNaN</code> or <code>Object.is</code>. <code>typeof null</code> is <code>"object"</code>, a historical bug that can't be fixed.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: a translator at a meeting</h2>
+  <div class="analogy">
+   <p><code>===</code> is a strict receptionist: "Same language and same words, or no deal." <code>"5"</code> and <code>5</code> are different types, so they're not equal. Simple.</p>
+   <p><code>==</code> hires a <b>translator</b> who converts one side before comparing. The translator is fully predictable, but works from a rulebook with odd entries: "empty text means zero", "an empty list means empty text", "true means one". Every surprising result is just the translator following the rulebook step by step.</p>
+   <p>The same translator works behind the scenes for <code>+</code>, <code>-</code>, <code>if</code> and template strings. That is <b>coercion</b>: automatic conversion of a value from one type to another. Once you know the rulebook, nothing is magic.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>There are seven primitive types (<code>undefined</code>, <code>null</code>, <code>boolean</code>, <code>number</code>, <code>bigint</code>, <code>string</code>, <code>symbol</code>) plus <code>object</code>. See <a href="/values-references">Values, references and copying</a> for how they're stored. Coercion converts between them using three abstract operations:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Operation</th><th>Used by</th><th>Key rules</th></tr></thead>
+   <tbody>
+    <tr><td><b>ToBoolean</b></td><td><code>if</code>, <code>!</code>, <code>&amp;&amp;</code>, <code>||</code>, <code>?:</code></td><td>8 falsy values; everything else true</td></tr>
+    <tr><td><b>ToNumber</b></td><td><code>-</code>, <code>*</code>, <code>&lt;</code>, <code>==</code>, <code>Number()</code></td><td><code>""</code> is 0, junk is <code>NaN</code>, <code>null</code> is 0, <code>undefined</code> is <code>NaN</code>, <code>true</code> is 1</td></tr>
+    <tr><td><b>ToString</b></td><td><code>+</code> with a string, templates, <code>String()</code></td><td>Arrays join with commas, plain objects give <code>[object Object]</code></td></tr>
+    <tr><td><b>ToPrimitive</b></td><td>any of the above on an object</td><td>Calls <code>valueOf</code> and/or <code>toString</code> depending on a hint</td></tr>
+   </tbody>
+  </table></div>
+  <p><b>Strict equality</b> (<code>===</code>) never converts. <b>Loose equality</b> (<code>==</code>) does. <code>Object.is</code> is a third, stricter comparison ("same value") that differs from <code>===</code> in exactly two cases: <code>NaN</code> and the two zeros.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>JavaScript was designed in 1995 for tiny scripts in web pages, where form values are always strings and "forgiving" beat "crash". Automatic conversion saved beginners from errors. The cost is a pile of odd rules, and the language can never remove them because that would break old websites. So <code>typeof null</code> is still <code>"object"</code>: it was a bug in the first implementation, and fixing it would break existing code.</p>
+  <p>Why you should care: bugs like <code>"5" + 3</code> giving <code>"53"</code>, a <code>0</code> treated as "missing", or <code>NaN</code> sneaking into a total are everyday problems, and "explain <code>[] == ![]</code>" is a standard screening question. TypeScript removes many of these at compile time (<a href="/ts-narrowing">Types, unions and narrowing</a>), but data from forms, URLs, JSON and APIs arrives untyped at runtime.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. <code>typeof</code> and its quirks</h3>
+<pre><code class="language-js">const samples = [42, "hi", true, undefined, null, 10n, Symbol("s"), {}, [], () =&gt; 1, NaN, new Date(0), /x/];
+console.log(samples.map(v =&gt; typeof v).join(" "));
+console.log(typeof notDeclaredAnywhere);
+console.log(Array.isArray([]), Array.isArray({}));</code></pre>
+<pre class="out">number string boolean undefined object bigint symbol object object function number object object
+undefined
+true false</pre>
+  <p>Three quirks: <code>typeof null</code> is <code>"object"</code> (a bug that stuck), arrays and dates are just <code>"object"</code> (use <code>Array.isArray</code>), and <code>typeof NaN</code> is <code>"number"</code> because NaN is a number value meaning "not a valid number". <code>typeof</code> on a variable that was never declared is safe and gives <code>"undefined"</code>.</p>
+
+  <h3>2. Strict equality, NaN and <code>Object.is</code></h3>
+<pre><code class="language-js">console.log(1 === 1, "a" === "a", {} === {}, null === undefined);
+console.log(NaN === NaN, NaN !== NaN, Number.isNaN(NaN), isNaN("hello"), Number.isNaN("hello"));
+console.log(0 === -0, Object.is(0, -0), Object.is(NaN, NaN));
+console.log([NaN].includes(NaN), [NaN].indexOf(NaN));</code></pre>
+<pre class="out">true true false false
+false true true true false
+true false true
+true -1</pre>
+  <p><code>NaN</code> is the only value not equal to itself. The global <code>isNaN("hello")</code> converts first (<code>"hello"</code> becomes <code>NaN</code>) so it says true for things that aren't NaN. <code>Number.isNaN</code> doesn't convert and is the one to use. <code>Object.is</code> treats <code>NaN</code> as equal to itself and tells <code>0</code> from <code>-0</code>. <code>includes</code> finds NaN; <code>indexOf</code> uses <code>===</code> and doesn't. This is also the comparison React uses for state.</p>
+
+  <h3>3. Truthy and falsy</h3>
+<pre><code class="language-js">const falsy = [false, 0, -0, 0n, "", null, undefined, NaN];
+console.log(falsy.every(v =&gt; !v));
+
+const truthy = ["0", "false", " ", [], {}, -1, Infinity, new Boolean(false)];
+console.log(truthy.every(v =&gt; Boolean(v)));
+
+console.log([0 || 10, 0 ?? 10, "" || "d", "" ?? "d", null ?? "d"]);</code></pre>
+<pre class="out">true
+true
+[ 10, 0, 'd', '', 'd' ]</pre>
+  <p>Memorise the eight falsy values. Everything else is truthy, including the string <code>"0"</code>, the string <code>"false"</code>, empty arrays and empty objects. <code>||</code> falls back on any falsy value, so <code>0 || 10</code> loses a legitimate zero. <code>??</code> only falls back on <code>null</code> and <code>undefined</code>. Use <code>??</code> for defaults when 0, <code>""</code> and <code>false</code> are valid values.</p>
+
+  <h3>4. ToNumber and ToString</h3>
+<pre><code class="language-js">const inputs = ["", " 12 ", "12px", "0x1f", null, undefined, true, [], [5], [1, 2], {}];
+for (const v of inputs) console.log(JSON.stringify(v) ?? String(v), "-&gt;", Number(v));
+
+console.log(parseInt("12px"), parseFloat("3.5kg"), Number("3.5kg"));
+console.log(String(null), String(undefined), String(123), String([1, [2, 3]]), String({}));</code></pre>
+<pre class="out">"" -&gt; 0
+" 12 " -&gt; 12
+"12px" -&gt; NaN
+"0x1f" -&gt; 31
+null -&gt; 0
+undefined -&gt; NaN
+true -&gt; 1
+[] -&gt; 0
+[5] -&gt; 5
+[1,2] -&gt; NaN
+{} -&gt; NaN
+12 3.5 NaN
+null undefined 123 1,2,3 [object Object]</pre>
+  <p><code>Number()</code> is strict: the whole string must be a number (whitespace around it is fine, and an empty string is <code>0</code>). <code>parseInt</code> and <code>parseFloat</code> read as much as they can from the start. An array becomes a number by first becoming a string: <code>[5]</code> gives <code>"5"</code>, then <code>5</code>. <code>[1, 2]</code> gives <code>"1,2"</code>, then <code>NaN</code>.</p>
+
+  <h3>5. ToPrimitive: how objects become values</h3>
+<pre><code class="language-js">const price = {
+  valueOf() { console.log("valueOf"); return 42; },
+  toString() { console.log("toString"); return "forty-two"; },
+};
+console.log(price * 2);          // hint: number
+console.log(`${price}`);         // hint: string
+console.log(price + "");         // hint: default
+console.log(price &gt; 40);         // hint: number
+
+const money = {
+  [Symbol.toPrimitive](hint) {
+    return hint === "number" ? 7 : hint === "string" ? "seven" : "default-7";
+  },
+};
+console.log(+money, `${money}`, money + "");
+console.log(typeof (new Date(0) + 1));</code></pre>
+<pre class="out">valueOf
+84
+toString
+forty-two
+valueOf
+42
+valueOf
+true
+7 seven default-7
+string</pre>
+  <p>When an object meets a primitive, JavaScript asks it for a primitive with a <b>hint</b>. For hint <code>"number"</code> or <code>"default"</code> it tries <code>valueOf</code> first, then <code>toString</code>. For hint <code>"string"</code> it tries <code>toString</code> first. If the object has a <code>Symbol.toPrimitive</code> method, that wins. Plain objects' <code>valueOf</code> returns the object itself (not a primitive), so they fall through to <code>toString</code>, which is why <code>{} + ""</code> gives <code>"[object Object]"</code> and arrays give <code>"1,2"</code>. <code>Date</code> treats the default hint as string, which is why dates concatenate.</p>
+<pre class="diagram">object ──► ToPrimitive(hint) ──┬─ Symbol.toPrimitive exists? ─► use it
+                               │
+          hint "number"/default├─ valueOf() ──► primitive? done
+                               │       └─ else toString() ──► primitive? done
+          hint "string"        ├─ toString() ─► primitive? done
+                               │       └─ else valueOf()
+                               └─ nothing returns a primitive ─► TypeError</pre>
+
+  <h3>6. The <code>+</code> operator: string wins</h3>
+<pre><code class="language-js">console.log("5" + 3, "5" - 3, "5" * "2", 5 + +"3");
+console.log(1 + null, 1 + undefined, true + true, "1" + null);
+console.log(JSON.stringify([[] + [], [] + {}, [1, 2] + [3], {} + []]));
+console.log(1 + 2 + "3", "1" + 2 + 3);</code></pre>
+<pre class="out">53 2 10 8
+1 NaN 2 1null
+["","[object Object]","1,23","[object Object]"]
+33 123</pre>
+  <p>The rule for <code>+</code>: convert both sides to primitives; if either is a string, concatenate; otherwise add as numbers. Every other arithmetic operator (<code>-</code>, <code>*</code>, <code>/</code>) always converts to numbers. A unary <code>+</code> is the shortest way to say "make this a number". Evaluation goes left to right, so <code>1 + 2 + "3"</code> is <code>"33"</code> and <code>"1" + 2 + 3</code> is <code>"123"</code>.</p>
+
+  <h3>7. The <code>==</code> algorithm in plain words</h3>
+  <div class="flow">
+   <div class="fs"><div class="q"><b>Same type on both sides?</b></div><div class="a">Behave exactly like <code>===</code>. (So <code>NaN == NaN</code> is false and two objects are equal only if they're the same object.)</div></div>
+   <div class="fs"><div class="q"><b>One side is <code>null</code> or <code>undefined</code>?</b></div><div class="a">True only if the other side is also <code>null</code> or <code>undefined</code>. No other value ever equals them, not even <code>0</code> or <code>false</code>.</div></div>
+   <div class="fs"><div class="q"><b>Number against string?</b></div><div class="a">Convert the string to a number, compare again.</div></div>
+   <div class="fs"><div class="q"><b>Either side a boolean?</b></div><div class="a">Convert the boolean to a number (<code>true</code> to 1, <code>false</code> to 0), compare again. This is the step that surprises people.</div></div>
+   <div class="fs"><div class="q"><b>Object against a string, number or symbol?</b></div><div class="a">Convert the object with ToPrimitive, compare again.</div></div>
+   <div class="fs"><div class="q"><b>Anything else?</b></div><div class="a">False.</div></div>
+  </div>
+<pre><code class="language-js">console.log(null == undefined, null == 0, null == false, undefined == 0, null == null);
+console.log(1 == "1", 0 == "", "0" == false, "" == false, "0" == "");
+console.log([1] == 1, [1, 2] == "1,2", ({}) == "[object Object]");
+console.log(NaN == NaN, [] == [], [] == false, [] == ![]);</code></pre>
+<pre class="out">true false false false true
+true true true true false
+true true true
+false false true true</pre>
+  <p>Walk through <code>[] == ![]</code>. First <code>![]</code>: an empty array is truthy, so <code>![]</code> is <code>false</code>. Now it's <code>[] == false</code>. A boolean is involved, so <code>false</code> becomes <code>0</code>: <code>[] == 0</code>. An object against a number: <code>[]</code> becomes the primitive <code>""</code>, giving <code>"" == 0</code>. String against number: <code>""</code> becomes <code>0</code>, giving <code>0 == 0</code>, which is <code>true</code>. Each step is one rule. Not one is a mystery.</p>
+  <p>Note <code>"0" == false</code> is true but <code>"0"</code> is truthy in an <code>if</code>. Those are different mechanisms: <code>==</code> compares as numbers, <code>if</code> uses ToBoolean. <code>==</code> is not "equal after ToBoolean".</p>
+
+  <h3>8. Relational comparisons: <code>&lt;</code>, <code>&gt;</code>, <code>&gt;=</code></h3>
+<pre><code class="language-js">console.log("10" &lt; "9", "10" &lt; 9, 10 &lt; "9", "a" &lt; "b", "B" &lt; "a");
+console.log(null &gt;= 0, null &gt; 0, null == 0);
+console.log(undefined &gt;= 0, undefined == undefined, NaN &lt;= NaN);</code></pre>
+<pre class="out">true false false true true
+true false false
+false true false</pre>
+  <p>If both sides are strings, they're compared <b>character by character</b> (by UTF-16 code unit), so <code>"10" &lt; "9"</code> and uppercase sorts before lowercase. If either side isn't a string, both become numbers. <code>null &gt;= 0</code> is true because <code>null</code> becomes <code>0</code> in a relational comparison, yet <code>null == 0</code> is false because <code>==</code> has its own rule for <code>null</code>. Any comparison involving <code>NaN</code> is false.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Form and URL values are always strings</h4>
+    <p><code>input.value</code> is <code>"5"</code>, never <code>5</code>. <code>a + b</code> concatenates, <code>"10" &lt; "9"</code> compares text, and in React a controlled number input still gives you a string in <code>e.target.value</code>. Convert once at the edge with <code>Number(...)</code> and check <code>Number.isNaN</code>.</p></div>
+   <div class="g"><h4><code>Number("")</code> is 0, and <code>Number(null)</code> is 0</h4>
+    <p>An empty input becomes zero, not "invalid". Check for the empty string yourself before converting. <code>Number(undefined)</code> is <code>NaN</code>.</p></div>
+   <div class="g"><h4>Using truthiness for "is it there?"</h4>
+    <p><code>if (!count)</code> treats <code>0</code> as missing, and <code>if (!name)</code> treats an empty string as missing. Test for <code>null</code> and <code>undefined</code> specifically. Same trap in React: <code>{count &amp;&amp; &lt;List /&gt;}</code> renders a literal <code>0</code> when count is zero, because <code>0 &amp;&amp; x</code> is <code>0</code> and React renders numbers. Write <code>count &gt; 0 &amp;&amp; ...</code>.</p></div>
+   <div class="g"><h4><code>isNaN</code> vs <code>Number.isNaN</code>, and <code>x === NaN</code></h4>
+    <p><code>x === NaN</code> is always false. The global <code>isNaN</code> converts its argument first, so <code>isNaN("hello")</code> is true. Use <code>Number.isNaN(x)</code>. Exercise 6.</p></div>
+   <div class="g"><h4><code>["1","2","3"].map(parseInt)</code> gives <code>[1, NaN, NaN]</code></h4>
+    <p><code>map</code> passes <code>(value, index)</code>, and <code>parseInt</code>'s second argument is the radix. So it runs <code>parseInt("2", 1)</code> and <code>parseInt("3", 2)</code>. Write <code>.map(Number)</code> or <code>.map(s =&gt; parseInt(s, 10))</code>.</p></div>
+   <div class="g"><h4>Floating point and big numbers</h4>
+    <p><code>0.1 + 0.2 === 0.3</code> is false because numbers are 64-bit floats. Compare with a tolerance, or work in integer paise. Integers above <code>Number.MAX_SAFE_INTEGER</code> (2<sup>53</sup> − 1) lose precision: send large ids from an API as strings or use <code>BigInt</code>. <code>BigInt</code> doesn't mix with numbers in arithmetic (<code>1n + 1</code> throws <code>TypeError</code>).</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In React apps</h4><ul>
+    <li>Inputs give strings: convert before storing numbers in state.</li>
+    <li>State and prop comparisons use <code>Object.is</code>, not <code>==</code>. See <a href="/values-references">Values, references and copying</a>.</li>
+    <li>The <code>{count &amp;&amp; ...}</code> zero-rendering bug, and <code>??</code> for defaults in props.</li>
+   </ul></div>
+   <div class="w"><h4>Real code</h4><ul>
+    <li><code>x == null</code> as shorthand for "null or undefined" is the one use of <code>==</code> many style guides allow.</li>
+    <li>Query strings, environment variables, <code>localStorage</code> and form data are all strings: parse and validate at the boundary.</li>
+    <li>TypeScript narrowing (<code>typeof</code>, truthiness, equality) mirrors these rules: <a href="/ts-narrowing">Types, unions and narrowing</a>.</li>
+    <li>Python is different: <code>"1" == 1</code> is <code>False</code> and <code>[] == False</code> is <code>False</code>. There's no <code>==</code> coercion between types (only numeric ones like <code>1 == 1.0</code> and <code>True == 1</code>).</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Array indices, object keys and <code>for...in</code> keys are strings: <code>Object.keys</code> on an array gives <code>"0", "1"</code>, and <code>obj[1]</code> is <code>obj["1"]</code>.</li>
+    <li><code>Map</code> and <code>Set</code> use "same value zero" (like <code>Object.is</code>, except <code>0</code> and <code>-0</code> are the same), so <code>NaN</code> works as a key but <code>[1]</code> and <code>[1]</code> are two keys.</li>
+    <li>Default <code>sort()</code> compares as strings: always pass <code>(a, b) =&gt; a - b</code> for numbers.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / HLD</h4><ul>
+    <li>Validation layers: parse untrusted input to a known type once, then trust the type.</li>
+    <li>JSON has one number type, and JavaScript parses large ids lossily, so APIs often return 64-bit ids as strings.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Equality_comparisons_and_sameness">Equality comparisons and sameness (MDN)</a><span>The official comparison of <code>==</code>, <code>===</code>, <code>Object.is</code> and same-value-zero, with tables.</span></li>
+   <li><span class="tag read">Read</span><a href="https://javascript.info/type-conversions">javascript.info: Type Conversions</a><span>ToString, ToNumber and ToBoolean with every rule listed and short examples.</span></li>
+   <li><span class="tag read">Read</span><a href="https://javascript.info/comparison">javascript.info: Comparisons</a><span>Covers <code>==</code> with <code>null</code>, string vs number ordering and the <code>null &gt;= 0</code> oddity.</span></li>
+   <li><span class="tag play">Try</span><a href="https://dorey.github.io/JavaScript-Equality-Table/">JS Comparison Table</a><span>A colour grid of what <code>==</code> and <code>===</code> give for every pair of common values. Predict a cell before you look.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. The classics</h4>
+<pre><code class="language-js">console.log([] == ![]);
+console.log("b" + "a" + +"a" + "a");
+console.log(typeof typeof 1, typeof NaN, typeof null);
+console.log(["1", "2", "3"].map(parseInt));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">true
+baNaNa
+string number object
+[ 1, NaN, NaN ]</pre>
+    <p><code>[] == ![]</code> is walked through in step 7. In the second line, <code>+"a"</code> is <code>NaN</code>, which becomes the text <code>"NaN"</code> when added to a string. <code>typeof 1</code> is the string <code>"number"</code>, so the outer <code>typeof</code> gives <code>"string"</code>. The last one is <code>parseInt</code> receiving the index as its radix.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Floats</h4>
+<pre><code class="language-js">console.log(0.1 + 0.2 === 0.3);
+console.log(Math.abs(0.1 + 0.2 - 0.3) &lt; Number.EPSILON);
+console.log(0.1 + 0.2);
+console.log(9007199254740992 === 9007199254740993);</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">false
+true
+0.30000000000000004
+true</pre>
+    <p>Numbers are 64-bit floats, so 0.1 and 0.2 can't be stored exactly. Compare with a small tolerance. Above 2<sup>53</sup> consecutive integers can't all be represented, so <code>…992</code> and <code>…993</code> are the same number.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Count the truthy ones</h4>
+<pre><code class="language-js">const items = [0, "0", "", " ", [], {}, null, NaN, -0, "false"];
+console.log(items.filter(Boolean).length, items.filter(x =&gt; x).map(x =&gt; typeof x));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">5 [ 'string', 'string', 'object', 'object', 'string' ]</pre>
+    <p>Truthy: <code>"0"</code>, <code>" "</code>, <code>[]</code>, <code>{}</code>, <code>"false"</code>. Falsy: <code>0</code>, <code>""</code>, <code>null</code>, <code>NaN</code>, <code>-0</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Loose equality, four ways</h4>
+<pre><code class="language-js">console.log(null == false, null &gt;= 0, undefined == 0, "1" == [1], 1 == [[[1]]]);</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">false true false true true</pre>
+    <p><code>null == false</code>: <code>null</code> only equals <code>undefined</code> and itself. <code>null &gt;= 0</code>: relational comparison makes both numbers, <code>0 &gt;= 0</code>. <code>undefined == 0</code>: false for the same reason as <code>null</code>. <code>"1" == [1]</code>: the array becomes <code>"1"</code>. <code>1 == [[[1]]]</code>: nested arrays stringify to <code>"1"</code>, then the string becomes <code>1</code>.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. Quantity zero is "missing"</h4>
+<pre><code class="language-js">function describe(qty) {
+  if (!qty) return "missing";
+  return "qty " + qty;
+}
+console.log(describe(0), "|", describe(2), "|", describe(undefined));
+// expected: qty 0 | qty 2 | missing</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">missing | qty 2 | missing</pre>
+    <p><code>!qty</code> is true for <code>0</code> as well as <code>undefined</code>. Test for what you actually mean: <code>qty == null</code> covers exactly <code>null</code> and <code>undefined</code>.</p>
+<pre><code class="language-js">function describe(qty) {
+  if (qty == null) return "missing";    // null or undefined, nothing else
+  return "qty " + qty;
+}
+console.log(describe(0), "|", describe(2), "|", describe(undefined));</code></pre>
+<pre class="out">qty 0 | qty 2 | missing</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. Validation that never fails</h4>
+<pre><code class="language-js">function parseAge(text) {
+  const n = Number(text);
+  if (n === NaN) return "invalid";
+  return n;
+}
+console.log(parseAge("42"), parseAge("abc"));   // expected: 42 invalid</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">42 NaN</pre>
+    <p><code>NaN === NaN</code> is false, so the check can never be true. Use <code>Number.isNaN</code>. While you're there, handle the empty string, because <code>Number("")</code> is <code>0</code>:</p>
+<pre><code class="language-js">function parseAge(text) {
+  if (text.trim() === "") return "invalid";
+  const n = Number(text);
+  if (Number.isNaN(n)) return "invalid";
+  return n;
+}
+console.log(parseAge("42"), parseAge("abc"), parseAge(""));</code></pre>
+<pre class="out">42 invalid invalid</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>7. The total is a string</h4>
+<pre><code class="language-js">const fields = ["10", "20", "5"];      // as read from inputs
+const total = fields.reduce((sum, x) =&gt; sum + x, 0);
+console.log(total, typeof total);      // expected: 35 number</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">010205 string</pre>
+    <p>The first step is <code>0 + "10"</code>, which is concatenation, and it stays a string from there. Convert each value:</p>
+<pre><code class="language-js">const fields = ["10", "20", "5"];
+const total = fields.reduce((sum, x) =&gt; sum + Number(x), 0);
+console.log(total, typeof total);</code></pre>
+<pre class="out">35 number</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. Implement <code>==</code> yourself</h4>
+   <p>Write <code>looseEquals(a, b)</code> from the rules in step 7 (no bigint or symbol). Then test it against the real <code>==</code> on every pair from a list of tricky values.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">const isNullish = x =&gt; x === null || x === undefined;
+const kind = x =&gt; x === null ? "null" : typeof x === "function" ? "object" : typeof x;
+
+function toPrimitive(obj) {                       // default hint
+  for (const name of ["valueOf", "toString"]) {
+    const result = obj[name]();
+    if (kind(result) !== "object") return result;
+  }
+  throw new TypeError("Cannot convert object to primitive value");
+}
+
+function looseEquals(a, b) {
+  const ta = kind(a), tb = kind(b);
+  if (ta === tb) return a === b;                  // same type: strict rules
+  if (isNullish(a) || isNullish(b)) return isNullish(a) &amp;&amp; isNullish(b);
+  if (ta === "number" &amp;&amp; tb === "string") return looseEquals(a, Number(b));
+  if (ta === "string" &amp;&amp; tb === "number") return looseEquals(Number(a), b);
+  if (ta === "boolean") return looseEquals(Number(a), b);
+  if (tb === "boolean") return looseEquals(a, Number(b));
+  if (ta === "object") return looseEquals(toPrimitive(a), b);
+  if (tb === "object") return looseEquals(a, toPrimitive(b));
+  return false;
+}
+
+const values = [0, 1, "", "0", "1", "a", true, false, null, undefined, NaN, [], [0], [1], {}, "[object Object]"];
+let mismatches = 0, pairs = 0;
+for (const a of values) {
+  for (const b of values) {
+    pairs++;
+    if (looseEquals(a, b) !== (a == b)) mismatches++;
+  }
+}
+console.log("mismatches:", mismatches, "of", pairs);
+console.log(looseEquals([], ![]), looseEquals("0", false), looseEquals(null, 0));</code></pre>
+<pre class="out">mismatches: 0 of 256
+true true false</pre>
+    <p>The rulebook really is that small. Note how the boolean rule comes before the object rule, which is why <code>[] == false</code> goes through <code>0</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. A trustworthy <code>typeOf</code></h4>
+   <p>Write <code>typeOf(x)</code> that returns <code>"null"</code> for null, <code>"array"</code> for arrays, <code>"date"</code> for dates, and so on, without a chain of <code>instanceof</code> checks.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">function typeOf(x) {
+  return Object.prototype.toString.call(x).slice(8, -1).toLowerCase();
+}
+
+console.log([null, undefined, 1, "s", [], {}, new Date(0), /x/, new Map(), () =&gt; 1, NaN].map(typeOf).join(" "));
+
+class Temp { get [Symbol.toStringTag]() { return "Temp"; } }
+console.log(typeOf(new Temp()));</code></pre>
+<pre class="out">null undefined number string array object date regexp map function number
+temp</pre>
+    <p><code>Object.prototype.toString</code> returns <code>"[object Tag]"</code> where the tag is the built-in type, or whatever <code>Symbol.toStringTag</code> says. Slicing off <code>"[object "</code> and the final <code>"]"</code> leaves the tag. It still calls <code>NaN</code> a number, because it is one: use <code>Number.isNaN</code> for that.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What's the difference between <code>==</code> and <code>===</code>?</h4>
+   <div class="say"><b>Say this:</b> "<code>===</code> compares type and value with no conversion. <code>==</code> converts the operands first using a fixed algorithm: <code>null</code> and <code>undefined</code> only equal each other, a string against a number becomes a number comparison, booleans become numbers, and objects are converted to primitives. I use <code>===</code> by default. The one place I'm happy with <code>==</code> is <code>x == null</code> to check for null or undefined together."</div>
+   <p class="fu"><b>Follow-up:</b> "Why does <code>[] == ![]</code> give true?" Walk the steps: <code>![]</code> is false, false becomes 0, <code>[]</code> becomes <code>""</code>, <code>""</code> becomes 0, and 0 equals 0.</p></div>
+  <div class="qa"><h4>What are the falsy values in JavaScript?</h4>
+   <div class="say"><b>Say this:</b> "There are eight: <code>false</code>, <code>0</code>, <code>-0</code>, <code>0n</code>, the empty string, <code>null</code>, <code>undefined</code> and <code>NaN</code>. Everything else is truthy, including <code>"0"</code>, empty arrays and empty objects. That's why I use <code>??</code> rather than <code>||</code> for defaults when zero or an empty string is a valid value."</div></div>
+  <div class="qa"><h4>Why is <code>typeof null</code> "object"?</h4>
+   <div class="say"><b>Say this:</b> "It's a bug from the first JavaScript implementation, where values carried a type tag and null's representation matched the tag for objects. It was never fixed because too much existing code depends on it. So I check null explicitly with <code>x === null</code>, and use <code>Array.isArray</code> for arrays."</div></div>
+  <div class="qa"><h4>How do you check for NaN, and what does <code>Object.is</code> do?</h4>
+   <div class="say"><b>Say this:</b> "<code>NaN</code> isn't equal to anything, itself included, so <code>x === NaN</code> never works. I use <code>Number.isNaN(x)</code>, which doesn't convert its argument, unlike the global <code>isNaN</code>. <code>Object.is</code> is 'same value' equality: it treats NaN as equal to itself and distinguishes 0 from -0. Everything else matches <code>===</code>. React uses it to compare state."</div></div>
+  <div class="qa"><h4>What does <code>"5" + 3</code> give, and what about <code>"5" - 3</code>?</h4>
+   <div class="say"><b>Say this:</b> "<code>"53"</code> and <code>2</code>. The plus operator concatenates if either side is a string, after converting objects to primitives. Minus has no string meaning, so it converts both sides to numbers. When I need a number from a string I convert explicitly with <code>Number()</code> instead of relying on that."</div>
+   <p class="fu"><b>Follow-up:</b> "How does an object get converted?" ToPrimitive: <code>valueOf</code> then <code>toString</code> for number or default hints, <code>toString</code> first for string hints, or a <code>Symbol.toPrimitive</code> method if present.</p></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

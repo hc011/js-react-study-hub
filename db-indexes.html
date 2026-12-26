@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indexes and EXPLAIN (Postgres and Redis) · Study hub</title>
+<meta name="description" content="B-tree indexes, composite and covering indexes, reading EXPLAIN ANALYZE, and when indexes hurt.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/db-indexes">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Indexes and EXPLAIN (Postgres and Redis) · Study hub">
+<meta property="og:description" content="B-tree indexes, composite and covering indexes, reading EXPLAIN ANALYZE, and when indexes hurt.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/db-indexes">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="db-indexes">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db" open><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready on" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="db-indexes">
+ <div class="crumb">Postgres and Redis</div>
+ <h1>Indexes and EXPLAIN</h1>
+ <p class="hook">An index is a second, sorted copy of some columns that lets Postgres skip almost the whole table. EXPLAIN tells you whether it actually did.</p>
+ <div class="meta"><span>About 30 min to read, 60 min to practise</span><button class="donebtn" data-done="db-indexes" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>An index is a separate B-tree of the indexed columns, kept sorted, with pointers back to the table rows. It turns a full scan, O(n), into a tree descent, O(log n), for equality, ranges and ORDER BY. The planner decides per query, using statistics, whether an index is cheaper than scanning the table, so low-selectivity filters and tiny tables still get a sequential scan. Composite indexes follow the leftmost-prefix rule, covering indexes with INCLUDE allow index-only scans, and partial and expression indexes cover special cases. Indexes cost disk space and slow down writes, so I add them for real query patterns and check with EXPLAIN.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: the index at the back of a book</h2>
+  <div class="analogy">
+   <p>You want every page that mentions "deadlock" in a 900-page book. Without an index you read all 900 pages. That is a <b>sequential scan</b>.</p>
+   <p>The index at the back is a small, <b>alphabetical</b> list: "deadlock: 212, 340". You jump to the right letter, find the word, then flip to those pages. That is an <b>index scan</b>. It is fast because the list is sorted and much smaller than the book.</p>
+   <p>The analogy also shows the costs. The index takes extra pages. Whenever the author edits the book, the index must be updated too. And if the word appears on 600 of the 900 pages, the index is no help: you may as well read the book front to back.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>A table in Postgres is a pile of rows on 8 kB pages, called the <b>heap</b>. Rows are not kept in any useful order. An <b>index</b> is a separate structure that stores the indexed column values in sorted order, each with a pointer to the heap row it came from. The default and by far the most common type is the <b>B-tree</b>.</p>
+  <p>A B-tree supports <code>=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>BETWEEN</code>, <code>IN</code>, <code>IS NULL</code>, prefix <code>LIKE 'abc%'</code> (with caveats), and <code>ORDER BY</code> on the indexed columns. Primary keys and <code>UNIQUE</code> constraints create one for you automatically.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Index type</th><th>Good for</th><th>Notes</th></tr></thead>
+   <tbody>
+    <tr><td>B-tree (default)</td><td>equality, ranges, sorting</td><td>What 95% of indexes are.</td></tr>
+    <tr><td>Hash</td><td>equality only</td><td>Rarely worth it over a B-tree.</td></tr>
+    <tr><td>GIN</td><td>JSONB, arrays, full-text search</td><td>"Which rows contain this value?"</td></tr>
+    <tr><td>GiST / SP-GiST / BRIN</td><td>geometry, ranges, huge naturally ordered tables</td><td>Specialist tools.</td></tr>
+   </tbody>
+  </table></div>
+  <p>This topic is about B-trees. The ideas (selectivity, column order, covering, the cost of writes) carry over to the other types.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Searching a sorted list is <a href="/dsa-binary-search">binary search</a>: halve the range at every step, so a million entries need about 20 comparisons. A B-tree is the same idea shaped for disks. Instead of a binary tree with two children per node, each node is a whole 8 kB page holding hundreds of keys, so the tree is very wide and very shallow. That matters because the expensive thing is reading a page, not comparing a key. See <a href="/dsa-complexity">Big-O</a> for why O(log n) beats O(n), and <a href="/dsa-trees">trees</a> for the shape.</p>
+  <p>Why you should care: "the query is slow" is the most common backend problem, and an index is the most common fix. Interviewers want to hear that you know what the index is, why it helps, and when it won't. Real teams want someone who reads <code>EXPLAIN</code> before adding an index, not after.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <p>The examples use one table of 20,000 orders. Each block builds it again, because every SQL block starts with an empty database. Plans come from the engine this site runs, a recent Postgres. Another version or a bigger table can pick a different plan for the same query, so learn to read plans, not to memorise them.</p>
+
+  <h3>1. A B-tree, and why it is shallow</h3>
+<pre class="diagram">                    ┌───────────────┐
+        root page   │   300 │ 600   │        keys are sorted
+                    └──┬───┬────┬───┘
+            ┌──────────┘   │    └──────────┐
+            ▼              ▼               ▼
+      ┌──────────┐   ┌──────────┐    ┌──────────┐
+      │ 1 .. 299 │   │300 .. 599│    │600 .. 900│   inner pages
+      └─┬──┬──┬──┘   └──────────┘    └──────────┘
+        ▼  ▼  ▼
+   ┌─────────┐  ┌─────────┐  ┌─────────┐
+   │ 1  2  3 │◄►│ 4  5  6 │◄►│ 7  8  9 │   leaf pages, linked
+   └─┬──┬──┬─┘  └─────────┘  └─────────┘   key ──► row pointer
+     ▼  ▼  ▼
+   heap rows (the actual table, in no particular order)</pre>
+  <p class="cap">Real pages hold hundreds of keys, not two or three. Leaves are linked, so a range scan walks along the bottom.</p>
+<pre><code class="language-python">import math
+
+def levels(rows, keys_per_page):
+    pages, depth = rows, 1
+    while pages &gt; keys_per_page:
+        pages = math.ceil(pages / keys_per_page)
+        depth += 1
+    return depth
+
+for rows in (1_000, 1_000_000, 1_000_000_000):
+    print(f"{rows:,} rows: {levels(rows, 300)} levels, "
+          f"binary search would take {math.ceil(math.log2(rows))} steps")</code></pre>
+<pre class="out">1,000 rows: 2 levels, binary search would take 10 steps
+1,000,000 rows: 3 levels, binary search would take 20 steps
+1,000,000,000 rows: 4 levels, binary search would take 30 steps</pre>
+  <p>A billion rows is four page reads from root to leaf (plus one for the heap row), and the top levels stay in memory. That is the whole trick. The 300 keys per page is a round number for the demo; the real figure depends on key size.</p>
+
+  <h3>2. No index: a sequential scan</h3>
+<pre><code class="language-sql">CREATE TABLE orders (
+  id int PRIMARY KEY, customer_id int NOT NULL, status text NOT NULL,
+  amount int NOT NULL, created_on date NOT NULL
+);
+INSERT INTO orders
+SELECT g, g % 1000,
+       CASE WHEN g % 50 = 0 THEN 'refunded' WHEN g % 5 = 0 THEN 'pending' ELSE 'paid' END,
+       (g * 37) % 500 + 10, date '2026-01-01' + (g % 300)
+FROM generate_series(1, 20000) AS g;
+ANALYZE orders;
+
+EXPLAIN (COSTS OFF) SELECT * FROM orders WHERE customer_id = 42;
+EXPLAIN (COSTS OFF) SELECT * FROM orders WHERE id = 42;</code></pre>
+<pre class="out">          QUERY PLAN
+------------------------------
+ Seq Scan on orders
+   Filter: (customer_id = 42)
+(2 rows)
+
+               QUERY PLAN
+----------------------------------------
+ Index Scan using orders_pkey on orders
+   Index Cond: (id = 42)
+(2 rows)</pre>
+  <p><code>generate_series</code> makes test rows without a loop, and <code>ANALYZE</code> collects the statistics the planner needs. Without them it guesses. The first query has no index on <code>customer_id</code>, so it must read every row and throw most away: <code>Seq Scan</code> with a <code>Filter</code>. The second uses the primary-key index that Postgres made for you. Plans read inside-out and bottom-up, and each node says how it gets its rows.</p>
+
+  <h3>3. Add an index and the plan changes</h3>
+<pre><code class="language-sql">CREATE TABLE orders (
+  id int PRIMARY KEY, customer_id int NOT NULL, status text NOT NULL,
+  amount int NOT NULL, created_on date NOT NULL
+);
+INSERT INTO orders
+SELECT g, g % 1000,
+       CASE WHEN g % 50 = 0 THEN 'refunded' WHEN g % 5 = 0 THEN 'pending' ELSE 'paid' END,
+       (g * 37) % 500 + 10, date '2026-01-01' + (g % 300)
+FROM generate_series(1, 20000) AS g;
+CREATE INDEX orders_customer_idx ON orders (customer_id);
+ANALYZE orders;
+
+EXPLAIN (COSTS OFF) SELECT * FROM orders WHERE customer_id = 42;</code></pre>
+<pre class="out">                   QUERY PLAN
+------------------------------------------------
+ Bitmap Heap Scan on orders
+   Recheck Cond: (customer_id = 42)
+   -&gt;  Bitmap Index Scan on orders_customer_idx
+         Index Cond: (customer_id = 42)
+(4 rows)</pre>
+  <p>This is a <b>Bitmap Heap Scan</b> over a <b>Bitmap Index Scan</b>. Postgres first walks the index and collects a bitmap of which heap pages hold matches, then visits those pages once each, in physical order. It picks this when matches are scattered over the table, because it avoids bouncing between pages. When it expects very few rows it uses a plain <b>Index Scan</b> (as for <code>id = 42</code> above) and walks index entry by entry. Use the name in the plan to tell which.</p>
+
+  <h3>4. The planner can say no</h3>
+<pre><code class="language-sql">CREATE TABLE orders (
+  id int PRIMARY KEY, customer_id int NOT NULL, status text NOT NULL,
+  amount int NOT NULL, created_on date NOT NULL
+);
+INSERT INTO orders
+SELECT g, g % 1000,
+       CASE WHEN g % 50 = 0 THEN 'refunded' WHEN g % 5 = 0 THEN 'pending' ELSE 'paid' END,
+       (g * 37) % 500 + 10, date '2026-01-01' + (g % 300)
+FROM generate_series(1, 20000) AS g;
+CREATE INDEX orders_status_idx ON orders (status);
+ANALYZE orders;
+
+SELECT status, count(*) FROM orders GROUP BY status ORDER BY status;
+EXPLAIN (COSTS OFF) SELECT * FROM orders WHERE status = 'paid';
+EXPLAIN (COSTS OFF) SELECT * FROM orders WHERE status = 'refunded';</code></pre>
+<pre class="out">  status  | count
+----------+-------
+ paid     | 16000
+ pending  |  3600
+ refunded |   400
+(3 rows)
+
+            QUERY PLAN
+-----------------------------------
+ Seq Scan on orders
+   Filter: (status = 'paid'::text)
+(2 rows)
+
+                   QUERY PLAN
+-------------------------------------------------
+ Bitmap Heap Scan on orders
+   Recheck Cond: (status = 'refunded'::text)
+   -&gt;  Bitmap Index Scan on orders_status_idx
+         Index Cond: (status = 'refunded'::text)
+(4 rows)</pre>
+  <p>An index exists on <code>status</code>, yet 80% of rows are <code>'paid'</code>, so the planner scans the table: reading the index and then most of the heap would cost more. Only the rare value <code>'refunded'</code> (2%) gets the index. This is <b>selectivity</b>: the smaller the fraction of rows a filter keeps, the more an index helps. The planner knows the fractions from the statistics that <code>ANALYZE</code> stores. That is why stale stats cause bad plans.</p>
+  <div class="note"><b>Tiny tables:</b> on a table of a few dozen rows a sequential scan is the cheapest plan, so Postgres ignores your index even when it is perfect. To <i>see</i> the index in a demo, run <code>SET enable_seqscan = off;</code>. That makes sequential scans look very expensive, so the planner uses an index if one can serve the query. It is a demo and debugging switch, never a production setting.</div>
+
+  <h3>5. Composite indexes: the leftmost-prefix rule</h3>
+<pre class="diagram">index on (customer_id, status)      sorted like a phone book:
+                                    by last name, then first name
+  (1, paid)
+  (1, pending)                      WHERE customer_id = 2             fast
+  (2, paid)       ◄── found it      WHERE customer_id = 2 AND status  fastest
+  (2, refunded)                     WHERE status = 'paid'  alone      no
+  (3, paid)                         (paid rows are spread everywhere)</pre>
+<pre><code class="language-sql">CREATE TABLE orders (
+  id int PRIMARY KEY, customer_id int NOT NULL, status text NOT NULL,
+  amount int NOT NULL, created_on date NOT NULL
+);
+INSERT INTO orders
+SELECT g, g % 1000,
+       CASE WHEN g % 50 = 0 THEN 'refunded' WHEN g % 5 = 0 THEN 'pending' ELSE 'paid' END,
+       (g * 37) % 500 + 10, date '2026-01-01' + (g % 300)
+FROM generate_series(1, 20000) AS g;
+CREATE INDEX orders_cust_status_idx ON orders (customer_id, status);
+ANALYZE orders;
+
+EXPLAIN (COSTS OFF) SELECT * FROM orders WHERE customer_id = 42 AND status = 'paid';
+EXPLAIN (COSTS OFF) SELECT * FROM orders WHERE customer_id = 42;
+EXPLAIN (COSTS OFF) SELECT * FROM orders WHERE status = 'paid';</code></pre>
+<pre class="out">                              QUERY PLAN
+----------------------------------------------------------------------
+ Bitmap Heap Scan on orders
+   Recheck Cond: ((customer_id = 42) AND (status = 'paid'::text))
+   -&gt;  Bitmap Index Scan on orders_cust_status_idx
+         Index Cond: ((customer_id = 42) AND (status = 'paid'::text))
+(4 rows)
+
+                    QUERY PLAN
+---------------------------------------------------
+ Bitmap Heap Scan on orders
+   Recheck Cond: (customer_id = 42)
+   -&gt;  Bitmap Index Scan on orders_cust_status_idx
+         Index Cond: (customer_id = 42)
+(4 rows)
+
+            QUERY PLAN
+-----------------------------------
+ Seq Scan on orders
+   Filter: (status = 'paid'::text)
+(2 rows)</pre>
+  <p>A composite index sorts by the first column, then by the second inside each first-column value, and so on. It helps any query that constrains a <b>leftmost prefix</b> of its columns: <code>(a)</code>, <code>(a, b)</code>, <code>(a, b, c)</code>, but normally not <code>(b)</code> or <code>(b, c)</code> on their own. Rule of thumb for order: put columns tested with <code>=</code> first, then the one used for a range or <code>ORDER BY</code>. If most queries filter on <code>customer_id</code> alone, an extra index on <code>customer_id</code> is not needed; the composite one already covers it.</p>
+  <div class="note"><b>Newer Postgres:</b> Postgres 18 added <b>skip scan</b> for B-trees. If the leading column has only a handful of distinct values, the planner can hop between those values and still use the index for a filter on the second column. It helps only in that narrow case. With a leading column of many distinct values, like <code>customer_id</code> here, the leftmost-prefix rule still holds, and it is the rule to design by (and to say in an interview).</div>
+
+  <h3>6. Covering indexes and index-only scans</h3>
+<pre><code class="language-sql">CREATE TABLE orders (
+  id int PRIMARY KEY, customer_id int NOT NULL, status text NOT NULL,
+  amount int NOT NULL, created_on date NOT NULL
+);
+INSERT INTO orders
+SELECT g, g % 1000,
+       CASE WHEN g % 50 = 0 THEN 'refunded' WHEN g % 5 = 0 THEN 'pending' ELSE 'paid' END,
+       (g * 37) % 500 + 10, date '2026-01-01' + (g % 300)
+FROM generate_series(1, 20000) AS g;
+CREATE INDEX orders_customer_idx ON orders (customer_id);
+VACUUM ANALYZE orders;
+EXPLAIN (COSTS OFF) SELECT customer_id, amount FROM orders WHERE customer_id = 42;
+
+CREATE INDEX orders_cust_cover_idx ON orders (customer_id) INCLUDE (amount);
+VACUUM ANALYZE orders;
+EXPLAIN (COSTS OFF) SELECT customer_id, amount FROM orders WHERE customer_id = 42;</code></pre>
+<pre class="out">                   QUERY PLAN
+------------------------------------------------
+ Bitmap Heap Scan on orders
+   Recheck Cond: (customer_id = 42)
+   -&gt;  Bitmap Index Scan on orders_customer_idx
+         Index Cond: (customer_id = 42)
+(4 rows)
+
+                      QUERY PLAN
+-------------------------------------------------------
+ Index Only Scan using orders_cust_cover_idx on orders
+   Index Cond: (customer_id = 42)
+(2 rows)</pre>
+  <p>If every column a query needs lives inside the index, Postgres can answer from the index alone and never touch the heap: an <b>Index Only Scan</b>. <code>INCLUDE</code> adds payload columns to the leaf pages without making them part of the sort order, which keeps the tree small. Two catches. A bigger index costs more to write, and index-only scans only skip the heap for pages marked all-visible, which <code>VACUUM</code> maintains. On a busy, heavily updated table the benefit shrinks.</p>
+
+  <h3>7. Partial and expression indexes</h3>
+<pre><code class="language-sql">CREATE TABLE orders (
+  id int PRIMARY KEY, customer_id int NOT NULL, status text NOT NULL,
+  email text NOT NULL
+);
+INSERT INTO orders
+SELECT g, g % 1000,
+       CASE WHEN g % 50 = 0 THEN 'refunded' WHEN g % 5 = 0 THEN 'pending' ELSE 'paid' END,
+       'User' || g || '@Example.com'
+FROM generate_series(1, 20000) AS g;
+CREATE INDEX orders_pending_idx ON orders (customer_id) WHERE status = 'pending';
+CREATE INDEX orders_email_lower_idx ON orders (lower(email));
+ANALYZE orders;
+
+EXPLAIN (COSTS OFF) SELECT * FROM orders WHERE status = 'pending' AND customer_id = 7;
+EXPLAIN (COSTS OFF) SELECT * FROM orders WHERE status = 'paid' AND customer_id = 7;
+EXPLAIN (COSTS OFF) SELECT * FROM orders WHERE lower(email) = 'user42@example.com';
+EXPLAIN (COSTS OFF) SELECT * FROM orders WHERE email = 'User42@Example.com';</code></pre>
+<pre class="out">                             QUERY PLAN
+--------------------------------------------------------------------
+ Bitmap Heap Scan on orders
+   Recheck Cond: ((customer_id = 7) AND (status = 'pending'::text))
+   -&gt;  Bitmap Index Scan on orders_pending_idx
+         Index Cond: (customer_id = 7)
+(4 rows)
+
+                        QUERY PLAN
+-----------------------------------------------------------
+ Seq Scan on orders
+   Filter: ((status = 'paid'::text) AND (customer_id = 7))
+(2 rows)
+
+                        QUERY PLAN
+-----------------------------------------------------------
+ Index Scan using orders_email_lower_idx on orders
+   Index Cond: (lower(email) = 'user42@example.com'::text)
+(2 rows)
+
+                   QUERY PLAN
+------------------------------------------------
+ Seq Scan on orders
+   Filter: (email = 'User42@Example.com'::text)
+(2 rows)</pre>
+  <p>A <b>partial index</b> has a <code>WHERE</code>: only the rows that match are indexed, so it is small and cheap to maintain. Good for "the few rows we keep asking about", like pending jobs or non-deleted users. The query must include the same condition, or one that implies it. The <code>'paid'</code> query could not use it.</p>
+  <p>An <b>expression index</b> indexes the result of an expression such as <code>lower(email)</code>. The query has to use the same expression. The last query compares the plain column and has no index on it, so it scans the table. The same trick makes case-insensitive unique emails: <code>CREATE UNIQUE INDEX ON users (lower(email))</code>.</p>
+
+  <h3>8. Reading EXPLAIN</h3>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Node</th><th>Meaning</th></tr></thead>
+   <tbody>
+    <tr><td><code>Seq Scan</code></td><td>Read the whole table, filter as you go.</td></tr>
+    <tr><td><code>Index Scan</code></td><td>Walk the index, fetch each heap row. Good for few rows and for ordered output.</td></tr>
+    <tr><td><code>Index Only Scan</code></td><td>Answer from the index without the heap.</td></tr>
+    <tr><td><code>Bitmap Index Scan</code> + <code>Bitmap Heap Scan</code></td><td>Collect matching pages from the index, then read each page once.</td></tr>
+    <tr><td><code>Sort</code>, <code>Limit</code>, <code>Aggregate</code></td><td>Work done after rows are found. A <code>Sort</code> disappears when an index already gives the order.</td></tr>
+    <tr><td><code>Nested Loop</code>, <code>Hash Join</code>, <code>Merge Join</code></td><td>How two inputs are joined: probe per row, build a hash table, or merge two sorted inputs.</td></tr>
+   </tbody>
+  </table></div>
+  <p><code>EXPLAIN</code> shows the plan the planner chose, based on estimates. <code>EXPLAIN ANALYZE</code> actually <b>runs</b> the query and adds real row counts and times, so you can compare estimate with reality. Because it executes, wrap <code>INSERT</code>, <code>UPDATE</code> and <code>DELETE</code> in a transaction you roll back. Here is real output from the demo engine for the same query before and after adding an index on <code>customer_id</code> (your timings will differ):</p>
+<pre><code class="language-sql" data-norun>EXPLAIN (ANALYZE) SELECT * FROM orders WHERE customer_id = 42;</code></pre>
+<pre class="out">-- before the index
+Seq Scan on orders  (cost=0.00..379.00 rows=20 width=21) (actual time=0.216..1.664 rows=20.00 loops=1)
+  Filter: (customer_id = 42)
+  Rows Removed by Filter: 19980
+Execution Time: 1.790 ms
+
+-- after the index
+Bitmap Heap Scan on orders  (cost=4.44..58.82 rows=20 width=21) (actual time=0.025..0.042 rows=20.00 loops=1)
+  Recheck Cond: (customer_id = 42)
+  Heap Blocks: exact=20
+  -&gt; Bitmap Index Scan on orders_customer_idx  (cost=0.00..4.44 rows=20 width=0) (actual time=0.014..0.015 rows=20.00 loops=1)
+Execution Time: 0.062 ms</pre>
+  <p>What to look at: <code>Rows Removed by Filter: 19980</code> means 20,000 rows read to keep 20. <code>rows=20</code> in the estimate against <code>rows=20.00</code> actual means the statistics were right; a big gap between the two is the classic sign of stale stats or correlated columns. <code>cost=</code> numbers are in arbitrary planner units, useful only to compare plans. Timings here are tiny because the table fits in memory and the demo ran once; on a real table, run it twice, since the first run may be cold.</p>
+
+  <h3>9. When indexes hurt</h3>
+<pre><code class="language-sql">CREATE TABLE orders (
+  id int PRIMARY KEY, customer_id int NOT NULL, status text NOT NULL,
+  amount int NOT NULL, created_on date NOT NULL
+);
+INSERT INTO orders
+SELECT g, g % 1000,
+       CASE WHEN g % 50 = 0 THEN 'refunded' WHEN g % 5 = 0 THEN 'pending' ELSE 'paid' END,
+       (g * 37) % 500 + 10, date '2026-01-01' + (g % 300)
+FROM generate_series(1, 20000) AS g;
+CREATE INDEX orders_customer_idx ON orders (customer_id);
+CREATE INDEX orders_status_idx ON orders (status);
+CREATE INDEX orders_amount_idx ON orders (amount);
+CREATE INDEX orders_created_idx ON orders (created_on);
+
+SELECT relname,
+       pg_relation_size(oid) / 8192 AS pages
+FROM pg_class
+WHERE relname LIKE 'orders%' AND relkind IN ('r', 'i')
+ORDER BY relname;</code></pre>
+<pre class="out">       relname       | pages
+---------------------+-------
+ orders              |   129
+ orders_amount_idx   |    20
+ orders_created_idx  |    19
+ orders_customer_idx |    21
+ orders_pkey         |    57
+ orders_status_idx   |    19
+(6 rows)</pre>
+  <p>Every index is more data to store and keep in memory. Worse, every <code>INSERT</code> adds an entry to <b>every</b> index, and every <code>UPDATE</code> that changes an indexed column, or that cannot be done in place, does too. Four extra indexes on this table can easily mean more index pages than table pages. Add an index for a query you actually run, check it gets used, and drop the ones that are not. For read-heavy reports that is a good trade; for a write-heavy ingest table it often isn't.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>A function on the column hides the index</h4>
+    <p><code>WHERE lower(email) = ...</code> or <code>WHERE created_on + 1 = ...</code> can't use a plain index on the column, because the index is sorted by the raw value, not by the result of the function. Rewrite the query so the column stands alone, or build an expression index. Exercises 5 and 6.</p></div>
+   <div class="g"><h4>Wrong column order in a composite index</h4>
+    <p>An index on <code>(status, customer_id)</code> does little for a query on <code>customer_id</code> alone (Postgres 18's skip scan can rescue it only when the leading column has few distinct values). Order columns by how queries filter, equality columns first, then the sort column. Exercise 7.</p></div>
+   <div class="g"><h4>Leading wildcards and collations</h4>
+    <p><code>LIKE '%abc'</code> can't use a B-tree: the sorted order says nothing about the end of a word. Prefix searches <code>LIKE 'abc%'</code> work only if the index collation allows it (the <code>text_pattern_ops</code> operator class is the usual fix on databases that don't use the C collation). For "contains" searches look at trigram or full-text indexes.</p></div>
+   <div class="g"><h4>Postgres does not index foreign keys for you</h4>
+    <p>A primary key and a <code>UNIQUE</code> constraint get an index; the referencing column of a foreign key does not. Joins and cascading deletes on that column scan the child table until you add one.</p></div>
+   <div class="g"><h4>Stale statistics, wrong plan</h4>
+    <p>After a big load, run <code>ANALYZE</code>. Autovacuum normally does this in the background, but a freshly loaded table can be planned with old numbers for a while. If the estimated and actual row counts in <code>EXPLAIN ANALYZE</code> differ by orders of magnitude, suspect statistics.</p></div>
+   <div class="g"><h4>"Index not used" is not always a bug</h4>
+    <p>Low selectivity, a tiny table, or a query that needs most of the rows are all reasons for a sequential scan. Don't force it. Check selectivity first, and use <code>enable_seqscan = off</code> only to prove the index can work.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>Every list endpoint that filters and sorts (<code>WHERE user_id = ? ORDER BY created_at DESC LIMIT 20</code>) wants a composite index shaped like that query.</li>
+    <li>Unique constraints, such as one email per user, are enforced by a unique index.</li>
+    <li>Soft deletes and job tables use partial indexes: <code>WHERE deleted_at IS NULL</code>, <code>WHERE status = 'queued'</code>.</li>
+    <li>With SQLAlchemy you declare them as <code>Index(...)</code> in the model or an Alembic migration; see <a href="/fa-db">database sessions</a>.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>B-tree lookups are <a href="/dsa-binary-search">binary search</a> on a wide tree. A hash index is a hash map, with no ordering.</li>
+    <li>Range queries on a sorted structure are the same idea as finding a lower bound and walking forward.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>When you write an in-memory repository, a second dict keyed by another field (<code>by_email</code>) is an index. The same trade-off applies: faster reads, extra work on every write.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>"Which index would you add?" is part of any data-model discussion. See <a href="/hld-data">databases at scale</a>.</li>
+    <li>Sharding and read replicas multiply the cost of bad queries; fix the query first. Search and recommendation features use specialised indexes (inverted, vector).</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://use-the-index-luke.com/sql/anatomy">Anatomy of an SQL Index: What is an SQL Index</a><span>The best plain-language walk through leaf nodes and B-trees, then on to writing queries that use them.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.postgresql.org/docs/current/indexes-multicolumn.html">PostgreSQL docs: Multicolumn Indexes</a><span>The official word on leftmost-prefix behaviour and column order.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.postgresql.org/docs/current/indexes-index-only-scans.html">PostgreSQL docs: Index-Only Scans and Covering Indexes</a><span>Explains INCLUDE and why VACUUM matters for index-only scans.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.postgresql.org/docs/current/using-explain.html">PostgreSQL docs: Using EXPLAIN</a><span>Walks through real plans, estimates against actuals, and every node type.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=n9VR5-Ef9zE">Richard Yen: Explaining EXPLAIN, a dive into PostgreSQL's EXPLAIN plans (DjangoCon US 2022)</a><span>A conference talk on reading plans, aimed at application developers.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <p>Every block creates its own tables, because each SQL block starts with an empty database. Most use an <code>orders</code> table of 20,000 rows like the one above, or a similar small table. Run the blocks in the editor and change them.</p>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Which index helps which query?</h4>
+<pre><code class="language-sql">CREATE TABLE orders (
+  id int PRIMARY KEY, customer_id int NOT NULL, status text NOT NULL, created_on date NOT NULL
+);
+INSERT INTO orders
+SELECT g, g % 1000,
+       CASE WHEN g % 50 = 0 THEN 'refunded' WHEN g % 5 = 0 THEN 'pending' ELSE 'paid' END,
+       date '2026-01-01' + (g % 300)
+FROM generate_series(1, 20000) AS g;
+CREATE INDEX orders_cust_status_idx ON orders (customer_id, status);
+ANALYZE orders;
+EXPLAIN (COSTS OFF) SELECT * FROM orders WHERE status = 'refunded';
+EXPLAIN (COSTS OFF) SELECT * FROM orders WHERE customer_id = 50 AND status = 'refunded';</code></pre>
+   <p>For each query: sequential scan or index? Predict before you open the answer.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">                    QUERY PLAN
+---------------------------------------------------
+ Bitmap Heap Scan on orders
+   Recheck Cond: (status = 'refunded'::text)
+   -&gt;  Bitmap Index Scan on orders_cust_status_idx
+         Index Cond: (status = 'refunded'::text)
+(4 rows)
+
+                             QUERY PLAN
+--------------------------------------------------------------------
+ Index Scan using orders_cust_status_idx on orders
+   Index Cond: ((customer_id = 50) AND (status = 'refunded'::text))
+(2 rows)</pre>
+    <p>The first query skips the leading column <code>customer_id</code>, which has a thousand distinct values, so the index order is no use: sequential scan. The second constrains both columns, from the left, so the index is used. Same index, different outcome, purely because of column order.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Can a covering index skip the table?</h4>
+<pre><code class="language-sql">CREATE TABLE orders (
+  id int PRIMARY KEY, customer_id int NOT NULL, status text NOT NULL, amount int NOT NULL
+);
+INSERT INTO orders
+SELECT g, g % 1000, 'paid', g % 500
+FROM generate_series(1, 20000) AS g;
+CREATE INDEX orders_cust_idx ON orders (customer_id) INCLUDE (amount);
+VACUUM ANALYZE orders;
+EXPLAIN (COSTS OFF) SELECT amount FROM orders WHERE customer_id = 7;
+EXPLAIN (COSTS OFF) SELECT status FROM orders WHERE customer_id = 7;</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">                   QUERY PLAN
+-------------------------------------------------
+ Index Only Scan using orders_cust_idx on orders
+   Index Cond: (customer_id = 7)
+(2 rows)
+
+                 QUERY PLAN
+--------------------------------------------
+ Bitmap Heap Scan on orders
+   Recheck Cond: (customer_id = 7)
+   -&gt;  Bitmap Index Scan on orders_cust_idx
+         Index Cond: (customer_id = 7)
+(4 rows)</pre>
+    <p>The first query needs only <code>customer_id</code> and <code>amount</code>, both in the index: Index Only Scan. The second asks for <code>status</code>, which isn't, so Postgres has to visit the heap: a Bitmap scan here. One extra column in the SELECT list is enough to lose the index-only scan.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Rare value, common value</h4>
+<pre><code class="language-sql">CREATE TABLE tickets (id int PRIMARY KEY, state text NOT NULL);
+INSERT INTO tickets
+SELECT g, CASE WHEN g % 100 = 0 THEN 'open' ELSE 'closed' END
+FROM generate_series(1, 10000) AS g;
+CREATE INDEX tickets_state_idx ON tickets (state);
+ANALYZE tickets;
+EXPLAIN (COSTS OFF) SELECT * FROM tickets WHERE state = 'open';
+EXPLAIN (COSTS OFF) SELECT * FROM tickets WHERE state = 'closed';</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">                  QUERY PLAN
+-----------------------------------------------
+ Index Scan using tickets_state_idx on tickets
+   Index Cond: (state = 'open'::text)
+(2 rows)
+
+             QUERY PLAN
+------------------------------------
+ Seq Scan on tickets
+   Filter: (state = 'closed'::text)
+(2 rows)</pre>
+    <p>The index is the same for both queries. The planner uses it for the 1% value and ignores it for the 99% value, because for 'closed' reading nearly the whole table is cheaper than walking the index first. Selectivity decides, not the existence of the index.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. A partial index and its condition</h4>
+<pre><code class="language-sql">CREATE TABLE jobs (id int PRIMARY KEY, queue text NOT NULL, state text NOT NULL);
+INSERT INTO jobs
+SELECT g, 'q' || (g % 10), CASE WHEN g % 100 = 0 THEN 'queued' ELSE 'done' END
+FROM generate_series(1, 10000) AS g;
+CREATE INDEX jobs_queued_idx ON jobs (queue) WHERE state = 'queued';
+ANALYZE jobs;
+EXPLAIN (COSTS OFF) SELECT * FROM jobs WHERE state = 'queued' AND queue = 'q3';
+EXPLAIN (COSTS OFF) SELECT * FROM jobs WHERE queue = 'q3';</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">                             QUERY PLAN
+---------------------------------------------------------------------
+ Bitmap Heap Scan on jobs
+   Recheck Cond: ((queue = 'q3'::text) AND (state = 'queued'::text))
+   -&gt;  Bitmap Index Scan on jobs_queued_idx
+         Index Cond: (queue = 'q3'::text)
+(4 rows)
+
+           QUERY PLAN
+--------------------------------
+ Seq Scan on jobs
+   Filter: (queue = 'q3'::text)
+(2 rows)
+</pre>
+    <p>The first query's condition includes <code>state = 'queued'</code>, so every row it wants is in the partial index. The second may need 'done' rows that are not indexed, so Postgres can't use it. This is how a job table stays fast with millions of finished rows: the index only holds the queued ones.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. Case-insensitive login is a full scan</h4>
+<pre><code class="language-sql">CREATE TABLE users (id int PRIMARY KEY, email text NOT NULL);
+INSERT INTO users SELECT g, 'User' || g || '@Example.com' FROM generate_series(1, 20000) AS g;
+CREATE INDEX users_email_idx ON users (email);
+ANALYZE users;
+EXPLAIN (COSTS OFF) SELECT * FROM users WHERE lower(email) = 'user42@example.com';</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">                      QUERY PLAN
+-------------------------------------------------------
+ Seq Scan on users
+   Filter: (lower(email) = 'user42@example.com'::text)
+(2 rows)</pre>
+    <p>The index is on <code>email</code>, but the query searches <code>lower(email)</code>, which the index doesn't hold. Build an index on the expression the query uses:</p>
+<pre><code class="language-sql">CREATE TABLE users (id int PRIMARY KEY, email text NOT NULL);
+INSERT INTO users SELECT g, 'User' || g || '@Example.com' FROM generate_series(1, 20000) AS g;
+CREATE UNIQUE INDEX users_email_lower_idx ON users (lower(email));
+ANALYZE users;
+EXPLAIN (COSTS OFF) SELECT * FROM users WHERE lower(email) = 'user42@example.com';</code></pre>
+<pre class="out">                        QUERY PLAN
+-----------------------------------------------------------
+ Index Scan using users_email_lower_idx on users
+   Index Cond: (lower(email) = 'user42@example.com'::text)
+(2 rows)</pre>
+    <p>Making it <code>UNIQUE</code> also stops two users signing up as <code>A@x.com</code> and <code>a@x.com</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>6. "Orders on this day" ignores the date index</h4>
+<pre><code class="language-sql">CREATE TABLE orders (id int PRIMARY KEY, created_at timestamp NOT NULL);
+INSERT INTO orders
+SELECT g, timestamp '2026-01-01' + (g % 300) * interval '1 day' + (g % 24) * interval '1 hour'
+FROM generate_series(1, 20000) AS g;
+CREATE INDEX orders_created_idx ON orders (created_at);
+ANALYZE orders;
+EXPLAIN (COSTS OFF) SELECT * FROM orders WHERE created_at::date = date '2026-03-01';</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">                     QUERY PLAN
+-----------------------------------------------------
+ Seq Scan on orders
+   Filter: ((created_at)::date = '2026-03-01'::date)
+(2 rows)</pre>
+    <p>Casting the column to a date is a function on the column. Compare the raw column against a half-open range instead:</p>
+<pre><code class="language-sql">CREATE TABLE orders (id int PRIMARY KEY, created_at timestamp NOT NULL);
+INSERT INTO orders
+SELECT g, timestamp '2026-01-01' + (g % 300) * interval '1 day' + (g % 24) * interval '1 hour'
+FROM generate_series(1, 20000) AS g;
+CREATE INDEX orders_created_idx ON orders (created_at);
+ANALYZE orders;
+EXPLAIN (COSTS OFF) SELECT * FROM orders
+WHERE created_at &gt;= date '2026-03-01' AND created_at &lt; date '2026-03-02';</code></pre>
+<pre class="out">                                           QUERY PLAN
+------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on orders
+   Recheck Cond: ((created_at &gt;= '2026-03-01'::date) AND (created_at &lt; '2026-03-02'::date))
+   -&gt;  Bitmap Index Scan on orders_created_idx
+         Index Cond: ((created_at &gt;= '2026-03-01'::date) AND (created_at &lt; '2026-03-02'::date))
+(4 rows)</pre>
+    <p>Use <code>&gt;=</code> start and <code>&lt;</code> next start. It is index-friendly, and also correct for timestamps (no missed <code>23:59:59.5</code>).</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. The feed still sorts</h4>
+<pre><code class="language-sql">CREATE TABLE posts (id int PRIMARY KEY, author_id int NOT NULL, created_at timestamp NOT NULL);
+INSERT INTO posts SELECT g, g % 500, timestamp '2026-01-01' + g * interval '1 minute' FROM generate_series(1, 20000) AS g;
+CREATE INDEX posts_author_idx ON posts (author_id);
+ANALYZE posts;
+EXPLAIN (COSTS OFF) SELECT * FROM posts WHERE author_id = 7 ORDER BY created_at DESC LIMIT 10;</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">                       QUERY PLAN
+---------------------------------------------------------
+ Limit
+   -&gt;  Sort
+         Sort Key: created_at DESC
+         -&gt;  Bitmap Heap Scan on posts
+               Recheck Cond: (author_id = 7)
+               -&gt;  Bitmap Index Scan on posts_author_idx
+                     Index Cond: (author_id = 7)
+(7 rows)</pre>
+    <p>The index finds the author's rows, but they come out in no useful order, so Postgres has to collect them all and run a <code>Sort</code> before the <code>Limit</code>. Add the sort column to the index, equality column first:</p>
+<pre><code class="language-sql">CREATE TABLE posts (id int PRIMARY KEY, author_id int NOT NULL, created_at timestamp NOT NULL);
+INSERT INTO posts SELECT g, g % 500, timestamp '2026-01-01' + g * interval '1 minute' FROM generate_series(1, 20000) AS g;
+CREATE INDEX posts_author_time_idx ON posts (author_id, created_at);
+ANALYZE posts;
+EXPLAIN (COSTS OFF) SELECT * FROM posts WHERE author_id = 7 ORDER BY created_at DESC LIMIT 10;</code></pre>
+<pre class="out">                           QUERY PLAN
+----------------------------------------------------------------
+ Limit
+   -&gt;  Index Scan Backward using posts_author_time_idx on posts
+         Index Cond: (author_id = 7)
+(3 rows)</pre>
+    <p>Now there is no <code>Sort</code>: within one author the index is already ordered by time, so Postgres reads it backwards and stops after 10 rows. This shape, <code>(filter column, sort column)</code>, is the one to know for feeds and "latest N" endpoints. With the order flipped, <code>(created_at, author_id)</code>, it could not jump to one author's entries.</p>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. Pick the indexes for three queries</h4>
+   <p>Given a <code>users</code> table with <code>id</code>, <code>email</code>, <code>country</code> and <code>deleted_at</code> (null for live users), these three queries run constantly. Create the smallest set of indexes that helps them, show the plans, and say which query should not get an index.</p>
+<pre><code class="language-text">Q1  WHERE lower(email) = 'user42@example.com' AND deleted_at IS NULL
+Q2  SELECT country, count(*) ... WHERE deleted_at IS NULL GROUP BY country
+Q3  WHERE country = 'IN' AND deleted_at IS NULL ORDER BY id LIMIT 5</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-sql">CREATE TABLE users (id int PRIMARY KEY, email text NOT NULL, country text NOT NULL, deleted_at date);
+INSERT INTO users
+SELECT g, 'User' || g || '@Example.com',
+       (ARRAY['IN','US','DE','BR','JP'])[g % 5 + 1],
+       CASE WHEN g % 20 = 0 THEN date '2026-02-01' END
+FROM generate_series(1, 20000) AS g;
+CREATE UNIQUE INDEX users_email_live_idx ON users (lower(email)) WHERE deleted_at IS NULL;
+CREATE INDEX users_country_live_idx ON users (country, id) WHERE deleted_at IS NULL;
+VACUUM ANALYZE users;
+EXPLAIN (COSTS OFF) SELECT * FROM users WHERE lower(email) = 'user42@example.com' AND deleted_at IS NULL;
+EXPLAIN (COSTS OFF) SELECT * FROM users WHERE country = 'IN' AND deleted_at IS NULL ORDER BY id LIMIT 5;
+EXPLAIN (COSTS OFF) SELECT country, count(*) FROM users WHERE deleted_at IS NULL GROUP BY country;</code></pre>
+<pre class="out">                        QUERY PLAN
+-----------------------------------------------------------
+ Index Scan using users_email_live_idx on users
+   Index Cond: (lower(email) = 'user42@example.com'::text)
+(2 rows)
+
+                       QUERY PLAN
+--------------------------------------------------------
+ Limit
+   -&gt;  Index Scan using users_country_live_idx on users
+         Index Cond: (country = 'IN'::text)
+(3 rows)
+
+              QUERY PLAN
+--------------------------------------
+ HashAggregate
+   Group Key: country
+   -&gt;  Seq Scan on users
+         Filter: (deleted_at IS NULL)
+(4 rows)</pre>
+    <p>Q1 gets a partial expression index: live users only, case-insensitive, and unique among live users. Q3 uses <code>(country, id)</code> on live users: equality column first, then the sort column, so there is no Sort and the <code>Limit</code> stops early. Q2 is an aggregate over almost every live row, so the right plan is a sequential scan even though an index exists. An index can't help a query that needs nearly the whole table. Checking the plan, rather than assuming, is the habit that matters.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. A tiny "index" in Python</h4>
+   <p>Write a <code>SortedIndex</code> that stores <code>(key, row_id)</code> pairs in sorted order and supports <code>add</code>, <code>lookup(key)</code> and <code>range(lo, hi)</code> with binary search. Compare the work with a full scan.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">from bisect import bisect_left, bisect_right, insort
+
+class SortedIndex:
+    def __init__(self):
+        self.entries = []              # sorted list of (key, row_id)
+
+    def add(self, key, row_id):
+        insort(self.entries, (key, row_id))   # keeps order; costs O(n) shifting
+
+    def lookup(self, key):
+        lo = bisect_left(self.entries, (key, float("-inf")))
+        hi = bisect_right(self.entries, (key, float("inf")))
+        return [rid for _, rid in self.entries[lo:hi]]
+
+    def range(self, lo_key, hi_key):       # lo_key &lt;= key &lt; hi_key
+        lo = bisect_left(self.entries, (lo_key, float("-inf")))
+        hi = bisect_left(self.entries, (hi_key, float("-inf")))
+        return [rid for _, rid in self.entries[lo:hi]]
+
+rows = [("amit", 1), ("zoya", 2), ("amit", 3), ("ravi", 4), ("kiran", 5)]
+idx = SortedIndex()
+for name, rid in rows:
+    idx.add(name, rid)
+
+print(idx.lookup("amit"))
+print(idx.lookup("nobody"))
+print(idx.range("k", "s"))</code></pre>
+<pre class="out">[1, 3]
+[]
+[5, 4]</pre>
+    <p>Lookup is two binary searches, O(log n), instead of scanning every row. Notice <code>add</code>: inserting keeps the list sorted, which costs extra work on every write. That is the same trade a real index makes, in miniature. A real B-tree avoids the O(n) shifting by splitting pages.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What is an index and why does it make queries faster?</h4>
+   <div class="say"><b>Say this:</b> "It's a separate sorted structure, usually a B-tree, holding the indexed column values with pointers to the table rows. Instead of reading every row, the database descends the tree in a few page reads, so lookups are O(log n) rather than O(n). The price is disk space and extra work on every insert and update."</div>
+   <p class="fu"><b>Follow-up:</b> "Why a B-tree and not a binary tree?" Because the cost is disk page reads. B-tree nodes are whole pages with hundreds of keys, so the tree is only three or four levels deep even for huge tables.</p></div>
+  <div class="qa"><h4>I added an index and the query is still slow. Why?</h4>
+   <div class="say"><b>Say this:</b> "First I run EXPLAIN ANALYZE to see whether it's used. Common reasons it isn't: a function on the column, a leading wildcard, the wrong column order in a composite index, a filter that matches most of the table so a scan is cheaper, or stale statistics. If it is used and still slow, I look at how many rows it fetches, at sorting, and at heap fetches."</div></div>
+  <div class="qa"><h4>How do you choose the column order in a composite index?</h4>
+   <div class="say"><b>Say this:</b> "Postgres can use any leftmost prefix of the index (newer versions can sometimes skip a leading column with very few distinct values), so columns I filter with equality go first, then the column I range over or sort by. An index on author and date serves 'this author's latest posts' with no sort step. If I flip it, it can't."</div></div>
+  <div class="qa"><h4>What is a covering index?</h4>
+   <div class="say"><b>Say this:</b> "An index that holds every column a query needs, so Postgres answers from the index alone with an index-only scan and skips the table. I add extra columns with INCLUDE so they don't affect the sort order. It depends on vacuum keeping the visibility map up to date, and it makes the index bigger."</div></div>
+  <div class="qa"><h4>What are the downsides of indexes?</h4>
+   <div class="say"><b>Say this:</b> "Each one takes disk space and memory, and every insert, and many updates and deletes, must maintain it, so writes get slower. Too many indexes also give the planner more to consider. I index real query patterns, use partial indexes for hot subsets, and drop unused ones."</div>
+   <p class="fu"><b>Follow-up:</b> "How do you find unused indexes?" The statistics view <code>pg_stat_user_indexes</code> shows scan counts per index; one with zero scans over a long period is a candidate to drop.</p></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

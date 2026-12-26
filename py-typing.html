@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Type hints, Protocols and generics (Python) · Study hub</title>
+<meta name="description" content="Annotations, Optional and unions, generics, Protocols for duck typing, TypedDict, and running mypy or pyright.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/py-typing">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Type hints, Protocols and generics (Python) · Study hub">
+<meta property="og:description" content="Annotations, Optional and unions, generics, Protocols for duck typing, TypedDict, and running mypy or pyright.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/py-typing">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="py-typing">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready on" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="py-typing">
+ <div class="crumb">Python</div>
+ <h1>Type hints, Protocols and generics</h1>
+ <p class="hook">Python type hints are labels for tools and libraries. The interpreter itself ignores them.</p>
+ <div class="meta"><span>About 30 min to read, 60 min to practise</span><button class="donebtn" data-done="py-typing" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>Type hints are optional annotations that describe what a function expects and returns. Python doesn't enforce them at runtime. A checker like mypy or pyright reads them and finds bugs before you run the code, and libraries like FastAPI and Pydantic read them at runtime to validate data. The tools you'll use most are <code>X | None</code> for optional values, <code>list[int]</code> style containers, generics for code that works on any type, <code>Protocol</code> for duck typing that a checker can verify, <code>TypedDict</code> for dict shapes, and <code>Literal</code> for fixed values. If you know TypeScript, it's the same idea with a weaker role at runtime.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: shipping labels on parcels</h2>
+  <div class="analogy">
+   <p>A type hint is a <b>shipping label</b> on a parcel: "fragile, contains glass". The courier (the Python interpreter) doesn't read the label. It just moves the parcel. Drop a parcel labelled "glass" with a brick inside and nothing stops you.</p>
+   <p>But there's a <b>warehouse inspector</b> (mypy, pyright, your editor) who reads every label before the parcels leave and says "this one is labelled glass but you're about to put it on the heavy-goods truck". And some receiving desks (Pydantic, FastAPI) open the parcel and check the contents against the label on arrival.</p>
+   <p>So the label does nothing alone. Its value is that other people and tools can read it.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>A <b>type hint</b> (or annotation) is an expression after a colon on a parameter or variable, or after <code>-&gt;</code> for a return value. Python stores it and does nothing else with it. A <b>static type checker</b> reads the hints without running your code. Libraries can also read them at runtime through <code>__annotations__</code> or <code>typing.get_type_hints</code>.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Tool</th><th>What you write</th><th>Meaning</th></tr></thead>
+   <tbody>
+    <tr><td>Containers</td><td><code>list[int]</code>, <code>dict[str, float]</code>, <code>tuple[int, ...]</code></td><td>Built-in types are generic since 3.9. No need for <code>typing.List</code>.</td></tr>
+    <tr><td>Optional</td><td><code>str | None</code></td><td>A string or <code>None</code>. Same as <code>Optional[str]</code>.</td></tr>
+    <tr><td>Union</td><td><code>int | str</code></td><td>Either type. The checker makes you handle both.</td></tr>
+    <tr><td>Generic</td><td><code>def first[T](xs: list[T]) -&gt; T</code></td><td>Works for any type and keeps the type link between input and output.</td></tr>
+    <tr><td>Protocol</td><td><code>class HasArea(Protocol)</code></td><td>"Anything with this shape", no inheritance needed.</td></tr>
+    <tr><td>TypedDict</td><td><code>class User(TypedDict)</code></td><td>A dict with known string keys and a type per key.</td></tr>
+    <tr><td>Literal</td><td><code>Literal["r", "w"]</code></td><td>Only these exact values.</td></tr>
+    <tr><td>Callable</td><td><code>Callable[[int, str], bool]</code></td><td>A function taking an int and a str and returning a bool.</td></tr>
+   </tbody>
+  </table></div>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Python was dynamically typed for decades, and a huge amount of code relied on that. Making hints enforced would have broken all of it. So hints were added as <b>optional metadata</b>: you adopt them one function at a time (<b>gradual typing</b>), and untyped code keeps working. That also explains why checkers are separate programs, not part of the interpreter.</p>
+  <p><b>Protocol</b> exists because Python culture is <b>duck typing</b>: if it has a <code>.read()</code> method, treat it as a file. Forcing everything to inherit from a base class would fight that. A Protocol writes the duck's shape down so a checker can verify it (<b>structural typing</b>).</p>
+  <p>Why you should care: modern Python jobs (FastAPI, Pydantic, SQLAlchemy 2) assume hints everywhere. In FastAPI the hint is not documentation, it's the program: it decides how a request is parsed and validated. Interviewers also use it to see whether you can reason about <code>None</code> safely.</p>
+  <p>If you come from TypeScript, see <a href="/ts-narrowing">Types, unions and narrowing</a> and <a href="/ts-generics">Generics</a>. The ideas map almost one to one. The big difference: TypeScript hints vanish at compile time and Python hints stay in memory, which is what lets Pydantic use them.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+
+  <h3>1. Hints are not enforced</h3>
+<pre><code class="language-python">def add(a: int, b: int) -&gt; int:
+    return a + b
+
+print(add(2, 3))
+print(add("2", "3"))        # wrong types, runs fine
+print(add.__annotations__)</code></pre>
+<pre class="out">5
+23
+{'a': &lt;class 'int'&gt;, 'b': &lt;class 'int'&gt;, 'return': &lt;class 'int'&gt;}</pre>
+  <p>Strings were passed to an <code>int</code> parameter and Python happily concatenated them. The hints sit in <code>__annotations__</code> for anyone who wants to read them. Nobody checks them unless a tool does.</p>
+
+  <h3>2. Optional means "or None"</h3>
+<pre><code class="language-python">def find_user(users: dict[str, int], name: str) -&gt; int | None:
+    return users.get(name)
+
+age = find_user({"asha": 30}, "asha")
+if age is not None:           # narrowing: inside, the checker knows it's int
+    print(age + 1)
+
+print(find_user({"asha": 30}, "ravi"))</code></pre>
+<pre class="out">31
+None</pre>
+  <p><code>int | None</code> says the function may return nothing. A checker will refuse <code>age + 1</code> until you've ruled out <code>None</code>. Checking <code>is not None</code>, <code>isinstance</code> or a plain truthiness test <b>narrows</b> the type inside that branch, exactly like in <a href="/ts-narrowing">TypeScript narrowing</a>. The older spelling <code>Optional[int]</code> means the same thing. Note that "optional" here means "may be None", not "has a default".</p>
+
+  <h3>3. Unions and Literal, narrowed with isinstance</h3>
+<pre><code class="language-python">from typing import Literal
+
+def show(value: int | str | list[int]) -&gt; str:
+    if isinstance(value, int):
+        return f"int {value}"
+    if isinstance(value, str):
+        return f"str {value.upper()}"
+    return f"list of {len(value)}"      # only list[int] is left
+
+def open_mode(mode: Literal["r", "w"]) -&gt; str:
+    return "reading" if mode == "r" else "writing"
+
+print(show(5), show("hi"), show([1, 2]))
+print(open_mode("w"))</code></pre>
+<pre class="out">int 5 str HI list of 2
+writing</pre>
+  <p>After each <code>isinstance</code> branch returns, the checker removes that type from the union. Whatever is left is the only possibility. <code>Literal["r", "w"]</code> works like a TypeScript string-literal union: a checker rejects <code>open_mode("x")</code>, but at runtime nothing stops you.</p>
+
+  <h3>4. Generics: keep the type link</h3>
+  <p>Without generics you'd write <code>first(xs: list[Any]) -&gt; Any</code> and lose all information. A <b>type variable</b> says "whatever type goes in, that type comes out".</p>
+<pre><code class="language-python">from typing import TypeVar
+
+T = TypeVar("T")                    # the old way, works everywhere
+
+def first_old(xs: list[T]) -&gt; T:
+    return xs[0]
+
+def first[T2](xs: list[T2]) -&gt; T2:     # Python 3.12+ syntax, no TypeVar needed
+    return xs[0]
+
+class Stack[T3]:                      # a generic class
+    def __init__(self) -&gt; None:
+        self._items: list[T3] = []
+
+    def push(self, item: T3) -&gt; None:
+        self._items.append(item)
+
+    def pop(self) -&gt; T3:
+        return self._items.pop()
+
+s = Stack[int]()
+s.push(1)
+s.push(2)
+print(first_old(["a", "b"]), first([3, 4]), s.pop())</code></pre>
+<pre class="out">a 3 2</pre>
+  <p>A checker infers that <code>first(["a", "b"])</code> is a <code>str</code> and <code>s.pop()</code> is an <code>int</code>. Since 3.12 you can write <code>def first[T](...)</code> and <code>class Stack[T]</code> and the variable belongs to that function or class only. Older code, and any project supporting Python below 3.12, still uses <code>TypeVar</code>. You can limit a variable with a bound, for example <code>def biggest[T: float](xs: list[T]) -&gt; T</code>. The TypeScript twin is <code>function first&lt;T&gt;(xs: T[]): T</code> in <a href="/ts-generics">Generics</a>.</p>
+
+  <h3>5. Protocol: duck typing a checker can verify</h3>
+<pre><code class="language-python">from typing import Protocol, runtime_checkable
+
+@runtime_checkable
+class Speaker(Protocol):
+    def speak(self) -&gt; str: ...
+
+class Dog:                         # note: does NOT inherit from Speaker
+    def speak(self) -&gt; str:
+        return "woof"
+
+class Rock:
+    pass
+
+def announce(s: Speaker) -&gt; str:
+    return s.speak().upper()
+
+print(announce(Dog()))
+print(isinstance(Dog(), Speaker), isinstance(Rock(), Speaker))</code></pre>
+<pre class="out">WOOF
+True False</pre>
+  <p><code>Dog</code> never mentions <code>Speaker</code>. It fits because it has a matching <code>speak</code> method. That's <b>structural typing</b>. Compare with an abstract base class, where <code>Dog</code> must inherit to qualify (nominal typing). <code>@runtime_checkable</code> lets <code>isinstance</code> work, but it only checks that the method names exist, not their signatures or return types. Skip it unless you need the runtime check.</p>
+
+  <h3>6. TypedDict and Callable</h3>
+<pre><code class="language-python">from typing import TypedDict, Callable
+
+class User(TypedDict):
+    name: str
+    age: int
+
+def greet(u: User) -&gt; str:
+    return f"{u['name']} is {u['age']}"
+
+def apply(fn: Callable[[int], int], x: int) -&gt; int:
+    return fn(x)
+
+user: User = {"name": "Asha", "age": 30}
+print(greet(user), type(user))
+print(apply(lambda n: n * 2, 21))
+
+bad: User = {"name": "Ravi"}        # a checker flags the missing key
+print(bad)</code></pre>
+<pre class="out">Asha is 30 &lt;class 'dict'&gt;
+42
+{'name': 'Ravi'}</pre>
+  <p>A <code>TypedDict</code> is a plain <code>dict</code> at runtime, with zero validation. It only tells the checker which keys exist. That's perfect for typing JSON you already trust. When you need validation, use Pydantic (next step). <code>Callable[[int], int]</code> reads "takes an int, returns an int".</p>
+
+  <h3>7. How FastAPI and Pydantic read your hints</h3>
+  <p>Because hints survive at runtime, libraries can read them. <code>typing.get_type_hints</code> returns them with string forward references resolved to real types.</p>
+<pre><code class="language-python">from typing import get_type_hints
+
+class Item:
+    name: str
+    price: float
+    tags: list[str] | None
+
+def make(item: Item, qty: int = 1) -&gt; dict[str, int]: ...
+
+print(get_type_hints(Item))
+print(get_type_hints(make))</code></pre>
+<pre class="out">{'name': &lt;class 'str'&gt;, 'price': &lt;class 'float'&gt;, 'tags': list[str] | None}
+{'item': &lt;class '__main__.Item'&gt;, 'qty': &lt;class 'int'&gt;, 'return': dict[str, int]}</pre>
+  <p>Pydantic does exactly this on a model class and builds a validator from it. FastAPI does it on your route function: a parameter hinted <code>int</code> becomes a validated int from the path or query string, and one hinted with a Pydantic model becomes a parsed JSON body. See <a href="/fa-basics">Routes, parameters and Pydantic models</a>.</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from pydantic import BaseModel, ValidationError
+
+class Item(BaseModel):
+    name: str
+    price: float
+
+try:
+    Item(name="pen", price="abc")
+except ValidationError as e:
+    print(e.errors()[0]["type"], e.errors()[0]["loc"])
+
+app = FastAPI()
+
+@app.get("/items/{item_id}")
+def read_item(item_id: int, verbose: bool = False):
+    return {"id": item_id, "verbose": verbose}
+
+client = TestClient(app)
+print(client.get("/items/7?verbose=true").json())
+r = client.get("/items/abc")
+print(r.status_code, r.json()["detail"][0]["type"])</code></pre>
+<pre class="out">float_parsing ('price',)
+{'id': 7, 'verbose': True}
+422 int_parsing</pre>
+  <p>The same hints that a checker reads statically are used here to convert and validate. <code>"true"</code> became <code>True</code>, and <code>"abc"</code> for an <code>int</code> gave a 422 with no validation code written.</p>
+
+  <h3>8. Running mypy (or pyright)</h3>
+  <p>Install with <code>pip install mypy</code> and run <code>mypy file.py</code>. Pyright (<code>pip install pyright</code>, or the Pylance editor extension) is the other big checker. Here is a file with three real mistakes:</p>
+<pre><code class="language-python" data-norun>from typing import Protocol
+
+
+class HasArea(Protocol):
+    def area(self) -&gt; float: ...
+
+
+class Square:
+    def __init__(self, side: float) -&gt; None:
+        self.side = side
+
+    def area(self) -&gt; float:
+        return self.side * self.side
+
+
+class Label:
+    text = "hi"
+
+
+def describe(shape: HasArea) -&gt; str:
+    return f"area={shape.area():.1f}"
+
+
+def find_user(users: dict[str, int], name: str) -&gt; int | None:
+    return users.get(name)
+
+
+describe(Square(2))
+describe(Label())
+age = find_user({"a": 30}, "a")
+print(age + 1)
+find_user({"a": "x"}, "a")</code></pre>
+<pre class="out">m1.py:29: error: Argument 1 to "describe" has incompatible type "Label"; expected "HasArea"  [arg-type]
+m1.py:31: error: Unsupported operand types for + ("None" and "int")  [operator]
+m1.py:31: note: Left operand is of type "int | None"
+m1.py:32: error: Dict entry 0 has incompatible type "str": "str"; expected "str": "int"  [dict-item]
+Found 3 errors in 1 file (checked 1 source file)</pre>
+  <p class="cap">Real output from mypy. <code>Square</code> passed because it has an <code>area</code> method. <code>Label</code> failed because it doesn't. The <code>None</code> bug is the classic one.</p>
+  <p>A good setup: run the checker in CI and in your editor, start lenient, and turn on <code>--strict</code> for new modules.</p>
+
+  <h3>9. What Python 3.14 changed about annotations</h3>
+  <p>Before 3.14, Python evaluated annotations the moment <code>def</code> or <code>class</code> ran. That's why you had to quote forward references (<code>"Node"</code>) or write <code>from __future__ import annotations</code>. In <b>3.14</b> annotations are evaluated <b>lazily</b>: they're stored as small functions and only run when something asks for them. A new <code>annotationlib</code> module reads them in three formats: real values, forward-reference placeholders, or plain strings. Most code keeps working unchanged.</p>
+<pre><code class="language-python" data-norun># Python 3.14: no quotes needed for a name defined later
+class Node:
+    def __init__(self, nxt: Node | None = None) -&gt; None:
+        self.nxt = nxt
+
+from annotationlib import get_annotations, Format
+print(get_annotations(Node.__init__, format=Format.STRING))</code></pre>
+<pre class="out">{'nxt': 'Node | None', 'return': 'None'}</pre>
+  <p class="cap">Output from a real Python 3.14 run (our in-browser runner is 3.13, so this block isn't run there). On 3.13 the same class gives a <code>NameError</code> unless you quote <code>"Node"</code>.</p>
+  <p><code>typing.get_type_hints</code> still works. Check which Python your team is on before relying on unquoted forward references.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Passing a type check doesn't mean it's correct at runtime</h4>
+    <p>A checker only sees what your hints promise. Data from JSON, a database or <code>requests</code> arrives as <code>Any</code> or is cast by you. Validate at the boundary (Pydantic) and trust the hints inside.</p></div>
+   <div class="g"><h4>isinstance with a parameterised generic fails</h4>
+    <p><code>isinstance(x, list[int])</code> raises <code>TypeError</code>, because at runtime a list doesn't remember what it holds. Use <code>isinstance(x, list)</code>. Exercise 5.</p></div>
+   <div class="g"><h4>Optional doesn't mean "has a default"</h4>
+    <p><code>def f(x: int | None)</code> still requires the caller to pass <code>x</code>. To make it omittable write <code>x: int | None = None</code>.</p></div>
+   <div class="g"><h4>Any switches the checker off</h4>
+    <p>A value typed <code>Any</code> passes every check and spreads: what you get from it is also <code>Any</code>. Prefer <code>object</code> (you must narrow before use) or a real type. TypeScript's <code>unknown</code> is the closest cousin of <code>object</code>.</p></div>
+   <div class="g"><h4>list[int] is not a list[float]</h4>
+    <p><code>list[int]</code> is not accepted where <code>list[float]</code> is expected, because the callee could append a float to your list of ints. Use <code>Sequence[float]</code> for read-only parameters. Return <code>list[...]</code>, accept <code>Sequence</code> or <code>Iterable</code>.</p></div>
+   <div class="g"><h4>Forward references and import cycles</h4>
+    <p>Before 3.14, a hint naming a class defined later is a <code>NameError</code> unless quoted. Exercise 6 shows what <code>get_type_hints</code> does with a name it can't find.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>FastAPI and Pydantic</h4><ul>
+    <li>Parameter hints decide where each value comes from and how it's validated. Response models and OpenAPI docs are built from them.</li>
+    <li>Pydantic's <code>BaseModel</code> fields are plain hints. <code>str | None = None</code> is an optional field.</li>
+    <li>SQLAlchemy 2 uses <code>Mapped[int]</code> hints to define columns.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>LeetCode's Python templates use <code>List[int]</code> and <code>Optional[ListNode]</code>. They come from <code>typing</code> and are just labels, so you can ignore them or write <code>list[int]</code>.</li>
+    <li><code>Optional[TreeNode]</code> is the reminder that a tree node may be <code>None</code>: check before you touch <code>.left</code>.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>A Protocol for each "interface" (<code>PaymentMethod</code>, <code>Notifier</code>, <code>Strategy</code>) gives you dependency inversion without an inheritance tree. Exercise 9.</li>
+    <li>Generic repositories and caches (<code>Cache[K, V]</code>) show you can design reusable code.</li>
+   </ul></div>
+   <div class="w"><h4>Interviews and teams</h4><ul>
+    <li>Reviewers expect hints on public functions. Be ready to explain <code>X | None</code> handling out loud.</li>
+    <li>Type checkers in CI catch the "NoneType has no attribute" class of production bug.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://docs.python.org/3/library/typing.html">Python docs: typing, support for type hints</a><span>The official reference. Skim the top, then look up each tool as you need it.</span></li>
+   <li><span class="tag read">Read</span><a href="https://fastapi.tiangolo.com/python-types/">FastAPI: Python Types Intro</a><span>A short, friendly tour of hints written for people about to use FastAPI.</span></li>
+   <li><span class="tag read">Read</span><a href="https://mypy.readthedocs.io/en/stable/cheat_sheet_py3.html">mypy: Type hints cheat sheet</a><span>One page of copy-ready examples for every common situation.</span></li>
+   <li><span class="tag read">Read</span><a href="https://realpython.com/python-type-checking/">Real Python: Python Type Checking (Guide)</a><span>A long, careful walk from first hint to running a checker.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.python.org/3/whatsnew/3.14.html">What's new in Python 3.14</a><span>Search for "annotations" to see the lazy evaluation change.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Wrong types, no complaint</h4>
+<pre><code class="language-python">def double(n: int) -&gt; int:
+    return n * 2
+
+print(double(4))
+print(double("ab"))
+print(double([1]))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">8
+abab
+[1, 1]</pre>
+    <p>The hints are ignored at runtime, and <code>*</code> works on strings and lists. A checker would flag the last two calls.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. A union is a real object</h4>
+<pre><code class="language-python">print(int | None)
+print(isinstance(3, int | str), isinstance(None, int | str))
+print(int | None == None | int)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">int | None
+True False
+True</pre>
+    <p><code>int | None</code> is an actual object (a <code>types.UnionType</code>). Since 3.10 <code>isinstance</code> accepts it, and the order of members doesn't matter for equality.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. A TypedDict at runtime</h4>
+<pre><code class="language-python">from typing import TypedDict
+
+class Point(TypedDict):
+    x: int
+    y: int
+
+p: Point = {"x": "left", "y": None}
+print(p, type(p).__name__)
+print(Point.__annotations__)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">{'x': 'left', 'y': None} dict
+{'x': &lt;class 'int'&gt;, 'y': &lt;class 'int'&gt;}</pre>
+    <p>No validation at all, and the value is an ordinary <code>dict</code>. The class only exists for checkers and for libraries that read <code>__annotations__</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Runtime protocol check</h4>
+<pre><code class="language-python">from typing import Protocol, runtime_checkable
+
+@runtime_checkable
+class Closer(Protocol):
+    def close(self) -&gt; None: ...
+
+class A:
+    def close(self, force):        # different signature
+        return 42
+
+class B:
+    close = "not a method"
+
+print(isinstance(A(), Closer), isinstance(B(), Closer))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">True True</pre>
+    <p>Runtime protocol checks only look for an attribute with that name. They don't check signatures, return types, or whether it's callable. A static checker would reject both classes. This is why <code>@runtime_checkable</code> is a weak guarantee.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. isinstance with a generic</h4>
+<pre><code class="language-python">def sum_if_ints(x):
+    if isinstance(x, list[int]):
+        return sum(x)
+    return 0
+
+try:
+    print(sum_if_ints([1, 2, 3]))
+except TypeError as e:
+    print("TypeError:", e)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">TypeError: isinstance() argument 2 cannot be a parameterized generic</pre>
+    <p>A list doesn't know it holds ints, so there's nothing to check. Test the container, then the contents:</p>
+<pre><code class="language-python">def sum_if_ints(x):
+    if isinstance(x, list) and all(isinstance(i, int) for i in x):
+        return sum(x)
+    return 0
+
+print(sum_if_ints([1, 2, 3]), sum_if_ints(["a"]), sum_if_ints("nope"))</code></pre>
+<pre class="out">6 0 0</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. The hint that can't be resolved</h4>
+<pre><code class="language-python">from typing import get_type_hints
+
+def pay(amount: "Decimal") -&gt; None: ...
+
+try:
+    print(get_type_hints(pay))
+except NameError as e:
+    print("NameError:", e)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">NameError: name 'Decimal' is not defined</pre>
+    <p>The hint is a string, and <code>get_type_hints</code> looks the name up in the function's module. This is what happens when FastAPI or Pydantic read a model whose hint was only imported inside an <code>if TYPE_CHECKING:</code> block. Import the name for real:</p>
+<pre><code class="language-python">from decimal import Decimal
+from typing import get_type_hints
+
+def pay(amount: "Decimal") -&gt; None: ...
+
+print(get_type_hints(pay))</code></pre>
+<pre class="out">{'amount': &lt;class 'decimal.Decimal'&gt;, 'return': &lt;class 'NoneType'&gt;}</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Forgetting None</h4>
+<pre><code class="language-python">import re
+
+def year_of(date: str) -&gt; int:
+    m = re.match(r"(\d{4})-\d{2}-\d{2}", date)
+    return int(m.group(1))
+
+print(year_of("2026-12-16"))
+try:
+    print(year_of("16/12/2026"))
+except AttributeError as e:
+    print("AttributeError:", e)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">2026
+AttributeError: 'NoneType' object has no attribute 'group'</pre>
+    <p><code>re.match</code> returns <code>re.Match | None</code>, and mypy or pyright would flag <code>m.group</code> before you ran anything. Handle the <code>None</code> case on purpose:</p>
+<pre><code class="language-python">import re
+
+def year_of(date: str) -&gt; int | None:
+    m = re.match(r"(\d{4})-\d{2}-\d{2}", date)
+    if m is None:
+        return None
+    return int(m.group(1))
+
+print(year_of("2026-12-16"), year_of("16/12/2026"))</code></pre>
+<pre class="out">2026 None</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. A generic Result or Box</h4>
+   <p>Write a generic <code>Cache[K, V]</code> class with <code>put</code>, <code>get</code> (returns <code>V | None</code>) and a <code>get_or</code> method with a default. Use the 3.12 syntax.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">class Cache[K, V]:
+    def __init__(self) -&gt; None:
+        self._data: dict[K, V] = {}
+
+    def put(self, key: K, value: V) -&gt; None:
+        self._data[key] = value
+
+    def get(self, key: K) -&gt; V | None:
+        return self._data.get(key)
+
+    def get_or[D](self, key: K, default: D) -&gt; V | D:
+        return self._data.get(key, default)
+
+c = Cache[str, int]()
+c.put("a", 1)
+print(c.get("a"), c.get("b"), c.get_or("b", -1))</code></pre>
+<pre class="out">1 None -1</pre>
+    <p>A checker knows <code>c.get("a")</code> is <code>int | None</code> and forces you to handle the miss. <code>get_or</code> has its own type variable <code>D</code> so the return type can be the value type or the default's type.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. A Protocol-based notifier</h4>
+   <p>Define a <code>Notifier</code> protocol with <code>send(to: str, msg: str) -&gt; bool</code>. Write two unrelated classes that fit it, and a function <code>alert_all</code> that uses any notifier. No inheritance.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">from typing import Protocol
+
+class Notifier(Protocol):
+    def send(self, to: str, msg: str) -&gt; bool: ...
+
+class EmailNotifier:
+    def send(self, to: str, msg: str) -&gt; bool:
+        print(f"email to {to}: {msg}")
+        return True
+
+class FakeNotifier:                 # handy in tests
+    def __init__(self) -&gt; None:
+        self.sent: list[tuple[str, str]] = []
+
+    def send(self, to: str, msg: str) -&gt; bool:
+        self.sent.append((to, msg))
+        return True
+
+def alert_all(notifier: Notifier, users: list[str]) -&gt; int:
+    return sum(notifier.send(u, "server down") for u in users)
+
+print(alert_all(EmailNotifier(), ["asha", "ravi"]))
+fake = FakeNotifier()
+alert_all(fake, ["asha"])
+print(fake.sent)</code></pre>
+<pre class="out">email to asha: server down
+email to ravi: server down
+2
+[('asha', 'server down')]</pre>
+    <p>The test double needs no mocking library: it just has the right shape. This is the Dependency Inversion idea from <a href="/lld-solid">SOLID</a> without a base class.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>10. A tiny runtime type checker</h4>
+   <p>Write a decorator <code>enforce</code> that reads a function's hints with <code>get_type_hints</code> and raises <code>TypeError</code> if an argument isn't an instance of its plain-class hint (ignore hints that aren't plain classes). This is a toy version of what Pydantic does.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">import functools
+import inspect
+from typing import get_type_hints
+
+def enforce(fn):
+    hints = get_type_hints(fn)
+    sig = inspect.signature(fn)
+
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        bound = sig.bind(*args, **kwargs)
+        for name, value in bound.arguments.items():
+            expected = hints.get(name)
+            if isinstance(expected, type) and not isinstance(value, expected):
+                raise TypeError(
+                    f"{name} must be {expected.__name__}, got {type(value).__name__}"
+                )
+        return fn(*args, **kwargs)
+
+    return wrapper
+
+@enforce
+def repeat(text: str, times: int) -&gt; str:
+    return text * times
+
+print(repeat("ab", 2))
+try:
+    repeat("ab", "2")
+except TypeError as e:
+    print(e)</code></pre>
+<pre class="out">abab
+times must be int, got str</pre>
+    <p>The hints are ordinary data, so a decorator can read them (see <a href="/py-decorators">Decorators</a>). Real libraries also handle unions, generics, conversion and nested models, which is why you use Pydantic instead of writing this.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>Does Python enforce type hints?</h4>
+   <div class="say"><b>Say this:</b> "No. The interpreter stores hints and ignores them, so you can pass a string to a parameter hinted as int. A static checker like mypy or pyright reads them to find bugs before running. Some libraries, like Pydantic and FastAPI, read them at runtime to validate and convert data. So they matter a lot, just not through the interpreter."</div>
+   <p class="fu"><b>Follow-up:</b> "So why use them?" Better editor help, bugs caught in CI (especially <code>None</code> errors), and they double as documentation that can't go stale as easily as comments.</p></div>
+  <div class="qa"><h4>What's the difference between Optional[X] and a default value?</h4>
+   <div class="say"><b>Say this:</b> "<code>Optional[X]</code>, or <code>X | None</code>, only says the value can be None. It says nothing about whether the argument can be omitted. That's controlled by the default, like <code>= None</code>. The checker uses the Optional hint to make me handle the None case before I use the value."</div>
+   <p class="fu"><b>Follow-up:</b> "How do you handle it?" Narrow it: <code>if x is None: return ...</code> or raise, and after that the type is plain <code>X</code>.</p></div>
+  <div class="qa"><h4>What is a Protocol, and how is it different from an abstract base class?</h4>
+   <div class="say"><b>Say this:</b> "A Protocol describes a shape: the methods and attributes something needs. Any class that has them is accepted, with no inheritance. That's structural typing, the typed version of duck typing. An abstract base class is nominal: a class has to inherit from it to count. I use Protocols for interfaces I don't own or want loosely coupled, and ABCs when I want shared code or a runtime guarantee."</div>
+   <p class="fu"><b>Follow-up:</b> "Does isinstance work?" Only with <code>@runtime_checkable</code>, and then it checks just that the names exist.</p></div>
+  <div class="qa"><h4>How do generics work in Python, and how do they compare to TypeScript?</h4>
+   <div class="say"><b>Say this:</b> "A type variable stands for whatever type the caller uses, so a function like <code>first(xs: list[T]) -&gt; T</code> returns the same type it was given. Since 3.12 you can write <code>def first[T](...)</code> and <code>class Stack[T]</code> directly; before that you declared <code>T = TypeVar('T')</code>. It's the same idea as TypeScript generics, but a checker enforces it and nothing is erased or checked at runtime beyond what libraries choose to read."</div></div>
+  <div class="qa"><h4>How does FastAPI use type hints?</h4>
+   <div class="say"><b>Say this:</b> "FastAPI inspects the signature of the route function at startup. A parameter whose name matches the path is a path parameter; a simple type like int is a query parameter; a Pydantic model is the JSON body. It converts and validates using the hints, returns a 422 with details if validation fails, and builds the OpenAPI docs from the same information."</div>
+   <p class="fu"><b>Follow-up:</b> "What does a response_model do?" It validates and filters what you return, using the model's fields, so you don't leak extra data such as a password hash.</p></div>
+  <div class="qa"><h4>What changed with annotations in Python 3.14?</h4>
+   <div class="say"><b>Say this:</b> "Annotations are now evaluated lazily. They're stored and only computed when something reads them, so forward references work without quotes and you don't need <code>from __future__ import annotations</code>. There's a new <code>annotationlib</code> module to read them as values, forward-reference markers or strings. For most code nothing changes."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

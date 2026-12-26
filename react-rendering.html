@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How React renders (React) · Study hub</title>
+<meta name="description" content="Render vs commit, what triggers a re-render, why children re-render, and the virtual DOM in plain words.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/react-rendering">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="How React renders (React) · Study hub">
+<meta property="og:description" content="Render vs commit, what triggers a re-render, why children re-render, and the virtual DOM in plain words.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/react-rendering">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="react-rendering">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react" open><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready on" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="react-rendering">
+ <div class="crumb">React</div>
+ <h1>How React renders</h1>
+ <p class="hook">A "render" is just React calling your function. It is not a screen update, and most renders change nothing on screen.</p>
+ <div class="meta"><span>About 25 min to read, 50 min to practise</span><button class="donebtn" data-done="react-rendering" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>React works in two phases. In the render phase it calls your components, which must be pure, to produce a description of the UI. In the commit phase it compares that description with the previous one and changes only the DOM nodes that differ. A component re-renders when its own state changes, when its parent re-renders, or when a context it reads changes. Children re-render with the parent even if their props are identical, because React doesn't compare props by default. Rendering is usually cheap, and a render that changes no DOM is not a bug, only a cost you measure before you worry about it.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: redraw the blueprint, then send the builders</h2>
+  <div class="analogy">
+   <p>Think of an architect and a building crew. Whenever something changes, the architect redraws the <b>whole blueprint</b> from scratch. That's cheap: paper and pencil. This is the <b>render phase</b>.</p>
+   <p>Then someone lays the new blueprint over the old one and writes a short list: "change this label, add one door". Only that list goes to the crew, who do the slow, expensive work on the real building. This is the <b>commit phase</b>.</p>
+   <p>If the new blueprint is identical to the old one, the list is empty and the crew never leaves the van. The architect still did the drawing, though. That is what people mean by a <b>wasted render</b>: the drawing cost a little, the building was never touched.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>React's own docs describe three steps: <b>trigger</b>, <b>render</b>, <b>commit</b>.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Step</th><th>What happens</th><th>Touches the DOM?</th></tr></thead>
+   <tbody>
+    <tr><td>Trigger</td><td>The first <code>root.render()</code>, or a state update (including one that reaches you from a parent or a context change).</td><td>No</td></tr>
+    <tr><td>Render phase</td><td>React calls your component functions top-down. Each returns <b>React elements</b>: plain objects such as <code>{type: "button", props: {...}}</code>.</td><td>No</td></tr>
+    <tr><td>Commit phase</td><td>React compares the new element tree to the previous one and applies the differences to the real DOM. Then the browser paints, and effects run.</td><td>Yes, only what changed</td></tr>
+   </tbody>
+  </table></div>
+  <p>The tree of elements is often called the <b>virtual DOM</b>. It is nothing magical: ordinary JavaScript objects that describe what the DOM should look like. Comparing two of them is far cheaper than touching the real DOM, which has layout and paint costs attached.</p>
+  <p>Your UI is a <b>component tree</b>: <code>App</code> renders <code>Header</code> and <code>Cart</code>, <code>Cart</code> renders several <code>Row</code>s, and so on. React walks it depth-first, exactly like a traversal in a <a href="/dsa-trees">DSA tree problem</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>The old way of building UIs was imperative: "find that node, change its text, add a class". Keeping the DOM in sync with your data by hand is where most UI bugs came from. React flips it: you describe the UI for the <b>current data</b>, and React works out the DOM changes. For that to be safe, rendering has to be a pure calculation: same props, state and context in, same elements out.</p>
+  <p>Purity is also what lets React be clever. It can pause, restart or throw away a render, run it twice in development to catch impurities (that is what <code>StrictMode</code> does), and batch several updates into one render. None of that works if render has side effects.</p>
+  <p>Why not skip children whose props didn't change? Because comparing props isn't free either, and for most components re-running the function costs about the same as comparing. React picks the simple default and gives you opt-ins (<code>React.memo</code>, covered in <a href="/memoization">useMemo, useCallback and React.memo</a>) for the few places where it pays off.</p>
+  <p>Why you should care: "why did this re-render?" is one of the most common React interview questions, and the honest answer is a short list of triggers plus one rule about children.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <p>All the examples below run in a fake browser. Each component pushes a line into a <code>log</code> array whenever its function runs, so you can see renders directly.</p>
+
+  <h3>1. A render is your function being called</h3>
+<pre><code class="language-jsx">import { useState } from "react";
+
+const log = [];
+
+function Counter() {
+  log.push("render Counter");
+  const [n, setN] = useState(0);
+  return &lt;button onClick={() =&gt; setN(n + 1)}&gt;Clicked {n}&lt;/button&gt;;
+}
+
+render(&lt;Counter /&gt;);
+console.log(log.join(", "), "|", text());
+click("Clicked 0");
+console.log(log.join(", "), "|", text());</code></pre>
+<pre class="out">render Counter | Clicked 0
+render Counter, render Counter | Clicked 1</pre>
+  <p>The first render is the mount. The click sets state, which triggers a second render, which produces new text, which the commit phase writes into the button.</p>
+
+  <h3>2. Children re-render with their parent</h3>
+<pre><code class="language-jsx">import { useState } from "react";
+
+const log = [];
+
+function Child({ label }) {
+  log.push("Child");
+  return &lt;p&gt;{label}&lt;/p&gt;;
+}
+
+function Parent() {
+  log.push("Parent");
+  const [n, setN] = useState(0);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setN(n + 1)}&gt;count {n}&lt;/button&gt;
+      &lt;Child label="static" /&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Parent /&gt;);
+log.length = 0;          // forget the mount, watch only the update
+click("count 0");
+console.log(log.join(", "));</code></pre>
+<pre class="out">Parent, Child</pre>
+  <p><code>Child</code> got the same <code>label</code> as before and still ran. That is the default rule: <b>when a component renders, every component it returns re-renders too</b>, all the way down, whatever the props are.</p>
+<pre class="diagram">  setN() called in Parent
+          │
+          ▼
+       Parent  ◄── re-renders (its state changed)
+        ├── button   (DOM change: text "count 0" ► "count 1")
+        └── Child    ◄── re-renders (parent did), same output
+              └── p  (no DOM change)</pre>
+  <p class="cap">Only the button's text is touched in the commit phase. The paragraph is compared and left alone.</p>
+
+  <h3>3. Children passed in from above don't re-render</h3>
+<pre><code class="language-jsx">import { useState } from "react";
+
+const log = [];
+
+function Child({ label }) {
+  log.push("Child");
+  return &lt;p&gt;{label}&lt;/p&gt;;
+}
+
+function Slot({ children }) {
+  const [n, setN] = useState(0);
+  log.push("Slot");
+  return &lt;div&gt;&lt;button onClick={() =&gt; setN(n + 1)}&gt;slot {n}&lt;/button&gt;{children}&lt;/div&gt;;
+}
+
+function App() {
+  log.push("App");
+  return &lt;Slot&gt;&lt;Child label="kid" /&gt;&lt;/Slot&gt;;
+}
+
+render(&lt;App /&gt;);
+log.length = 0;
+click("slot 0");
+console.log(log.join(", "));</code></pre>
+<pre class="out">Slot</pre>
+  <p>The rule in step 2 says "components <i>it returns</i>". The <code>&lt;Child /&gt;</code> element here was created by <code>App</code>, not by <code>Slot</code>. <code>Slot</code> re-ran, but the <code>children</code> it received are the same element object as last time, so React reuses it without calling <code>Child</code>. This is why moving state down, or passing JSX as <code>children</code>, is the cheapest performance fix there is.</p>
+
+  <h3>4. A context change re-renders its readers</h3>
+<pre><code class="language-jsx">import { useState, createContext, useContext } from "react";
+
+const ThemeCtx = createContext("light");
+const log = [];
+
+function Label() {
+  log.push("Label");
+  const theme = useContext(ThemeCtx);
+  return &lt;p&gt;theme: {theme}&lt;/p&gt;;
+}
+
+function Middle() {
+  log.push("Middle");
+  return &lt;Label /&gt;;
+}
+
+function App() {
+  log.push("App");
+  const [theme, setTheme] = useState("light");
+  return (
+    &lt;ThemeCtx.Provider value={theme}&gt;
+      &lt;button onClick={() =&gt; setTheme("dark")}&gt;go dark&lt;/button&gt;
+      &lt;Middle /&gt;
+    &lt;/ThemeCtx.Provider&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+log.length = 0;
+click("go dark");
+console.log(log.join(", "), "|", text("p"));</code></pre>
+<pre class="out">App, Middle, Label | theme: dark</pre>
+  <p>Here <code>Middle</code> re-ran only because <code>App</code> did. The context trigger matters when a <i>memoised or children-passed</i> component sits in between: a component that calls <code>useContext</code> re-renders whenever the provider's value changes, however deep it is and whatever its parents skip. Details in <a href="/context-state">Context vs state libraries</a>.</p>
+
+  <h3>5. Same state means React bails out</h3>
+<pre><code class="language-jsx">import { useState } from "react";
+
+const log = [];
+
+function Toggle() {
+  log.push("render");
+  const [on, setOn] = useState(true);
+  return &lt;button onClick={() =&gt; setOn(true)}&gt;on? {String(on)}&lt;/button&gt;;
+}
+
+render(&lt;Toggle /&gt;);
+click("on? true");
+click("on? true");
+console.log(log.length, "renders in total");</code></pre>
+<pre class="out">1 renders in total</pre>
+  <p>React compares the new state with the old using <code>Object.is</code>. If they're equal it skips re-rendering the component and its children, and nothing is committed. One footnote: the docs say React may occasionally call the component once more before it bails out. That shouldn't matter, because a pure component can be called any number of times.</p>
+  <p>This also means <b>the new value has to be a new object</b> if you want an update. Exercise 6 shows what happens when it isn't.</p>
+
+  <h3>6. The commit phase reuses DOM nodes</h3>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function Panel() {
+  const [n, setN] = useState(0);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setN(n + 1)}&gt;tick {n}&lt;/button&gt;
+      &lt;p className="a"&gt;stays&lt;/p&gt;
+      &lt;p className="b"&gt;{n % 2 === 0 ? "even" : "odd"}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Panel /&gt;);
+const a = document.querySelector(".a");
+const b = document.querySelector(".b");
+click("tick 0");
+console.log(a === document.querySelector(".a"), b === document.querySelector(".b"), b.textContent);</code></pre>
+<pre class="out">true true odd</pre>
+  <p>Both paragraphs are the very same DOM nodes after the update. The diff found that only one text string changed, so only that string was written. This is what "virtual DOM and diffing" means in practice: React keeps nodes alive and patches them. How it matches old and new elements inside lists is the next topic, <a href="/keys-reconciliation">Keys and reconciliation</a>.</p>
+
+  <h3>7. The component tree is walked depth-first</h3>
+<pre><code class="language-jsx">const log = [];
+
+function Node({ name, kids = [] }) {
+  log.push(name);
+  return kids.map((k) =&gt; &lt;Node key={k.name} {...k} /&gt;);
+}
+
+const tree = { name: "A", kids: [{ name: "B", kids: [{ name: "D" }] }, { name: "C" }] };
+render(&lt;Node {...tree} /&gt;);
+console.log(log.join(" "));</code></pre>
+<pre class="out">A B D C</pre>
+<pre class="diagram">        A
+       ╱ ╲
+      B   C        render order: A, B, D, C  (pre-order DFS)
+      │
+      D</pre>
+
+  <h3>8. Measuring renders</h3>
+  <p>Don't guess which components are slow. The React DevTools Profiler records each commit and shows which components rendered and why. For code-level counting, React has a <code>&lt;Profiler&gt;</code> component that calls you after every commit of the subtree inside it.</p>
+<pre><code class="language-jsx">import { useState, Profiler } from "react";
+
+const rows = [];
+function onRender(id, phase) {
+  rows.push(id + " " + phase);
+}
+
+function App() {
+  const [n, setN] = useState(0);
+  return (
+    &lt;Profiler id="cart" onRender={onRender}&gt;
+      &lt;button onClick={() =&gt; setN(n + 1)}&gt;add {n}&lt;/button&gt;
+    &lt;/Profiler&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+click("add 0");
+console.log(rows.join("\n"));</code></pre>
+<pre class="out">cart mount
+cart update</pre>
+  <p>The real callback also receives timings (<code>actualDuration</code> and more), which I left out because they change every run. Profiling is turned off in normal production builds, so you measure in development or a profiling build. The full workflow is in <a href="/performance">Profiling and performance</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>"Re-render" does not mean "the DOM changed"</h4>
+    <p>A component can render a hundred times and write to the DOM zero times. When someone says "it re-renders too much", ask whether it's slow, not whether it renders.</p></div>
+   <div class="g"><h4>Props changing is not a trigger</h4>
+    <p>New props only appear because a parent rendered. The real triggers are state (yours or an ancestor's), and context. "The parent re-rendered" is the answer to most "why did my component render" questions.</p></div>
+   <div class="g"><h4>Render must be pure</h4>
+    <p>Don't mutate outside variables, write to the DOM, or call <code>fetch</code> while rendering. In development <code>StrictMode</code> calls components twice so such bugs show up. That's why the demos here, which skip StrictMode, would log each render once, but a real dev build would log it twice.</p></div>
+   <div class="g"><h4>Plain variables don't trigger renders</h4>
+    <p>Changing a normal variable, a module-level object or a mutated state object changes nothing on screen, because React was never told. Exercises 5 and 6 show both.</p></div>
+   <div class="g"><h4>State at the top re-renders everything below</h4>
+    <p>Typing in one input that lives next to a big list re-renders the list on every keystroke. Move the state down into the input's own component. Exercise 7.</p></div>
+   <div class="g"><h4>Defining a component inside another component</h4>
+    <p>Each render creates a brand-new function, so React sees a different component type and throws away the old subtree, state included. Define components at the top level.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>Every performance conversation in a React codebase starts with "what re-renders when I type here".</li>
+    <li>Pure rendering is why the same component works on the server (SSR) and in the browser.</li>
+    <li>The Profiler tab in React DevTools is the first tool to open for a slow screen.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>The component tree is an n-ary tree, rendered in depth-first order. Step 7 is a pre-order traversal. See <a href="/dsa-trees">Trees: DFS and BFS</a>.</li>
+    <li>The diff in exercise 8 is a recursive tree comparison.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>In a machine-coding round, keep state as low in the tree as it can go, and pass JSX as <code>children</code> to avoid pointless renders.</li>
+    <li>Interviewers watch whether typing in a search box re-renders the whole results list.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Server rendering runs the render phase on the server and sends HTML, then the browser "hydrates" it by attaching handlers to those same nodes.</li>
+    <li>Fewer DOM writes and smaller trees are the front-end half of a latency budget.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://react.dev/learn/render-and-commit">Render and Commit</a><span>The official three-step model in one short page. Read it before anything else.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.joshwcomeau.com/react/why-react-re-renders/">Why React Re-Renders</a><span>Josh Comeau's clear walk through triggers, children and what "wasted" really costs.</span></li>
+   <li><span class="tag read">Read</span><a href="https://overreacted.io/react-as-a-ui-runtime/">React as a UI Runtime</a><span>Dan Abramov's long deep dive into elements, reconciliation and batching. Read it in two sittings.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/learn/understanding-your-ui-as-a-tree">Understanding Your UI as a Tree</a><span>Short page on the render tree and the module tree, with diagrams.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/reference/react/Profiler">&lt;Profiler&gt; reference</a><span>The exact arguments <code>onRender</code> receives, and the production-build caveat.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Typing next to a list</h4>
+<pre><code class="language-jsx">import { useState } from "react";
+
+const log = [];
+
+function Row({ id }) {
+  log.push("Row " + id);
+  return &lt;li&gt;{id}&lt;/li&gt;;
+}
+
+function App() {
+  const [text, setText] = useState("");
+  return (
+    &lt;div&gt;
+      &lt;input aria-label="search" value={text} onChange={(e) =&gt; setText(e.target.value)} /&gt;
+      &lt;ul&gt;{[1, 2, 3].map((id) =&gt; &lt;Row key={id} id={id} /&gt;)}&lt;/ul&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+log.length = 0;
+type("search", "ab");
+console.log(log.length, "Row renders");</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">6 Row renders</pre>
+    <p><code>type</code> fires one input event per character, so there are two state updates, two renders of <code>App</code>, and three <code>Row</code>s each time. The rows never change, and they still re-render.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. A conditional block</h4>
+<pre><code class="language-jsx">import { useState } from "react";
+
+const log = [];
+
+function Price({ cents }) {
+  log.push("Price");
+  return &lt;span&gt;{cents}&lt;/span&gt;;
+}
+
+function Cart() {
+  const [open, setOpen] = useState(false);
+  log.push("Cart");
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setOpen(!open)}&gt;toggle&lt;/button&gt;
+      {open &amp;&amp; &lt;p&gt;details&lt;/p&gt;}
+      &lt;Price cents={500} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Cart /&gt;);
+log.length = 0;
+click("toggle");
+click("toggle");
+console.log(log.join(" "));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">Cart Price Cart Price</pre>
+    <p>Two clicks, two renders of <code>Cart</code>, and <code>Price</code> follows each time. The details paragraph appearing and disappearing doesn't change that: <code>Price</code> re-renders because its parent did.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Reading state right after setting it</h4>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function Counter() {
+  const [n, setN] = useState(0);
+  return (
+    &lt;button onClick={() =&gt; { setN(n + 1); console.log("inside handler:", n); }}&gt;
+      n = {n}
+    &lt;/button&gt;
+  );
+}
+
+render(&lt;Counter /&gt;);
+click("n = 0");
+console.log("after:", text());</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">inside handler: 0
+after: n = 1</pre>
+    <p><code>setN</code> doesn't change <code>n</code> in the running handler. It schedules a new render, and that render gets a new <code>n</code>. The handler still sees the value from the render it was created in. This idea gets its own topic: <a href="/state-updates">State, batching and immutability</a>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Which components run?</h4>
+   <p>Using step 3's <code>Slot</code> and <code>Child</code>, suppose <code>App</code> instead wrote <code>function App() { return &lt;Wrapper /&gt; }</code>, and <code>Wrapper</code> itself holds the state and returns <code>&lt;Child label="kid" /&gt;</code> directly. After a click in <code>Wrapper</code>, does <code>Child</code> render?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Yes. Now <code>Wrapper</code> creates the <code>&lt;Child /&gt;</code> element itself, so every time <code>Wrapper</code> runs it makes a fresh element and React calls <code>Child</code>. The difference from step 3 is <b>who creates the element</b>, not where it ends up on screen.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. The like button that never updates</h4>
+<pre><code class="language-jsx">let clicks = 0;
+
+function Likes() {
+  return &lt;button onClick={() =&gt; { clicks++; }}&gt;Likes: {clicks}&lt;/button&gt;;
+}
+
+render(&lt;Likes /&gt;);
+click("Likes: 0");
+click("Likes: 0");
+console.log(clicks, "|", text());</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">2 | Likes: 0</pre>
+    <p>The variable did change (it says 2), but React was never told, so it never rendered again. Anything that should show on screen and change over time belongs in state:</p>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function Likes() {
+  const [clicks, setClicks] = useState(0);
+  return &lt;button onClick={() =&gt; setClicks(clicks + 1)}&gt;Likes: {clicks}&lt;/button&gt;;
+}
+
+render(&lt;Likes /&gt;);
+click("Likes: 0");
+click("Likes: 1");
+console.log(text());</code></pre>
+<pre class="out">Likes: 2</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. Mutating the state object</h4>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function Profile() {
+  const [user, setUser] = useState({ name: "Asha", visits: 0 });
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; { user.visits++; setUser(user); }}&gt;visit&lt;/button&gt;
+      &lt;p&gt;{user.name}: {user.visits}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Profile /&gt;);
+click("visit");
+click("visit");
+console.log(text("p"));   // expected Asha: 2</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">Asha: 0</pre>
+    <p>The object was changed in place and the same object was passed to <code>setUser</code>. React compares with <code>Object.is</code>, sees the same reference, and bails out. The data is now 2 and the screen still says 0. Hand React a new object:</p>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function Profile() {
+  const [user, setUser] = useState({ name: "Asha", visits: 0 });
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setUser({ ...user, visits: user.visits + 1 })}&gt;visit&lt;/button&gt;
+      &lt;p&gt;{user.name}: {user.visits}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Profile /&gt;);
+click("visit");
+click("visit");
+console.log(text("p"));</code></pre>
+<pre class="out">Asha: 2</pre>
+    <p>The same idea, from the JavaScript side, is in <a href="/values-references">Values, references and copying</a>, and in Python as <a href="/py-references">Names, references and mutability</a>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Every keystroke re-renders the list</h4>
+   <p>Exercise 1 renders the rows six times for two characters. Change it so typing doesn't re-render any <code>Row</code>.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Move the state into its own component, so <code>App</code> no longer owns it and never re-renders on typing:</p>
+<pre><code class="language-jsx">import { useState } from "react";
+
+const log = [];
+
+function Row({ id }) {
+  log.push("Row " + id);
+  return &lt;li&gt;{id}&lt;/li&gt;;
+}
+
+function SearchBox() {
+  const [text, setText] = useState("");
+  return &lt;input aria-label="search" value={text} onChange={(e) =&gt; setText(e.target.value)} /&gt;;
+}
+
+function App() {
+  return (
+    &lt;div&gt;
+      &lt;SearchBox /&gt;
+      &lt;ul&gt;{[1, 2, 3].map((id) =&gt; &lt;Row key={id} id={id} /&gt;)}&lt;/ul&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+log.length = 0;
+type("search", "ab");
+console.log(log.length, "Row renders");</code></pre>
+<pre class="out">0 Row renders</pre>
+    <p>State that only one subtree needs should live in that subtree. If the list needs the text too (to filter), keep the state in the parent and reach for memoisation instead.</p>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. Tiny tree diff</h4>
+   <p>Write <code>diff(oldNode, newNode)</code> for trees of <code>{type, props, children}</code> nodes (text children are plain strings). It should return a list of patch strings: create, remove, replace (when the type differs), set text, and set a changed prop. This is the idea behind the commit phase, without the real DOM.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">function diff(oldNode, newNode, path = "root") {
+  if (oldNode === undefined) return [`${path}: create ${label(newNode)}`];
+  if (newNode === undefined) return [`${path}: remove ${label(oldNode)}`];
+  if (typeof oldNode === "string" || typeof newNode === "string") {
+    return oldNode === newNode ? [] : [`${path}: set text "${newNode}"`];
+  }
+  if (oldNode.type !== newNode.type) {
+    return [`${path}: replace ${label(oldNode)} with ${label(newNode)}`];
+  }
+  const patches = [];
+  const keys = new Set([...Object.keys(oldNode.props), ...Object.keys(newNode.props)]);
+  for (const key of keys) {
+    if (oldNode.props[key] !== newNode.props[key]) {
+      patches.push(`${path}: set ${key}=${newNode.props[key]}`);
+    }
+  }
+  const count = Math.max(oldNode.children.length, newNode.children.length);
+  for (let i = 0; i &lt; count; i++) {
+    patches.push(...diff(oldNode.children[i], newNode.children[i], `${path}/${newNode.type}[${i}]`));
+  }
+  return patches;
+}
+const label = (n) =&gt; (typeof n === "string" ? `"${n}"` : `&lt;${n.type}&gt;`);
+const el = (type, props, ...children) =&gt; ({ type, props, children });
+
+const before = el("div", { class: "card" }, el("h1", {}, "Cart"), el("p", {}, "2 items"));
+const after = el("div", { class: "card" }, el("h1", {}, "Cart"), el("p", {}, "3 items"), el("button", {}, "Pay"));
+console.log(diff(before, after).join("\n"));
+console.log("--");
+console.log(diff(el("div", {}, el("p", {}, "x")), el("section", {}, el("p", {}, "x"))).join("\n"));</code></pre>
+<pre class="out">root/div[1]/p[0]: set text "3 items"
+root/div[2]: create &lt;button&gt;
+--
+root: replace &lt;div&gt; with &lt;section&gt;</pre>
+    <p>Note the second case: when the type differs at a position, the diff doesn't look inside. It replaces the whole subtree. Real React does the same, which is why changing a wrapper's type resets all the state below it. Real React also compares list children by key, not just by position, which is the next topic.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. A search page that doesn't re-render the results</h4>
+   <p>Build a page with a search input and a results list of three items. The list must filter by what you type, and you must show (with a render log) how many times the heavy <code>Results</code> component ran. Then explain the cost of the design.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Filtering needs the text in the results, so the state has to live in a shared parent. The list will re-render on each keystroke, and that is correct, because its output changes. What you can avoid is re-rendering <i>other</i> things. Pass static content in as <code>children</code> so only the parts that depend on the text re-run:</p>
+<pre><code class="language-jsx">import { useState } from "react";
+
+const log = [];
+
+function Results({ items, query }) {
+  log.push("Results");
+  const shown = items.filter((s) =&gt; s.includes(query));
+  return &lt;ul&gt;{shown.map((s) =&gt; &lt;li key={s}&gt;{s}&lt;/li&gt;)}&lt;/ul&gt;;
+}
+
+function Footer() {
+  log.push("Footer");
+  return &lt;p className="foot"&gt;Footer&lt;/p&gt;;
+}
+
+function Search({ items, children }) {
+  const [query, setQuery] = useState("");
+  return (
+    &lt;div&gt;
+      &lt;input aria-label="q" value={query} onChange={(e) =&gt; setQuery(e.target.value)} /&gt;
+      &lt;Results items={items} query={query} /&gt;
+      {children}
+    &lt;/div&gt;
+  );
+}
+
+function App() {
+  return (
+    &lt;Search items={["apple", "apricot", "banana"]}&gt;
+      &lt;Footer /&gt;
+    &lt;/Search&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+log.length = 0;
+type("q", "ap");
+console.log(log.join(", "));
+console.log(text("ul"));</code></pre>
+<pre class="out">Results, Results
+appleapricot</pre>
+    <p>Two keystrokes mean two <code>Results</code> renders, and <code>Footer</code> never re-ran because <code>App</code> created it. If <code>Results</code> were genuinely expensive, the next tools are <code>useMemo</code> for the filtering, or <code>React.memo</code> plus stable props, which come in <a href="/memoization">the memoisation topic</a>. Measure first.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What is the difference between render and commit?</h4>
+   <div class="say"><b>Say this:</b> "Render is React calling my components to work out what the UI should look like. It's pure and doesn't touch the DOM. Commit is when React compares the result with the previous tree and applies only the differences to the real DOM. A component can render without any commit changes, which is why a re-render isn't automatically expensive."</div>
+   <p class="fu"><b>Follow-up:</b> "When do effects run?" After the commit, once the DOM is updated and the browser has had a chance to paint (layout effects run earlier, before paint).</p></div>
+  <div class="qa"><h4>What causes a component to re-render?</h4>
+   <div class="say"><b>Say this:</b> "Three things: its own state changing, its parent re-rendering, or a context it reads changing. Props changing is just a side effect of the parent rendering. If a state setter is called with the same value, React bails out and skips it."</div>
+   <p class="fu"><b>Follow-up:</b> "Why does a child re-render when its props are identical?" React doesn't compare props unless you wrap the child in <code>React.memo</code>. Re-running a function is usually about as cheap as comparing.</p></div>
+  <div class="qa"><h4>What is the virtual DOM, and why is it faster?</h4>
+   <div class="say"><b>Say this:</b> "It's a tree of plain JavaScript objects describing the UI. React builds a new one on each render and diffs it against the last one, then updates only the changed real DOM nodes. It isn't faster than hand-tuned DOM code. The benefit is that I describe the UI declaratively, and React keeps the DOM correct with reasonable efficiency."</div>
+   <p class="fu"><b>Follow-up:</b> "So React is not always faster than vanilla JS?" Right, it's a trade of some overhead for correctness and maintainability. Avoid claiming the virtual DOM is always faster.</p></div>
+  <div class="qa"><h4>A typing input makes the whole page laggy. What do you do?</h4>
+   <div class="say"><b>Say this:</b> "First I'd confirm with the Profiler which components render on each keystroke and how long they take. Usually the fix is to move the input's state down into its own component, or pass the heavy parts as children so the parent's updates don't reach them. If the heavy component really must re-render, I'd memoise it or its expensive calculation. Memoisation comes last, not first."</div></div>
+  <div class="qa"><h4>Why must render be pure?</h4>
+   <div class="say"><b>Say this:</b> "React may call a component more than once, pause it, or discard the result, and in development StrictMode deliberately renders twice. If render mutates something or fires a request, those repeated calls cause bugs. Side effects go in event handlers or effects."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graphs: BFS, DFS, topo sort, Dijkstra (DSA in Python) · Study hub</title>
+<meta name="description" content="Adjacency lists, grid BFS, cycle detection, topological sort, union-find and shortest paths.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/dsa-graphs">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Graphs: BFS, DFS, topo sort, Dijkstra (DSA in Python) · Study hub">
+<meta property="og:description" content="Adjacency lists, grid BFS, cycle detection, topological sort, union-find and shortest paths.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/dsa-graphs">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="dsa-graphs">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa" open><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready on" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="dsa-graphs">
+ <div class="crumb">DSA patterns (in Python)</div>
+ <h1>Graphs: BFS, DFS, topo sort, Dijkstra</h1>
+ <p class="hook">A graph is just things and the links between them, and a handful of traversal patterns solve most of what you'll be asked.</p>
+ <div class="meta"><span>About 55 min to read, 120 min to practise</span><button class="donebtn" data-done="dsa-graphs" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>A graph is nodes plus edges, stored as an adjacency list (a dict from each node to its neighbours), and a grid is a graph you never build, whose neighbours are the four cells around you. <b>BFS</b> uses a queue and finds the fewest-edges path in an unweighted graph; start it from many nodes at once for "spreads every minute" problems. <b>DFS</b> goes deep, and answers connectivity, island counting and cycle questions, with colours (unvisited, in progress, done) to catch cycles in directed graphs. <b>Topological sort</b> orders a DAG so every prerequisite comes first, by Kahn's algorithm (peel off in-degree zero) or DFS postorder; if you can't order everything, there's a cycle. <b>Union-find</b> merges groups and asks "same group?" in near-constant time. <b>Dijkstra</b> finds cheapest paths with a heap, but only for non-negative weights; with negative edges use Bellman-Ford.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: a metro map, a pond and a to-do list</h2>
+  <div class="analogy">
+   <p>A metro map is a graph: stations are <b>nodes</b>, the track between two stations is an <b>edge</b>. Some tracks are one-way (a <b>directed</b> graph), and some have a travel time (<b>weighted</b>).</p>
+   <p><b>BFS</b> is dropping a stone in a pond. The ripple reaches every place one step away, then every place two steps away, and so on. The first time the ripple touches a station is by the fewest stops. <b>DFS</b> is exploring a maze with a ball of string: go down one corridor as far as it goes, and when you hit a dead end, walk back along the string to the last junction and try the next turn.</p>
+   <p><b>Topological sort</b> is getting dressed: socks before shoes, trousers before belt. It's an order that respects "A must come before B". If the rules say socks before shoes and shoes before socks, no order exists, and that's a <b>cycle</b>. <b>Union-find</b> is groups of friends at a party: when two people are introduced, their whole groups merge, and you can instantly tell whether two people are in the same group. <b>Dijkstra</b> is the cheapest route when every road has a toll: always extend the cheapest unfinished trip.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>A <b>graph</b> has <b>V</b> nodes (vertices) and <b>E</b> edges. Words you need:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Word</th><th>Meaning</th></tr></thead>
+   <tbody>
+    <tr><td><b>directed / undirected</b></td><td>An edge A→B may only go one way, or it works both ways (store it twice).</td></tr>
+    <tr><td><b>weighted</b></td><td>Each edge has a cost: distance, time, price.</td></tr>
+    <tr><td><b>path, cycle</b></td><td>A path is a walk along edges. A cycle is a path that returns to where it started.</td></tr>
+    <tr><td><b>connected component</b></td><td>A group of nodes that can all reach each other (ignoring direction).</td></tr>
+    <tr><td><b>DAG</b></td><td>Directed acyclic graph: arrows with no loops. Dependencies, build steps, course prerequisites.</td></tr>
+    <tr><td><b>in-degree</b></td><td>How many edges point into a node.</td></tr>
+   </tbody>
+  </table></div>
+  <p>A tree is a graph with no cycles that is connected, so everything on <a href="/dsa-trees">Trees</a> carries over, plus one new job: a graph can loop back, so you must remember what you've <b>seen</b>.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Representation</th><th>Space</th><th>Best for</th></tr></thead>
+   <tbody>
+    <tr><td><b>Adjacency list</b>: <code>{node: [neighbours]}</code></td><td>O(V + E)</td><td>The default. Listing a node's neighbours is cheap.</td></tr>
+    <tr><td><b>Adjacency matrix</b>: <code>m[a][b] = 1</code></td><td>O(V²)</td><td>Dense graphs, and "is there an edge a-b?" in O(1).</td></tr>
+    <tr><td><b>Edge list</b>: <code>[(a, b), ...]</code></td><td>O(E)</td><td>What the input usually looks like. Union-find and Bellman-Ford use it directly.</td></tr>
+    <tr><td><b>Implicit graph</b></td><td>none</td><td>Grids, word ladders, puzzle states: compute neighbours on the fly.</td></tr>
+   </tbody>
+  </table></div>
+  <div class="note"><b>How to recognise it:</b> the problem mentions connections, dependencies, prerequisites, networks, routes, "can you get from A to B", "minimum steps", a grid of cells you move around, or groups that merge. A grid with "find the shortest path" is BFS. "Count the regions" is DFS or union-find. "Order the tasks" is topological sort. "Cheapest route" is Dijkstra.</div>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Almost every graph algorithm is "visit nodes in some order, never visit one twice". The difference between the algorithms is which node you pick next. A <b>queue</b> picks the oldest discovered node, which makes you finish all nodes at distance 1 before distance 2, so BFS gives shortest paths in edge count. A <b>stack</b> (or recursion) picks the newest, which goes deep. A <b>heap</b> picks the cheapest, which is Dijkstra. Swap the container, change the algorithm.</p>
+  <p>The cost is counted in V and E, not just n. A traversal with a <code>seen</code> set touches each node once and each edge once (twice if undirected), so BFS and DFS are O(V + E). On an R by C grid, V = R·C and E is about 4·V, so it's O(R·C).</p>
+  <p>Dijkstra works because of a greedy fact: with non-negative edges, the cheapest unfinished node can't be improved by going through any other unfinished node, because all of those are already at least as far away. A negative edge breaks that, which is exactly why it fails there.</p>
+  <p>Why you should care: graphs are the biggest "pattern" family after arrays and trees, and many problems that don't look like graphs (word ladder, course schedule, accounts merging, build ordering) are graph problems in disguise. Prerequisites: <a href="/dsa-trees">Trees</a> for DFS and BFS, and <a href="/dsa-heaps">Heaps</a> for Dijkstra.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. Build a graph, and treat a grid as one</h3>
+<pre><code class="language-python">from collections import defaultdict
+
+edges = [(0, 1), (0, 2), (1, 3), (2, 3), (3, 4)]
+
+undirected, directed = defaultdict(list), defaultdict(list)
+for a, b in edges:
+    undirected[a].append(b)
+    undirected[b].append(a)          # an undirected edge is stored both ways
+    directed[a].append(b)            # a directed edge only one way
+
+print(dict(undirected))
+print(dict(directed))
+print(directed[4], 4 in directed)    # reading a missing key creates it
+
+n = 5
+matrix = [[0] * n for _ in range(n)]
+for a, b in edges:
+    matrix[a][b] = matrix[b][a] = 1
+print(matrix[3])
+
+DIRS = [(1, 0), (-1, 0), (0, 1), (0, -1)]       # down, up, right, left
+
+def neighbours(r, c, R, C):
+    for dr, dc in DIRS:
+        nr, nc = r + dr, c + dc
+        if 0 &lt;= nr &lt; R and 0 &lt;= nc &lt; C:          # stay inside the grid
+            yield nr, nc
+
+print(list(neighbours(0, 0, 3, 3)))
+print(len(list(neighbours(1, 1, 3, 3))))</code></pre>
+<pre class="out">{0: [1, 2], 1: [0, 3], 2: [0, 3], 3: [1, 2, 4], 4: [3]}
+{0: [1, 2], 1: [3], 2: [3], 3: [4]}
+[] True
+[0, 1, 1, 0, 1]
+[(1, 0), (0, 1)]
+4</pre>
+  <p>Two habits for grids: keep a <code>DIRS</code> list and loop over it instead of copy-pasting four <code>if</code>s, and always bounds-check before you index. Cells are nodes, and "neighbour" is just "one step in a direction". Say "R by C grid, so O(R·C)" out loud.</p>
+
+  <h3>2. BFS: the fewest-edges path</h3>
+<pre><code class="language-python">from collections import deque, defaultdict
+
+def bfs_path(graph, start, goal):
+    parent = {start: None}                   # doubles as the "seen" set
+    q = deque([start])
+    while q:
+        u = q.popleft()
+        if u == goal:
+            path = []
+            while u is not None:             # walk the parents back to the start
+                path.append(u)
+                u = parent[u]
+            return path[::-1]
+        for v in graph[u]:
+            if v not in parent:              # mark seen when you ENQUEUE
+                parent[v] = u
+                q.append(v)
+    return None                              # the queue ran dry: unreachable
+
+g = defaultdict(list)
+for a, b in [(0, 1), (0, 2), (1, 3), (2, 3), (3, 4), (5, 6)]:
+    g[a].append(b); g[b].append(a)
+
+print(bfs_path(g, 0, 4))
+print(bfs_path(g, 0, 0))
+print(bfs_path(g, 0, 6))</code></pre>
+<pre class="out">[0, 1, 3, 4]
+[0]
+None</pre>
+<pre class="diagram">BFS from 0 on:   0 ── 1        queue (front → back)       seen
+                 │    │
+                 2 ── 3 ── 4    [0]                         0
+                                [1, 2]      (0's neighbours) 0 1 2
+                                [2, 3]      (1 adds 3)       0 1 2 3
+                                [3]         (2: 3 is seen)
+                                [4]         (3 adds 4)       0 1 2 3 4
+
+parent: 1→0, 2→0, 3→1, 4→3   path to 4: 4 ← 3 ← 1 ← 0</pre>
+  <p>The key rule: <b>mark a node as seen when you add it to the queue</b>, not when you take it out. Otherwise the same node can be queued several times before its first copy is processed. The <code>parent</code> dict does two jobs: it's the seen set, and it lets you rebuild the path. If you only need the distance, store it in the queue as <code>(node, dist)</code> or process level by level. O(V + E).</p>
+
+  <h3>3. BFS on a grid: shortest path through a maze</h3>
+<pre><code class="language-python">from collections import deque
+
+def shortest_path(grid, start, goal):          # 0 = open, 1 = wall; returns steps or -1
+    R, C = len(grid), len(grid[0])
+    q = deque([(start[0], start[1], 0)])
+    seen = {start}
+    while q:
+        r, c, d = q.popleft()
+        if (r, c) == goal:
+            return d
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nr, nc = r + dr, c + dc
+            if 0 &lt;= nr &lt; R and 0 &lt;= nc &lt; C and grid[nr][nc] == 0 and (nr, nc) not in seen:
+                seen.add((nr, nc))             # seen on enqueue again
+                q.append((nr, nc, d + 1))
+    return -1
+
+maze = [[0, 0, 0, 0],
+        [1, 1, 0, 1],
+        [0, 0, 0, 0],
+        [0, 1, 1, 0]]
+print(shortest_path(maze, (0, 0), (3, 3)))
+print(shortest_path(maze, (0, 0), (3, 0)))
+blocked = [[0, 1, 0],
+           [0, 1, 0]]
+print(shortest_path(blocked, (0, 0), (0, 2)))</code></pre>
+<pre class="out">6
+7
+-1</pre>
+  <p>The seen set holds <code>(row, col)</code> tuples. A tuple works as a set member because it's immutable (see <a href="/py-references">Names, references and mutability</a>). For a lot of cells, a boolean grid <code>[[False] * C for _ in range(R)]</code> is lighter. Build it with a comprehension, not <code>[[False] * C] * R</code>.</p>
+
+  <h3>4. Multi-source BFS: rotting oranges</h3>
+  <p>"Every minute, all rotten oranges rot their neighbours. How long until none are fresh?" There isn't one start, there are many, and they all spread at once. Put <b>all the sources in the queue at the start</b> and run one BFS. Each round of the loop is one minute.</p>
+<pre><code class="language-python">from collections import deque
+
+def oranges_rotting(grid):
+    R, C = len(grid), len(grid[0])
+    q, fresh = deque(), 0
+    for r in range(R):
+        for c in range(C):
+            if grid[r][c] == 2:
+                q.append((r, c))               # every rotten orange is a source
+            elif grid[r][c] == 1:
+                fresh += 1
+    minutes = 0
+    while q and fresh:
+        for _ in range(len(q)):                # one whole minute = one BFS level
+            r, c = q.popleft()
+            for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nr, nc = r + dr, c + dc
+                if 0 &lt;= nr &lt; R and 0 &lt;= nc &lt; C and grid[nr][nc] == 1:
+                    grid[nr][nc] = 2           # rot it; this also marks it seen
+                    fresh -= 1
+                    q.append((nr, nc))
+        minutes += 1
+    return minutes if fresh == 0 else -1       # fresh left over: unreachable
+
+print(oranges_rotting([[2, 1, 1], [1, 1, 0], [0, 1, 1]]))
+print(oranges_rotting([[2, 1, 1], [0, 1, 1], [1, 0, 1]]))
+print(oranges_rotting([[0, 2]]))
+print(oranges_rotting([[1]]))</code></pre>
+<pre class="out">4
+-1
+0
+-1</pre>
+  <p>Same trick for "distance to the nearest 0 for every cell", "walls and gates", and "nearest exit": start from the targets, not from every cell. Running a BFS from each cell would be O(R²·C²). This function changes the grid it's given; copy it first if the caller needs it intact.</p>
+
+  <h3>5. DFS: islands and connected components</h3>
+  <p>DFS is the right tool when you want to <b>flood-fill</b> one region completely before moving on. Count the regions by starting a DFS from every unvisited cell that belongs to one.</p>
+<pre><code class="language-python">def num_islands(grid):
+    R, C = len(grid), len(grid[0])
+    seen = set()
+
+    def dfs(r, c):
+        if not (0 &lt;= r &lt; R and 0 &lt;= c &lt; C) or grid[r][c] != "1" or (r, c) in seen:
+            return 0
+        seen.add((r, c))
+        area = 1
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            area += dfs(r + dr, c + dc)
+        return area                              # size of this island
+
+    count, biggest = 0, 0
+    for r in range(R):
+        for c in range(C):
+            if grid[r][c] == "1" and (r, c) not in seen:
+                count += 1                       # a new, unseen island
+                biggest = max(biggest, dfs(r, c))
+    return count, biggest
+
+grid = ["1100",
+        "1001",
+        "0011",
+        "1000"]
+print(num_islands(grid))
+
+# the same idea on an adjacency list: count connected components
+def components(n, edges):
+    graph = [[] for _ in range(n)]
+    for a, b in edges:
+        graph[a].append(b); graph[b].append(a)
+    seen, count = set(), 0
+    for start in range(n):
+        if start in seen:
+            continue
+        count += 1
+        stack = [start]                          # iterative DFS, no recursion limit
+        seen.add(start)
+        while stack:
+            u = stack.pop()
+            for v in graph[u]:
+                if v not in seen:
+                    seen.add(v)
+                    stack.append(v)
+    return count
+
+print(components(6, [(0, 1), (1, 2), (3, 4)]))</code></pre>
+<pre class="out">(3, 3)
+3</pre>
+  <p>The outer double loop counts regions and the inner DFS paints one region. Total work is still O(R·C), because each cell is painted once. Python's recursion limit (about 1000) means a big snake-shaped island can crash the recursive version, so for large inputs use the explicit-stack form shown in <code>components</code>. See the same trade-off in <a href="/dsa-trees">Trees</a> and <a href="/dsa-stack">Stacks</a>.</p>
+
+  <h3>6. Detecting cycles: undirected vs directed</h3>
+  <p>In an <b>undirected</b> graph, a cycle means DFS reaches an already-seen node that isn't the one you just came from. In a <b>directed</b> graph, "already seen" isn't enough: in a diamond, node 3 is reached twice, but there's no cycle. You need to know whether the seen node is still <b>on your current path</b>. Use three colours.</p>
+<pre class="diagram">WHITE  not visited yet
+GREY   on the current DFS path (started, not finished)
+BLACK  finished: everything reachable from it has been explored
+
+edge to a GREY node   → back edge → cycle
+edge to a BLACK node  → fine (a second route to a finished node)
+edge to a WHITE node  → recurse
+
+diamond: 0→1, 0→2, 1→3, 2→3        loop: 0→1, 1→2, 2→0
+  3 is BLACK when 2 sees it: ok      0 is GREY when 2 sees it: cycle</pre>
+<pre><code class="language-python">def has_cycle_directed(n, edges):
+    graph = [[] for _ in range(n)]
+    for a, b in edges:
+        graph[a].append(b)
+    WHITE, GREY, BLACK = 0, 1, 2
+    color = [WHITE] * n
+
+    def dfs(u):
+        color[u] = GREY
+        for v in graph[u]:
+            if color[v] == GREY:
+                return True                      # back to something still open
+            if color[v] == WHITE and dfs(v):
+                return True
+        color[u] = BLACK
+        return False
+
+    return any(color[u] == WHITE and dfs(u) for u in range(n))
+
+def has_cycle_undirected(n, edges):
+    graph = [[] for _ in range(n)]
+    for a, b in edges:
+        graph[a].append(b); graph[b].append(a)
+    seen = set()
+
+    def dfs(u, parent):
+        seen.add(u)
+        for v in graph[u]:
+            if v == parent:
+                continue                         # don't count the edge we came along
+            if v in seen or dfs(v, u):
+                return True
+        return False
+
+    return any(u not in seen and dfs(u, -1) for u in range(n))
+
+diamond = [(0, 1), (0, 2), (1, 3), (2, 3)]
+print(has_cycle_directed(4, diamond), has_cycle_directed(4, diamond + [(3, 0)]))
+print(has_cycle_undirected(4, [(0, 1), (1, 2), (2, 3)]), has_cycle_undirected(4, diamond))</code></pre>
+<pre class="out">False True
+False True</pre>
+  <p>The same diamond is a cycle if you ignore direction (the undirected check says <code>True</code>) and not a cycle if you respect it (the directed check says <code>False</code>). Read the problem for which one it is. Exercise 5 shows the classic mistake of using a plain seen set on a directed graph.</p>
+
+  <h3>7. Topological sort: Kahn's algorithm and DFS</h3>
+  <p>A <b>topological order</b> lists the nodes of a DAG so that every edge points forwards. It exists exactly when there's no cycle. Two ways to build it:</p>
+  <ul>
+   <li><b>Kahn's algorithm (BFS style):</b> count each node's in-degree. Start with all nodes whose in-degree is 0 (no prerequisites). Remove one, and decrease the in-degree of its neighbours. Any neighbour that drops to 0 is now ready. If you finish without ordering every node, the leftovers are in a cycle.</li>
+   <li><b>DFS:</b> do a DFS, and add a node to a list <i>after</i> all its descendants are finished (postorder). Reverse the list. A back edge (grey node) means a cycle.</li>
+  </ul>
+<pre><code class="language-python">from collections import deque
+
+def topo_kahn(n, prereqs):                     # prereqs: (course, must_take_first)
+    graph, indeg = [[] for _ in range(n)], [0] * n
+    for course, first in prereqs:
+        graph[first].append(course)
+        indeg[course] += 1
+    q = deque(u for u in range(n) if indeg[u] == 0)
+    order = []
+    while q:
+        u = q.popleft()
+        order.append(u)
+        for v in graph[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:                  # all of v's prerequisites are done
+                q.append(v)
+    return order if len(order) == n else []    # short: a cycle blocked the rest
+
+def topo_dfs(n, prereqs):
+    graph = [[] for _ in range(n)]
+    for course, first in prereqs:
+        graph[first].append(course)
+    color, post = [0] * n, []                  # 0 white, 1 grey, 2 black
+
+    def dfs(u):
+        color[u] = 1
+        for v in graph[u]:
+            if color[v] == 1 or (color[v] == 0 and dfs(v)):
+                return True                    # cycle found
+        color[u] = 2
+        post.append(u)                         # after all descendants
+        return False
+
+    if any(color[u] == 0 and dfs(u) for u in range(n)):
+        return []
+    return post[::-1]
+
+courses = [(1, 0), (2, 0), (3, 1), (3, 2)]     # 3 needs 1 and 2; both need 0
+print(topo_kahn(4, courses))
+print(topo_dfs(4, courses))
+loop = [(1, 0), (2, 1), (1, 2)]                # 1 needs 0 and 2, 2 needs 1
+print(topo_kahn(3, loop), topo_dfs(3, loop))
+print("can finish:", len(topo_kahn(4, courses)) == 4)</code></pre>
+<pre class="out">[0, 1, 2, 3]
+[0, 2, 1, 3]
+[] []
+can finish: True</pre>
+  <p>Both answers are valid orders; there are usually many, and the two methods needn't agree. Any problem that says "is it possible to finish all tasks" is "does this graph have a cycle", and the answer from Kahn's is <code>len(order) == n</code>. O(V + E) for both.</p>
+  <p>Build pipelines are the everyday example. In <a href="/ops-cicd">CI/CD with GitHub Actions</a>, a job's <code>needs:</code> lists the jobs that must finish first, so the workflow is a DAG. Kahn's algorithm, taken one level at a time, tells you which jobs could run in parallel:</p>
+<pre><code class="language-python">jobs = {                                  # job: jobs it needs (like `needs:` in a workflow)
+    "lint": [], "test": [], "docs": ["lint"],
+    "build": ["lint", "test"], "deploy": ["build", "docs"],
+}
+
+indeg = {j: len(needs) for j, needs in jobs.items()}
+waves = []
+ready = sorted(j for j, d in indeg.items() if d == 0)
+while ready:
+    waves.append(ready)
+    nxt = []
+    for done in ready:
+        for j, needs in jobs.items():
+            if done in needs:
+                indeg[j] -= 1
+                if indeg[j] == 0:
+                    nxt.append(j)
+    ready = sorted(nxt)
+
+for i, w in enumerate(waves, 1):
+    print(f"wave {i}: {w}")
+print("every job placed:", sum(len(w) for w in waves) == len(jobs))</code></pre>
+<pre class="out">wave 1: ['lint', 'test']
+wave 2: ['build', 'docs']
+wave 3: ['deploy']
+every job placed: True</pre>
+
+  <h3>8. Union-find: merge groups, ask "same group?"</h3>
+  <p>Union-find (also called <b>disjoint set union</b>, DSU) keeps a forest. Every element points to a parent, and the root of each tree is the group's name. <b>find(x)</b> walks up to the root. <b>union(a, b)</b> joins the two roots. Two speed-ups make it almost O(1): <b>path compression</b> (while walking up, point nodes closer to the root) and <b>union by size</b> (hang the smaller tree under the bigger one, so trees stay shallow).</p>
+<pre><code class="language-python">class DSU:
+    def __init__(self, n):
+        self.parent = list(range(n))            # everyone starts as their own group
+        self.size = [1] * n
+        self.groups = n
+
+    def find(self, x):
+        while self.parent[x] != x:
+            self.parent[x] = self.parent[self.parent[x]]    # path halving
+            x = self.parent[x]
+        return x
+
+    def union(self, a, b):
+        ra, rb = self.find(a), self.find(b)
+        if ra == rb:
+            return False                        # already together
+        if self.size[ra] &lt; self.size[rb]:
+            ra, rb = rb, ra
+        self.parent[rb] = ra                    # smaller root goes under bigger
+        self.size[ra] += self.size[rb]
+        self.groups -= 1
+        return True
+
+d = DSU(6)
+print(d.union(0, 1), d.union(2, 3), d.union(0, 3), d.union(1, 2))
+print("parent:", d.parent, "groups:", d.groups)
+print(d.find(3) == d.find(0), d.find(4) == d.find(0))
+
+def redundant_connection(edges):                # the edge that closes a cycle
+    dsu = DSU(len(edges) + 1)
+    for a, b in edges:
+        if not dsu.union(a, b):                 # endpoints already connected
+            return [a, b]
+
+print(redundant_connection([[1, 2], [1, 3], [2, 3]]))
+print(redundant_connection([[1, 2], [2, 3], [3, 4], [1, 4], [1, 5]]))</code></pre>
+<pre class="out">True True True False
+parent: [0, 0, 0, 2, 4, 5] groups: 3
+True False
+[2, 3]
+[1, 4]</pre>
+  <p>The fourth union returns <code>False</code>: 1 and 2 were already joined through 0 and 3. That "union fails means the edge makes a cycle" is the whole trick behind redundant connection, "is this graph a tree", and Kruskal's minimum spanning tree. With both speed-ups the cost per operation is O(α(n)), where α is the inverse Ackermann function, which never exceeds about 4 for any input that fits in a computer. Say "practically constant".</p>
+  <p>Use union-find when edges arrive <b>over time</b> and you keep asking "are these connected?" or "how many groups?". For a one-off count of components, a DFS is just as good and simpler. Union-find can't un-merge, and it doesn't give you the path between two nodes.</p>
+
+  <h3>9. Dijkstra: cheapest paths with a heap</h3>
+  <p>Dijkstra is BFS where the queue is a <a href="/dsa-heaps">min-heap</a> keyed on distance so far. Pop the closest unfinished node, then try to improve each neighbour's distance through it. The first time a node is popped, its distance is final.</p>
+<pre><code class="language-python">import heapq
+
+def dijkstra(graph, src):                       # graph: {u: [(v, weight), ...]}
+    dist, prev = {src: 0}, {}
+    heap, done = [(0, src)], set()
+    while heap:
+        d, u = heapq.heappop(heap)
+        if u in done:
+            continue                            # a stale, longer entry for u
+        done.add(u)                             # d is final for u
+        for v, w in graph.get(u, []):
+            nd = d + w
+            if nd &lt; dist.get(v, float("inf")):
+                dist[v], prev[v] = nd, u
+                heapq.heappush(heap, (nd, v))   # push again; don't edit in place
+    return dist, prev
+
+def path_to(prev, src, dst):
+    path = [dst]
+    while path[-1] != src:
+        path.append(prev[path[-1]])
+    return path[::-1]
+
+g = {"A": [("B", 4), ("C", 1)], "C": [("B", 2), ("D", 5)], "B": [("D", 1)]}
+dist, prev = dijkstra(g, "A")
+print(dist)
+print(path_to(prev, "A", "D"), "costs", dist["D"])
+print("E" in dist)</code></pre>
+<pre class="out">{'A': 0, 'B': 3, 'C': 1, 'D': 4}
+['A', 'C', 'B', 'D'] costs 4
+False</pre>
+  <p>A <code>heapq</code> can't reduce a key, so the standard move is to push a new, better entry and skip the stale ones when they pop (the <code>done</code> check, or <code>if d &gt; dist[u]: continue</code>). The heap can hold up to E entries, so the cost is O((V + E) log V). Unreachable nodes simply never appear in <code>dist</code>.</p>
+  <p><b>Negative edges break it.</b> The "first pop is final" rule assumes that going further can't make a path cheaper. A negative edge can. Here node Y has a cheap-looking route to X that only pays off after X was already finished:</p>
+<pre><code class="language-python">import heapq
+
+edges = [("S", "X", 1), ("S", "Y", 2), ("Y", "X", -3), ("X", "Z", 1)]
+graph = {}
+for u, v, w in edges:
+    graph.setdefault(u, []).append((v, w))
+
+def dijkstra(graph, src):
+    dist, heap, done = {src: 0}, [(0, src)], set()
+    while heap:
+        d, u = heapq.heappop(heap)
+        if u in done:
+            continue
+        done.add(u)
+        for v, w in graph.get(u, []):
+            if d + w &lt; dist.get(v, float("inf")):
+                dist[v] = d + w
+                heapq.heappush(heap, (d + w, v))
+    return dist
+
+def bellman_ford(edges, src):
+    nodes = {n for u, v, _ in edges for n in (u, v)}
+    dist = {n: float("inf") for n in nodes}
+    dist[src] = 0
+    for _ in range(len(nodes) - 1):             # at most V-1 rounds of relaxing every edge
+        changed = False
+        for u, v, w in edges:
+            if dist[u] + w &lt; dist[v]:
+                dist[v] = dist[u] + w
+                changed = True
+        if not changed:
+            break
+    for u, v, w in edges:                       # one more round: still improving?
+        if dist[u] + w &lt; dist[v]:
+            raise ValueError("negative cycle")
+    return dist
+
+print("dijkstra:    ", dict(sorted(dijkstra(graph, "S").items())))
+print("bellman-ford:", dict(sorted(bellman_ford(edges, "S").items())))
+try:
+    bellman_ford([("A", "B", 1), ("B", "A", -2)], "A")
+except ValueError as e:
+    print("error:", e)</code></pre>
+<pre class="out">dijkstra:     {'S': 0, 'X': -1, 'Y': 2, 'Z': 2}
+bellman-ford: {'S': 0, 'X': -1, 'Y': 2, 'Z': 0}
+error: negative cycle</pre>
+  <p>Dijkstra finishes X at cost 1, passes that to Z (cost 2), and later finds X can be reached at -1, but X is already done, so Z is never fixed. The true cost to Z is 0. <b>Bellman-Ford</b> repeats "try to improve every edge" up to V-1 times, which is O(V·E) but handles negative edges, and if a V-th round still improves something, there's a negative cycle (cheaper every lap, so no shortest path exists). It's also the natural answer to "cheapest flight within K stops": run only K+1 rounds. For a graph with no cycles at all, a DAG, you can do better: relax edges in topological order in O(V + E).</p>
+
+  <h3>10. Choosing the algorithm</h3>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>The problem says…</th><th>Reach for</th><th>Cost</th></tr></thead>
+   <tbody>
+    <tr><td>Fewest steps / edges, unweighted, grid maze</td><td>BFS</td><td>O(V + E)</td></tr>
+    <tr><td>Something spreads from several places at once</td><td>Multi-source BFS</td><td>O(V + E)</td></tr>
+    <tr><td>Count or paint regions, can I reach X, explore all paths</td><td>DFS (or BFS)</td><td>O(V + E)</td></tr>
+    <tr><td>Is there a cycle? (directed)</td><td>DFS with colours, or Kahn's</td><td>O(V + E)</td></tr>
+    <tr><td>Order tasks with prerequisites</td><td>Topological sort</td><td>O(V + E)</td></tr>
+    <tr><td>Groups merging, "connected yet?", edges arrive one by one</td><td>Union-find</td><td>about O(1) per operation</td></tr>
+    <tr><td>Cheapest path, all weights 0 or more</td><td>Dijkstra</td><td>O((V + E) log V)</td></tr>
+    <tr><td>Cheapest path, some weights negative, or at most K edges</td><td>Bellman-Ford</td><td>O(V·E)</td></tr>
+    <tr><td>Weights are only 0 or 1</td><td>0-1 BFS (deque)</td><td>O(V + E)</td></tr>
+   </tbody>
+  </table></div>
+
+  <h3>11. Classic problems to practise this on</h3>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Problem</th><th>Shape</th><th>Complexity</th></tr></thead>
+   <tbody>
+    <tr><td><a href="https://leetcode.com/problems/number-of-islands/">Number of Islands</a></td><td>Grid DFS or BFS, count regions</td><td>O(R·C)</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/clone-graph/">Clone Graph</a></td><td>DFS/BFS with an old-to-new dict</td><td>O(V + E)</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/rotting-oranges/">Rotting Oranges</a></td><td>Multi-source BFS by level</td><td>O(R·C)</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/course-schedule/">Course Schedule</a></td><td>Cycle detection / Kahn's</td><td>O(V + E)</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/course-schedule-ii/">Course Schedule II</a></td><td>Return a topological order</td><td>O(V + E)</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/number-of-provinces/">Number of Provinces</a></td><td>Components: DFS or union-find</td><td>O(V²) on a matrix</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/redundant-connection/">Redundant Connection</a></td><td>Union-find, first failing union</td><td>about O(E)</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/word-ladder/">Word Ladder</a></td><td>BFS on an implicit graph</td><td>O(N·L²) for N words of length L</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/network-delay-time/">Network Delay Time</a></td><td>Dijkstra</td><td>O(E log V)</td></tr>
+    <tr><td><a href="https://leetcode.com/problems/cheapest-flights-within-k-stops/">Cheapest Flights Within K Stops</a></td><td>Bellman-Ford with K+1 rounds</td><td>O(K·E)</td></tr>
+   </tbody>
+  </table></div>
+  <p><b>Edge cases to say out loud:</b> empty graph or empty grid; a single node; disconnected graphs (loop over every start, don't assume one component); self-loops and duplicate edges; start equals goal; unreachable goal (return -1, don't loop forever); cycles (is a <code>seen</code> set in place?); directed vs undirected input; zero and negative weights; very large grids (recursion depth).</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Marking seen too late</h4>
+    <p>In BFS, mark a node as seen when you enqueue it. If you mark on dequeue, the same node is queued repeatedly by different neighbours, and on a dense graph the queue balloons. Mark on enqueue for correct, linear work.</p></div>
+   <div class="g"><h4>No seen set at all</h4>
+    <p>A graph can loop. Without a seen set, DFS recurses forever (<code>RecursionError</code>) and BFS never ends. Trees get away without one only because they have no cycles. Exercise 6.</p></div>
+   <div class="g"><h4>Plain "seen" for directed cycles</h4>
+    <p>In a directed graph, reaching a seen node doesn't mean a cycle: the diamond shape reaches its bottom node twice. You need colours (or an "on the current path" set). Exercise 5.</p></div>
+   <div class="g"><h4>Dijkstra with negative edges</h4>
+    <p>It silently returns wrong answers, no error. Check the weights first and say so out loud. Use Bellman-Ford instead. Exercise 7.</p></div>
+   <div class="g"><h4>Forgetting disconnected parts</h4>
+    <p>Starting one DFS from node 0 only visits node 0's component. For counts and cycle checks, loop over every node and start a search from each unvisited one.</p></div>
+   <div class="g"><h4>Grid boundaries and building the grid</h4>
+    <p>Bounds-check before indexing (negative indexes silently wrap around in Python, so <code>grid[-1]</code> doesn't crash, it reads the wrong row). Build visited grids with <code>[[False] * C for _ in range(R)]</code>.</p></div>
+   <div class="g"><h4>Row/column vs x/y</h4>
+    <p>Grids are indexed <code>[row][col]</code>, which is <code>[y][x]</code>. Mixing up the order, or the dimensions R and C on a non-square grid, is a quiet bug that only shows on rectangular inputs.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>Dependency resolution: <code>pip</code>, <code>npm</code>, build tools and Makefiles all order packages or targets topologically and complain about cycles.</li>
+    <li>CI pipelines: jobs with <code>needs:</code> form a DAG, and jobs in the same wave can run in parallel (see <a href="/ops-cicd">CI/CD with GitHub Actions</a>).</li>
+    <li>"People you may know", social networks and recommendation graphs: BFS to depth 2.</li>
+    <li>Maps and routing apps run shortest-path algorithms in the Dijkstra family (with extra tricks) on road graphs.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Trees are graphs. <a href="/dsa-backtracking">Backtracking</a> is DFS over a graph of choices. Many DP problems are shortest or longest paths on a DAG.</li>
+    <li>Implicit graphs: word ladder, sliding puzzles, "open the lock", knight moves. The nodes are states; neighbours are one legal move away.</li>
+    <li>Minimum spanning tree (Kruskal with union-find, Prim with a heap).</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Task and workflow runners: validate that dependencies have no cycle, then run in topological order, or in waves for parallelism.</li>
+    <li>Permission or group hierarchies with inheritance: "can this user reach that resource?" is reachability.</li>
+    <li>Spreadsheet cell formulas: recompute in dependency order, and report a circular reference.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Service dependency graphs: finding what breaks when a service fails is a traversal over the reverse edges.</li>
+    <li>Network routing protocols use shortest-path algorithms over the network graph. Graph databases store nodes and edges and run traversals as queries.</li>
+    <li>Crawlers are BFS over the web, with a seen set that has to scale (a big hash set, or a Bloom filter).</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag play">Try</span><a href="https://visualgo.net/en/dfsbfs">VisuAlgo: Graph Traversal (Depth/Breadth First Search)</a><span>Step through BFS, DFS and topological sort on a graph you draw, with the queue or stack shown beside it.</span></li>
+   <li><span class="tag read">Read</span><a href="https://algs4.cs.princeton.edu/41graph/">Sedgewick and Wayne: Undirected Graphs (Algorithms, 4th ed.)</a><span>The classic textbook treatment of adjacency lists, DFS and BFS, with clean diagrams.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=pV2kpPD66nE">NeetCode: NUMBER OF ISLANDS - Leetcode 200 - Python</a><span>The grid-as-graph idea, DFS and BFS versions.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=y704fEOx0s0">NeetCode: Rotting Oranges - Leetcode 994 - Python</a><span>Multi-source BFS counted in minutes.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=EgI5nU9etnU">NeetCode: Course Schedule - Graph Adjacency List - Leetcode 207</a><span>Cycle detection on a prerequisite graph.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=EaphyqKU4PQ">NeetCode: Network Delay Time - Dijkstra's algorithm - Leetcode 743</a><span>Dijkstra with a heap, from the ground up.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Same graph, two orders</h4>
+<pre><code class="language-python">from collections import deque
+
+g = {1: [2, 3], 2: [4], 3: [4], 4: []}
+
+def bfs(start):
+    order, seen, q = [], {start}, deque([start])
+    while q:
+        u = q.popleft()
+        order.append(u)
+        for v in g[u]:
+            if v not in seen:
+                seen.add(v)
+                q.append(v)
+    return order
+
+def dfs(u, seen, order):
+    seen.add(u)
+    order.append(u)
+    for v in g[u]:
+        if v not in seen:
+            dfs(v, seen, order)
+    return order
+
+print(bfs(1))
+print(dfs(1, set(), []))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[1, 2, 3, 4]
+[1, 2, 4, 3]</pre>
+    <p>BFS finishes the whole first ring (2 and 3) before touching 4. DFS goes 1, 2, 4 down the first branch, then backs up and visits 3. Node 4 is reachable two ways, but the seen set makes sure it's visited once.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Watching union-find flatten</h4>
+<pre><code class="language-python">class DSU:
+    def __init__(self, n):
+        self.parent, self.size = list(range(n)), [1] * n
+
+    def find(self, x):
+        while self.parent[x] != x:
+            self.parent[x] = self.parent[self.parent[x]]
+            x = self.parent[x]
+        return x
+
+    def union(self, a, b):
+        ra, rb = self.find(a), self.find(b)
+        if ra == rb:
+            return
+        if self.size[ra] &lt; self.size[rb]:
+            ra, rb = rb, ra
+        self.parent[rb] = ra
+        self.size[ra] += self.size[rb]
+
+d = DSU(4)
+d.union(0, 1)
+d.union(2, 3)
+d.union(0, 3)
+print(d.parent)
+d.find(3)
+print(d.parent)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[0, 0, 0, 2]
+[0, 0, 0, 0]</pre>
+    <p>After the first two unions, 1 hangs under 0 and 3 under 2. The third union joins the roots 0 and 2 (equal sizes, so 2 goes under 0), which leaves 3 two steps from the root: 3 → 2 → 0. Calling <code>find(3)</code> walks up and, with path halving, repoints 3 straight at 0. The next lookup is one step.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Kahn's algorithm gets stuck</h4>
+<pre><code class="language-python">from collections import deque
+
+edges = [(0, 1), (1, 2), (2, 1), (0, 3)]       # from -&gt; to
+n = 4
+graph, indeg = [[] for _ in range(n)], [0] * n
+for a, b in edges:
+    graph[a].append(b)
+    indeg[b] += 1
+
+q = deque(u for u in range(n) if indeg[u] == 0)
+order = []
+while q:
+    u = q.popleft()
+    order.append(u)
+    for v in graph[u]:
+        indeg[v] -= 1
+        if indeg[v] == 0:
+            q.append(v)
+print(order, len(order) == n)
+print(indeg)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[0, 3] False
+[0, 1, 1, 0]</pre>
+    <p>Only node 0 starts with in-degree 0. Removing it frees 3 but only lowers 1's in-degree from 2 to 1, because 1 is still waiting for 2, and 2 is waiting for 1. That loop is a cycle: nobody in it ever reaches zero, so the order is short. The leftover in-degrees (1 and 1) point at the nodes stuck in the cycle.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Stale heap entries</h4>
+<pre><code class="language-python">import heapq
+
+g = {"A": [("B", 5), ("C", 1)], "C": [("B", 1)]}
+dist, heap, done = {"A": 0}, [(0, "A")], set()
+popped = skipped = 0
+while heap:
+    d, u = heapq.heappop(heap)
+    popped += 1
+    if u in done:
+        skipped += 1
+        continue
+    done.add(u)
+    for v, w in g.get(u, []):
+        if d + w &lt; dist.get(v, float("inf")):
+            dist[v] = d + w
+            heapq.heappush(heap, (d + w, v))
+print(dist, popped, skipped)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">{'A': 0, 'B': 2, 'C': 1} 4 1</pre>
+    <p>B is pushed twice: first at cost 5 (directly), then at cost 2 (via C). Both entries are in the heap. The cheaper one pops first and finalises B. The 5 entry comes out later as a stale copy and is skipped. That's why Dijkstra on <code>heapq</code> pushes duplicates instead of updating in place.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. A directed cycle check that cries wolf</h4>
+<pre><code class="language-python">def has_cycle(n, edges):
+    graph = [[] for _ in range(n)]
+    for a, b in edges:
+        graph[a].append(b)
+    seen = set()
+
+    def dfs(u):
+        if u in seen:
+            return True              # "seen before" means cycle?
+        seen.add(u)
+        return any(dfs(v) for v in graph[u])
+
+    return any(dfs(u) for u in range(n) if u not in seen)
+
+diamond = [(0, 1), (0, 2), (1, 3), (2, 3)]
+print(has_cycle(4, diamond))         # expected False: it's a DAG</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">True</pre>
+    <p>Node 3 is reached from 1 and again from 2. That's two routes to the same place, not a loop. A cycle needs an edge back to a node that's still <i>on the current path</i>. Track that with a second set (or colours) and remove the node when you leave it:</p>
+<pre><code class="language-python">def has_cycle(n, edges):
+    graph = [[] for _ in range(n)]
+    for a, b in edges:
+        graph[a].append(b)
+    done, path = set(), set()
+
+    def dfs(u):
+        if u in path:
+            return True              # back to a node still open
+        if u in done:
+            return False             # fully explored before: no cycle through it
+        path.add(u)
+        if any(dfs(v) for v in graph[u]):
+            return True
+        path.remove(u)
+        done.add(u)
+        return False
+
+    return any(dfs(u) for u in range(n))
+
+diamond = [(0, 1), (0, 2), (1, 3), (2, 3)]
+print(has_cycle(4, diamond), has_cycle(4, diamond + [(3, 1)]))</code></pre>
+<pre class="out">False True</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. Flood fill that never stops</h4>
+<pre><code class="language-python">def area(grid, r, c):
+    if not (0 &lt;= r &lt; len(grid) and 0 &lt;= c &lt; len(grid[0])) or grid[r][c] != 1:
+        return 0
+    total = 1
+    for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        total += area(grid, r + dr, c + dc)
+    return total
+
+try:
+    print(area([[1, 1]], 0, 0))        # expected 2
+except RecursionError:
+    print("RecursionError")</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">RecursionError</pre>
+    <p>Cell (0,0) calls (0,1), which calls (0,0) again, and so on forever. Nothing records that a cell has been counted. Mark it as visited the moment you enter it (here by overwriting the cell, which changes the grid; use a <code>seen</code> set if the caller needs the grid intact):</p>
+<pre><code class="language-python">def area(grid, r, c):
+    if not (0 &lt;= r &lt; len(grid) and 0 &lt;= c &lt; len(grid[0])) or grid[r][c] != 1:
+        return 0
+    grid[r][c] = 0                     # mark visited before recursing
+    total = 1
+    for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        total += area(grid, r + dr, c + dc)
+    return total
+
+print(area([[1, 1]], 0, 0))
+print(area([[1, 0, 1], [1, 1, 1]], 0, 0))</code></pre>
+<pre class="out">2
+5</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>7. BFS on a weighted graph</h4>
+<pre><code class="language-python">from collections import deque
+
+g = {"A": [("C", 10), ("B", 1)], "B": [("C", 1)], "C": []}
+
+def cheapest(g, src, dst):               # BFS, tracking cost along the way
+    q, seen = deque([(src, 0)]), {src}
+    while q:
+        u, cost = q.popleft()
+        if u == dst:
+            return cost
+        for v, w in g[u]:
+            if v not in seen:
+                seen.add(v)
+                q.append((v, cost + w))
+
+print(cheapest(g, "A", "C"))             # expected 2 (A -&gt; B -&gt; C)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">10</pre>
+    <p>BFS finds the fewest <i>edges</i>, and A to C is one edge, so it stops there at cost 10. With weights, fewest edges isn't cheapest. Use Dijkstra, which expands the cheapest node first:</p>
+<pre><code class="language-python">import heapq
+
+g = {"A": [("C", 10), ("B", 1)], "B": [("C", 1)], "C": []}
+
+def cheapest(g, src, dst):
+    heap, done = [(0, src)], set()
+    while heap:
+        cost, u = heapq.heappop(heap)
+        if u in done:
+            continue
+        if u == dst:
+            return cost
+        done.add(u)
+        for v, w in g[u]:
+            heapq.heappush(heap, (cost + w, v))
+    return -1
+
+print(cheapest(g, "A", "C"), cheapest(g, "C", "A"))</code></pre>
+<pre class="out">2 -1</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. Word ladder</h4>
+   <p>Change one letter at a time, each intermediate word must be in the word list. Return the number of words in the shortest sequence from <code>begin</code> to <code>end</code>, or 0 if none. Nodes are words, and nobody gives you the edges.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">from collections import deque
+
+def ladder_length(begin, end, words):
+    words = set(words)
+    if end not in words:
+        return 0
+    q, seen = deque([(begin, 1)]), {begin}
+    while q:
+        w, d = q.popleft()
+        if w == end:
+            return d
+        for i in range(len(w)):                    # try changing each position...
+            for ch in "abcdefghijklmnopqrstuvwxyz":    # ...to every letter
+                nxt = w[:i] + ch + w[i + 1:]
+                if nxt in words and nxt not in seen:
+                    seen.add(nxt)
+                    q.append((nxt, d + 1))
+    return 0
+
+words = ["hot", "dot", "dog", "lot", "log", "cog"]
+print(ladder_length("hit", "cog", words))
+print(ladder_length("hit", "cog", words[:-1]))
+print(ladder_length("hot", "hot", ["hot"]))</code></pre>
+<pre class="out">5
+0
+1</pre>
+    <p>An implicit graph: the neighbours of a word are generated on the fly, and BFS gives the fewest changes. Each of N words tries L positions times 26 letters, with an O(L) string build each, so about O(N·L²) in the worst case. A common speed-up is bidirectional BFS, searching from both ends and meeting in the middle.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. Network delay time</h4>
+   <p>A signal starts at node <code>k</code>. Each entry <code>(u, v, w)</code> is a one-way link taking <code>w</code> time. Return how long until every node has it, or -1 if some node never does.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">import heapq
+
+def network_delay(times, n, k):
+    graph = {}
+    for u, v, w in times:
+        graph.setdefault(u, []).append((v, w))
+    dist, heap = {}, [(0, k)]
+    while heap:
+        d, u = heapq.heappop(heap)
+        if u in dist:
+            continue                          # already finalised
+        dist[u] = d
+        for v, w in graph.get(u, []):
+            if v not in dist:
+                heapq.heappush(heap, (d + w, v))
+    return max(dist.values()) if len(dist) == n else -1
+
+print(network_delay([(2, 1, 1), (2, 3, 1), (3, 4, 1)], 4, 2))
+print(network_delay([(1, 2, 1)], 2, 2))
+print(network_delay([], 1, 1))</code></pre>
+<pre class="out">2
+-1
+0</pre>
+    <p>The finishing time is the largest shortest-path distance, because the last node to hear sets the pace. Here the <code>dist</code> dict doubles as the "done" set. If fewer than n nodes got a distance, some node is unreachable. O(E log V).</p>
+   </div></details></div>
+
+  <div class="ex"><h4>10. Number of provinces with union-find</h4>
+   <p>You get an <code>n × n</code> matrix where <code>m[i][j] = 1</code> means cities i and j are directly connected. A province is a group of cities connected directly or indirectly. Count the provinces.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">def find_provinces(m):
+    n = len(m)
+    parent = list(range(n))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]       # path halving
+            x = parent[x]
+        return x
+
+    groups = n
+    for i in range(n):
+        for j in range(i + 1, n):               # the matrix is symmetric
+            if m[i][j]:
+                ri, rj = find(i), find(j)
+                if ri != rj:
+                    parent[rj] = ri
+                    groups -= 1                 # two groups became one
+    return groups
+
+print(find_provinces([[1, 1, 0], [1, 1, 0], [0, 0, 1]]))
+print(find_provinces([[1, 0], [0, 1]]))
+print(find_provinces([[1, 1], [1, 1]]))
+print(find_provinces([]))</code></pre>
+<pre class="out">2
+2
+1
+0</pre>
+    <p>Start with n groups and subtract one every time a union really merges two. Reading the matrix is O(n²) whatever you do, so a DFS is just as good here. Union-find earns its keep when the edges arrive as a stream and you need the count after each one. This version skips union by size to stay short; it still works, and with path halving alone it's close to O(log n) amortised.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>BFS or DFS: which finds the shortest path?</h4>
+   <div class="say"><b>Say this:</b> "In an unweighted graph, BFS, because it explores in order of distance, so the first time it reaches a node is by the fewest edges. DFS finds some path, not necessarily the shortest. With weights I'd move to Dijkstra, which is BFS with a priority queue. For simply counting regions or checking reachability, either works, and I'd pick DFS for the shorter code, or an explicit stack if the grid is large."</div>
+   <p class="fu"><b>Follow-up:</b> "When do you mark nodes as visited in BFS?" When you add them to the queue. Marking on removal lets the same node be added many times.</p></div>
+  <div class="qa"><h4>How do you detect a cycle in a directed graph?</h4>
+   <div class="say"><b>Say this:</b> "Two ways. DFS with three states: unvisited, in progress and done. If I reach a node that's in progress, that's a back edge, so there's a cycle. A plain seen set isn't enough, because two routes to the same node aren't a cycle. The other way is Kahn's algorithm: repeatedly remove nodes with in-degree zero, and if I can't remove all of them, the rest are in a cycle. Both are O(V + E)."</div>
+   <p class="fu"><b>Follow-up:</b> "And undirected?" Union-find, or DFS where you ignore the edge back to the parent: any other already-seen neighbour means a cycle.</p></div>
+  <div class="qa"><h4>What's a topological sort and when is it impossible?</h4>
+   <div class="say"><b>Say this:</b> "It's an ordering of a directed graph's nodes where every edge goes from earlier to later, like a valid order to take courses or run build steps. It exists only for a DAG. With Kahn's I keep a queue of nodes with no remaining prerequisites, and decrement the in-degree of their neighbours as I go. If the result has fewer than n nodes, there's a cycle and no valid order exists. It's O(V + E)."</div>
+   <p class="fu"><b>Follow-up:</b> "Is the order unique?" Usually not. Whenever two nodes are both ready, either can go first. If the problem needs a specific one, say lexicographically smallest, use a heap instead of a plain queue.</p></div>
+  <div class="qa"><h4>How does Dijkstra work, and why does it fail with negative edges?</h4>
+   <div class="say"><b>Say this:</b> "I keep a min-heap of nodes keyed by their best-known distance. I pop the closest, mark it final, and try to improve each neighbour's distance through it. It's correct because with non-negative weights nothing further away can give a shorter route to a node that's already the closest. A negative edge breaks that, since a longer-looking route can end up cheaper, so an already-finalised distance may be wrong. Complexity with a binary heap is O((V + E) log V). For negative weights I'd use Bellman-Ford, O(V·E), which can also detect negative cycles."</div>
+   <p class="fu"><b>Follow-up:</b> "Why push duplicates into the heap?" <code>heapq</code> can't decrease a key, so I push a better entry and skip the stale one when it pops.</p></div>
+  <div class="qa"><h4>What's union-find and where would you use it?</h4>
+   <div class="say"><b>Say this:</b> "It tracks which items are in the same group. Each item points to a parent, and the root is the group's name. <code>find</code> walks to the root and compresses the path as it goes, and <code>union</code> links two roots, attaching the smaller tree to the bigger one. With both tricks each operation is effectively constant time. I'd use it for connectivity as edges arrive, counting components, detecting a cycle in an undirected graph, and Kruskal's minimum spanning tree."</div>
+   <p class="fu"><b>Follow-up:</b> "What can't it do?" Split a group, or tell you the path between two nodes. For those you'd use a traversal.</p></div>
+  <div class="qa"><h4>How would you represent a graph, and what does a traversal cost?</h4>
+   <div class="say"><b>Say this:</b> "An adjacency list: a dict from each node to a list of neighbours. It uses O(V + E) space, and a BFS or DFS with a seen set costs O(V + E), because every node and every edge is looked at a constant number of times. A matrix is O(V²) space, only worth it for dense graphs or constant-time edge lookups. For a grid I don't build anything: neighbours are the four adjacent cells, so it's O(rows × cols)."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

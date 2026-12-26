@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calling LLM APIs (AI in apps) · Study hub</title>
+<meta name="description" content="Structured output, streaming, retries and timeouts, token costs, and keeping keys on the server.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/ai-llm-apis">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Calling LLM APIs (AI in apps) · Study hub">
+<meta property="og:description" content="Structured output, streaming, retries and timeouts, token costs, and keeping keys on the server.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/ai-llm-apis">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="ai-llm-apis">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai" open><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready on" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="ai-llm-apis">
+ <div class="crumb">AI in apps</div>
+ <h1>Calling LLM APIs</h1>
+ <p class="hook">An LLM API is just a slow, expensive, slightly unreliable HTTP call that returns text. All the engineering is in handling those three adjectives.</p>
+ <div class="meta"><span>About 30 min to read, 60 min to practise</span><button class="donebtn" data-done="ai-llm-apis" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>I call the model from the backend, never the browser, so the API key stays secret and I can enforce limits. The API is stateless: each request sends a system prompt plus the whole message history, and I cap the output with a max-token limit. When code has to read the answer I use structured output and still validate it, and for actions I use tool calling, where the model asks and my code runs the function. I stream to the user, set timeouts, retry only transient errors with exponential backoff and jitter, and track tokens because they are the bill.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: a consultant with no memory</h2>
+  <div class="analogy">
+   <p>Picture a very well-read <b>consultant you hire by the letter</b>. They have total amnesia between calls. Every time you phone, you read them the whole case file again: the rules of the job, what was said so far, and the new question. A longer file costs more and takes longer.</p>
+   <p>The consultant can't touch your systems. If they need the order status, they say "please look up order 42 and tell me what you find". <b>You</b> look it up and read the result back. That is tool calling.</p>
+   <p>They also talk as they think, so you can pass words on as they arrive (streaming), and sometimes the line is busy or drops (rate limits, timeouts). And you would never hand a customer the consultant's direct number with your company card attached. That is your API key.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>A <b>large language model (LLM)</b> API takes text in and predicts text out, one <b>token</b> at a time. A token is a chunk of text, often a short word or part of a word; in English, one token is very roughly four characters. You pay per token, for input and output separately.</p>
+  <p>A request is a JSON body sent over HTTPS. The pieces you set in almost every provider:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Piece</th><th>What it does</th></tr></thead>
+   <tbody>
+    <tr><td><b>model</b></td><td>Which model to run. Sets quality, speed and price.</td></tr>
+    <tr><td><b>system prompt</b></td><td>Standing instructions from you, the developer: role, rules, format.</td></tr>
+    <tr><td><b>messages</b></td><td>The conversation: turns with a role (<code>user</code> or <code>assistant</code>) and content.</td></tr>
+    <tr><td><b>max output tokens</b></td><td>Hard cap on the length of the reply (<code>max_tokens</code> in Anthropic's API, <code>max_output_tokens</code> in OpenAI's Responses API).</td></tr>
+    <tr><td><b>tools</b></td><td>Functions the model may ask you to run, each described by a JSON Schema.</td></tr>
+    <tr><td><b>stream</b></td><td>Send the reply piece by piece instead of all at once.</td></tr>
+   </tbody>
+  </table></div>
+  <p>The response carries a list of content blocks (text, tool requests, sometimes thinking), a <b>stop reason</b> saying why it ended, and a <b>usage</b> object with token counts. The <b>context window</b> is the most tokens a model can handle at once, input and output together.</p>
+  <p>The examples use Anthropic's Messages API. OpenAI's Responses API has the same ideas with different names. Model ids and parameters change often, so treat the snippets as shapes and check the current docs.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>The API is <b>stateless</b> because that scales: any server can take any request, with no conversation pinned to one machine. The cost is that you own the history. (Some providers offer server-side conversation storage, but the model still reads all of it each time.)</p>
+  <p>The output is <b>probabilistic</b>. The model picks each token from a probability distribution, so the same question can get different wording, and it can be confidently wrong. That is why you validate output instead of trusting it.</p>
+  <p>Why you should care: almost every product now has a summarise, extract, classify or chat feature. Interviewers rarely ask how transformers work for an app role. They ask what happens when the call is slow, fails, returns junk or costs too much. It is <a href="/promises-async">async code</a> and backend design you already know, with new failure modes.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. Messages, roles and history</h3>
+  <p>You keep a list. Each turn, you append the user's message, send the whole list, and append the reply. Here a fake model stands in so you can see what gets sent:</p>
+<pre><code class="language-python">def fake_model(system, messages):
+    words = len(system.split()) + sum(len(m["content"].split()) for m in messages)
+    return f"reply #{len(messages) // 2 + 1}", words
+
+system = "You are a support bot. Answer in one line."
+history = []
+
+for question in ["Where is my order?", "Can I cancel it?", "And a refund?"]:
+    history.append({"role": "user", "content": question})
+    answer, input_words = fake_model(system, history)
+    history.append({"role": "assistant", "content": answer})
+    print(f"{answer}: sent {len(history) - 1} messages, {input_words} words")</code></pre>
+<pre class="out">reply #1: sent 1 messages, 13 words
+reply #2: sent 3 messages, 19 words
+reply #3: sent 5 messages, 24 words</pre>
+  <p>Input grows every turn. Long chats need trimming or summarising. The real call has the same shape:</p>
+<pre><code class="language-python" data-norun>from anthropic import Anthropic
+
+client = Anthropic()                      # reads ANTHROPIC_API_KEY from the environment
+
+response = client.messages.create(
+    model="claude-sonnet-5-5",
+    max_tokens=1024,                      # required in this API
+    system="You are a support bot. Answer in one line.",
+    messages=[{"role": "user", "content": "Where is my order?"}],
+)
+
+text = "".join(b.text for b in response.content if b.type == "text")
+print(response.stop_reason, response.usage.input_tokens, response.usage.output_tokens)</code></pre>
+  <p>The system prompt sits apart from the messages because it carries your authority. Text from users, documents or web pages is data, and a model can still be talked into following it (<b>prompt injection</b>). So never rely on the prompt as a security boundary; enforce permissions in code.</p>
+
+  <h3>2. Temperature, max tokens and why replies stop</h3>
+  <p><b>Sampling temperature</b> reshapes the probabilities before a token is picked. Low means "almost always take the favourite", high means "give the others a chance". The maths is a softmax over scores divided by the temperature:</p>
+<pre><code class="language-python">import math
+
+def softmax(scores, temperature):
+    exps = [math.exp(s / temperature) for s in scores]
+    total = sum(exps)
+    return [e / total for e in exps]
+
+words = ["blue", "grey", "green"]
+scores = [2.0, 1.0, 0.0]
+for t in (0.2, 1.0, 2.0):
+    probs = softmax(scores, t)
+    print(t, {w: round(p, 2) for w, p in zip(words, probs)})</code></pre>
+<pre class="out">0.2 {'blue': 0.99, 'grey': 0.01, 'green': 0.0}
+1.0 {'blue': 0.67, 'grey': 0.24, 'green': 0.09}
+2.0 {'blue': 0.51, 'grey': 0.31, 'green': 0.19}</pre>
+  <div class="note"><b>Current catch:</b> many recent models, especially reasoning ones, don't accept <code>temperature</code> at all. Some reject the request with a 400 even when you pass the default value. Know the concept for interviews, check your model's docs before sending it, and steer behaviour with the prompt. Even at temperature 0, identical output was never guaranteed.</div>
+  <p>The stop reason tells you whether the reply is complete. Check it before using the text:</p>
+  <div class="flow">
+   <div class="fs"><div class="q"><b><code>end_turn</code>?</b></div><div class="a">Finished normally. Use it.</div></div>
+   <div class="fs"><div class="q"><b><code>max_tokens</code>?</b></div><div class="a">Cut off mid-thought. JSON will be broken. Raise the cap or ask for less.</div></div>
+   <div class="fs"><div class="q"><b><code>tool_use</code>?</b></div><div class="a">It wants you to run a tool (step 4).</div></div>
+   <div class="fs"><div class="q"><b><code>refusal</code>?</b></div><div class="a">It declined. Show a fallback; don't retry in a loop.</div></div>
+  </div>
+  <p>On models that think before answering, the thinking tokens count against the output cap too, so a tight cap can leave you with no visible text.</p>
+
+  <h3>3. Structured output: get JSON, then check it anyway</h3>
+  <p>"Reply in JSON" in the prompt is a polite request. <b>Structured output</b> is a feature: you send a JSON Schema and the provider constrains generation to it. With Pydantic:</p>
+<pre><code class="language-python" data-norun>from pydantic import BaseModel
+
+class Ticket(BaseModel):
+    category: str
+    urgent: bool
+
+response = client.messages.parse(
+    model="claude-sonnet-5-5",
+    max_tokens=1024,
+    messages=[{"role": "user", "content": "Payment failed twice, demo is in 1 hour!"}],
+    output_format=Ticket,
+)
+if response.stop_reason == "end_turn":
+    ticket = response.parsed_output       # a Ticket instance
+
+# OpenAI's equivalent: client.responses.parse(..., text_format=Ticket)
+#                      then response.output_parsed</code></pre>
+  <p>How strong the guarantee is depends on the provider and model: a refusal or a cut-off reply can still break the schema, and some newer models don't promise a match at all. A schema also can't check business rules ("this order id exists"). So <b>validate, and retry with the error</b>:</p>
+<pre><code class="language-python" data-norun>from typing import Literal
+from pydantic import BaseModel, ValidationError
+
+class Ticket(BaseModel):
+    category: Literal["billing", "bug", "other"]
+    urgent: bool
+
+replies = iter([
+    'Sure! {"category": "billing"}',                  # chatter, not JSON
+    '{"category": "payments", "urgent": true}',       # JSON, wrong value
+    '{"category": "billing", "urgent": true}',
+])
+
+def fake_llm(messages):
+    return next(replies)
+
+def extract(text, attempts=3):
+    messages = [{"role": "user", "content": text}]
+    for n in range(1, attempts + 1):
+        raw = fake_llm(messages)
+        try:
+            return Ticket.model_validate_json(raw)
+        except ValidationError as e:
+            err = e.errors()[0]
+            print(f"attempt {n} failed: {err['type']} at {err['loc']}")
+            messages += [
+                {"role": "assistant", "content": raw},
+                {"role": "user", "content": f"Invalid: {err['msg']}. Return only JSON."},
+            ]
+    raise RuntimeError("model never returned a valid ticket")
+
+print(extract("Payment failed twice!"))</code></pre>
+<pre class="out">attempt 1 failed: json_invalid at ()
+attempt 2 failed: literal_error at ('category',)
+category='billing' urgent=True</pre>
+  <p>Keep the attempts small (2–3). Each retry costs money and time, and after that you want a fallback, not a loop.</p>
+
+  <h3>4. Tool calling: the model asks, your code acts</h3>
+  <p>You describe tools (name, description, input schema). The model can reply with a <code>tool_use</code> block instead of a final answer. You run the function, send back a <code>tool_result</code>, and call again. Repeat until it stops asking.</p>
+<pre class="diagram">  your code                                  model
+  ─────────                                  ─────
+  messages + tools ─────────────────────────►
+                   ◄───────────────── tool_use: get_order(42)
+  run get_order(42)
+  history + tool_result ────────────────────►
+                   ◄───────────────── "It ships tomorrow." end_turn
+  (loop while stop_reason == "tool_use", with a max number of turns)</pre>
+<pre><code class="language-python">def get_order(order_id):
+    return {"42": "shipped", "43": "packing"}.get(order_id, "not found")
+
+TOOLS = {"get_order": get_order}
+
+def fake_model(messages):
+    last = messages[-1]["content"]
+    if isinstance(last, str):                      # a fresh question
+        return {"stop_reason": "tool_use", "content": [
+            {"type": "tool_use", "id": "t1", "name": "get_order",
+             "input": {"order_id": "42"}}]}
+    result = last[0]["content"]                    # we got the tool result
+    return {"stop_reason": "end_turn", "content": [
+        {"type": "text", "text": f"Order 42 is {result}."}]}
+
+def agent(question, max_turns=5):
+    messages = [{"role": "user", "content": question}]
+    for _ in range(max_turns):
+        reply = fake_model(messages)
+        messages.append({"role": "assistant", "content": reply["content"]})
+        if reply["stop_reason"] != "tool_use":
+            return reply["content"][0]["text"]
+        results = []
+        for block in reply["content"]:
+            if block["type"] == "tool_use":
+                print("running", block["name"], block["input"])
+                output = TOOLS[block["name"]](**block["input"])
+                results.append({"type": "tool_result",
+                                "tool_use_id": block["id"], "content": output})
+        messages.append({"role": "user", "content": results})
+    raise RuntimeError("too many tool turns")
+
+print(agent("Where is order 42?"))</code></pre>
+<pre class="out">running get_order {'order_id': '42'}
+Order 42 is shipped.</pre>
+  <p>With the real SDK, the definition you send looks like this:</p>
+<pre><code class="language-python" data-norun>tools = [{
+    "name": "get_order",
+    "description": "Look up the status of one of the signed-in user's orders.",
+    "input_schema": {
+        "type": "object",
+        "properties": {"order_id": {"type": "string"}},
+        "required": ["order_id"],
+    },
+}]
+response = client.messages.create(model="claude-sonnet-5-5", max_tokens=1024,
+                                  tools=tools, messages=messages)</code></pre>
+  <p>Treat tool arguments as <b>untrusted input</b>. Validate them, and check permissions with the signed-in user's id from your session, never with an id the model supplied. For anything destructive (refund, delete, send email), ask the user to confirm first.</p>
+
+  <h3>5. Streaming: show words as they arrive</h3>
+  <p>A long answer can take many seconds. With streaming, the reply comes as <a href="/fa-realtime">Server-Sent Events</a>: an HTTP response that stays open and sends small events. The user sees text after the <b>time to first token</b> instead of waiting for the whole thing. Here is the parsing, on a canned stream shaped like Anthropic's:</p>
+<pre><code class="language-python">import json
+
+stream = """event: message_start
+data: {"type": "message_start"}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "delta": {"type": "text_delta", "text": "Your order "}}
+
+event: ping
+data: {"type": "ping"}
+
+event: content_block_delta
+data: {"type": "content_block_delta", "delta": {"type": "text_delta", "text": "has shipped."}}
+
+event: message_delta
+data: {"type": "message_delta", "delta": {"stop_reason": "end_turn"}, "usage": {"output_tokens": 7}}
+
+event: message_stop
+data: {"type": "message_stop"}
+"""
+
+text, stop = "", None
+for line in stream.splitlines():
+    if not line.startswith("data: "):
+        continue
+    event = json.loads(line[len("data: "):])
+    if event["type"] == "content_block_delta" and event["delta"]["type"] == "text_delta":
+        text += event["delta"]["text"]
+        print("so far:", repr(text))
+    elif event["type"] == "message_delta":
+        stop = event["delta"]["stop_reason"]
+        print("tokens:", event["usage"]["output_tokens"])
+
+print("stop:", stop)</code></pre>
+<pre class="out">so far: 'Your order '
+so far: 'Your order has shipped.'
+tokens: 7
+stop: end_turn</pre>
+  <p>The SDK does this parsing for you. Your job is to relay the pieces from your server to the browser:</p>
+<pre><code class="language-python" data-norun>import json
+from fastapi import FastAPI
+from fastapi.responses import StreamingResponse
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+async def fake_llm_stream(prompt):
+    for piece in ["Hel", "lo ", "there"]:
+        yield piece
+
+@app.post("/chat")
+async def chat(body: dict):
+    async def events():
+        async for piece in fake_llm_stream(body["prompt"]):
+            yield f"data: {json.dumps({'text': piece})}\n\n"
+        yield "data: [DONE]\n\n"
+    return StreamingResponse(events(), media_type="text/event-stream")
+
+r = TestClient(app).post("/chat", json={"prompt": "hi"})
+print(r.headers["content-type"])
+print(r.text.strip())</code></pre>
+<pre class="out">text/event-stream; charset=utf-8
+data: {"text": "Hel"}
+
+data: {"text": "lo "}
+
+data: {"text": "there"}
+
+data: [DONE]</pre>
+  <p>In real code, <code>fake_llm_stream</code> becomes <code>async with client.messages.stream(...) as s: async for piece in s.text_stream</code> on <code>AsyncAnthropic</code>. Use the <a href="/fa-async">async client in async routes</a>, or one slow reply blocks every other request. <code>EventSource</code> only does GET, so for a POST the browser reads the body with <code>fetch</code> and <code>response.body.getReader()</code>. See <a href="/web-realtime">WebSockets vs SSE vs polling</a>.</p>
+
+  <h3>6. Timeouts, retries, backoff and jitter</h3>
+  <p>LLM calls fail in ordinary ways. Sort the failure before you react:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Retry (it may pass next time)</th><th>Don't retry (it will fail again)</th></tr></thead>
+   <tbody>
+    <tr><td>Network error or timeout</td><td>400 bad request, prompt too long</td></tr>
+    <tr><td>429 rate limited (wait for <code>retry-after</code>)</td><td>401 / 403 bad key or no access</td></tr>
+    <tr><td>500, 504, 529 overloaded</td><td>Spend cap reached (also a 429, check the error)</td></tr>
+   </tbody>
+  </table></div>
+  <p><b>Exponential backoff</b> means waiting longer after each failure (up to 1s, 2s, 4s). <b>Jitter</b> means randomising that wait, so a thousand clients that failed together don't all return together. Set a timeout on every attempt with <code>asyncio.wait_for</code>:</p>
+<pre><code class="language-python">import asyncio, random
+
+class Retryable(Exception):
+    pass
+
+async def with_retries(call, attempts=4, timeout=0.05, base=1.0, cap=8.0, rng=random):
+    for n in range(attempts):
+        try:
+            return await asyncio.wait_for(call(), timeout)
+        except (Retryable, TimeoutError) as e:
+            if n == attempts - 1:
+                raise
+            delay = rng.uniform(0, min(cap, base * 2 ** n))     # "full jitter"
+            print(f"{type(e).__name__}: retry in {delay:.2f}s")
+            await asyncio.sleep(delay / 1000)                   # sped up for the demo
+
+outcomes = iter(["429", "hang", "529", "ok"])
+
+async def fake_call():
+    what = next(outcomes)
+    if what == "hang":
+        await asyncio.sleep(10)          # never answers in time
+    if what != "ok":
+        raise Retryable(what)
+    return "hello"
+
+print(asyncio.run(with_retries(fake_call, rng=random.Random(7))))</code></pre>
+<pre class="out">Retryable: retry in 0.32s
+TimeoutError: retry in 0.30s
+Retryable: retry in 2.60s
+hello</pre>
+  <p>The official SDKs already do much of this. Anthropic's Python SDK retries connection errors, timeouts, 408, 409, 429 and 5xx <b>twice by default</b>, honouring <code>retry-after</code>, and its default timeout is a generous <b>10 minutes</b>. So set your own, and don't stack your retry loop on top of theirs:</p>
+<pre><code class="language-python" data-norun>client = AsyncAnthropic(timeout=30.0, max_retries=2)
+
+# or per call
+await client.with_options(timeout=10.0, max_retries=0).messages.create(...)</code></pre>
+  <p>Two limits to remember. An error that arrives in the middle of a stream is not retried for you, and the user has already seen half an answer. And a timeout doesn't prove nothing happened: you may still be billed, and a tool with side effects may have run. Protect side effects with an <a href="/hld-queues">idempotency key</a>.</p>
+
+  <h3>7. Tokens and cost</h3>
+  <p>Cost is <code>input tokens × input price + output tokens × output price</code>. Output usually costs several times more than input. The prices below are <b>made-up examples</b>; real ones differ by model and change.</p>
+<pre><code class="language-python">PRICE = {"small": (1.00, 5.00), "large": (5.00, 25.00)}   # $ per million (example)
+
+def cost(model, input_tokens, output_tokens):
+    price_in, price_out = PRICE[model]
+    return (input_tokens * price_in + output_tokens * price_out) / 1_000_000
+
+requests_per_day = 10_000
+for model in PRICE:
+    one = cost(model, input_tokens=2_000, output_tokens=300)
+    print(f"{model}: ${one:.4f} per call, ${one * requests_per_day * 30:,.0f} a month")</code></pre>
+<pre class="out">small: $0.0035 per call, $1,050 a month
+large: $0.0175 per call, $5,250 a month</pre>
+  <p>The levers, in order of payoff: use the smallest model that passes your tests, send less context, cap output, cache, and push non-urgent work to a batch API (often cheaper).</p>
+
+  <h3>8. Keys, rate limits and caching live on your server</h3>
+<pre class="diagram">browser ──► your API ───────────────────────────► LLM provider
+            │ 1. who is this user?   (auth)        key lives only
+            │ 2. over their limit?   (429)         in server env
+            │ 3. seen this before?   (cache)       or a secrets
+            │ 4. call, with timeout and caps        manager
+            │ 5. log tokens per user</pre>
+  <p>Anything shipped to the browser is public, including "hidden" environment variables in a frontend build. A leaked key is someone else spending your money. A minimal server-side gate:</p>
+<pre><code class="language-python" data-norun>from collections import Counter
+from hashlib import sha256
+from fastapi import FastAPI, Header, HTTPException
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+used, cache = Counter(), {}
+LIMIT = 3                                      # per user, per window
+
+def call_llm(prompt):                          # the real client goes here
+    print("  calling the model")
+    return prompt.upper()
+
+@app.post("/summarise")
+def summarise(body: dict, x_user: str = Header()):   # use real auth in practice
+    used[x_user] += 1
+    if used[x_user] &gt; LIMIT:
+        raise HTTPException(429, "slow down", headers={"Retry-After": "60"})
+    prompt = body["text"].strip()[:4000]       # cap the input
+    key = sha256(prompt.encode()).hexdigest()
+    hit = key in cache
+    if not hit:
+        cache[key] = call_llm(prompt)
+    return {"summary": cache[key], "cached": hit}
+
+api = TestClient(app)
+for text in ["hi", "hi", "yo", "more"]:
+    r = api.post("/summarise", json={"text": text}, headers={"X-User": "a"})
+    print(r.status_code, r.json())</code></pre>
+<pre class="out">  calling the model
+200 {'summary': 'HI', 'cached': False}
+200 {'summary': 'HI', 'cached': True}
+  calling the model
+200 {'summary': 'YO', 'cached': False}
+429 {'detail': 'slow down'}</pre>
+  <p>In production the counter and cache live in <a href="/redis-caching">Redis</a> with expiry, so all your servers share them (see <a href="/hld-rate-limit">rate limiting</a>). Put the user or tenant in the cache key if answers depend on private data. Providers also offer <b>prompt caching</b>: a long, identical prefix (system prompt, tools, a document) is billed much cheaper when reused within a short time. So put the stable parts first and the changing question last. Providers rate limit <i>you</i> too, usually on both requests and tokens per minute, so queue or throttle bulk work with a <a href="/py-asyncio">semaphore</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Reading content[0].text</h4>
+    <p>The first block may be thinking or a tool request. Loop over the blocks and pick by <code>type</code>.</p></div>
+   <div class="g"><h4>Ignoring the stop reason</h4>
+    <p>A reply cut at <code>max_tokens</code> still returns 200. You save half a summary, or <code>json.loads</code> blows up later and you blame the model.</p></div>
+   <div class="g"><h4>Retries multiplying</h4>
+    <p>3 attempts in your loop × 3 in the SDK × 3 in a job queue is 27 calls for one click. Pick one layer to own retries.</p></div>
+   <div class="g"><h4>Sync client inside async def</h4>
+    <p>A blocking 20-second call in an <code>async def</code> route freezes the event loop for everyone. Use the async client, or a plain <code>def</code> route.</p></div>
+   <div class="g"><h4>Trusting the model with permissions</h4>
+    <p>"Only show the user's own orders" in a prompt is a wish. The tool function must filter by the authenticated user. See <a href="/sec-owasp">OWASP Top 10</a>.</p></div>
+   <div class="g"><h4>Rendering output as HTML</h4>
+    <p>Model output can contain markup or links planted through prompt injection. Escape or sanitise it like any user input.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>Chat and "ask our docs" features, usually with <a href="/ai-rag">RAG</a> behind them.</li>
+    <li>Turning emails, invoices or tickets into typed rows with structured output.</li>
+    <li>Agents: the tool loop with search, database reads and actions.</li>
+   </ul></div>
+   <div class="w"><h4>In React apps</h4><ul>
+    <li>Append streamed chunks with a functional state update, and cancel with <code>AbortController</code> on unmount or "Stop".</li>
+    <li>Disable the send button while a reply is in flight to avoid double billing.</li>
+   </ul></div>
+   <div class="w"><h4>In FastAPI</h4><ul>
+    <li>One shared async client created at startup, a streaming route, per-user limits as a dependency.</li>
+    <li>Long jobs (summarise 500 documents) go to a queue with workers, not a request.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Treat the provider as a flaky, slow dependency: timeouts, fallback model, circuit breaker, queue.</li>
+    <li>Estimate tokens per day early. Cost is a design constraint here.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview">Tool use with Claude</a><span>The clearest walk through the request, tool call and result loop.</span></li>
+   <li><span class="tag read">Read</span><a href="https://platform.claude.com/docs/en/build-with-claude/streaming">Streaming messages</a><span>The exact event sequence, including errors that arrive mid-stream.</span></li>
+   <li><span class="tag read">Read</span><a href="https://developers.openai.com/api/docs/guides/structured-outputs">Structured model outputs (OpenAI)</a><span>Schemas, refusals and incomplete replies, from the other major provider.</span></li>
+   <li><span class="tag read">Read</span><a href="https://platform.claude.com/docs/en/api/errors">Claude API errors</a><span>Which status codes to retry, and how long to wait.</span></li>
+   <li><span class="tag read">Read</span><a href="https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/">Exponential Backoff and Jitter</a><span>Marc Brooker's short classic on why jitter matters, with graphs.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Who remembers?</h4>
+<pre><code class="language-python">def fake_model(messages):
+    for m in messages:
+        if "my name is" in m["content"]:
+            return "You are " + m["content"].split()[-1]
+    return "I don't know"
+
+first = [{"role": "user", "content": "my name is Asha"}]
+print(fake_model(first))
+second = [{"role": "user", "content": "what is my name?"}]
+print(fake_model(second))
+print(fake_model(first + second))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">You are Asha
+I don't know
+You are Asha</pre>
+    <p>The second call didn't include the first message, so the "model" never saw the name. Memory is whatever you send.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Backoff schedule</h4>
+<pre><code class="language-python">def ceiling(attempt, base=1, cap=8):
+    return min(cap, base * 2 ** attempt)
+
+print([ceiling(n) for n in range(6)])
+print(sum(ceiling(n) for n in range(6)))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[1, 2, 4, 8, 8, 8]
+31</pre>
+    <p>The cap stops the wait doubling forever. Six retries could still keep a user waiting about half a minute, so interactive requests want few attempts.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. A cut-off reply</h4>
+<pre><code class="language-python">import json
+
+reply = {"stop_reason": "max_tokens", "text": '{"title": "Q3 report", "tags": ["sal'}
+try:
+    print(json.loads(reply["text"])["title"])
+except json.JSONDecodeError as e:
+    print(type(e).__name__, "because", reply["stop_reason"])</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">JSONDecodeError because max_tokens</pre>
+    <p>The call succeeded but the reply is incomplete. Check the stop reason before parsing; retrying with the same cap fails the same way.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>4. Retrying everything, forever fast</h4>
+<pre><code class="language-python">class ApiError(Exception):
+    def __init__(self, status):
+        self.status = status
+
+calls = 0
+
+def call():
+    global calls
+    calls += 1
+    raise ApiError(400)          # our request is malformed
+
+def with_retries(fn):
+    for attempt in range(5):
+        try:
+            return fn()
+        except ApiError:
+            pass
+
+print(with_retries(call), "after", calls, "calls")</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">None after 5 calls</pre>
+    <p>Three bugs: a 400 can never succeed, there is no wait between attempts, and the failure is swallowed into <code>None</code>.</p>
+<pre><code class="language-python">import random, time
+
+class ApiError(Exception):
+    def __init__(self, status):
+        self.status = status
+
+calls = 0
+
+def call():
+    global calls
+    calls += 1
+    raise ApiError(400)
+
+def with_retries(fn, attempts=3):
+    for attempt in range(attempts):
+        try:
+            return fn()
+        except ApiError as e:
+            transient = e.status == 429 or e.status &gt;= 500
+            if not transient or attempt == attempts - 1:
+                raise
+            time.sleep(random.uniform(0, 2 ** attempt))
+
+try:
+    with_retries(call)
+except ApiError as e:
+    print("gave up:", e.status, "after", calls, "call")</code></pre>
+<pre class="out">gave up: 400 after 1 call</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>5. The tool that trusts the model</h4>
+<pre><code class="language-python">ORDERS = {"1": ("asha", "laptop"), "2": ("ravi", "phone")}
+
+def get_order(args, session_user):
+    owner, item = ORDERS[args["order_id"]]
+    return item
+
+# Asha is signed in; a prompt tricked the model into asking for order 2
+print(get_order({"order_id": "2"}, session_user="asha"))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">phone</pre>
+    <p>Asha just read Ravi's order. The model's arguments are untrusted input, so authorise inside the tool:</p>
+<pre><code class="language-python">ORDERS = {"1": ("asha", "laptop"), "2": ("ravi", "phone")}
+
+def get_order(args, session_user):
+    order = ORDERS.get(str(args.get("order_id")))
+    if order is None or order[0] != session_user:
+        return "order not found"          # same answer for both cases
+    return order[1]
+
+print(get_order({"order_id": "2"}, session_user="asha"))
+print(get_order({"order_id": "1"}, session_user="asha"))</code></pre>
+<pre class="out">order not found
+laptop</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>6. Trim history to a budget</h4>
+   <p>Write <code>trim(messages, budget)</code> that keeps the newest messages whose total size fits, never drops the latest one, and returns them in the original order starting with a user turn. Count one word as one token.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">def size(m):
+    return len(m["content"].split())
+
+def trim(messages, budget):
+    kept, total = [], 0
+    for m in reversed(messages):
+        if kept and total + size(m) &gt; budget:
+            break
+        kept.append(m)
+        total += size(m)
+    kept.reverse()
+    while len(kept) &gt; 1 and kept[0]["role"] != "user":
+        kept.pop(0)
+    return kept
+
+chat = [
+    {"role": "user", "content": "hello there my friend"},
+    {"role": "assistant", "content": "hi how can I help"},
+    {"role": "user", "content": "track order"},
+    {"role": "assistant", "content": "which order number"},
+    {"role": "user", "content": "number 42"},
+]
+for budget in (8, 12, 1):
+    print(budget, [m["content"] for m in trim(chat, budget)])</code></pre>
+<pre class="out">8 ['track order', 'which order number', 'number 42']
+12 ['track order', 'which order number', 'number 42']
+1 ['number 42']</pre>
+    <p>Real code counts tokens with the provider's token counter, keeps tool requests and their results together, and may summarise the dropped turns instead of losing them.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Bounded concurrency for a bulk job</h4>
+   <p>Classify six texts with a fake async model, at most two calls in flight, results in input order.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">import asyncio
+
+in_flight = peak = 0
+
+async def classify(text):
+    global in_flight, peak
+    in_flight += 1
+    peak = max(peak, in_flight)
+    await asyncio.sleep(0.01)
+    in_flight -= 1
+    return "question" if text.endswith("?") else "statement"
+
+async def classify_all(texts, limit=2):
+    gate = asyncio.Semaphore(limit)
+    async def one(t):
+        async with gate:
+            return await classify(t)
+    return await asyncio.gather(*(one(t) for t in texts))
+
+async def main():
+    out = await classify_all(["hi", "why?", "ok", "when?", "bye", "how?"])
+    print(out)
+    print("peak in flight:", peak)
+
+asyncio.run(main())</code></pre>
+<pre class="out">['statement', 'question', 'statement', 'question', 'statement', 'question']
+peak in flight: 2</pre>
+    <p><code>gather</code> keeps input order; the semaphore keeps you under the provider's rate limit.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>How would you add an LLM feature to a web app?</h4>
+   <div class="say"><b>Say this:</b> "The browser talks to my backend, and only the backend holds the key. The route authenticates, rate limits, caps input and output, and calls the provider with a timeout. I stream the reply over SSE so it feels fast, and I log tokens, latency and errors per user. If the output drives code, I use structured output and validate it."</div>
+   <p class="fu"><b>Follow-up:</b> "What if the provider is down?" Bounded retries with backoff, then a fallback model or a clear message, and a queue for work that can wait.</p></div>
+  <div class="qa"><h4>What is tool calling?</h4>
+   <div class="say"><b>Say this:</b> "I give the model a list of functions with JSON schemas. It can't run anything; it returns the name and arguments it wants. My code validates them, checks permissions, runs the function and sends the result back, and we loop until it gives a final answer. I cap the number of turns."</div>
+   <p class="fu"><b>Follow-up:</b> "What is MCP?" The Model Context Protocol, an open standard for exposing tools and data to AI apps so each integration isn't custom built.</p></div>
+  <div class="qa"><h4>How do you get reliable JSON out of a model?</h4>
+   <div class="say"><b>Say this:</b> "Use the provider's structured output with a schema, check the stop reason, then validate with Pydantic or Zod. If it fails I retry once or twice, including the validation error, and then fall back. Schema-valid doesn't mean true, so business rules are checked in code."</div></div>
+  <div class="qa"><h4>How do you keep cost under control?</h4>
+   <div class="say"><b>Say this:</b> "First measure tokens per feature and per user. Then pick the smallest model that passes an evaluation set, trim context, cap output, cache repeated work and reuse prompt prefixes. Batch the non-urgent jobs, and put per-user limits and a spend alert in place."</div>
+   <p class="fu"><b>Follow-up:</b> "What's an evaluation set?" A fixed list of real inputs with expected behaviour that you rerun whenever the prompt or model changes.</p></div>
+  <div class="qa"><h4>What is prompt injection and how do you defend against it?</h4>
+   <div class="say"><b>Say this:</b> "Text the model reads, from a user, document or web page, tries to act as instructions. No prompt fully prevents it. So I limit what the model can do: least-privilege tools, authorisation in code, confirmation for risky actions, no secrets in the prompt, and I treat its output as untrusted."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

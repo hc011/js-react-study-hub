@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>State machines: vending machine and ATM (LLD and machine coding) · Study hub</title>
+<meta name="description" content="Modelling states and transitions, the state pattern, invalid transitions and error handling.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/lld-state-machine">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="State machines: vending machine and ATM (LLD and machine coding) · Study hub">
+<meta property="og:description" content="Modelling states and transitions, the state pattern, invalid transitions and error handling.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/lld-state-machine">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="lld-state-machine">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld" open><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready on" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="lld-state-machine">
+ <div class="crumb">LLD and machine coding</div>
+ <h1>State machines: vending machine and ATM</h1>
+ <p class="hook">If your design has a pile of <code>if state == ...</code> checks in every method, it's asking to be a state machine.</p>
+ <div class="meta"><span>About 40 min to read, 80 min to practise</span><button class="donebtn" data-done="lld-state-machine" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>A state machine is a fixed set of states, a set of events, and a rule for which event moves you from which state to which. I list the states and draw the transitions first, then pick an implementation. For two or three states a transition table or plain enum checks are enough. When each state behaves differently across many actions, I use the state pattern: one small class per state, and the context delegates every call to the current one. Any action a state doesn't allow raises a clear error that names the action and the state, and the state only changes after the action succeeds. Then I test every state and action pair.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: a board game piece</h2>
+  <div class="analogy">
+   <p>Think of a board game. At any moment you're on exactly one square (the <b>state</b>). A dice roll or a card (the <b>event</b>) tells you where to go next, and the squares have printed rules: "from here, a 6 moves you forward; anything else, stay". Some moves simply aren't on the board: you can't jump from the start to the finish.</p>
+   <p>A vending machine is the same board with three squares: waiting, holding your money, and out of order. Pressing "select" on the waiting square isn't a legal move, so the machine tells you so instead of doing something strange.</p>
+   <p>The analogy stops at randomness. Real state machines are deterministic: the same state and event always give the same result.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>A <b>finite state machine</b> has four parts: a finite set of <b>states</b>, a set of <b>events</b> (actions the outside world can trigger), a <b>transition</b> rule (state + event gives the next state, or an error), and a <b>start state</b>. At any time the machine is in exactly one state.</p>
+  <p>Write the rules as a <b>transition table</b> before writing any code. Here is the vending machine we'll build:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>State</th><th>insert_coin</th><th>select</th><th>cancel</th></tr></thead>
+   <tbody>
+    <tr><td><b>IDLE</b></td><td>to HAS_MONEY</td><td>error: insert money first</td><td>error: nothing to refund</td></tr>
+    <tr><td><b>HAS_MONEY</b></td><td>stay, add to balance</td><td>if affordable and in stock: to IDLE, dispense and give change. Otherwise a named error, and stay</td><td>to IDLE, refund</td></tr>
+    <tr><td><b>OUT_OF_SERVICE</b></td><td>error</td><td>error</td><td>error</td></tr>
+   </tbody>
+  </table></div>
+  <p>Two more events, <code>take_offline</code> (only from IDLE) and <code>bring_online</code> (only from OUT_OF_SERVICE), complete the picture.</p>
+<pre class="diagram">             insert_coin
+ ┌──────┐ ───────────────► ┌───────────┐ ◄──┐
+ │ IDLE │                  │ HAS_MONEY │    │ insert_coin
+ └──────┘ ◄─────────────── └───────────┘ ───┘
+   │   ▲     select ok, or cancel
+   │   │
+   ▼   │
+ ┌────────────────┐
+ │ OUT_OF_SERVICE │
+ └────────────────┘</pre>
+  <p class="cap">The left arrow down is <code>take_offline</code>, the right arrow up is <code>bring_online</code>.</p>
+  <p>There are three common ways to code it. Pick by how many states and how different their behaviour is.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Approach</th><th>Good when</th><th>Pain</th></tr></thead>
+   <tbody>
+    <tr><td><b>if/else on a state field</b></td><td>2 states, 1–2 events</td><td>Every method repeats the same checks; adding a state touches every method</td></tr>
+    <tr><td><b>Transition table</b></td><td>Many states, behaviour is mostly "go to the next state"</td><td>Table entries can't hold much logic; handlers get awkward</td></tr>
+    <tr><td><b>State pattern</b></td><td>Each state has its own behaviour for many actions</td><td>More classes; states must find the context's data</td></tr>
+   </tbody>
+  </table></div>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>A machine with five flags and a few booleans has hundreds of combinations and only a handful of legal ones. A state field collapses them into a short list of named situations, so illegal combinations can't exist. Everything about "what can happen now" lives in one place per state.</p>
+  <p>The state pattern goes one step further: instead of asking "which state am I in?" inside every method, you replace the question with a call. The current state object answers. A new state is a new class, and existing ones stay untouched, which is the <a href="/lld-solid">open/closed principle</a> in action. It looks like the strategy pattern from <a href="/lld-rate-limiter">the rate limiter</a>, with one difference: strategies are chosen from outside and never change themselves, while states move the context to the next state on their own.</p>
+  <p>Why you should care: vending machine, ATM, elevator, traffic light, order status, parking ticket and document workflow questions are all state machines. Recognising that in the first two minutes is most of the design.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+
+  <h3>1. The same machine three ways</h3>
+  <p>A turnstile has two states (locked, unlocked) and two events (coin, push). First, plain if/else:</p>
+<pre><code class="language-python">class Turnstile:
+    def __init__(self):
+        self.state = "locked"
+
+    def coin(self):
+        if self.state == "locked":
+            self.state = "unlocked"
+        elif self.state == "unlocked":
+            pass                       # extra coin: nothing changes
+
+    def push(self):
+        if self.state == "unlocked":
+            self.state = "locked"
+        elif self.state == "locked":
+            pass                       # push on a locked gate: nothing
+
+
+t = Turnstile()
+path = []
+for event in ["push", "coin", "coin", "push", "push"]:
+    getattr(t, event)()
+    path.append(t.state)
+print(path)</code></pre>
+<pre class="out">['locked', 'unlocked', 'unlocked', 'locked', 'locked']</pre>
+  <p>It works, but notice the repeated <code>elif ... pass</code>. With six states and six events you'd write 36 branches across six methods. Second, a transition table. Illegal events are caught in one place:</p>
+<pre><code class="language-python">from enum import Enum
+
+
+class S(Enum):
+    LOCKED = "locked"
+    UNLOCKED = "unlocked"
+
+
+class InvalidTransitionError(Exception):
+    pass
+
+
+TRANSITIONS = {
+    (S.LOCKED, "coin"): S.UNLOCKED,
+    (S.LOCKED, "push"): S.LOCKED,
+    (S.UNLOCKED, "coin"): S.UNLOCKED,
+    (S.UNLOCKED, "push"): S.LOCKED,
+}
+
+
+class Turnstile:
+    def __init__(self):
+        self.state = S.LOCKED
+
+    def fire(self, event):
+        try:
+            self.state = TRANSITIONS[(self.state, event)]
+        except KeyError:
+            raise InvalidTransitionError(f"{event!r} not allowed while {self.state.value}") from None
+
+
+t = Turnstile()
+path = []
+for event in ["push", "coin", "coin", "push", "push"]:
+    t.fire(event)
+    path.append(t.state.value)
+print(path)
+try:
+    t.fire("kick")
+except InvalidTransitionError as e:
+    print("InvalidTransitionError:", e)</code></pre>
+<pre class="out">['locked', 'unlocked', 'unlocked', 'locked', 'locked']
+InvalidTransitionError: 'kick' not allowed while locked</pre>
+  <p>The table is the diagram. Third, the state pattern: each state is a class with the same methods, and the context just delegates.</p>
+<pre><code class="language-python">class Locked:
+    name = "locked"
+
+    def coin(self, gate):
+        gate.state = UNLOCKED
+
+    def push(self, gate):
+        pass
+
+
+class Unlocked:
+    name = "unlocked"
+
+    def coin(self, gate):
+        pass
+
+    def push(self, gate):
+        gate.state = LOCKED
+
+
+LOCKED, UNLOCKED = Locked(), Unlocked()
+
+
+class Turnstile:
+    def __init__(self):
+        self.state = LOCKED
+
+    def coin(self):
+        self.state.coin(self)
+
+    def push(self):
+        self.state.push(self)
+
+
+t = Turnstile()
+path = []
+for event in ["push", "coin", "coin", "push", "push"]:
+    getattr(t, event)()
+    path.append(t.state.name)
+print(path)</code></pre>
+<pre class="out">['locked', 'unlocked', 'unlocked', 'locked', 'locked']</pre>
+  <p>All three print the same path. The state classes here have no data, so one shared instance of each (<code>LOCKED</code>, <code>UNLOCKED</code>) is enough. Data such as a balance belongs on the context, not the state. Exercise 5 shows why.</p>
+
+  <h3>2. Vending machine: requirements</h3>
+  <div class="note"><p>1. The system should hold an inventory of products, each with a code, a name, a price and a quantity.<br>
+  2. The system should accept coins of 1, 2, 5 and 10, and add each to the customer's balance.<br>
+  3. When the customer selects a product they can afford that is in stock, the system should dispense it, reduce its quantity, and return the change.<br>
+  4. If the balance is lower than the price, the system should raise <code>InsufficientFundsError</code> and keep the balance.<br>
+  5. If the product is sold out, the system should raise <code>OutOfStockError</code>; if the code doesn't exist, <code>UnknownProductError</code>. In both cases it keeps the balance.<br>
+  6. The system should let the customer cancel and get the full balance back.<br>
+  7. The system should let an operator take the machine offline (only when idle) and bring it back online.<br>
+  8. If an action isn't allowed in the current state, the system should raise <code>InvalidTransitionError</code> naming the action and the state.<br>
+  <b>Out of scope:</b> payment by card, coin-by-coin change, restocking, hardware, concurrency, prices with decimals (we use whole rupees).</p></div>
+
+  <h3>3. Entities and class design</h3>
+  <p>Nouns: machine, product, inventory, coin, balance, state, change. <code>VendingMachine</code> is the orchestrator (the <b>context</b>). <code>Inventory</code> holds changing data (stock), so it's a class. <code>Product</code> is a frozen value class. <code>Coin</code> is an enum: a fixed set of options. <code>State</code> becomes an abstract class with one subclass per state. Balance and change are plain integers. <code>Dispensed</code> is a frozen result object.</p>
+<pre class="diagram">VendingMachine (context)          State (base)
+  inventory ──► Inventory           insert_coin(m, coin)
+  balance: int                      select(m, code)
+  state ───────────────┐            cancel(m)
+  insert_coin(coin)    │            take_offline(m) / bring_online(m)
+  select(code)         │               ▲
+  cancel()             ▼               ├─ Idle
+  ...             one of the states    ├─ HasMoney
+                                       └─ OutOfService</pre>
+  <p>Each public method on the machine validates its input (is this a <code>Coin</code>?) and then does exactly one thing: <code>self.state.method(self, ...)</code>. The base <code>State</code> makes every action invalid by default, so each subclass overrides only what's legal. That's why a forgotten case fails loudly instead of silently doing nothing.</p>
+  <p>Two rules make the machine reliable. <b>Validate before you change anything</b>: in <code>select</code>, all the checks come before the balance, the stock or the state are touched, so a failed select leaves the machine exactly as it was. <b>Move to the next state last</b>, as the final step of a successful action.</p>
+
+  <h3>4. Implementation, demo and the full transition test</h3>
+  <p>The demo shows one success flow, then the failure flows (each followed by the state and balance, to prove nothing changed), then a loop that fires every action in every state and prints what happened.</p>
+<pre><code class="language-python">from dataclasses import dataclass
+from enum import Enum
+
+
+class Coin(Enum):
+    ONE = 1
+    TWO = 2
+    FIVE = 5
+    TEN = 10
+
+
+class VendingError(Exception):
+    pass
+
+
+class InvalidTransitionError(VendingError):
+    pass
+
+
+class InvalidCoinError(VendingError):
+    pass
+
+
+class UnknownProductError(VendingError):
+    pass
+
+
+class OutOfStockError(VendingError):
+    pass
+
+
+class InsufficientFundsError(VendingError):
+    pass
+
+
+@dataclass(frozen=True)
+class Product:
+    name: str
+    price: int
+
+
+@dataclass(frozen=True)
+class Dispensed:
+    name: str
+    change: int
+
+
+class Inventory:
+    def __init__(self, items):
+        # items: {code: (Product, quantity)}
+        self._products = {code: p for code, (p, _) in items.items()}
+        self._stock = {code: q for code, (_, q) in items.items()}
+
+    def product(self, code):
+        if code not in self._products:
+            raise UnknownProductError(f"No product with code {code!r}")
+        return self._products[code]
+
+    def quantity(self, code):
+        return self._stock[code]
+
+    def ensure_in_stock(self, code):
+        if self._stock[code] == 0:
+            raise OutOfStockError(f"{self._products[code].name} is sold out")
+
+    def take_one(self, code):
+        self._stock[code] -= 1
+
+
+# ---------- the states ----------
+class State:
+    """Every action is invalid unless a subclass overrides it."""
+    name = "?"
+
+    def _invalid(self, action, hint):
+        raise InvalidTransitionError(f"Cannot {action} while {self.name}: {hint}")
+
+    def insert_coin(self, machine, coin):
+        self._invalid("insert a coin", "machine is not accepting money")
+
+    def select(self, machine, code):
+        self._invalid("select a product", "insert money first")
+
+    def cancel(self, machine):
+        self._invalid("cancel", "there is nothing to refund")
+
+    def take_offline(self, machine):
+        self._invalid("take offline", "refund the customer first")
+
+    def bring_online(self, machine):
+        self._invalid("bring online", "machine is already online")
+
+
+class Idle(State):
+    name = "IDLE"
+
+    def insert_coin(self, machine, coin):
+        machine.balance += coin.value
+        machine.state = HAS_MONEY
+
+    def take_offline(self, machine):
+        machine.state = OUT_OF_SERVICE
+
+
+class HasMoney(State):
+    name = "HAS_MONEY"
+
+    def insert_coin(self, machine, coin):
+        machine.balance += coin.value          # stays in HAS_MONEY
+
+    def select(self, machine, code):
+        product = machine.inventory.product(code)       # may raise, state unchanged
+        machine.inventory.ensure_in_stock(code)
+        if machine.balance &lt; product.price:
+            raise InsufficientFundsError(
+                f"{product.name} costs {product.price}, you inserted {machine.balance}")
+        machine.inventory.take_one(code)
+        change = machine.balance - product.price
+        machine.balance = 0
+        machine.state = IDLE
+        return Dispensed(product.name, change)
+
+    def cancel(self, machine):
+        refund, machine.balance = machine.balance, 0
+        machine.state = IDLE
+        return refund
+
+
+class OutOfService(State):
+    name = "OUT_OF_SERVICE"
+
+    def bring_online(self, machine):
+        machine.state = IDLE
+
+
+IDLE, HAS_MONEY, OUT_OF_SERVICE = Idle(), HasMoney(), OutOfService()   # stateless, so share them
+
+
+# ---------- the context ----------
+class VendingMachine:
+    def __init__(self, inventory):
+        self.inventory = inventory
+        self.balance = 0
+        self.state = IDLE
+
+    def insert_coin(self, coin):
+        if not isinstance(coin, Coin):
+            raise InvalidCoinError(f"Not a valid coin: {coin!r}")
+        return self.state.insert_coin(self, coin)
+
+    def select(self, code):
+        return self.state.select(self, code)
+
+    def cancel(self):
+        return self.state.cancel(self)
+
+    def take_offline(self):
+        return self.state.take_offline(self)
+
+    def bring_online(self):
+        return self.state.bring_online(self)
+
+
+def make_machine():
+    return VendingMachine(Inventory({
+        "A1": (Product("Chips", 15), 2),
+        "B2": (Product("Water", 10), 0),
+    }))
+
+
+# ---------- demo: success flow ----------
+m = make_machine()
+m.insert_coin(Coin.TEN)
+m.insert_coin(Coin.TEN)
+print(m.state.name, m.balance)
+print(m.select("A1"))
+print(m.state.name, m.balance, m.inventory.quantity("A1"))
+
+# ---------- demo: failure flows ----------
+def attempt(label, fn):
+    try:
+        print(label, "-&gt;", fn())
+    except VendingError as e:
+        print(label, "-&gt;", type(e).__name__ + ":", e)
+
+m = make_machine()
+attempt("select in IDLE", lambda: m.select("A1"))
+m.insert_coin(Coin.FIVE)
+attempt("select, too little", lambda: m.select("A1"))
+attempt("select, sold out", lambda: m.select("B2"))
+attempt("select, unknown", lambda: m.select("Z9"))
+attempt("bad coin", lambda: m.insert_coin(7))
+print(m.state.name, m.balance)           # every failure left the state alone
+attempt("cancel", m.cancel)
+attempt("cancel again", m.cancel)
+
+# ---------- test every (state, action) pair ----------
+def machine_in(state_name):
+    m = make_machine()
+    if state_name == "HAS_MONEY":
+        m.insert_coin(Coin.TEN)
+    elif state_name == "OUT_OF_SERVICE":
+        m.take_offline()
+    return m
+
+actions = {
+    "insert_coin": lambda m: m.insert_coin(Coin.FIVE),
+    "select": lambda m: m.select("A1"),
+    "cancel": lambda m: m.cancel(),
+    "take_offline": lambda m: m.take_offline(),
+    "bring_online": lambda m: m.bring_online(),
+}
+print()
+print((f"{'':&lt;16}" + "".join(f"{a:&lt;18}" for a in actions)).rstrip())
+for s in ("IDLE", "HAS_MONEY", "OUT_OF_SERVICE"):
+    row = []
+    for name, act in actions.items():
+        m = machine_in(s)
+        try:
+            act(m)
+            row.append(f"-&gt; {m.state.name}")
+        except InvalidTransitionError:
+            row.append("error")
+        except VendingError:
+            row.append("rejected")
+    print((f"{s:&lt;16}" + "".join(f"{c:&lt;18}" for c in row)).rstrip())</code></pre>
+<pre class="out">HAS_MONEY 20
+Dispensed(name='Chips', change=5)
+IDLE 0 1
+select in IDLE -&gt; InvalidTransitionError: Cannot select a product while IDLE: insert money first
+select, too little -&gt; InsufficientFundsError: Chips costs 15, you inserted 5
+select, sold out -&gt; OutOfStockError: Water is sold out
+select, unknown -&gt; UnknownProductError: No product with code 'Z9'
+bad coin -&gt; InvalidCoinError: Not a valid coin: 7
+HAS_MONEY 5
+cancel -&gt; 5
+cancel again -&gt; InvalidTransitionError: Cannot cancel while IDLE: there is nothing to refund
+
+                insert_coin       select            cancel            take_offline      bring_online
+IDLE            -&gt; HAS_MONEY      error             error             -&gt; OUT_OF_SERVICE error
+HAS_MONEY       -&gt; HAS_MONEY      rejected          -&gt; IDLE           error             error
+OUT_OF_SERVICE  error             error             error             error             -&gt; IDLE</pre>
+  <p class="cap">The grid at the bottom is the transition table, generated by running the code. "error" is an <code>InvalidTransitionError</code>; "rejected" is a valid action that failed a business rule.</p>
+  <p>Read the grid against the table in the "What" section. It matches, and that's the test: if someone adds a state or action and forgets a case, the grid changes. In a real suite, turn each cell into a parametrised pytest case.</p>
+
+  <h3>5. ATM: a second machine, coded as a table</h3>
+  <div class="note"><p>1. The system should accept a card, then ask for a PIN, then allow a withdrawal, then give the card back.<br>
+  2. If the PIN is wrong, the system should raise <code>WrongPinError</code> with the attempts left; after 3 wrong PINs it should retain the card, raise <code>CardRetainedError</code> and return to idle.<br>
+  3. The system should only withdraw amounts that are positive multiples of 100, else <code>InvalidAmountError</code>.<br>
+  4. If the ATM has less cash than the amount, it should raise <code>OutOfCashError</code>; if the account has less, <code>InsufficientBalanceError</code>. The session stays open in both cases.<br>
+  5. If an event isn't allowed in the current state (for example withdraw before the PIN), the system should raise <code>InvalidTransitionError</code>.<br>
+  <b>Out of scope:</b> deposits, balance enquiry, receipts, real bank calls (a <code>Bank</code> class stands in), multiple cards.</p></div>
+  <p>States: IDLE, CARD_INSERTED, AUTHENTICATED. The entities are <code>ATM</code> (orchestrator), <code>Bank</code> (a dependency we inject, so the ATM never owns account data), and two enums, <code>State</code> and <code>Event</code>. Cash left in the ATM is a plain integer. This time the logic is mostly "check, then maybe move", so a <b>transition table</b> fits: <code>(state, event)</code> maps to a handler that returns the next state and a result. Any pair missing from the table is invalid automatically.</p>
+  <p>One subtlety: some errors end the session (card retained) and some don't (wrong PIN, bad amount). Making <code>CardRetainedError</code> a subclass of <code>SessionEndedError</code> lets <code>handle()</code> reset the machine for the first kind in one <code>except</code>, while all other errors leave the state alone.</p>
+<pre><code class="language-python">from dataclasses import dataclass
+from enum import Enum
+
+
+class State(Enum):
+    IDLE = "IDLE"
+    CARD_INSERTED = "CARD_INSERTED"
+    AUTHENTICATED = "AUTHENTICATED"
+
+
+class Event(Enum):
+    INSERT_CARD = "insert_card"
+    ENTER_PIN = "enter_pin"
+    WITHDRAW = "withdraw"
+    EJECT = "eject"
+
+
+class ATMError(Exception):
+    pass
+
+
+class InvalidTransitionError(ATMError):
+    pass
+
+
+class WrongPinError(ATMError):
+    pass
+
+
+class InvalidAmountError(ATMError):
+    pass
+
+
+class InsufficientBalanceError(ATMError):
+    pass
+
+
+class OutOfCashError(ATMError):
+    pass
+
+
+class SessionEndedError(ATMError):
+    """An error after which the card is gone and the ATM goes back to IDLE."""
+
+
+class CardRetainedError(SessionEndedError):
+    pass
+
+
+class Bank:
+    """Stand-in for the bank's API."""
+    def __init__(self, accounts):
+        self._accounts = accounts            # {card: {"pin": ..., "balance": ...}}
+
+    def pin_ok(self, card, pin):
+        return self._accounts[card]["pin"] == pin
+
+    def balance(self, card):
+        return self._accounts[card]["balance"]
+
+    def debit(self, card, amount):
+        self._accounts[card]["balance"] -= amount
+
+
+class ATM:
+    NOTE = 100
+
+    def __init__(self, bank, cash, max_pin_attempts=3):
+        self._bank, self._cash = bank, cash
+        self._max_attempts = max_pin_attempts
+        self._state = State.IDLE
+        self._card = None
+        self._attempts = 0
+        # the transition table: (state, event) -&gt; handler returning the next state
+        self._table = {
+            (State.IDLE, Event.INSERT_CARD): self._insert_card,
+            (State.CARD_INSERTED, Event.ENTER_PIN): self._enter_pin,
+            (State.AUTHENTICATED, Event.WITHDRAW): self._withdraw,
+            (State.CARD_INSERTED, Event.EJECT): self._eject,
+            (State.AUTHENTICATED, Event.EJECT): self._eject,
+        }
+
+    @property
+    def state(self):
+        return self._state
+
+    def handle(self, event, *args):
+        handler = self._table.get((self._state, event))
+        if handler is None:
+            raise InvalidTransitionError(
+                f"{event.value} is not allowed while {self._state.value}")
+        try:
+            self._state, result = handler(*args)
+        except SessionEndedError:
+            self._reset()
+            raise
+        return result
+
+    # --- handlers: each returns (next_state, result) ---
+    def _insert_card(self, card):
+        self._card, self._attempts = card, 0
+        return State.CARD_INSERTED, None
+
+    def _enter_pin(self, pin):
+        if self._bank.pin_ok(self._card, pin):
+            return State.AUTHENTICATED, None
+        self._attempts += 1
+        if self._attempts &gt;= self._max_attempts:
+            raise CardRetainedError("Too many wrong PINs, card retained")
+        raise WrongPinError(f"Wrong PIN, {self._max_attempts - self._attempts} attempt(s) left")
+
+    def _withdraw(self, amount):
+        if amount &lt;= 0 or amount % self.NOTE != 0:
+            raise InvalidAmountError(f"Amount must be a positive multiple of {self.NOTE}")
+        if amount &gt; self._cash:
+            raise OutOfCashError("This ATM does not have enough cash")
+        if amount &gt; self._bank.balance(self._card):
+            raise InsufficientBalanceError("Insufficient account balance")
+        self._bank.debit(self._card, amount)
+        self._cash -= amount
+        self._reset()
+        return State.IDLE, amount
+
+    def _eject(self):
+        self._reset()
+        return State.IDLE, None
+
+    def _reset(self):
+        self._state, self._card, self._attempts = State.IDLE, None, 0
+
+
+# ---------- demo ----------
+def show(label, fn):
+    try:
+        print(label, "-&gt;", fn(), "|", atm.state.value)
+    except ATMError as e:
+        print(label, "-&gt;", type(e).__name__ + ":", e, "|", atm.state.value)
+
+bank = Bank({"4111": {"pin": "1234", "balance": 5000}})
+atm = ATM(bank, cash=1000)
+
+print("-- success --")
+show("insert card", lambda: atm.handle(Event.INSERT_CARD, "4111"))
+show("enter pin", lambda: atm.handle(Event.ENTER_PIN, "1234"))
+show("withdraw 300", lambda: atm.handle(Event.WITHDRAW, 300))
+print("account balance:", bank.balance("4111"))
+
+print("-- wrong pin three times --")
+show("insert card", lambda: atm.handle(Event.INSERT_CARD, "4111"))
+for _ in range(3):
+    show("enter pin", lambda: atm.handle(Event.ENTER_PIN, "0000"))
+
+print("-- invalid transitions --")
+show("withdraw with no card", lambda: atm.handle(Event.WITHDRAW, 100))
+show("insert card", lambda: atm.handle(Event.INSERT_CARD, "4111"))
+show("withdraw before pin", lambda: atm.handle(Event.WITHDRAW, 100))
+show("insert second card", lambda: atm.handle(Event.INSERT_CARD, "4111"))
+
+print("-- withdraw failures keep the session --")
+show("enter pin", lambda: atm.handle(Event.ENTER_PIN, "1234"))
+show("withdraw 250", lambda: atm.handle(Event.WITHDRAW, 250))
+show("withdraw 9000", lambda: atm.handle(Event.WITHDRAW, 9000))
+show("eject", lambda: atm.handle(Event.EJECT))</code></pre>
+<pre class="out">-- success --
+insert card -&gt; None | CARD_INSERTED
+enter pin -&gt; None | AUTHENTICATED
+withdraw 300 -&gt; 300 | IDLE
+account balance: 4700
+-- wrong pin three times --
+insert card -&gt; None | CARD_INSERTED
+enter pin -&gt; WrongPinError: Wrong PIN, 2 attempt(s) left | CARD_INSERTED
+enter pin -&gt; WrongPinError: Wrong PIN, 1 attempt(s) left | CARD_INSERTED
+enter pin -&gt; CardRetainedError: Too many wrong PINs, card retained | IDLE
+-- invalid transitions --
+withdraw with no card -&gt; InvalidTransitionError: withdraw is not allowed while IDLE | IDLE
+insert card -&gt; None | CARD_INSERTED
+withdraw before pin -&gt; InvalidTransitionError: withdraw is not allowed while CARD_INSERTED | CARD_INSERTED
+insert second card -&gt; InvalidTransitionError: insert_card is not allowed while CARD_INSERTED | CARD_INSERTED
+-- withdraw failures keep the session --
+enter pin -&gt; None | AUTHENTICATED
+withdraw 250 -&gt; InvalidAmountError: Amount must be a positive multiple of 100 | AUTHENTICATED
+withdraw 9000 -&gt; OutOfCashError: This ATM does not have enough cash | AUTHENTICATED
+eject -&gt; None | IDLE</pre>
+  <p>Every failure line ends with the state, and you can see which errors move it. Wrong PINs and withdraw failures leave it alone; the third wrong PIN sends it to IDLE.</p>
+
+  <h3>6. What I'd test</h3>
+  <ul>
+   <li>The full state-by-action grid, as in the vending demo: every cell either moves to the right state or raises <code>InvalidTransitionError</code>.</li>
+   <li>Each success path end to end: balance, stock and change are right.</li>
+   <li>Each business error leaves state and data unchanged.</li>
+   <li>The ATM's counter: the third wrong PIN retains the card, and a new session starts with a fresh count.</li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Changing state before the action succeeds</h4>
+    <p>If you set the new state first and the work then fails, you're left in a state the machine never really reached. Validate first, change state last. Exercise 2.</p></div>
+   <div class="g"><h4>A state that forgets to move</h4>
+    <p>In the state pattern the next state is set by hand inside each method. Miss one assignment and the machine gets stuck, with no error. The full transition test catches it. Exercise 4.</p></div>
+   <div class="g"><h4>Data on a shared state object</h4>
+    <p>Sharing one instance of each state is fine only while states hold no data. A counter on a shared state object is shared by every machine. Keep data on the context. Exercise 5.</p></div>
+   <div class="g"><h4>Silently ignoring invalid actions</h4>
+    <p>A bare <code>pass</code> for "can't do that here" hides bugs and confuses the user. Raise a specific error that names the action and the state. Use one consistent exception type and keep the same message pattern.</p></div>
+   <div class="g"><h4>Comparing an enum to its string value</h4>
+    <p><code>State.OFF == "off"</code> is <code>False</code>, and a table keyed by enum members misses string lookups. Pick one representation and use it everywhere. Exercise 3.</p></div>
+   <div class="g"><h4>A State class per state when a table would do</h4>
+    <p>If every state's behaviour is "check, then move", five classes of boilerplate buy you nothing. Use the table. Reach for the pattern when states carry different behaviour.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>Order, payment and ticket statuses: <code>PLACED</code>, <code>PAID</code>, <code>SHIPPED</code>, with a list of allowed moves, enforced in one place.</li>
+    <li>UI: a form that is idle, submitting, succeeded or failed (<a href="/forms">Forms</a>). A reducer takes <code>(state, action)</code> and returns the next state, which is the transition function itself (<a href="/context-state">Context vs state libraries</a>).</li>
+    <li>Network connections, parsers, job runners and retry logic all have named states.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>A DFA (deterministic finite automaton) is exactly this: a state table that reads input one character at a time. Regex engines and "valid number" problems use it.</li>
+    <li>BFS over "states of the puzzle" (a lock, a sliding puzzle) treats each configuration as a state and each move as a transition.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Vending machine, ATM, traffic light, parking ticket, document approval, game turn order.</li>
+    <li>The <a href="/lld-elevator">elevator</a> is also a state machine, but its dispatch logic matters more than the states.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Workflow and saga steps, payment lifecycles and job queues are state machines stored in a database column, where each transition must be atomic and idempotent.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://gameprogrammingpatterns.com/state.html">State (Game Programming Patterns)</a><span>Starts with a flag-soup character class and refactors it into a state machine, step by step. The best explanation of why.</span></li>
+   <li><span class="tag read">Read</span><a href="https://refactoring.guru/design-patterns/state">State (Refactoring Guru)</a><span>Structure diagram and a comparison with the strategy pattern.</span></li>
+   <li><span class="tag read">Read</span><a href="https://statecharts.dev/">Statecharts: a visual formalism for complex systems</a><span>Where simple state machines run out of road: nested and parallel states. Good for UI work.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. A door that refuses</h4>
+<pre><code class="language-python">TABLE = {
+    ("closed", "open"): "open",
+    ("open", "close"): "closed",
+    ("closed", "lock"): "locked",
+    ("locked", "unlock"): "closed",
+}
+
+state = "closed"
+for event in ["open", "lock", "close", "lock", "unlock", "open"]:
+    nxt = TABLE.get((state, event))
+    if nxt is None:
+        print(f"{event}: refused in {state}")
+    else:
+        state = nxt
+        print(f"{event}: now {state}")</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">open: now open
+lock: refused in open
+close: now closed
+lock: now locked
+unlock: now closed
+open: now open</pre>
+    <p>You can't lock an open door: <code>("open", "lock")</code> isn't in the table, so the state stays <code>open</code>. After closing, locking works, and you must unlock before opening.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. State first, or state last?</h4>
+<pre><code class="language-python">class Payment:
+    def __init__(self, balance):
+        self.state = "NEW"
+        self.balance = balance
+
+    def charge_early(self, amount):
+        self.state = "PAID"                  # state first ...
+        if amount &gt; self.balance:
+            raise ValueError("insufficient funds")
+        self.balance -= amount
+
+    def charge_late(self, amount):
+        if amount &gt; self.balance:
+            raise ValueError("insufficient funds")
+        self.balance -= amount
+        self.state = "PAID"                  # ... or state last
+
+
+a, b = Payment(10), Payment(10)
+for p, method in ((a, a.charge_early), (b, b.charge_late)):
+    try:
+        method(50)
+    except ValueError:
+        pass
+print(a.state, b.state)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">PAID NEW</pre>
+    <p><code>charge_early</code> sets <code>PAID</code> and then fails, so the object claims to be paid when no money moved. <code>charge_late</code> only changes state after everything worked. Always do the check and the work first, and the state change last.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Enum members are not strings</h4>
+<pre><code class="language-python">from enum import Enum
+
+
+class S(Enum):
+    OFF = "off"
+    ON = "on"
+
+
+TABLE = {(S.OFF, "press"): S.ON, (S.ON, "press"): S.OFF}
+
+print(S.OFF == "off", S.OFF.value == "off")
+print(TABLE.get((S.OFF, "press")))
+print(TABLE.get(("off", "press")))
+print(S("on"))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">False True
+S.ON
+None
+S.ON</pre>
+    <p>An enum member is not equal to its value, so <code>S.OFF == "off"</code> is false, and a lookup with <code>"off"</code> in a table keyed by <code>S.OFF</code> finds nothing (<code>None</code>, quietly, because of <code>.get</code>). <code>S("on")</code> converts a value back to a member.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>4. The gate that never closes</h4>
+<pre><code class="language-python">class Locked:
+    name = "locked"
+    def coin(self, gate): gate.state = UNLOCKED
+    def push(self, gate): pass
+
+class Unlocked:
+    name = "unlocked"
+    def coin(self, gate): pass
+    def push(self, gate): pass          # lets the person through
+
+LOCKED, UNLOCKED = Locked(), Unlocked()
+
+class Turnstile:
+    def __init__(self): self.state = LOCKED
+    def coin(self): self.state.coin(self)
+    def push(self): self.state.push(self)
+
+t = Turnstile()
+t.coin(); t.push()
+print(t.state.name)          # expected: locked again</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">unlocked</pre>
+    <p><code>Unlocked.push</code> lets the person through but never moves the gate back to locked. The state pattern has no safety net for a missing assignment, which is why the transition test matters. The fix is one line:</p>
+<pre><code class="language-python">class Locked:
+    name = "locked"
+    def coin(self, gate): gate.state = UNLOCKED
+    def push(self, gate): pass
+
+class Unlocked:
+    name = "unlocked"
+    def coin(self, gate): pass
+    def push(self, gate): gate.state = LOCKED
+
+LOCKED, UNLOCKED = Locked(), Unlocked()
+
+class Turnstile:
+    def __init__(self): self.state = LOCKED
+    def coin(self): self.state.coin(self)
+    def push(self): self.state.push(self)
+
+t = Turnstile()
+t.coin(); t.push()
+print(t.state.name)          </code></pre>
+<pre class="out">locked</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>5. The south gate counts the north gate's coins</h4>
+<pre><code class="language-python">class Locked:
+    name = "locked"
+    def __init__(self):
+        self.coins = 0                       # data stored on the state object
+    def coin(self, gate):
+        self.coins += 1
+        gate.state = UNLOCKED
+
+class Unlocked:
+    name = "unlocked"
+    def coin(self, gate):
+        pass
+
+LOCKED, UNLOCKED = Locked(), Unlocked()
+
+class Turnstile:
+    def __init__(self): self.state = LOCKED
+    def coin(self): self.state.coin(self)
+
+north, south = Turnstile(), Turnstile()
+north.coin()
+print(north.state.name, LOCKED.coins)
+print(south.state.name, south.state.coins)    # expected 0: south never saw a coin</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">unlocked 1
+locked 1</pre>
+    <p>The state objects are shared singletons, so <code>coins</code> stored on <code>LOCKED</code> is shared by every turnstile. (The south gate also shows <code>locked</code> with 1 coin, which is simply the shared object talking.) Move the data to the context:</p>
+<pre><code class="language-python">class Locked:
+    name = "locked"
+    def coin(self, gate):
+        gate.coins += 1                      # data lives on the context
+        gate.state = UNLOCKED
+
+class Unlocked:
+    name = "unlocked"
+    def coin(self, gate):
+        pass
+
+LOCKED, UNLOCKED = Locked(), Unlocked()
+
+class Turnstile:
+    def __init__(self):
+        self.state = LOCKED
+        self.coins = 0
+    def coin(self): self.state.coin(self)
+
+north, south = Turnstile(), Turnstile()
+north.coin()
+print(north.state.name, north.coins)
+print(south.state.name, south.coins)</code></pre>
+<pre class="out">unlocked 1
+locked 0</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>6. Order status with a transition table and a grid test</h4>
+   <p>Build an <code>Order</code> with statuses PLACED, PAID, SHIPPED, DELIVERED and CANCELLED. Cancelling is allowed from PLACED and PAID only. Invalid moves raise <code>InvalidTransitionError</code>. Print a grid of every from/to pair.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">from enum import Enum
+
+
+class Status(Enum):
+    PLACED = "PLACED"
+    PAID = "PAID"
+    SHIPPED = "SHIPPED"
+    DELIVERED = "DELIVERED"
+    CANCELLED = "CANCELLED"
+
+
+class InvalidTransitionError(Exception):
+    pass
+
+
+ALLOWED = {
+    Status.PLACED: {Status.PAID, Status.CANCELLED},
+    Status.PAID: {Status.SHIPPED, Status.CANCELLED},
+    Status.SHIPPED: {Status.DELIVERED},
+    Status.DELIVERED: set(),
+    Status.CANCELLED: set(),
+}
+
+
+class Order:
+    def __init__(self):
+        self.status = Status.PLACED
+
+    def move_to(self, new):
+        if new not in ALLOWED[self.status]:
+            raise InvalidTransitionError(f"{self.status.value} -&gt; {new.value} is not allowed")
+        self.status = new
+
+
+# happy path and one failure
+o = Order()
+for s in (Status.PAID, Status.SHIPPED, Status.DELIVERED):
+    o.move_to(s)
+print(o.status.value)
+try:
+    o.move_to(Status.CANCELLED)
+except InvalidTransitionError as e:
+    print("InvalidTransitionError:", e)
+
+# test every pair: rows are the current status, columns the target
+names = [s.value[:4] for s in Status]
+print("      " + " ".join(f"{n:&lt;4}" for n in names))
+for src in Status:
+    cells = []
+    for dst in Status:
+        o = Order()
+        o.status = src
+        try:
+            o.move_to(dst)
+            cells.append("ok  ")
+        except InvalidTransitionError:
+            cells.append(".   ")
+    print(f"{src.value[:4]:&lt;5} " + " ".join(cells).rstrip())</code></pre>
+<pre class="out">DELIVERED
+InvalidTransitionError: DELIVERED -&gt; CANCELLED is not allowed
+      PLAC PAID SHIP DELI CANC
+PLAC  .    ok   .    .    ok
+PAID  .    .    ok   .    ok
+SHIP  .    .    .    ok   .
+DELI  .    .    .    .    .
+CANC  .    .    .    .    .</pre>
+    <p>The dict of allowed targets is the whole state machine. Terminal states map to an empty set. The grid is the test: it takes five lines and checks all 25 pairs.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. A media player with the state pattern</h4>
+   <p>States STOPPED, PLAYING, PAUSED. Actions play, pause, stop. Invalid ones raise <code>PlayerError</code> with a message naming the state. Run a sequence that hits both valid and invalid moves.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">class PlayerError(Exception):
+    pass
+
+
+class State:
+    name = "?"
+
+    def play(self, player):
+        raise PlayerError(f"cannot play while {self.name}")
+
+    def pause(self, player):
+        raise PlayerError(f"cannot pause while {self.name}")
+
+    def stop(self, player):
+        raise PlayerError(f"cannot stop while {self.name}")
+
+
+class Stopped(State):
+    name = "STOPPED"
+
+    def play(self, player):
+        player.position = 0
+        player.state = PLAYING
+
+
+class Playing(State):
+    name = "PLAYING"
+
+    def pause(self, player):
+        player.state = PAUSED
+
+    def stop(self, player):
+        player.state = STOPPED
+
+
+class Paused(State):
+    name = "PAUSED"
+
+    def play(self, player):
+        player.state = PLAYING
+
+    def stop(self, player):
+        player.state = STOPPED
+
+
+STOPPED, PLAYING, PAUSED = Stopped(), Playing(), Paused()
+
+
+class Player:
+    def __init__(self):
+        self.state = STOPPED
+        self.position = 0
+
+    def play(self):
+        self.state.play(self)
+
+    def pause(self):
+        self.state.pause(self)
+
+    def stop(self):
+        self.state.stop(self)
+
+
+p = Player()
+for action in ["play", "pause", "pause", "play", "stop", "stop"]:
+    try:
+        getattr(p, action)()
+        print(f"{action:&lt;6}-&gt; {p.state.name}")
+    except PlayerError as e:
+        print(f"{action:&lt;6}-&gt; error: {e}")</code></pre>
+<pre class="out">play  -&gt; PLAYING
+pause -&gt; PAUSED
+pause -&gt; error: cannot pause while PAUSED
+play  -&gt; PLAYING
+stop  -&gt; STOPPED
+stop  -&gt; error: cannot stop while STOPPED</pre>
+    <p>The base <code>State</code> raises for everything, so each state only writes what's legal. A new state is a new class, and nothing else changes.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>How would you design a vending machine?</h4>
+   <div class="say"><b>Say this:</b> "First I'd confirm requirements out loud: coins in, select a product, dispense with change, cancel for a refund, and clear errors. Then the states: idle, has money, and out of service. Because each state allows different actions, I'd use the state pattern: a context holding the balance and inventory, and one state class per state. Invalid actions raise an error naming the action and the state, and a failed action never changes anything."</div>
+   <p class="fu"><b>Follow-up:</b> "Why not if/else?" It works for two states, but every new state means editing every method. With the pattern, a new state is a new class.</p></div>
+
+  <div class="qa"><h4>State pattern vs strategy pattern?</h4>
+   <div class="say"><b>Say this:</b> "The structure is almost the same: a context delegates to an interface. The difference is who changes it. A strategy is picked from outside and doesn't change itself, like a rate limiting algorithm. A state changes the context's current state on its own, as part of handling an action. Strategy is 'which algorithm'; state is 'where am I in a lifecycle'."</div></div>
+
+  <div class="qa"><h4>How do you handle invalid transitions?</h4>
+   <div class="say"><b>Say this:</b> "I make invalid the default. The base state raises an <code>InvalidTransitionError</code> with the action and the state in the message, and subclasses override only the legal actions. That way a forgotten case fails loudly. The state is only changed after a successful action, so a rejected one leaves everything as it was."</div>
+   <p class="fu"><b>Follow-up:</b> "Business errors, like not enough money?" Those are valid actions that fail a rule. Use separate exceptions, and keep the state.</p></div>
+
+  <div class="qa"><h4>How do you test a state machine?</h4>
+   <div class="say"><b>Say this:</b> "I test every state and action pair: put the machine in the state, fire the action, and assert either the new state or the exception. A parametrised test or a printed grid does it in a few lines. Then I test the success paths for data, like balance and stock, and check that failures leave data unchanged."</div></div>
+
+  <div class="qa"><h4>Where do you keep data like the balance: in the state or the context?</h4>
+   <div class="say"><b>Say this:</b> "In the context. States only describe behaviour, so they can be shared instances with no data of their own. If you store a balance on a state object, every machine sharing that object shares the balance. Per-machine data goes on the machine, and the state receives the machine as a parameter."</div>
+   <p class="fu"><b>Follow-up:</b> "What if a state needs its own data?" Create a fresh state instance per transition, and say that you're giving up sharing.</p></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passwords, tokens and secrets (Security) · Study hub</title>
+<meta name="description" content="Hashing with bcrypt or argon2, token storage, expiry and rotation, and keeping secrets out of code.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/sec-auth-pitfalls">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Passwords, tokens and secrets (Security) · Study hub">
+<meta property="og:description" content="Hashing with bcrypt or argon2, token storage, expiry and rotation, and keeping secrets out of code.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/sec-auth-pitfalls">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="sec-auth-pitfalls">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec" open><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready on" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="sec-auth-pitfalls">
+ <div class="crumb">Security</div>
+ <h1>Passwords, tokens and secrets</h1>
+ <p class="hook">Assume your database and your repository will leak one day. What can the finder do with them?</p>
+ <div class="meta"><span>About 30 min to read, 50 min to practise</span><button class="donebtn" data-done="sec-auth-pitfalls" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>Passwords are never stored or encrypted; they're hashed with a slow, salted algorithm such as Argon2id, or scrypt or bcrypt, so a leaked table is expensive to crack. Logins are rate limited and give the same error for a wrong user and a wrong password. Access tokens are short-lived, refresh tokens rotate with reuse detection, and browser tokens go in HttpOnly cookies where possible. A JWT is signed, not encrypted, so I pin the algorithm, check expiry and audience, and put nothing sensitive in it. Secrets stay out of code, and a leaked one is revoked first and cleaned up second.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: a hotel and its key cards</h2>
+  <div class="analogy">
+   <p>A good hotel never writes down your secret. It keeps something that lets it <b>recognise</b> the secret when you show it, but can't be turned back into it. That's a password hash.</p>
+   <p>After check-in you get a <b>key card</b> (a token or session) so you don't show your passport at every door. The card expires at checkout, and reception can cancel it. Lose it and someone else can use it until then, so shorter is safer.</p>
+   <p>The hotel's <b>master key</b> (an API key or signing secret) doesn't get taped under the reception desk. If it goes missing you change the locks. Looking for it is not enough.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>Three kinds of sensitive value, with different rules:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Value</th><th>How to keep it</th><th>If it leaks</th></tr></thead>
+   <tbody>
+    <tr><td>Passwords</td><td>Slow salted <b>hash</b> (one way)</td><td>Force resets; the hash buys time</td></tr>
+    <tr><td>Session and refresh tokens</td><td>Random; server stores a hash</td><td>Revoke them</td></tr>
+    <tr><td>API keys, signing keys, DB passwords</td><td>Secret manager or environment, encrypted at rest</td><td>Revoke and rotate</td></tr>
+   </tbody>
+  </table></div>
+  <p>Also keep the words straight. <b>Encoding</b> (base64) hides nothing. <b>Encryption</b> can be reversed with a key. <b>Hashing</b> can't be reversed, only guessed and compared.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>A general hash like SHA-256 is designed to be <b>fast</b>. That's right for checking a file and wrong for passwords, because an attacker with your table just hashes guesses until one matches, and fast hardware does that billions of times a second. A password hash is deliberately slow and, ideally, memory-hungry, so each guess costs real money. You pay that cost once per login; the attacker pays it for every guess against every user.</p>
+  <p>Why you should care: "how do you store passwords?" and "where do you keep the token?" are standard interview questions, and weak answers here are remembered. The happy path is built in <a href="/fa-auth">Auth: hashing, JWT and OAuth2</a>; this page is about the ways it goes wrong. Cookie and token basics are in <a href="/web-auth">Cookies, sessions, JWT and OAuth</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. Why a fast, unsalted hash fails</h3>
+<pre><code class="language-python">import hashlib
+
+def fast(pw):                    # DON'T use this for passwords
+    return hashlib.sha256(pw.encode()).hexdigest()
+
+leaked = {"asha": fast("sunshine"), "ravi": fast("sunshine"),
+          "meera": fast("v7#Lq-long-random-one")}
+
+print("same password visible:", leaked["asha"] == leaked["ravi"])
+
+table = {fast(g): g for g in ["123456", "password", "sunshine"]}
+for user, h in leaked.items():
+    print(user, table.get(h, "not found"))</code></pre>
+<pre class="out">same password visible: True
+asha sunshine
+ravi sunshine
+meera not found</pre>
+  <p>Three guesses were computed once and checked against every user. Common passwords fall immediately.</p>
+
+  <h3>2. Salt and slow down</h3>
+  <p>A <b>salt</b> is random data, different for each user, mixed in before hashing and stored next to the hash. It isn't secret. It makes equal passwords look different and makes precomputed tables useless. It does nothing to slow down guessing one user's password; the slow algorithm does that.</p>
+<pre><code class="language-python" data-norun>import hashlib, hmac, secrets
+
+def scrypt(pw, salt):
+    return hashlib.scrypt(pw.encode(), salt=salt,
+                          n=2**17, r=8, p=1, maxmem=2**28)  # ~128 MiB
+
+def hash_password(pw):
+    salt = secrets.token_bytes(16)
+    return salt, scrypt(pw, salt)
+
+def verify(pw, record):
+    salt, expected = record
+    return hmac.compare_digest(scrypt(pw, salt), expected)
+
+a, b = hash_password("sunshine"), hash_password("sunshine")
+print("records equal:", a == b)
+print(verify("sunshine", a), verify("sunshine", b), verify("Sunshine", a))</code></pre>
+<pre class="out">records equal: False
+True True False</pre>
+  <p>In real code use a library that stores the algorithm, settings and salt in one string:</p>
+<pre><code class="language-python" data-norun>from pwdlib import PasswordHash
+
+ph = PasswordHash.recommended()          # Argon2id
+stored = ph.hash("sunshine")
+print(stored.split("$")[1])
+print(ph.verify("sunshine", stored), ph.verify("sunshin", stored))</code></pre>
+<pre class="out">argon2id
+True False</pre>
+  <p>OWASP's current advice: <b>Argon2id</b> first (at least 19 MiB, 2 passes, 1 lane), then scrypt, with bcrypt for older systems (work factor 10 or more). Raise the cost as hardware improves and re-hash at the next successful login.</p>
+  <p><b>bcrypt's catch:</b> it only uses 72 <i>bytes</i> of input. Older libraries cut off silently; the current Python <code>bcrypt</code> package refuses:</p>
+<pre><code class="language-python" data-norun>import bcrypt
+
+try:
+    bcrypt.hashpw(("é" * 40).encode(), bcrypt.gensalt(rounds=10))
+except ValueError:
+    print("40 characters, 80 bytes: rejected")</code></pre>
+<pre class="out">40 characters, 80 bytes: rejected</pre>
+
+  <h3>3. The login endpoint itself</h3>
+  <p>Good hashing doesn't stop someone trying <code>sunshine</code> against your login form, or replaying passwords leaked from other sites (<b>credential stuffing</b>). Limit failures per account <i>and</i> per IP, offer MFA, and give one error for "no such user" and "wrong password", or the form tells attackers which emails exist (<b>user enumeration</b>).</p>
+<pre><code class="language-python">MAX_FAILS, WINDOW = 3, 60
+fails = {}                                # key -&gt; failure times
+
+def login(user, pw, now):
+    recent = [t for t in fails.get(user, []) if now - t &lt; WINDOW]
+    fails[user] = recent
+    if len(recent) &gt;= MAX_FAILS:
+        return "429 try later"
+    if (user, pw) == ("asha", "right"):   # stand-in for a hash check
+        fails.pop(user)
+        return "200"
+    recent.append(now)
+    return "401 invalid credentials"
+
+for t, pw in [(0, "a"), (1, "b"), (2, "c"), (3, "right"), (70, "right")]:
+    print(t, login("asha", pw, t))</code></pre>
+<pre class="out">0 401 invalid credentials
+1 401 invalid credentials
+2 401 invalid credentials
+3 429 try later
+70 200</pre>
+  <p>Even the right password is refused while locked. A hard per-account lock lets anyone lock your users out, so real systems prefer growing delays or a CAPTCHA, and keep counters in <a href="/redis-caching">Redis</a> so all servers share them (<a href="/hld-rate-limit">Rate limiter design</a>).</p>
+  <p>For password rules, NIST's current guidance (SP 800-63B-4) is: favour length (15 minimum when the password is the only factor), allow at least 64, block known breached passwords, no "one capital, one symbol" rules, and no forced periodic change.</p>
+
+  <h3>4. Tokens: random, stored safely, short-lived</h3>
+  <p>Make session ids, reset links and API keys with <code>secrets</code>, never <code>random</code> (or <code>crypto.getRandomValues</code> in JS, never <code>Math.random</code>). Compare secrets with <code>hmac.compare_digest</code>: a plain <code>==</code> can stop at the first different byte, and timing can leak how much matched.</p>
+  <p>These values are long and random, so a fast hash such as SHA-256 is fine for storing them: there is nothing to guess. A leaked table then holds no usable tokens.</p>
+<pre><code class="language-python">import hashlib, secrets
+
+def digest(token):
+    return hashlib.sha256(token.encode()).hexdigest()
+
+resets = {}                                    # digest -&gt; (user, expires)
+
+def issue(user, now):
+    token = secrets.token_urlsafe(32)          # goes in the email link
+    resets[digest(token)] = (user, now + 900)  # 15 minutes
+    return token
+
+def redeem(token, now):
+    row = resets.pop(digest(token), None)      # single use
+    if row is None or now &gt; row[1]:
+        return "invalid or expired"
+    return f"reset {row[0]}"
+
+t = issue("asha", now=0)
+print(redeem(t, now=60))
+print(redeem(t, now=61))
+print(redeem(issue("ravi", now=0), now=1000))</code></pre>
+<pre class="out">reset asha
+invalid or expired
+invalid or expired</pre>
+  <p>In the browser:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Where</th><th>Script can read it?</th><th>Watch out for</th></tr></thead>
+   <tbody>
+    <tr><td><code>localStorage</code></td><td>Yes</td><td>Any XSS copies the token away</td></tr>
+    <tr><td>JS memory</td><td>Yes, harder to find</td><td>Lost on reload</td></tr>
+    <tr><td><code>HttpOnly; Secure; SameSite</code> cookie</td><td>No</td><td>CSRF needs thought; XSS can still act as you</td></tr>
+   </tbody>
+  </table></div>
+
+  <h3>5. Refresh rotation with reuse detection</h3>
+  <p>A short <b>access token</b> (minutes) limits the damage of theft. A longer <b>refresh token</b> gets new ones. With <b>rotation</b>, each refresh token works once. If a used one comes back, two parties hold copies and you can't tell which is the thief, so revoke the whole <b>family</b> (everything from that login).</p>
+<pre class="diagram">login ──► R1 ──refresh──► R2 ──refresh──► R3   (one family)
+          │
+          └─ R1 presented again ──► revoke R1, R2, R3</pre>
+<pre><code class="language-python">import secrets
+
+tokens = {}            # token -&gt; {"family": id, "used": bool}
+revoked = set()        # family ids
+
+def new_token(family):
+    t = secrets.token_urlsafe(32)      # store a hash in real code
+    tokens[t] = {"family": family, "used": False}
+    return t
+
+def refresh(t):
+    row = tokens.get(t)
+    if row is None or row["family"] in revoked:
+        return None, "rejected"
+    if row["used"]:
+        revoked.add(row["family"])
+        return None, "reuse detected, family revoked"
+    row["used"] = True
+    return new_token(row["family"]), "ok"
+
+r1 = new_token("login-1")
+r2, msg = refresh(r1);  print("user:", msg)
+_, msg = refresh(r1);   print("thief replays r1:", msg)
+_, msg = refresh(r2);   print("user with r2:", msg)</code></pre>
+<pre class="out">user: ok
+thief replays r1: reuse detected, family revoked
+user with r2: rejected</pre>
+  <p>In a database, mark "used" with one conditional <code>UPDATE ... WHERE used = false</code> so two racing requests can't both win (<a href="/db-transactions">Transactions and isolation</a>). Two tabs refreshing at once can trigger this by accident, so clients should share one refresh call. Real tokens also need an expiry.</p>
+
+  <h3>6. JWT pitfalls</h3>
+  <p>A JWT payload is only base64url. Anyone holding the token can read it:</p>
+<pre><code class="language-python">import base64, json
+
+def b64(d):
+    raw = json.dumps(d).encode()
+    return base64.urlsafe_b64encode(raw).rstrip(b"=").decode()
+
+token = f'{b64({"alg": "HS256"})}.{b64({"sub": "7", "pan": "ABCDE"})}.sig'
+
+part = token.split(".")[1]
+print(json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4))))</code></pre>
+<pre class="out">{'sub': '7', 'pan': 'ABCDE'}</pre>
+  <p>An HS256 token with a weak secret can be cracked offline: the attacker signs the same header and payload with guesses until the signature matches, then mints any token they like. Use at least 32 random bytes. And on verification, <b>you</b> choose the algorithm, never the token:</p>
+<pre><code class="language-python" data-norun>import jwt, time
+
+KEY = "k" * 32          # demo only; real keys are random
+now = int(time.time())
+
+def check(token):
+    try:
+        claims = jwt.decode(
+            token, KEY, algorithms=["HS256"], audience="shop-api",
+            options={"require": ["exp", "sub", "aud"]})
+        return "ok " + claims["sub"]
+    except jwt.InvalidTokenError as e:
+        return type(e).__name__
+
+good = {"sub": "7", "aud": "shop-api", "exp": now + 300}
+sign = lambda c: jwt.encode(c, KEY, algorithm="HS256")
+
+print(check(sign(good)))
+print(check(sign({**good, "exp": now - 10})))
+print(check(sign({**good, "aud": "admin-api"})))
+print(check(sign({"sub": "7", "aud": "shop-api"})))
+print(check(jwt.encode(good, None, algorithm="none")))</code></pre>
+<pre class="out">ok 7
+ExpiredSignatureError
+InvalidAudienceError
+MissingRequiredClaimError
+InvalidAlgorithmError</pre>
+  <p>PyJWT checks <code>exp</code> only if the claim is present, hence <code>require</code>. <code>aud</code> stops a token for one service working on another. The last line is the <code>alg: none</code> attack: an unsigned token, refused because of the allowlist. A JWT also can't be withdrawn once issued unless you add server-side state, so keep its life short.</p>
+
+  <h3>7. Session fixation</h3>
+  <p>If the session id stays the same across login, an attacker who plants a known id in the victim's browser is logged in once the victim logs in. Fix: <b>issue a new id at login</b> (and on any privilege change), and destroy the old one.</p>
+<pre><code class="language-python">import secrets
+
+sessions = {"planted-id": {"user": None}}     # attacker knows this id
+
+def login_bad(sid, user):
+    sessions[sid]["user"] = user
+    return sid
+
+def login_good(sid, user):
+    sessions.pop(sid, None)                   # throw the old one away
+    fresh = secrets.token_urlsafe(32)
+    sessions[fresh] = {"user": user}
+    return fresh
+
+login_bad("planted-id", "asha")
+print("attacker sees:", sessions.get("planted-id"))
+
+sessions["planted-id"] = {"user": None}
+login_good("planted-id", "asha")
+print("attacker sees:", sessions.get("planted-id"))</code></pre>
+<pre class="out">attacker sees: {'user': 'asha'}
+attacker sees: None</pre>
+
+  <h3>8. Secrets out of code, and what to do when one leaks</h3>
+  <p>Read secrets from the environment or a secret manager, fail at start-up if one is missing, and keep <code>.env</code> in <code>.gitignore</code>.</p>
+<pre><code class="language-python" data-norun>from pydantic import SecretStr
+from pydantic_settings import BaseSettings
+
+class Settings(BaseSettings):
+    database_url: SecretStr        # no default: start-up fails if unset
+    jwt_key: SecretStr             # prints as ********** in logs
+
+settings = Settings()
+key = settings.jwt_key.get_secret_value()</code></pre>
+  <p>Anything shipped to the browser is public. A <code>VITE_</code> or <code>NEXT_PUBLIC_</code> variable ends up in the bundle, so third-party keys stay on your server.</p>
+  <p>If a key is committed or pasted somewhere, assume it's copied:</p>
+  <div class="flow">
+   <div class="fs"><div class="q"><b>1. Revoke and replace</b></div><div class="a">Create a new key, move services to it, kill the old one. First, not last.</div></div>
+   <div class="fs"><div class="q"><b>2. Check the logs</b></div><div class="a">Was it used while exposed? From where?</div></div>
+   <div class="fs"><div class="q"><b>3. Clean up</b></div><div class="a">Remove it from code, and consider rewriting history. Clones and caches may keep it anyway.</div></div>
+   <div class="fs"><div class="q"><b>4. Prevent</b></div><div class="a">Secret scanning with push protection, narrow permissions per key, planned rotation.</div></div>
+  </div>
+  <p>Planned rotation without downtime needs an overlap: sign with the new key, still verify with the old until its tokens expire. JWTs carry a <code>kid</code> (key id) header for this. (For a <i>leaked</i> key, skip the overlap and accept that people log in again.)</p>
+<pre><code class="language-python">import hashlib, hmac
+
+KEYS = {"v1": b"old-demo-key", "v2": b"new-demo-key"}
+current = "v2"
+
+def mac(kid, msg):
+    return hmac.new(KEYS[kid], msg.encode(), hashlib.sha256).hexdigest()
+
+def sign(msg):
+    return current, msg, mac(current, msg)
+
+def verify(kid, msg, sig):
+    return kid in KEYS and hmac.compare_digest(mac(kid, msg), sig)
+
+old = ("v1", "user=7", mac("v1", "user=7"))
+print(sign("user=7")[0], verify(*old))
+del KEYS["v1"]                       # overlap over: retire it
+print(verify(*old), verify(*sign("user=7")))</code></pre>
+<pre class="out">v2 True
+False True</pre>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Hashing in the browser doesn't replace server hashing</h4><p>If the server accepts the hash, the hash is the password. Send the password over TLS and hash it on the server.</p></div>
+   <div class="g"><h4>Slow hashing can block your API</h4><p>Argon2 is CPU and memory work. Calling it inside <code>async def</code> stalls the event loop; use a plain <code>def</code> route or a thread (<a href="/fa-async">async in FastAPI</a>). Rate limits also stop login being a denial-of-service tool.</p></div>
+   <div class="g"><h4>Deleting the file doesn't delete the secret</h4><p>It stays in git history, forks, CI logs and anyone's clone. Only revoking it makes it harmless.</p></div>
+   <div class="g"><h4>Logout with stateless JWTs</h4><p>Clearing the browser's copy doesn't kill a stolen one. Revoke the refresh token and let the access token expire, or keep a deny list.</p></div>
+   <div class="g"><h4>Secrets leak through side doors</h4><p>Request logs with <code>Authorization</code> headers, error trackers, tokens in URLs, debug prints and pasted stack traces.</p></div>
+   <div class="g"><h4>Password reset is a second login</h4><p>A weak reset flow bypasses strong hashing. Use single-use, short-lived random tokens, answer the same way for unknown emails, and end other sessions afterwards.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In React apps</h4><ul>
+    <li>Choosing cookie vs memory for tokens, and one shared refresh call when several requests get 401.</li>
+    <li>No third-party secrets in front-end environment variables.</li>
+   </ul></div>
+   <div class="w"><h4>In FastAPI</h4><ul>
+    <li><code>pwdlib</code> for hashing, PyJWT with an algorithm list, <code>pydantic-settings</code> for secrets.</li>
+    <li>Current user as a <a href="/fa-depends">dependency</a>, so no route forgets to verify.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>An auth service with an injected clock, so expiry and lockout can be tested.</li>
+    <li>Token store behind an interface: memory now, Redis later.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Stateless access tokens scale reads; revocation brings state back. Say which you're trading.</li>
+    <li>A central secret manager, TLS between services, separate keys per environment.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">Password Storage - OWASP Cheat Sheet Series</a><span>Which algorithm, which settings, and how to upgrade old hashes.</span></li>
+   <li><span class="tag read">Read</span><a href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html">Session Management - OWASP Cheat Sheet Series</a><span>Ids, cookie attributes, fixation and timeouts.</span></li>
+   <li><span class="tag read">Read</span><a href="https://datatracker.ietf.org/doc/html/rfc8725">RFC 8725: JSON Web Token Best Current Practices</a><span>Short, and lists the real attacks on JWT handling.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.github.com/en/code-security/tutorials/remediate-leaked-secrets/remediating-a-leaked-secret">Remediating a leaked secret in your repository - GitHub Docs</a><span>The order of steps when a key gets out.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Encoded or protected?</h4>
+<pre><code class="language-python">import base64
+
+stored = base64.b64encode(b"sunshine").decode()
+print(stored)
+print(base64.b64decode(stored).decode())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">c3Vuc2hpbmU=
+sunshine</pre>
+    <p>Base64 is a way of writing bytes, with no key at all. It protects nothing.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Does a salt save a weak password?</h4>
+<pre><code class="language-python">import hashlib
+
+def h(salt, pw):
+    return hashlib.sha256((salt + pw).encode()).hexdigest()
+
+salt, stored = "x9f2", h("x9f2", "1234")       # both leaked
+for n in range(10_000):
+    if h(salt, f"{n:04d}") == stored:
+        print("found", f"{n:04d}", "after", n + 1)
+        break</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">found 1234 after 1235</pre>
+    <p>No. The salt is known to whoever has the table. It stops shared, precomputed work, not guessing. That needs a slow hash and a better password.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Predictable "random"</h4>
+<pre><code class="language-python">import random
+
+random.seed(1234)                        # e.g. seeded from a timestamp
+server_code = random.randrange(10**6)
+
+random.seed(1234)                        # attacker guesses the seed
+print(server_code == random.randrange(10**6))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">True</pre>
+    <p><code>random</code> is a repeatable generator made for simulations. Use <code>secrets</code> for anything an attacker must not guess.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>4. The login that names names</h4>
+<pre><code class="language-python">USERS = {"asha@x.test": "right"}       # plain text only for brevity
+
+def login(email, pw):
+    if email not in USERS:
+        return "no account with that email"
+    if USERS[email] != pw:
+        return "wrong password"
+    return "welcome"
+
+print(login("asha@x.test", "no"))
+print(login("zed@x.test", "no"))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">wrong password
+no account with that email</pre>
+    <p>The messages reveal who has an account. Return one message, and do the same amount of work for unknown users by verifying against a dummy hash, so response time doesn't give it away either.</p>
+<pre><code class="language-python">import hashlib, hmac
+
+def slow(pw):                          # stand-in for Argon2 with salts
+    return hashlib.sha256(pw.encode()).digest()
+
+USERS = {"asha@x.test": slow("right")}
+DUMMY = slow("not-a-real-password")
+
+def login(email, pw):
+    stored = USERS.get(email, DUMMY)
+    ok = hmac.compare_digest(slow(pw), stored) and email in USERS
+    return "welcome" if ok else "invalid email or password"
+
+print(login("asha@x.test", "no"))
+print(login("zed@x.test", "no"))
+print(login("asha@x.test", "right"))</code></pre>
+<pre class="out">invalid email or password
+invalid email or password
+welcome</pre>
+    <p>Sign-up and reset forms need the same care: "if that address exists, we've sent a link".</p>
+   </div></details></div>
+
+  <div class="ex"><h4>5. Expiry that never fires</h4>
+<pre><code class="language-python">def valid(claims, now):
+    if "exp" in claims and claims["exp"] &lt;= now:
+        return False
+    return True
+
+print(valid({"sub": "7", "exp": 100}, now=200))
+print(valid({"sub": "7"}, now=200))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">False
+True</pre>
+    <p>A token without <code>exp</code> lives for ever. Require the claim:</p>
+<pre><code class="language-python">def valid(claims, now):
+    exp = claims.get("exp")
+    return exp is not None and exp &gt; now
+
+print(valid({"sub": "7", "exp": 100}, now=200))
+print(valid({"sub": "7"}, now=200))
+print(valid({"sub": "7", "exp": 300}, now=200))</code></pre>
+<pre class="out">False
+False
+True</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. The key in the repo</h4>
+   <p>A teammate committed <code>PAYMENT_KEY = "live_..."</code>, noticed an hour later, and pushed a commit deleting the line. Is it fixed? What would you do?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>No. The key is still in history and may already be copied. Revoke it at the payment provider and issue a new one, put the new one in the secret store, check the provider's logs for use during the window, then clean history if it's worth the disruption. Add push protection or a pre-commit secret scan. Say it without blame: the gap was in the process.</p>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>7. Signed, expiring token</h4>
+   <p>Build <code>make(user, ttl, now)</code> and <code>read(token, now)</code> with HMAC, rejecting tampered and expired tokens. It's how a JWT works underneath (in production use a library).</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">import base64, hashlib, hmac, json
+
+KEY = b"demo-only-key-load-from-a-secret-store"
+
+def sig(body):
+    return hmac.new(KEY, body.encode(), hashlib.sha256).hexdigest()
+
+def make(user, ttl, now):
+    data = json.dumps({"sub": user, "exp": now + ttl}).encode()
+    body = base64.urlsafe_b64encode(data).decode()
+    return f"{body}.{sig(body)}"
+
+def read(token, now):
+    body, _, given = token.partition(".")
+    if not hmac.compare_digest(sig(body), given):
+        return "bad signature"            # check before parsing
+    claims = json.loads(base64.urlsafe_b64decode(body))
+    return claims["sub"] if claims["exp"] &gt; now else "expired"
+
+t = make("asha", ttl=60, now=0)
+print(read(t, now=10))
+print(read(t, now=60))
+print(read("x" + t, now=10))</code></pre>
+<pre class="out">asha
+expired
+bad signature</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>8. Login throttle with growing delay</h4>
+   <p>After each failure, make the account wait 1, 2, 4, 8 seconds and so on, capped at 60. A success resets it. Pass the clock in.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">class Throttle:
+    def __init__(self, cap=60):
+        self.cap, self.state = cap, {}      # user -&gt; (fails, ready_at)
+
+    def wait(self, user, now):
+        return max(0, self.state.get(user, (0, 0))[1] - now)
+
+    def fail(self, user, now):
+        fails = self.state.get(user, (0, 0))[0] + 1
+        delay = min(self.cap, 2 ** (fails - 1))
+        self.state[user] = (fails, now + delay)
+
+    def success(self, user):
+        self.state.pop(user, None)
+
+t, now = Throttle(), 0
+delays = []
+for _ in range(8):
+    t.fail("asha", now)
+    delays.append(t.wait("asha", now))
+    now += delays[-1]
+print(delays)
+t.success("asha")
+print(t.wait("asha", now))</code></pre>
+<pre class="out">[1, 2, 4, 8, 16, 32, 60, 60]
+0</pre>
+    <p>Add a second limit keyed by IP, and share the state across servers.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>How do you store passwords?</h4>
+   <div class="say"><b>Say this:</b> "As a slow, salted hash, Argon2id by default, using a maintained library that keeps the salt and settings in the stored string. Never encrypted and never plain SHA-256. When I raise the cost I re-hash on the next login."</div>
+   <p class="fu"><b>Follow-up:</b> "What's a pepper?" An extra secret kept outside the database, so a database-only leak isn't enough to start guessing.</p></div>
+  <div class="qa"><h4>Is a salt secret?</h4>
+   <div class="say"><b>Say this:</b> "No, it sits next to the hash. Its job is to make every user's hash unique, so work can't be precomputed or shared. Slowness is what makes each guess expensive."</div></div>
+  <div class="qa"><h4>Where would you keep tokens in a single-page app?</h4>
+   <div class="say"><b>Say this:</b> "I'd keep the refresh token in an HttpOnly, Secure, SameSite cookie, and the access token in memory, or use a backend-for-frontend so no token reaches JavaScript. localStorage is readable by any injected script. Cookies bring CSRF, which I handle with SameSite plus an origin check or CSRF token."</div>
+   <p class="fu"><b>Follow-up:</b> "So cookies stop XSS?" No. They stop token theft, not actions taken from your page.</p></div>
+  <div class="qa"><h4>How do you revoke a JWT?</h4>
+   <div class="say"><b>Say this:</b> "You can't recall a self-contained token, so I keep access tokens short and revoke at the refresh step. If I need instant revocation I add a deny list or a token version on the user, checked per request, accepting the lookup cost."</div></div>
+  <div class="qa"><h4>Explain refresh token rotation.</h4>
+   <div class="say"><b>Say this:</b> "Every refresh returns a new refresh token and retires the old one. If a retired one appears again, someone has a copy, so I revoke the whole family and force a fresh login. The used-flag update has to be atomic."</div></div>
+  <div class="qa"><h4>An API key was pushed to a public repo. What now?</h4>
+   <div class="say"><b>Say this:</b> "Treat it as stolen. Revoke and replace it first, update the services, check the provider's logs, then clean up the code and history. After that, add secret scanning and narrow the key's permissions."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

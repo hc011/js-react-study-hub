@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design: rate limiter (System design) · Study hub</title>
+<meta name="description" content="Fixed window, sliding window and token bucket, Redis-based limits, and limits across many servers.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/hld-rate-limit">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Design: rate limiter (System design) · Study hub">
+<meta property="og:description" content="Fixed window, sliding window and token bucket, Redis-based limits, and limits across many servers.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/hld-rate-limit">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="hld-rate-limit">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld" open><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready on" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="hld-rate-limit">
+ <div class="crumb">System design (HLD)</div>
+ <h1>Design: rate limiter</h1>
+ <p class="hook">One noisy client can take down everyone else. A rate limiter is the bouncer that says "you've had your share".</p>
+ <div class="meta"><span>About 35 min to read, 60 min to practise</span><button class="donebtn" data-done="hld-rate-limit" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>A rate limiter caps how many requests a client can make in a time period, and answers 429 with a <code>Retry-After</code> header when they go over. I'd put it at the API gateway, keyed by user id or API key, with the IP as a fallback for anonymous traffic. For the algorithm I'd pick a token bucket: it allows short bursts, uses two numbers per key, and is easy to explain. Across many servers the counters live in Redis, updated atomically with one Lua script, so two servers can't both read the same old count. If Redis is down, I'd fail open for normal endpoints and fail closed for expensive or abusive-prone ones like login and SMS.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: the club door</h2>
+  <div class="analogy">
+   <p>A club has a doorman. His job isn't to be unfriendly. It's to stop one big group from filling the room so nobody else gets in.</p>
+   <p>He can work in different ways. <b>Fixed window</b>: "30 people per hour, and I reset my tally on the hour." <b>Sliding log</b>: he writes down every entry time and counts the last 60 minutes. <b>Token bucket</b>: he has a jar of 10 wristbands and a helper adds one every 2 minutes. A group can use up the whole jar at once (a burst), but over a long time they only get the refill rate.</p>
+   <p>Now add a second door on the other side of the building. If each doorman keeps his own tally, a group can enter 30 times at each door. Both doormen need to share <b>one tally</b>, and update it without two of them reading the same number at the same moment. That is the whole distributed problem.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>A <b>rate limiter</b> decides, for each request, "allow or reject?" based on how many requests this client has made recently. It protects you from three things: abuse (scrapers, brute-force logins), accidents (a client with a retry loop gone wrong), and your own cost (SMS, LLM calls and paid third-party APIs). It also gives each customer a fair share.</p>
+  <p>Requirements you should state out loud in the interview:</p>
+  <ul>
+   <li>Limit by what? User id, API key, IP, or a mix (per endpoint too?).</li>
+   <li>Hard or soft limit? Reject, or slow down (queue, delay)?</li>
+   <li>One server or a fleet? Almost always a fleet.</li>
+   <li>Accurate to what degree? "Never more than 100" or "about 100 is fine"?</li>
+   <li>What does the client see when blocked? <code>429 Too Many Requests</code>, <code>Retry-After</code>, and ideally how many requests are left.</li>
+   <li>Out of scope for now: billing quotas (monthly plans), DDoS protection at the network edge, and per-rule admin UI.</li>
+  </ul>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Algorithm</th><th>State per key</th><th>Bursts</th><th>Main weakness</th></tr></thead>
+   <tbody>
+    <tr><td><b>Fixed window</b></td><td>1 counter + window id</td><td>Up to 2x the limit across a boundary</td><td>The boundary burst</td></tr>
+    <tr><td><b>Sliding log</b></td><td>Every timestamp (up to the limit)</td><td>Exact, never over</td><td>Memory grows with the limit</td></tr>
+    <tr><td><b>Sliding window counter</b></td><td>2 counters</td><td>Close to exact (an estimate)</td><td>Assumes requests were evenly spread in the last window</td></tr>
+    <tr><td><b>Token bucket</b></td><td>Token count + last refill time</td><td>Allows bursts up to the bucket size</td><td>Two parameters to tune</td></tr>
+    <tr><td><b>Leaky bucket</b></td><td>Level + last update (or a queue)</td><td>Smooths output to a steady rate</td><td>A burst fills the bucket and later requests wait or fail</td></tr>
+   </tbody>
+  </table></div>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>A limiter sits on the hot path of <em>every</em> request, so it has to be cheap: ideally one round trip to a fast store and a few bytes per client. That is why the interesting algorithms are about <b>how little state</b> you can keep while staying fair. A sliding log is the most accurate but stores a timestamp per request. A token bucket stores two numbers and still gives sensible behaviour, which is why it is such a common choice (Stripe describes using it).</p>
+  <p>Distribution makes it harder. With 10 app servers each counting locally, a limit of 100 per minute quietly becomes 1000. So the count must live somewhere shared (Redis), and the "read count, decide, write count" step must be <b>atomic</b>, or two servers will both see 99 and both let a request through.</p>
+  <p>Why you should care: "design a rate limiter" is one of the most common HLD questions, and the same ideas (token bucket, atomic counters in Redis) appear in login protection, API pricing tiers and queue consumers. See <a href="/redis-caching">Redis: data structures and caching</a> for the Redis commands, and <a href="/hld-caching">Caching strategies and invalidation</a> for the wider picture of a shared fast store.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <p>All five algorithms below take the time as an argument (<code>now</code>, in seconds) instead of reading the clock. That makes them deterministic and easy to test. The limit in every example is 5 requests per 10 seconds. For the code version with the strategy pattern and tests, see <a href="/lld-rate-limiter">Machine coding: rate limiter</a>.</p>
+
+  <h3>1. Where do you put the limiter?</h3>
+<pre class="diagram">client ──► CDN / WAF ──► API gateway ──► app servers ──► database
+           (IP floods)   (per user /     (per endpoint,
+                          per key)        per tenant, cost)
+
+         Rule of thumb: reject as early and as cheaply as possible.</pre>
+  <p>Three common places. The <b>edge or gateway</b> (Nginx, Envoy, Kong, a cloud API gateway) is the default: one place, protects everything behind it, and rejected requests cost almost nothing. <b>Middleware inside the app</b> gives you business rules ("free plan: 10 exports a day"). A <b>client-side limiter</b> (debounce or throttle, see <a href="/debounce-throttle">Debounce and throttle</a>) is politeness only: never rely on it, because an attacker doesn't run your JavaScript.</p>
+
+  <h3>2. Fixed window: simple, with a boundary problem</h3>
+  <p>Divide time into fixed slots (0–10 s, 10–20 s ...) and keep one counter per slot. When a new slot starts, the counter is 0 again. It is the cheapest option, one integer per key.</p>
+<pre><code class="language-python">class FixedWindow:
+    def __init__(self, limit, window):
+        self.limit, self.window = limit, window
+        self.win, self.count = None, 0
+
+    def allow(self, now):
+        w = int(now // self.window)          # which slot are we in?
+        if w != self.win:
+            self.win, self.count = w, 0      # new slot: counter resets
+        if self.count &lt; self.limit:
+            self.count += 1
+            return True
+        return False
+
+lim = FixedWindow(5, 10)
+first = [lim.allow(9.5) for _ in range(5)]    # 5 requests just before the boundary
+second = [lim.allow(10.5) for _ in range(5)]  # 5 more just after it
+print(first, second)
+print(sum(first) + sum(second), "allowed within 1 second")</code></pre>
+<pre class="out">[True, True, True, True, True] [True, True, True, True, True]
+10 allowed within 1 second</pre>
+  <p>That is the flaw. The limit is 5 per 10 seconds, yet 10 requests got through in one second, because the counter reset in between. Worst case, a fixed window lets through <b>2x the limit</b>.</p>
+<pre class="diagram">window 1 (0–10 s)        │ window 2 (10–20 s)
+                  ▼▼▼▼▼  │  ▼▼▼▼▼
+ ─────────────────────────┼─────────────────────
+              9.5 s: 5 ok │ 10.5 s: 5 ok  → 10 in 1 s</pre>
+
+  <h3>3. Sliding log: exact, but costs memory</h3>
+  <p>Keep a list of the timestamps of recent allowed requests. On each request, drop timestamps older than the window, then allow only if fewer than <code>limit</code> remain.</p>
+<pre><code class="language-python">from collections import deque
+
+class SlidingLog:
+    def __init__(self, limit, window):
+        self.limit, self.window = limit, window
+        self.log = deque()                   # timestamps of allowed requests
+
+    def allow(self, now):
+        while self.log and self.log[0] &lt;= now - self.window:
+            self.log.popleft()               # too old: forget it
+        if len(self.log) &lt; self.limit:
+            self.log.append(now)
+            return True
+        return False
+
+lim = SlidingLog(5, 10)
+print([lim.allow(9.5) for _ in range(5)])
+print([lim.allow(10.5) for _ in range(5)])   # still blocked: the 9.5 s ones count
+print([lim.allow(19.6) for _ in range(5)])   # 10 s later they have aged out</code></pre>
+<pre class="out">[True, True, True, True, True]
+[False, False, False, False, False]
+[True, True, True, True, True]</pre>
+  <p>It never lets through more than the limit in <em>any</em> 10-second stretch, which is the true meaning of "5 per 10 seconds". The cost: memory per key is up to <code>limit</code> timestamps. Fine for 100 per minute per user, painful for 10,000 per minute per user across millions of users.</p>
+
+  <h3>4. Sliding window counter: the cheap approximation</h3>
+  <p>Keep only two counters: the previous slot and the current one. Estimate the sliding window as the previous count, weighted by how much of it still overlaps the window, plus the current count. Cloudflare uses this idea at very large scale.</p>
+<pre><code class="language-python">class SlidingCounter:
+    def __init__(self, limit, window):
+        self.limit, self.window = limit, window
+        self.counts = {}                     # slot number -&gt; requests in it
+
+    def allow(self, now):
+        w = int(now // self.window)
+        into = (now % self.window) / self.window         # 0.0 at slot start, 1.0 at end
+        estimate = self.counts.get(w - 1, 0) * (1 - into) + self.counts.get(w, 0)
+        if estimate + 1 &lt;= self.limit:
+            self.counts[w] = self.counts.get(w, 0) + 1
+            return True
+        return False
+
+lim = SlidingCounter(5, 10)
+print([lim.allow(9.5) for _ in range(5)])
+print([lim.allow(10.5) for _ in range(5)])   # 95% of the old slot still counts
+print([lim.allow(15.0) for _ in range(5)])   # old slot counts for half: 2.5 + 0
+print(lim.allow(19.9))</code></pre>
+<pre class="out">[True, True, True, True, True]
+[False, False, False, False, False]
+[True, True, False, False, False]
+True</pre>
+  <p>At 10.5 s the old slot counts for 95%, so 4.75 + 1 is over 5: rejected. At 15 s it counts for half (2.5), so two more fit (2.5 + 2 = 4.5, and a third would make 5.5). The answer is an <b>estimate</b>, because it assumes the old slot's requests were spread evenly. Cloudflare reported it was very close to exact on real traffic. For two integers per key, that is a great deal.</p>
+
+  <h3>5. Token bucket: bursts allowed, average controlled</h3>
+  <p>A bucket holds up to <code>capacity</code> tokens. Tokens drip in at <code>rate</code> per second. Each request takes one token; no token, no entry. Instead of a timer adding tokens, you store the token count and the time of the last update and <b>top up lazily</b> when the next request arrives.</p>
+<pre><code class="language-python">class TokenBucket:
+    def __init__(self, capacity, rate):
+        self.capacity, self.rate = capacity, rate    # rate: tokens per second
+        self.tokens, self.last = capacity, 0.0       # starts full
+
+    def allow(self, now):
+        elapsed = now - self.last
+        self.tokens = min(self.capacity, self.tokens + elapsed * self.rate)
+        self.last = now
+        if self.tokens &gt;= 1:
+            self.tokens -= 1
+            return True
+        return False
+
+lim = TokenBucket(capacity=5, rate=0.5)       # 5 burst, then 1 per 2 seconds
+print([lim.allow(0) for _ in range(7)])       # burst of 7 at t=0
+print([lim.allow(t) for t in (1, 2, 3, 4)])   # one token arrives every 2 s
+print(lim.allow(100), lim.tokens)             # long idle: refills, but capped at 5
+</code></pre>
+<pre class="out">[True, True, True, True, True, False, False]
+[False, True, False, True]
+True 4</pre>
+  <p>Two knobs: <code>capacity</code> is the biggest burst, <code>rate</code> is the long-run average. "100 per minute with bursts of up to 20" is capacity 20, rate 100/60. This is the contract most public APIs actually want, and it is the one to reach for by default.</p>
+
+  <h3>6. Leaky bucket: smooth the output</h3>
+  <p>The leaky bucket is the token bucket's mirror image. Requests pour into a bucket and leak out at a fixed rate. If the bucket is full, new requests are dropped. As a queue, it turns a bursty input into a <b>steady output</b>, which is what you want in front of something fragile, like a payment provider that allows 1 call per 2 seconds. Token bucket lets the burst through; leaky bucket spreads it out.</p>
+<pre><code class="language-python">class LeakyBucket:
+    """Requests join a queue that is served at a fixed rate."""
+    def __init__(self, capacity, rate):
+        self.capacity, self.gap = capacity, 1 / rate     # gap: seconds between services
+        self.free_at = 0.0                               # when the "tap" is next free
+
+    def submit(self, now):
+        waiting = max(0.0, self.free_at - now) / self.gap   # requests ahead of us
+        if waiting &gt;= self.capacity:
+            return None                                      # bucket full: reject
+        start = max(now, self.free_at)                       # when we will be served
+        self.free_at = start + self.gap
+        return start
+
+lim = LeakyBucket(capacity=5, rate=0.5)
+print([lim.submit(0.0) for _ in range(7)])    # burst of 7: served 2 s apart, last 2 dropped
+print(lim.submit(3.0), lim.submit(100.0))</code></pre>
+<pre class="out">[0.0, 2.0, 4.0, 6.0, 8.0, None, None]
+10.0 100.0
+</pre>
+  <p>Note the difference in meaning. The leaky bucket as a queue <em>delays</em> requests (the second one waits 2 seconds); as a meter it just rejects when full. Use the queue form for outbound calls you must not exceed, and the token bucket for inbound API limits where a client expects an immediate answer.</p>
+
+  <h3>7. Comparing them on the same traffic</h3>
+  <p>Same limit, three traffic patterns. Read the table row by row: the fixed window doubles up at a boundary, the sliding algorithms hold the line, and the token bucket keeps its burst but gives the long-run average.</p>
+<pre><code class="language-python">from collections import deque
+
+class FixedWindow:
+    def __init__(s, limit, window): s.limit, s.window, s.win, s.n = limit, window, None, 0
+    def allow(s, now):
+        w = int(now // s.window)
+        if w != s.win: s.win, s.n = w, 0
+        s.n += 1
+        return s.n &lt;= s.limit
+
+class SlidingLog:
+    def __init__(s, limit, window): s.limit, s.window, s.log = limit, window, deque()
+    def allow(s, now):
+        while s.log and s.log[0] &lt;= now - s.window: s.log.popleft()
+        if len(s.log) &lt; s.limit:
+            s.log.append(now)
+            return True
+        return False
+
+class SlidingCounter:
+    def __init__(s, limit, window): s.limit, s.window, s.c = limit, window, {}
+    def allow(s, now):
+        w, into = int(now // s.window), (now % s.window) / s.window
+        if s.c.get(w - 1, 0) * (1 - into) + s.c.get(w, 0) + 1 &lt;= s.limit:
+            s.c[w] = s.c.get(w, 0) + 1
+            return True
+        return False
+
+class TokenBucket:
+    def __init__(s, cap, rate): s.cap, s.rate, s.tokens, s.last = cap, rate, cap, 0.0
+    def allow(s, now):
+        s.tokens = min(s.cap, s.tokens + (now - s.last) * s.rate)
+        s.last = now
+        if s.tokens &gt;= 1:
+            s.tokens -= 1
+            return True
+        return False
+
+makers = {
+    "fixed window":    lambda: FixedWindow(5, 10),
+    "sliding log":     lambda: SlidingLog(5, 10),
+    "sliding counter": lambda: SlidingCounter(5, 10),
+    "token bucket":    lambda: TokenBucket(5, 0.5),
+}
+scenarios = {
+    "boundary burst (5 at 9.5s, 5 at 10.5s)": [9.5] * 5 + [10.5] * 5,
+    "steady 1 req/s for 20 s":               [float(i) for i in range(20)],
+    "quiet 60 s, then 8 at once":            [60.0] * 8,
+}
+print(f"{'':42}" + "".join(f"{n:&gt;16}" for n in makers))
+for sname, times in scenarios.items():
+    row = []
+    for mk in makers.values():
+        lim = mk()
+        row.append(sum(lim.allow(t) for t in times))
+    print(f"{sname:42}" + "".join(f"{n:&gt;16}" for n in row))</code></pre>
+<pre class="out">                                              fixed window     sliding log sliding counter    token bucket
+boundary burst (5 at 9.5s, 5 at 10.5s)                  10               5               5               5
+steady 1 req/s for 20 s                                 10              10               9              14
+quiet 60 s, then 8 at once                               5               5               5               5</pre>
+  <p>The token bucket let 14 of the steady 20 through, more than "5 per 10 s" would suggest. That's not a bug: its contract is "a burst of 5, then 0.5 per second on average", and the first 5 were free. Always say which contract you are promising.</p>
+
+  <h3>8. Many servers: put the counter in Redis</h3>
+  <p>With a fleet, state has to be shared. Redis is the usual choice: it's in memory (about a millisecond per call), has atomic commands, and keys expire by themselves. The three common recipes:</p>
+  <ul>
+   <li><b>Fixed window:</b> <code>INCR key</code> plus <code>EXPIRE key window NX</code>. Two commands in a pipeline, as shown in <a href="/redis-caching">Redis: data structures and caching</a>.</li>
+   <li><b>Sliding log:</b> a sorted set per client, score = timestamp. Remove old entries, add the new one, count.</li>
+   <li><b>Token bucket:</b> a small hash (<code>tokens</code>, <code>ts</code>) updated by a Lua script.</li>
+  </ul>
+  <p>Here is the sliding log in a <code>MULTI/EXEC</code> pipeline, run against <code>fakeredis</code> (it behaves like a real Redis for these commands):</p>
+<pre><code class="language-python" data-norun>import fakeredis
+r = fakeredis.FakeRedis(decode_responses=True)
+
+def allow(user, limit, window, now, req_id):
+    key = f"rl:{user}"
+    pipe = r.pipeline()                                  # MULTI/EXEC: runs as one unit
+    pipe.zremrangebyscore(key, 0, now - window)          # drop old entries
+    pipe.zadd(key, {req_id: now})                        # record this attempt
+    pipe.zcard(key)                                      # count what is in the window
+    pipe.expire(key, window)                             # idle keys vanish
+    _, _, count, _ = pipe.execute()
+    if count &gt; limit:
+        r.zrem(key, req_id)                              # rejected: don't count it
+        return False
+    return True
+
+print([allow("asha", 3, 10, t, f"r{t}") for t in (0, 1, 2, 3, 4)])
+print(allow("asha", 3, 10, 10.5, "r10.5"), allow("asha", 3, 10, 11.5, "r11.5"))</code></pre>
+<pre class="out">[True, True, True, False, False]
+True True</pre>
+  <p>Each request id must be unique (a sorted set member can only appear once), so use something like a request id, not just the timestamp. The memory cost is what you'd expect: one entry per request in the window, per user.</p>
+  <p>The token bucket needs "read the tokens, compute the refill, decrement, write back" as one step. In Redis you do that with a <b>Lua script</b>, which the server runs without interleaving any other command. This is the shape of it (shown as text because <code>fakeredis</code> here has no Lua support, so it can't be run in our checker):</p>
+<pre><code class="language-text">-- KEYS[1] = bucket key
+-- ARGV = capacity, refill rate per second, now (seconds)
+local data   = redis.call('HMGET', KEYS[1], 'tokens', 'ts')
+local tokens = tonumber(data[1]) or tonumber(ARGV[1])
+local ts     = tonumber(data[2]) or tonumber(ARGV[3])
+
+tokens = math.min(tonumber(ARGV[1]),
+                  tokens + (tonumber(ARGV[3]) - ts) * tonumber(ARGV[2]))
+local allowed = 0
+if tokens &gt;= 1 then
+  tokens = tokens - 1
+  allowed = 1
+end
+
+redis.call('HSET', KEYS[1], 'tokens', tokens, 'ts', ARGV[3])
+redis.call('EXPIRE', KEYS[1], 120)     -- idle buckets disappear
+return allowed
+</code></pre>
+  <p>Call it with <code>EVALSHA</code> (the script is cached on the server by its hash). Two details worth saying out loud: pass <code>now</code> from <b>one</b> clock (Redis's own <code>TIME</code> command, or a single trusted source), because app servers' clocks drift; and set the key's TTL to at least the time a bucket needs to refill completely, so an expired key means "full bucket" and nothing is lost.</p>
+
+  <h3>9. Races: why "GET, then SET" is wrong</h3>
+  <p>The classic mistake is to read the count, decide in your app, and write it back. Each <code>yield</code> below marks a network round trip, and the two servers take turns, exactly as two real requests would:</p>
+<pre><code class="language-python">store = {"count": 2}          # limit is 3, two already used
+
+def naive(name, out):
+    c = store["count"]            # GET
+    yield
+    if c &lt; 3:
+        yield
+        store["count"] = c + 1    # SET
+        out.append((name, "allowed"))
+    else:
+        out.append((name, "blocked"))
+
+def atomic(name, out):
+    yield
+    store["count"] += 1           # INCR: read and write in one server-side step
+    out.append((name, "allowed" if store["count"] &lt;= 3 else "blocked"))
+
+def interleave(fn):
+    store["count"] = 2
+    out = []
+    gens = [fn("A", out), fn("B", out)]
+    while gens:
+        for g in list(gens):
+            try:
+                next(g)
+            except StopIteration:
+                gens.remove(g)
+    return out, store["count"]
+
+print(interleave(naive))
+print(interleave(atomic))</code></pre>
+<pre class="out">([('A', 'allowed'), ('B', 'allowed')], 3)
+([('A', 'allowed'), ('B', 'blocked')], 4)</pre>
+  <p>In the naive version both servers read 2, both allowed themselves, and the count ended at 3 instead of 4: a <b>lost update</b>, so the limit was exceeded. With <code>INCR</code> the server does the read-modify-write in one step, so exactly one request gets the last slot. It's the same family of problem as the lost update in <a href="/db-locks">Locks, deadlocks and optimistic concurrency</a>. Redis answers it with atomic commands and Lua scripts instead of row locks.</p>
+
+  <h3>10. What the client sees: 429, Retry-After and headers</h3>
+  <p>A blocked request should get <b><code>429 Too Many Requests</code></b>, and a <code>Retry-After</code> header saying how many seconds to wait (it can also be a date). Many APIs also send the remaining quota on every response, so clients can slow down <em>before</em> they are blocked. The common names are <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code> and <code>X-RateLimit-Reset</code>. An IETF draft for standard <code>RateLimit</code> and <code>RateLimit-Policy</code> headers is still in progress (a draft, as of late 2026), so in an interview say "something like X-RateLimit-*". Here is a FastAPI dependency using a token bucket per API key. The clock is fake so the output is repeatable:</p>
+<pre><code class="language-python" data-norun>import math
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.testclient import TestClient
+
+class Bucket:                       # token bucket, one per key
+    def __init__(self, capacity, rate, clock):
+        self.capacity, self.rate, self.clock = capacity, rate, clock
+        self.tokens, self.last = capacity, clock()
+
+    def take(self):
+        now = self.clock()
+        self.tokens = min(self.capacity, self.tokens + (now - self.last) * self.rate)
+        self.last = now
+        if self.tokens &gt;= 1:
+            self.tokens -= 1
+            return True, 0
+        return False, math.ceil((1 - self.tokens) / self.rate)   # seconds to wait
+
+now = [0.0]                         # fake clock
+buckets = {}
+app = FastAPI()
+
+def rate_limit(request: Request):
+    key = request.headers.get("x-api-key", "anon")       # who is being limited
+    b = buckets.setdefault(key, Bucket(2, 0.5, lambda: now[0]))
+    ok, wait = b.take()
+    if not ok:
+        raise HTTPException(429, "Too many requests", headers={"Retry-After": str(wait)})
+
+@app.get("/search", dependencies=[Depends(rate_limit)])
+def search():
+    return {"ok": True}
+
+c = TestClient(app)
+for t in (0, 0, 0, 1, 2):
+    now[0] = t
+    r = c.get("/search", headers={"x-api-key": "k1"})
+    print(t, r.status_code, r.headers.get("retry-after"))
+print(c.get("/search", headers={"x-api-key": "k2"}).status_code)</code></pre>
+<pre class="out">0 200 None
+0 200 None
+0 429 2
+1 429 1
+2 200 None
+200</pre>
+  <p>Each key has its own bucket, so <code>k2</code> is unaffected by <code>k1</code>. The retry hint is exactly the time until one token exists, so a well-behaved client can sleep for that long instead of hammering you. In a real fleet this dict would be Redis, as above.</p>
+
+  <h3>11. Choosing the key, and what happens when Redis is down</h3>
+  <p><b>The key decides who is being limited.</b> Logged-in user id or API key is best. IP is the fallback for anonymous traffic, but it is crude: many users share one office or mobile-carrier IP, and behind a load balancer you must read the real client IP from a header your own proxy sets (<code>X-Forwarded-For</code> can be forged by the client if you trust it blindly). Combine keys when needed: per user, per endpoint, plus a global cap for the whole service.</p>
+  <p><b>If the limiter store fails, you must choose.</b> <b>Fail open</b> (allow requests) keeps the product working but removes your protection exactly when something is wrong. <b>Fail closed</b> (reject) protects the backend but turns a Redis blip into a full outage. A sensible default: fail open for general API traffic, with a small in-memory local limiter per server as a backstop; fail closed for expensive or dangerous endpoints (login attempts, SMS and email sending, payment calls).</p>
+<pre class="diagram">          ┌───────────────┐   decision    ┌──────────────┐
+request ─►│ gateway /     │──────────────►│ Redis        │
+          │ middleware    │◄──────────────│ (counters)   │
+          └──────┬────────┘  allow / deny └──────────────┘
+                 │ allowed        ▲
+                 ▼                └─ if Redis is down: fail open or closed?
+          ┌───────────────┐
+          │ app servers   │      rejected ──► 429 + Retry-After
+          └───────────────┘</pre>
+  <p>Scaling the limiter itself: one Redis handles on the order of tens of thousands of limiter calls a second (it depends on hardware and the script), so shard keys across several nodes by <code>hash(key)</code>, and keep each client's data on one node so its updates stay atomic. To cut load and latency further, servers can keep a small local allowance and sync to Redis in batches. That is faster but slightly less accurate: exactly the trade-off an interviewer wants you to name.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Per-server counters multiply your limit</h4>
+    <p>A limit of 100 per minute on each of 10 servers is really about 1000 per minute, and uneven if the load balancer is uneven. Use a shared store, or divide the limit by the server count only if you accept the inaccuracy.</p></div>
+   <div class="g"><h4>Read-then-write is a race</h4>
+    <p><code>GET</code>, compare in Python, <code>SET</code> loses updates under concurrency (step 9). Use <code>INCR</code>, a pipeline in <code>MULTI</code>, or a Lua script. And <code>INCR</code> followed by a separate <code>EXPIRE</code> can leave a counter with no TTL if the process dies between them: exercise 5.</p></div>
+   <div class="g"><h4>The boundary burst</h4>
+    <p>Fixed windows allow up to twice the limit across a window edge. If that matters, say so and pick a sliding window or a token bucket. If it doesn't, the simple version is fine.</p></div>
+   <div class="g"><h4>Trusting <code>X-Forwarded-For</code></h4>
+    <p>If the client can set it, they can pretend to be a new IP on every request. Only trust the header from your own proxy, and use the address that proxy added.</p></div>
+   <div class="g"><h4>Clock drift between servers</h4>
+    <p>If every app server passes its own <code>now</code> into Redis, a server whose clock is 5 seconds off refills buckets early or counts the wrong window. Take time from Redis (<code>TIME</code>) inside the script, or from one trusted source.</p></div>
+   <div class="g"><h4>Rejected requests still cost something</h4>
+    <p>A limiter that does heavy work to say no is itself a target. Reject early and cheaply, decide before parsing bodies or hitting the database, and don't count rejected requests against the client forever (the sliding log above removes them).</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>Public APIs enforce per-key limits and typically answer with 429 and a retry hint.</li>
+    <li>Login and OTP endpoints: strict per-account and per-IP limits to slow brute force, usually failing closed.</li>
+    <li>Gateway plugins (Nginx <code>limit_req</code>, Envoy, Kong, cloud API gateways) so app code doesn't need to do it.</li>
+    <li>In the browser, <a href="/debounce-throttle">debounce and throttle</a> reduce requests politely, and a limiter on the server enforces it for real.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>The sliding log is a queue (deque) with a two-ended pop: the same shape as the <a href="/dsa-sliding-window">Sliding window</a> pattern, but over time instead of array positions.</li>
+    <li>A "hit counter" or "logger rate limiter" problem is exactly this, in one process.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li><a href="/lld-rate-limiter">Machine coding: rate limiter</a> is the same algorithms behind a strategy interface with per-user state and tests.</li>
+    <li>A limiter inside one process is a <a href="/closures">closure</a> holding a counter and a timestamp.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Almost every design needs one somewhere: URL shortener (create endpoint), <a href="/hld-chat">chat</a> (message sends), notification systems (cost control).</li>
+    <li>It leans on <a href="/redis-caching">Redis</a> for shared atomic state, and on <a href="/hld-caching">caching ideas</a> for keeping hot data close.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://stripe.com/blog/rate-limiters">Stripe: Scaling your API with rate limiters</a><span>Real production thinking: token bucket plus three other limiter types, and why load shedding matters.</span></li>
+   <li><span class="tag read">Read</span><a href="https://blog.cloudflare.com/counting-things-a-lot-of-different-things/">Cloudflare: How we built rate limiting capable of scaling to millions of domains</a><span>The sliding window counter, and why two numbers per key is enough.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.hellointerview.com/learn/system-design/problem-breakdowns/distributed-rate-limiter">Hello Interview: Design a Distributed Rate Limiter</a><span>The interview version: algorithms, Redis, sharding and fail-open vs fail-closed.</span></li>
+   <li><span class="tag read">Read</span><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429">MDN: 429 Too Many Requests</a><span>The status code and the <code>Retry-After</code> header, short and exact.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Estimate it</h3>
+  <div class="ex"><h4>1. How much Redis memory, and which algorithm?</h4>
+   <p>You have 10 million active users, each limited to 100 requests per minute. Roughly how much Redis memory does a sliding log need compared with a token bucket? Assume about 64 bytes per sorted-set entry and about 100 bytes for a small hash plus key overhead. These are rough planning numbers, not measurements. Write the arithmetic as code.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">users = 10_000_000
+limit = 100                    # requests per minute per user
+entry_bytes = 64               # one sorted-set member + score (assumption)
+bucket_bytes = 100             # one small hash + key (assumption)
+
+log_gb = users * limit * entry_bytes / 1e9
+bucket_gb = users * bucket_bytes / 1e9
+print(f"sliding log:  {log_gb:.0f} GB (worst case, every user at the limit)")
+print(f"token bucket: {bucket_gb:.1f} GB")
+print(f"ratio: {log_gb / bucket_gb:.0f}x")</code></pre>
+<pre class="out">sliding log:  64 GB (worst case, every user at the limit)
+token bucket: 1.0 GB
+ratio: 64x
+</pre>
+    <p>A sliding log at this scale is about 64 GB in the worst case, which means a cluster just for limiting. The token bucket (or sliding window counter) needs about 1 GB. That is the argument for keeping per-key state tiny. In practice only active users have keys, and keys expire when idle, so real usage is far lower than the worst case.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Pick token bucket numbers</h4>
+   <p>Product says: "100 requests per minute per key, but a client may burst up to 20 at once." Choose the token bucket parameters, and work out how long an empty bucket takes to refill and what <code>Retry-After</code> an empty bucket should return.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">import math
+per_min, burst = 100, 20
+rate = per_min / 60
+print(f"rate = {rate:.3f} tokens/s, capacity = {burst}")
+print(f"empty to full: {burst / rate:.0f} s")
+print(f"wait for the next token when empty: {math.ceil(1 / rate)} s")
+sustained = burst + rate * 60
+print(f"most requests in the first 60 s: {sustained:.0f}")</code></pre>
+<pre class="out">rate = 1.667 tokens/s, capacity = 20
+empty to full: 12 s
+wait for the next token when empty: 1 s
+most requests in the first 60 s: 120
+</pre>
+    <p>Capacity 20, rate 100/60 per second. Note the first minute can see 120 requests (20 burst + 100 refilled), not 100. If a hard "never more than 100 in any minute" is required, that is a sliding log or window, not a token bucket. Say that trade-off.</p>
+   </div></details></div>
+
+  <h3>Spot the flaw</h3>
+  <div class="ex"><h4>3. "We limit to 100 per minute"</h4>
+   <p>Five app servers behind a round-robin load balancer, each with an in-memory counter and a limit of 100. One user sends 1000 requests in a minute. How many get through, and how do you fix it?</p>
+<pre><code class="language-python">LIMIT, SERVERS = 100, 5
+local = [0] * SERVERS                    # each server counts on its own
+
+def handle(i):                           # the load balancer picks server i % 5
+    s = i % SERVERS
+    if local[s] &lt; LIMIT:
+        local[s] += 1
+        return True
+    return False
+
+allowed = sum(handle(i) for i in range(1000))
+print("allowed:", allowed, "limit:", LIMIT)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">allowed: 500 limit: 100</pre>
+    <p>Each server lets 100 through, so the real limit is 500 (servers x limit). The counter has to be shared. A single counter shows the right number:</p>
+<pre><code class="language-python">LIMIT = 100
+shared = 0                               # one counter every server uses (Redis, in real life)
+allowed = 0
+for i in range(1000):
+    if shared &lt; LIMIT:
+        shared += 1
+        allowed += 1
+print("allowed with a shared counter:", allowed)</code></pre>
+<pre class="out">allowed with a shared counter: 100</pre>
+    <p>In production the shared counter is Redis, updated atomically (<code>INCR</code> or a Lua script). Alternatives: route each user to the same server (sticky routing, fragile), or give each server a local slice and sync in batches, accepting some error.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Limiting by IP behind a proxy</h4>
+   <p>A teammate keys the limiter on <code>request.client.host</code>. After deploying behind a load balancer, the whole site gets 429 after a few hundred requests, and attackers who rotate a header sail through. What are the two mistakes?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p><b>Mistake 1:</b> behind a proxy, the TCP peer address is the load balancer's, so every user shares one key and one bucket. Read the client address that your own proxy appends (for example the last trusted entry of <code>X-Forwarded-For</code>, or the framework's trusted-proxy setting).</p>
+    <p><b>Mistake 2:</b> the opposite failure. If you trust the <em>first</em> value of <code>X-Forwarded-For</code> without checking who set it, the client can send any value and get a fresh bucket each time. Only trust that header when it comes from your own infrastructure, and strip or overwrite it at the edge. Better still, limit by user id or API key whenever the request is authenticated, and use IP only as a fallback or an extra layer.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>5. The counter that never expires</h4>
+   <p>This code does <code>INCR</code> then <code>EXPIRE</code> as two separate calls. A server crashes between them. What state is left in Redis, and why is that a problem? Fix it.</p>
+<pre><code class="language-python" data-norun>import fakeredis
+r = fakeredis.FakeRedis(decode_responses=True)
+
+r.incr("rl:a")                 # server crashes here, before EXPIRE runs
+print("ttl after crash:", r.ttl("rl:a"))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">ttl after crash: -1</pre>
+    <p>A TTL of <code>-1</code> means the key exists with no expiry. The counter only ever grows, so that client is blocked <b>forever</b> once it passes the limit, and the key leaks memory. Send both commands together in a pipeline (<code>MULTI/EXEC</code> by default in redis-py), so they succeed or fail as one unit:</p>
+<pre><code class="language-python" data-norun>import fakeredis
+r = fakeredis.FakeRedis(decode_responses=True)
+
+pipe = r.pipeline()
+pipe.incr("rl:a")
+pipe.expire("rl:a", 60, nx=True)     # only sets the TTL on the first hit
+pipe.execute()
+print("ttl with pipeline:", r.ttl("rl:a"))</code></pre>
+<pre class="out">ttl with pipeline: 60
+</pre>
+    <p>Redis 7+ supports <code>EXPIRE ... NX</code>. A Lua script that does both is the other common fix.</p>
+   </div></details></div>
+
+  <h3>Design it</h3>
+  <div class="ex"><h4>6. A rate limiter for a public API (full mini design)</h4>
+   <p>Design the limiter for a public REST API used by 50,000 developers. Free keys get 60 requests per minute, paid keys get 600, and bursts of up to 10% are fine. Walk through requirements, API, data model, a diagram and trade-offs.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p><b>Requirements.</b> The system should allow or reject each request based on the caller's API key and plan. It should return 429 with <code>Retry-After</code> on rejection. It should work across all gateway nodes. It should add under 5 ms to a request. Soft errors are acceptable (a few extra requests are fine), a limiter outage must not take the API down. Out of scope: monthly quotas and billing, DDoS at the network layer, an admin UI.</p>
+    <p><b>Interface.</b> Not a public endpoint: gateway middleware calls <code>check(key, rule) -> (allowed, retry_after, remaining)</code>. Responses carry <code>X-RateLimit-Remaining</code> and <code>Retry-After</code> when blocked.</p>
+    <p><b>Algorithm.</b> Token bucket per key: capacity 66 and rate 1/s for free (60/min plus 10% burst), capacity 660 and rate 10/s for paid. Rules live in a config file or small table, cached in each gateway and reloaded on change.</p>
+    <p><b>Data model.</b> Redis hash <code>rl:{key}</code> with <code>tokens</code> and <code>ts</code>, TTL a bit over the refill time. At 50,000 keys and about 100 bytes each, that is roughly 5 MB: one small Redis (plus a replica) is plenty.</p>
+<pre class="diagram">client ─► gateway node ──(EVALSHA bucket script)──► Redis primary
+              │  ▲                                      │
+              │  └──── allowed? remaining, retry ◄──────┘
+              ▼ allowed                               replica (failover)
+          upstream API         rejected ─► 429 + Retry-After</pre>
+    <p><b>Trade-offs.</b> One round trip per request and a single Redis is simple, but it is a dependency: if it's unreachable, fail open after a short timeout (about 20 ms) and fall back to a per-node local bucket at the free-plan rate, with an alert. A per-node local limiter would avoid the round trip, but gives about nodes x limit. Time is taken from Redis <code>TIME</code>, not from the gateway. If traffic grows 100x, shard keys by hash.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Protect the login endpoint</h4>
+   <p>Attackers try many passwords. You want to slow them down without locking real users out of their own accounts. Which keys, which algorithm, and fail open or closed?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p><b>Use several limits at once.</b> Per account (say 5 failed attempts per 15 minutes) stops one account being brute-forced. Per IP (higher, say 50 per 15 minutes) stops one source spraying many accounts. A global alarm, not a block, notices a distributed attack. Count <em>failed</em> attempts only, so normal logins don't burn the budget.</p>
+    <p><b>Algorithm.</b> A fixed or sliding window on a failure counter is enough; there is no need for bursts. After the limit, respond 429 with <code>Retry-After</code>, and escalate (CAPTCHA, longer delays, email the owner) instead of a permanent lock, because a permanent lock lets an attacker lock out real users on purpose.</p>
+    <p><b>Fail closed.</b> This is the case where losing the limiter would remove the only brake on brute force, so if Redis is unreachable, either reject logins or fall back to a strict local limit. Say that you'd accept brief login failures over open season on passwords. See <a href="/fa-auth">Authentication in FastAPI</a> for the rest of the login flow.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>Design a rate limiter.</h4>
+   <div class="say"><b>Say this:</b> "First I'd confirm who we limit (user, key, IP), the rule (say 100 per minute with small bursts) and that it must work across many servers. I'd put it in the API gateway, backed by Redis, and use a token bucket: two numbers per key, bursts allowed, easy to reason about. The check runs in a Lua script so read, refill and decrement are atomic. Blocked requests get 429 with Retry-After. If Redis is down I fail open for normal traffic and fail closed for things like login."</div>
+   <p class="fu"><b>Follow-up:</b> "How does it scale?" Shard keys by hash across Redis nodes, keep each key on one node, and optionally keep a small local allowance per server to cut round trips, at the cost of some accuracy.</p></div>
+  <div class="qa"><h4>Compare fixed window, sliding window and token bucket.</h4>
+   <div class="say"><b>Say this:</b> "Fixed window is the cheapest, one counter, but it can let through double the limit around a boundary. Sliding log is exact but stores every timestamp. Sliding window counter keeps two counters and estimates, which is close enough for most cases. Token bucket allows controlled bursts with just a token count and a timestamp, so it's my default for APIs."</div>
+   <p class="fu"><b>Follow-up:</b> "When would you pick leaky bucket?" When the output must be smooth, for example calling a fragile downstream at a fixed rate, since it queues the burst instead of letting it through.</p></div>
+  <div class="qa"><h4>How do you make it work across multiple servers without race conditions?</h4>
+   <div class="say"><b>Say this:</b> "The state goes in a shared store, and the update must be atomic. For a fixed window I use INCR with an expiry in one pipeline. For a token bucket I use a Lua script, because Redis runs a script without any other command interleaving. A plain GET, check, SET from the app would lose updates when two servers read the same value."</div>
+   <p class="fu"><b>Follow-up:</b> "What about clock drift?" Take the time inside the script from Redis itself, not from each app server.</p></div>
+  <div class="qa"><h4>What do you return when a client is limited, and what if Redis is down?</h4>
+   <div class="say"><b>Say this:</b> "429 Too Many Requests with a Retry-After header, and remaining-quota headers on normal responses so well-behaved clients slow down on their own. If Redis is down, it's a product decision: fail open keeps the API up but unprotected, fail closed protects the backend but causes an outage. I'd fail open with a local fallback limiter for general traffic, and fail closed for login, SMS and payments."</div></div>
+  <div class="qa"><h4>Where would you put the limiter, and how do you choose the key?</h4>
+   <div class="say"><b>Say this:</b> "At the gateway, so rejected requests never reach the app servers. The key is the user id or API key when the request is authenticated, because it's the thing we actually want to be fair to. IP is the fallback for anonymous traffic, with care: many users share an IP and behind a proxy I must use the address my own proxy added, never one the client can set."</div>
+   <p class="fu"><b>Follow-up:</b> "Per-endpoint limits?" Add the route (or a cost class) to the key and give expensive endpoints their own, lower bucket.</p></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

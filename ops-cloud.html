@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud basics (AWS) (Dev tooling) · Study hub</title>
+<meta name="description" content="Compute, storage, databases, networking basics, IAM, and what to say about deployment in interviews.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/ops-cloud">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Cloud basics (AWS) (Dev tooling) · Study hub">
+<meta property="og:description" content="Compute, storage, databases, networking basics, IAM, and what to say about deployment in interviews.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/ops-cloud">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="ops-cloud">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops" open><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready on" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="ops-cloud">
+ <div class="crumb">Delivery and tooling</div>
+ <h1>Cloud basics (AWS)</h1>
+ <p class="hook">The cloud is someone else's computers, rented by the second. The skill is knowing which ones to rent and who can touch them.</p>
+ <div class="meta"><span>About 30 min to read, 50 min to practise</span><button class="donebtn" data-done="ops-cloud" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>For a typical web app on AWS, the React build sits in S3 behind CloudFront, the API runs in containers on ECS Fargate behind a load balancer, and Postgres is on RDS in private subnets. Route 53 handles DNS. Services get permissions through IAM roles with temporary credentials and least privilege, not through keys in code. I run at least two copies across two availability zones, so one data centre failing doesn't take the app down. And I watch cost, because idle things like NAT gateways and databases bill all month.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: renting space in a business park</h2>
+  <div class="analogy">
+   <p>You rent part of a <b>business park</b>. The <b>VPC</b> is your fenced plot. <b>Subnets</b> are buildings inside it: some face the street, others have no street door at all.</p>
+   <p>A <b>security group</b> is the guard at each room's door with a list of who may enter. The <b>load balancer</b> is reception, sending each visitor to a free desk. The <b>database</b> is the records room at the back, which only staff can reach.</p>
+   <p><b>IAM</b> is the badge system: it decides who may do what. And the park has a second site across town (another availability zone) in case one loses power.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>A <b>region</b> is a geographic area, such as Mumbai (<code>ap-south-1</code>). Each region has several <b>availability zones</b> (AZs): separate data centres, or groups of them, with their own power and networking, linked by fast connections.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Need</th><th>Service</th><th>One-line meaning</th></tr></thead>
+   <tbody>
+    <tr><td>Virtual machine</td><td>EC2</td><td>A server you patch and manage</td></tr>
+    <tr><td>Containers</td><td>ECS, with Fargate</td><td>Run images; Fargate means no servers to manage</td></tr>
+    <tr><td>Functions</td><td>Lambda</td><td>Code that runs per event, billed per use</td></tr>
+    <tr><td>Files</td><td>S3</td><td>Object storage: buckets of files by key</td></tr>
+    <tr><td>SQL</td><td>RDS, Aurora</td><td>Managed Postgres or MySQL</td></tr>
+    <tr><td>Key-value</td><td>DynamoDB</td><td>Serverless NoSQL, fast lookups by key</td></tr>
+    <tr><td>Cache</td><td>ElastiCache</td><td>Managed Valkey, Redis OSS or Memcached</td></tr>
+    <tr><td>DNS</td><td>Route 53</td><td>Turns your domain into an address</td></tr>
+    <tr><td>CDN</td><td>CloudFront</td><td>Serves copies from locations near users</td></tr>
+   </tbody>
+  </table></div>
+  <p>Kubernetes on AWS is EKS. For a small team, ECS is the simpler answer. AWS App Runner is closed to new customers, and AWS points them to ECS Express Mode.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>The trade in every choice is <b>control against effort</b>. EC2 lets you do anything and makes you patch it. Fargate takes the machines away. Lambda takes away the running process too, so you accept its limits: a maximum run time (30 minutes for a standard function today; older guides say 15, which was the limit for years, so check the current quotas), cold starts, and no memory you can rely on between calls.</p>
+  <p>Networking and IAM exist because the default must be "no". A database that isn't reachable from the internet can't be brute forced from it.</p>
+  <p>Why you should care: nobody expects a full-stack developer to be a cloud architect, but "where would you deploy this, and why?" comes up in most design rounds.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. The standard FastAPI and React shape</h3>
+<pre class="diagram">users ──► Route 53 (DNS)
+             │
+             ▼
+         CloudFront ──── static files ────► S3 (React build)
+             │ /api/*
+             ▼
+   ┌─ VPC ───────────────────────────────────────────┐
+   │ public subnets    load balancer (ALB)           │
+   │                        │                        │
+   │ private subnets   FastAPI tasks (ECS Fargate)   │
+   │                     │            │              │
+   │                     ▼            ▼              │
+   │                RDS Postgres   ElastiCache       │
+   └─────────────────────────────────────────────────┘</pre>
+  <p class="cap">Every private and public subnet exists in at least two AZs.</p>
+  <p>The React app is just files, so it needs no server. The API is <a href="/hld-scaling">stateless</a>, so you can run as many copies as you like. Everything that must be remembered lives in the database, cache or S3. Packaging the API is <a href="/ops-docker">Docker</a>; shipping it is <a href="/ops-cicd">CI/CD</a>.</p>
+
+  <h3>2. Pick the compute</h3>
+  <div class="flow">
+   <div class="fs"><div class="q"><b>Short, spiky or event-driven work?</b></div><div class="a">Lambda: resize an upload, handle a webhook, run a cron job.</div></div>
+   <div class="fs"><div class="q"><b>A long-running web app or worker?</b></div><div class="a">ECS on Fargate. Also the fit for WebSockets and steady traffic.</div></div>
+   <div class="fs"><div class="q"><b>Need a GPU, special disks or full control?</b></div><div class="a">EC2.</div></div>
+  </div>
+  <p>Lambda runs one request per execution environment (in the standard model), so concurrency is roughly requests per second times duration:</p>
+<pre><code class="language-python">import math
+
+def concurrency(rps, avg_ms):
+    return math.ceil(rps * avg_ms / 1000)
+
+for rps, ms in [(5, 200), (500, 200), (500, 3000)]:
+    print(f"{rps} req/s at {ms} ms -&gt; {concurrency(rps, ms)} at once")</code></pre>
+<pre class="out">5 req/s at 200 ms -&gt; 1 at once
+500 req/s at 200 ms -&gt; 100 at once
+500 req/s at 3000 ms -&gt; 1500 at once</pre>
+  <p>The last line is past the default quota of 1,000 concurrent executions per region. You can ask for more, but a slow dependency is what pushed you there. 100 environments may also mean 100 database connections: that's what <b>RDS Proxy</b> (a managed connection pool) is for.</p>
+
+  <h3>3. Storage and data</h3>
+  <p><b>S3</b> stores objects under keys; folders are just prefixes in the name. Reads after a write are strongly consistent, and new buckets block public access by default. Keep it that way: let CloudFront read the bucket, and give users a <b>presigned URL</b> (a link that works for a few minutes) to upload or download directly.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Option</th><th>Choose when</th><th>Watch out</th></tr></thead>
+   <tbody>
+    <tr><td><b>RDS Postgres</b></td><td>Default for app data: joins, transactions</td><td>You pick the instance size</td></tr>
+    <tr><td><b>Aurora</b></td><td>Postgres or MySQL compatible, with storage replicated across 3 AZs and more read scaling</td><td>Usually costs more at small scale</td></tr>
+    <tr><td><b>DynamoDB</b></td><td>Known access patterns by key, huge or spiky scale</td><td>No joins; design keys first</td></tr>
+    <tr><td><b>ElastiCache</b></td><td><a href="/redis-caching">Caching</a>, rate limits, sessions</td><td>Treat contents as losable</td></tr>
+   </tbody>
+  </table></div>
+  <p>In RDS, a <b>Multi-AZ</b> standby is for surviving failure and a <b>read replica</b> is for spreading reads. A replica copies asynchronously, so it can be a little behind (<a href="/db-scaling">database scaling</a>). The classic Multi-AZ instance standby serves no traffic.</p>
+
+  <h3>4. Networking</h3>
+  <p>A VPC has a private address range, split into subnets. A subnet is <b>public</b> if its route table has a route to an <b>internet gateway</b>. A <b>private subnet</b> doesn't; to call out (to a payment API, say) it goes through a <b>NAT gateway</b>, which allows outgoing connections but none coming in.</p>
+<pre><code class="language-python">import ipaddress
+
+vpc = ipaddress.ip_network("10.0.0.0/16")
+subnets = list(vpc.subnets(new_prefix=24))
+print(vpc.num_addresses, len(subnets))
+print(subnets[0], subnets[1])
+print(ipaddress.ip_address("10.0.1.25") in subnets[1])</code></pre>
+<pre class="out">65536 256
+10.0.0.0/24 10.0.1.0/24
+True</pre>
+  <p class="cap">AWS keeps 5 addresses in every subnet for itself, so a /24 gives you 251.</p>
+  <p><b>Security groups</b> are firewalls on a resource. They only have allow rules, and they're <b>stateful</b>: if a request is allowed in, the reply gets out. The neat trick is to allow another security group, not an IP range:</p>
+<pre class="diagram">alb-sg    allows 443  from anywhere
+api-sg    allows 8000 from alb-sg
+db-sg     allows 5432 from api-sg</pre>
+  <p>Network ACLs sit at the subnet edge and are stateless. You rarely need to touch them.</p>
+
+  <h3>5. Load balancer, DNS and CDN</h3>
+  <p>An <b>Application Load Balancer</b> (ALB) terminates HTTPS, routes by path or host, and calls a health check on each task, sending traffic only to healthy ones. <b>Route 53</b> points your domain at CloudFront or the ALB with an alias record. <b>CloudFront</b> caches static files near users; hashed filenames like <code>app.3f9c.js</code> can be cached for a year, while <code>index.html</code> should be revalidated (<a href="/web-http">HTTP caching</a>).</p>
+
+  <h3>6. IAM: who can do what</h3>
+  <p>A <b>user</b> is a long-lived identity. A <b>role</b> is an identity that something assumes for a while, getting temporary credentials. Give your ECS task or Lambda a role, and the SDK picks the credentials up with no keys in code or env files. <b>Least privilege</b> means only the actions and resources actually needed.</p>
+<pre><code class="language-json">{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject"],
+      "Resource": "arn:aws:s3:::acme-uploads/avatars/*"
+    }
+  ]
+}</code></pre>
+  <p class="cap">This role can read and write avatars. It can't list the bucket, delete anything or touch other prefixes.</p>
+  <p>The evaluation rule in a single account is short: everything is denied by default, an allow opens it, and an explicit deny beats any allow. A toy version:</p>
+<pre><code class="language-python">from fnmatch import fnmatchcase
+
+def allowed(statements, action, resource):
+    hits = [s["effect"] for s in statements
+            if fnmatchcase(action, s["action"]) and fnmatchcase(resource, s["resource"])]
+    return "Deny" not in hits and "Allow" in hits
+
+policy = [
+    {"effect": "Allow", "action": "s3:*", "resource": "uploads/*"},
+    {"effect": "Deny", "action": "s3:DeleteObject", "resource": "*"},
+]
+print(allowed(policy, "s3:GetObject", "uploads/a.png"))
+print(allowed(policy, "s3:DeleteObject", "uploads/a.png"))
+print(allowed(policy, "s3:GetObject", "billing/a.csv"))</code></pre>
+<pre class="out">True
+False
+False</pre>
+  <p class="cap">Real IAM has more layers (resource policies, conditions, organisation limits), but the default-deny and deny-wins rules hold.</p>
+  <p>Put secrets such as database passwords in <b>Secrets Manager</b> or Parameter Store and let the role read them. Turn on MFA for people, and don't use the root account for daily work.</p>
+
+  <h3>7. Availability zones and regions</h3>
+  <p>Copies only help if they fail separately. If one copy is up 99% of the time and two fail independently, both are down only 1% of 1% of the time:</p>
+<pre><code class="language-python">def combined(a, copies):
+    return 1 - (1 - a) ** copies
+
+for n in (1, 2, 3):
+    print(n, f"{combined(0.99, n):.4%}")</code></pre>
+<pre class="out">1 99.0000%
+2 99.9900%
+3 99.9999%</pre>
+  <p>Real failures aren't fully independent (a bad deploy hits every copy), so treat this as the best case. <b>Multi-AZ</b> is the normal answer. <b>Multi-region</b> is for disaster recovery or far-away users, and brings hard data consistency questions.</p>
+
+  <h3>8. Cost traps</h3>
+  <p>Some things bill by the hour whether or not anyone uses them. Using example rates of $0.045 per hour for a NAT gateway and $0.005 per hour for a public IPv4 address (check your region):</p>
+<pre><code class="language-python">HOURS = 730                       # about one month
+nat = 2 * 0.045 * HOURS           # one NAT gateway in each of 2 AZs
+ips = 4 * 0.005 * HOURS           # four public IPv4 addresses
+data = 500 * 0.045                # 500 GB processed by NAT
+print(f"NAT hours ${nat:.2f}")
+print(f"IPv4      ${ips:.2f}")
+print(f"NAT data  ${data:.2f}")
+print(f"total     ${nat + ips + data:.2f}")</code></pre>
+<pre class="out">NAT hours $65.70
+IPv4      $14.60
+NAT data  $22.50
+total     $102.80</pre>
+  <p>That's before any compute or database. Set a budget alert on day one. New accounts get free tier credits and a time-limited free plan, not unlimited free use.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Public database "just to debug"</h4>
+    <p>A database open to <code>0.0.0.0/0</code> will be found by scanners. Keep it private and connect through a tunnel such as SSM port forwarding.</p></div>
+   <div class="g"><h4>Long-lived access keys</h4>
+    <p>Keys in a repo, image or <code>.env</code> get leaked and abused, often for crypto mining. Use roles for workloads and OIDC for CI.</p></div>
+   <div class="g"><h4>Local disk isn't storage</h4>
+    <p>A Fargate task or Lambda loses its files when it's replaced. Uploads saved to disk vanish on the next deploy, and other copies never saw them. Use S3.</p></div>
+   <div class="g"><h4>S3 traffic through NAT</h4>
+    <p>Private tasks reading lots from S3 pay NAT processing fees. A free <b>gateway endpoint</b> for S3 (or DynamoDB) avoids them.</p></div>
+   <div class="g"><h4>Forgotten resources</h4>
+    <p>Stopped experiments leave databases, load balancers, disks and snapshots billing. Define infrastructure as code (Terraform, CDK) so you can destroy all of it.</p></div>
+   <div class="g"><h4>CloudFront certificate region</h4>
+    <p>A custom domain's certificate for CloudFront has to be issued in <code>us-east-1</code>, wherever your app runs.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li><code>boto3.client("s3")</code> with no keys: it finds the task role by itself.</li>
+    <li>A health check route in FastAPI that the load balancer calls.</li>
+    <li>Settings from environment variables, secrets injected by the task definition.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Name the generic box first ("object storage", "queue"), then the AWS service (S3, SQS).</li>
+    <li>Say how it scales: ECS auto scaling on CPU or request count, read replicas, cache.</li>
+    <li>Say what fails: one task, one AZ, the database primary.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Hide the cloud behind an interface such as <code>FileStore</code>, so tests use memory and production uses S3.</li>
+   </ul></div>
+   <div class="w"><h4>Interviews</h4><ul>
+    <li>Say what you've really run. "I've deployed to X; on AWS I'd map it like this" is a good answer.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://docs.aws.amazon.com/whitepapers/latest/aws-overview/introduction.html">Overview of Amazon Web Services</a><span>The official map of services by category. Skim the compute, storage, database and networking parts.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.aws.amazon.com/vpc/latest/userguide/how-it-works.html">How Amazon VPC works</a><span>Short and clear on subnets, routing and gateways.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html">Security best practices in IAM</a><span>The checklist behind "roles, temporary credentials, least privilege".</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html">AWS Well-Architected Framework</a><span>How AWS frames trade-offs. Useful vocabulary for design rounds.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Estimate it</h3>
+  <div class="ex"><h4>1. Downtime budgets</h4>
+   <p>How many minutes a month can an app be down at 99.9% and at 99.99%?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">minutes = 30 * 24 * 60
+for target in (99.9, 99.99):
+    print(target, round(minutes * (100 - target) / 100, 2))</code></pre>
+<pre class="out">99.9 43.2
+99.99 4.32</pre>
+    <p>About 43 minutes against about 4. Four minutes leaves no time for a human to react, so recovery has to be automatic.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. How many tasks?</h4>
+   <p>Peak is 900 requests per second. One task handles 120 comfortably. You want to survive losing one of 3 AZs at peak. How many tasks?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">import math
+
+needed = math.ceil(900 / 120)
+per_az = math.ceil(needed / 2)     # 2 AZs must carry everything
+print(needed, per_az, per_az * 3)</code></pre>
+<pre class="out">8 4 12</pre>
+    <p>12 tasks: 4 per AZ. Autoscaling could run fewer off-peak, but the spare capacity must already be there when a zone fails.</p>
+   </div></details></div>
+
+  <h3>Spot the flaw</h3>
+  <div class="ex"><h4>3. The one-box startup</h4>
+   <p>One EC2 instance in a public subnet runs React, FastAPI and Postgres. Uploads go to its disk. Ports 22, 5432 and 8000 are open to the world.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>One machine is a single point of failure for app and data, with no managed backups. The database and SSH are exposed, there's no HTTPS front door, and uploads block adding a second server. Fix in order of risk: close the ports, move Postgres to RDS with backups, move uploads to S3, then put a load balancer and two app copies in front.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. The generous role</h4>
+<pre><code class="language-json">{ "Effect": "Allow", "Action": "*", "Resource": "*" }</code></pre>
+   <p>This is on the API's task role. What's the risk and what replaces it?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Any bug that runs code or leaks credentials in the API now controls the whole account: delete databases, create users, run machines. Replace it with the specific actions on specific ARNs the API calls, for example get and put on one S3 prefix and read on one secret.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>5. Sometimes logged out</h4>
+   <p>Two API tasks sit behind an ALB. Sessions are kept in a Python dict. Users get logged out at random.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Each task has its own dict, so the request succeeds only when it lands on the task that created the session. Move sessions to ElastiCache or the database, or use signed tokens (<a href="/web-auth">auth</a>). Sticky sessions hide the problem until a task is replaced.</p>
+   </div></details></div>
+
+  <h3>Design it</h3>
+  <div class="ex"><h4>6. Profile photo uploads</h4>
+   <p>Users upload photos up to 10 MB. The app needs thumbnails. Design it on AWS.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="diagram">browser ──► API: "I want to upload"  ──► presigned URL
+browser ──► S3 (originals/)          file never passes through API
+S3 event ──► Lambda ──► S3 (thumbs/)
+                    └─► mark photo ready in Postgres
+browser ◄── CloudFront ◄── S3 (thumbs/)</pre>
+    <p>Limit size and type in the upload policy (a presigned POST can enforce a size range), and check the file really is an image in the Lambda. Write thumbnails to a different prefix so the function doesn't trigger itself. Failed events go to a dead-letter queue.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Reports that take 4 minutes</h4>
+   <p>An API route builds a report for 4 minutes and the browser times out. Design the fix.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Make it asynchronous. The API writes a job row, puts a message on <b>SQS</b> and returns <code>202</code> with the job id. A worker service on ECS (or a Lambda) consumes it, writes the file to S3 and updates the row. The browser polls, or gets a push, then downloads with a presigned URL. Make the worker safe to run twice, because queues can redeliver (<a href="/hld-queues">queues</a>).</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>How would you deploy a React and FastAPI app on AWS?</h4>
+   <div class="say"><b>Say this:</b> "The React build goes to S3 behind CloudFront. The API runs as a container on ECS Fargate, at least two tasks across two AZs behind a load balancer. Postgres is RDS with Multi-AZ in private subnets. Secrets come from Secrets Manager through the task role, and CI deploys using OIDC."</div>
+   <p class="fu"><b>Follow-up:</b> "That's a lot for a small project." Agree. A managed host or a single small service plus a managed database is fine until traffic or reliability needs say otherwise.</p></div>
+  <div class="qa"><h4>Lambda or containers?</h4>
+   <div class="say"><b>Say this:</b> "Lambda suits spiky, short, event-driven work, and costs nothing when idle. Containers suit steady traffic, long-lived connections and long tasks, with no cold starts. I'd also think about database connections, because many Lambdas can open too many."</div></div>
+  <div class="qa"><h4>Public and private subnets?</h4>
+   <div class="say"><b>Say this:</b> "A public subnet has a route to an internet gateway; a private one doesn't. I put only the load balancer in public subnets. The app and database stay private, and use a NAT gateway if they need to call out."</div></div>
+  <div class="qa"><h4>IAM user vs role?</h4>
+   <div class="say"><b>Say this:</b> "A user has long-term credentials and stands for one identity. A role is assumed and gives temporary credentials, so there's nothing permanent to leak. Services, CI and ideally people should all use roles."</div></div>
+  <div class="qa"><h4>What happens if an availability zone goes down?</h4>
+   <div class="say"><b>Say this:</b> "The load balancer stops sending traffic to unhealthy tasks, and the ones in other AZs carry on. ECS starts replacements elsewhere, and a Multi-AZ database fails over to its standby. There can be a short blip with dropped connections, so the app should retry and reconnect."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

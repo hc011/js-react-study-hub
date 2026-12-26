@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://js-react-study-hub.vercel.app/sitemap.xml

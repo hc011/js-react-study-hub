@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine coding: rate limiter (LLD and machine coding) · Study hub</title>
+<meta name="description" content="Strategy pattern for fixed window, sliding log and token bucket, per-user limits, and clean tests.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/lld-rate-limiter">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Machine coding: rate limiter (LLD and machine coding) · Study hub">
+<meta property="og:description" content="Strategy pattern for fixed window, sliding log and token bucket, per-user limits, and clean tests.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/lld-rate-limiter">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="lld-rate-limiter">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld" open><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready on" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="lld-rate-limiter">
+ <div class="crumb">LLD and machine coding</div>
+ <h1>Machine coding: rate limiter</h1>
+ <p class="hook">A rate limiter is four tiny algorithms behind one method. The interview is about choosing between them and testing them without waiting for real time to pass.</p>
+ <div class="meta"><span>About 35 min to read, 75 min to practise</span><button class="donebtn" data-done="lld-rate-limiter" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>I'd model it as a <code>Limiter</code> interface with one method, <code>allow()</code>, and one class per algorithm: fixed window, sliding log, sliding window counter and token bucket. That's the strategy pattern. A small service keeps one limiter per user, built from that user's rule, so per-user limits fall out for free. Time comes from an injected clock, so tests use a fake clock and never sleep. Fixed window is cheapest but allows a double burst at the window edge. Sliding log is exact but stores every timestamp. The counter approximates the log with two numbers, and token bucket allows controlled bursts with two numbers too.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: the bouncer at the door</h2>
+  <div class="analogy">
+   <p>A club lets in at most 100 people an hour. The bouncer has four ways to count.</p>
+   <p><b>Fixed window:</b> a clicker that resets at the top of every hour. Cheap, but 100 people at 9:59 and 100 more at 10:00 means 200 in two minutes.</p>
+   <p><b>Sliding log:</b> a notebook with every entry time. To decide, strike off entries older than an hour and count what's left. Exact, but the notebook grows.</p>
+   <p><b>Sliding window counter:</b> two clickers, last hour's and this hour's. Blend them by how far into the hour you are. An estimate, but a cheap one.</p>
+   <p><b>Token bucket:</b> a jar of wristbands, topped up by one every few seconds up to a maximum. No wristband, no entry. Idle time builds up a small burst allowance.</p>
+   <p>The bouncer's rulebook is the <code>allow()</code> method. Which counting trick he uses is a detail you can swap.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>A <b>rate limiter</b> answers one question: "should this request go through right now?" It is asked per caller (a user id, an API key, an IP), and it says yes or no based on how many requests that caller made recently. This page is the single-process, in-memory, object-oriented version. For the many-servers version with Redis, see <a href="/hld-rate-limit">Design: rate limiter</a>.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Algorithm</th><th>State per user</th><th>Catch</th></tr></thead>
+   <tbody>
+    <tr><td><b>Fixed window</b></td><td>window id + count</td><td>Up to 2x the limit across a window edge</td></tr>
+    <tr><td><b>Sliding log</b></td><td>a deque of timestamps</td><td>Memory grows with the limit; exact</td></tr>
+    <tr><td><b>Sliding window counter</b></td><td>previous count + current count</td><td>An estimate: assumes the previous window was evenly spread</td></tr>
+    <tr><td><b>Token bucket</b></td><td>token count + last refill time</td><td>Allows bursts up to capacity by design</td></tr>
+   </tbody>
+  </table></div>
+  <p>Two ideas carry the whole design. The algorithms are interchangeable behind one interface (the <b>strategy pattern</b>, see <a href="/lld-solid">SOLID and design patterns</a>). And time is a dependency you pass in, not something you call.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Each algorithm trades memory against accuracy. Fixed window stores two numbers and is wrong at the edges. Sliding log stores up to <code>limit</code> timestamps and is never wrong. The counter and the bucket sit in between with two numbers each. Real systems pick by what a mistake costs: a login throttle wants exactness, an API gateway usually wants cheap and burst-friendly.</p>
+  <p>An <b>injectable clock</b> is the part interviewers love. If <code>allow()</code> calls <code>time.time()</code> itself, every test needs <code>sleep(10)</code>, so tests are slow and flaky. If the limiter asks a clock object for the time, a test passes a <b>fake clock</b> and moves time by hand: instant, exact, repeatable. It's dependency injection at its smallest, the same idea as <a href="/fa-depends">Depends in FastAPI</a>.</p>
+  <p>Why you should care: rate limiting is a favourite machine-coding question because it is small enough to finish in 45 minutes and rich enough to show design sense, testing habits and edge-case thinking.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <p>We walk it through the <a href="/lld-framework">4-step framework</a>.</p>
+
+  <h3>1. Requirements</h3>
+  <div class="note"><p>1. The system should decide, for a given user id, whether a request is allowed, returning <code>True</code> or <code>False</code>.<br>
+  2. The system should allow at most <code>limit</code> requests per user within a <code>window</code> of seconds, as defined by the chosen algorithm.<br>
+  3. The system should track each user separately: one user hitting the limit must not affect another.<br>
+  4. The system should support a default rule and per-user overrides, for example a higher limit for a premium user.<br>
+  5. The system should let the algorithm be chosen without changing the calling code.<br>
+  6. The system should read time from an injected clock, so tests can control it.<br>
+  7. If the user id is empty or not a string, the system should raise <code>InvalidUserError</code>.<br>
+  8. If a rule has a limit or window that is zero or negative, the system should raise <code>InvalidRuleError</code>.<br>
+  <b>Out of scope:</b> HTTP and middleware, Redis or any persistence, multiple servers, thread safety, cleaning up idle users, returning retry-after headers, configuration files.</p></div>
+  <p>Say it as an assumption: "I'm assuming in-memory, one process, and <code>allow()</code> returns a boolean. Blocked requests don't count against the limit. Right?" That last sentence matters. In sliding log and fixed window, a blocked call doesn't add to the count, which is the usual choice.</p>
+
+  <h3>2. Entities</h3>
+  <p>The nouns: system, request, user id, limit, window, rule, algorithm, clock, count, timestamp.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Noun</th><th>Verdict</th><th>Why</th></tr></thead>
+   <tbody>
+    <tr><td>Rate limiter service</td><td>Class (orchestrator)</td><td>Holds per-user limiters, decides which rule applies</td></tr>
+    <tr><td>Algorithm</td><td>Class per algorithm, one interface</td><td>Decides, and holds state that changes over time</td></tr>
+    <tr><td>Rule (limit + window)</td><td>Frozen value class</td><td>Pure data, shared, validated once</td></tr>
+    <tr><td>Clock</td><td>Class (tiny)</td><td>Decides what "now" is; swapped in tests</td></tr>
+    <tr><td>User id, count, timestamp</td><td>Plain fields</td><td>Just values</td></tr>
+    <tr><td>Request</td><td>Dropped</td><td>All we need from it is the user id</td></tr>
+   </tbody>
+  </table></div>
+
+  <h3>3. Class design</h3>
+<pre class="diagram">RateLimiterService               Limiter (abstract)
+  allow(user_id) -&gt; bool           allow() -&gt; bool
+  _default: Rule                      ▲
+  _overrides: dict user -&gt; Rule       ├─ FixedWindow
+  _limiters: dict user -&gt; Limiter     ├─ SlidingLog
+  _clock ──────────┐                  ├─ SlidingWindowCounter
+                   ▼                  └─ TokenBucket
+               Clock                       (each holds ONE user's
+                 now() -&gt; float             state, built from a Rule)
+                 ▲        ▲
+        SystemClock      FakeClock</pre>
+  <p>The key decision: <b>each limiter object belongs to one user</b>. That keeps the algorithm classes tiny (no dicts keyed by user inside them) and makes per-user limits trivial: the service just builds that user's limiter from that user's rule. The service owns the <code>user_id -> limiter</code> dict, created per instance in <code>__init__</code>, never as a class attribute.</p>
+  <p>Main flow: <code>service.allow("u1")</code> checks the id, finds or creates u1's limiter from the right rule, and returns <code>limiter.allow()</code>. Extensibility: a new algorithm is a new subclass, nothing else changes. Concurrency: out of scope here, but the fix is one lock per limiter (see <a href="/lld-concurrency">concurrency in LLD</a>).</p>
+
+  <h3>4. Implementation: the four algorithms, one at a time</h3>
+  <p>I'll show the state each one keeps and the move it makes. Start with the shape of a limiter as a closure, because that's all a limiter really is: a function that remembers things.</p>
+<pre><code class="language-python">class FakeClock:
+    def __init__(self, start=0.0):
+        self._now = start
+    def now(self):
+        return self._now
+    def advance(self, seconds):
+        self._now += seconds
+
+
+def make_fixed_window(limit, window, clock):
+    window_id, count = None, 0          # private state, lives in the closure
+
+    def allow():
+        nonlocal window_id, count
+        current = int(clock.now() // window)
+        if current != window_id:
+            window_id, count = current, 0
+        if count &gt;= limit:
+            return False
+        count += 1
+        return True
+
+    return allow
+
+
+clock = FakeClock()
+allow = make_fixed_window(2, 10, clock)
+print(allow(), allow(), allow())
+clock.advance(10)
+print(allow())</code></pre>
+<pre class="out">True True False
+True</pre>
+  <p>The private <code>window_id</code> and <code>count</code> live in a <a href="/closures">closure</a>. A class does the same job and is easier to extend to four algorithms, so that's what we'll use.</p>
+  <ul>
+   <li><b>Fixed window.</b> Compute <code>window_id = now // window</code>. If it changed, reset the count to zero. If <code>count &gt;= limit</code>, block; otherwise count and allow.</li>
+   <li><b>Sliding log.</b> Pop timestamps from the left of the deque while they are at or before <code>now - window</code>. If the deque still holds <code>limit</code> entries, block; otherwise append <code>now</code>. The <code>&lt;=</code> matters: a call exactly <code>window</code> seconds old has expired.</li>
+   <li><b>Sliding window counter.</b> Keep <code>previous</code> and <code>current</code> counts. When the window id moves forward by one, <code>previous = current</code>; if it jumped further, <code>previous = 0</code>. Estimate <code>previous * (1 - elapsed_fraction) + current</code>; block if that reaches the limit.</li>
+   <li><b>Token bucket.</b> Refill rate is <code>limit / window</code> tokens per second. On each call add <code>(now - last) * rate</code>, capped at capacity, then take one token if at least one whole token is there.</li>
+  </ul>
+  <p>Here is everything together, with a demo that sends the same traffic to all four: three calls at t=9, then three more at t=10, where a new fixed window begins. After the demo come the per-user, refill and failure flows.</p>
+<pre><code class="language-python">import time
+from abc import ABC, abstractmethod
+from collections import deque
+from dataclasses import dataclass
+
+
+class InvalidRuleError(ValueError):
+    pass
+
+
+class InvalidUserError(ValueError):
+    pass
+
+
+class SystemClock:
+    def now(self):
+        return time.monotonic()    # never goes backwards, unlike time.time()
+
+
+class FakeClock:
+    def __init__(self, start=0.0):
+        self._now = start
+
+    def now(self):
+        return self._now
+
+    def advance(self, seconds):
+        self._now += seconds
+
+
+@dataclass(frozen=True)
+class Rule:
+    limit: int      # max requests (or bucket capacity)
+    window: float   # seconds
+
+    def __post_init__(self):
+        if self.limit &lt;= 0 or self.window &lt;= 0:
+            raise InvalidRuleError("limit and window must be positive")
+
+
+class Limiter(ABC):
+    """Decides for ONE user. Holds that user's state."""
+    @abstractmethod
+    def allow(self) -&gt; bool: ...
+
+
+class FixedWindow(Limiter):
+    def __init__(self, rule, clock):
+        self._rule, self._clock = rule, clock
+        self._window_id = None
+        self._count = 0
+
+    def allow(self):
+        window_id = int(self._clock.now() // self._rule.window)
+        if window_id != self._window_id:
+            self._window_id, self._count = window_id, 0
+        if self._count &gt;= self._rule.limit:
+            return False
+        self._count += 1
+        return True
+
+
+class SlidingLog(Limiter):
+    def __init__(self, rule, clock):
+        self._rule, self._clock = rule, clock
+        self._log = deque()
+
+    def allow(self):
+        now = self._clock.now()
+        while self._log and self._log[0] &lt;= now - self._rule.window:
+            self._log.popleft()
+        if len(self._log) &gt;= self._rule.limit:
+            return False
+        self._log.append(now)
+        return True
+
+
+class SlidingWindowCounter(Limiter):
+    def __init__(self, rule, clock):
+        self._rule, self._clock = rule, clock
+        self._window_id = None
+        self._current = 0
+        self._previous = 0
+
+    def allow(self):
+        now = self._clock.now()
+        window_id = int(now // self._rule.window)
+        if window_id != self._window_id:
+            gap = None if self._window_id is None else window_id - self._window_id
+            self._previous = self._current if gap == 1 else 0
+            self._current = 0
+            self._window_id = window_id
+        elapsed = (now % self._rule.window) / self._rule.window
+        estimate = self._previous * (1 - elapsed) + self._current
+        if estimate &gt;= self._rule.limit:
+            return False
+        self._current += 1
+        return True
+
+
+class TokenBucket(Limiter):
+    def __init__(self, rule, clock):
+        self._rule, self._clock = rule, clock
+        self._rate = rule.limit / rule.window     # tokens per second
+        self._tokens = float(rule.limit)          # start full
+        self._last = clock.now()
+
+    def allow(self):
+        now = self._clock.now()
+        self._tokens = min(self._rule.limit, self._tokens + (now - self._last) * self._rate)
+        self._last = now
+        if self._tokens &lt; 1:
+            return False
+        self._tokens -= 1
+        return True
+
+
+class RateLimiterService:
+    def __init__(self, limiter_cls, default_rule, clock, overrides=None):
+        self._cls, self._default, self._clock = limiter_cls, default_rule, clock
+        self._overrides = dict(overrides or {})
+        self._limiters = {}
+
+    def allow(self, user_id):
+        if not isinstance(user_id, str) or not user_id:
+            raise InvalidUserError("user_id must be a non-empty string")
+        limiter = self._limiters.get(user_id)
+        if limiter is None:
+            rule = self._overrides.get(user_id, self._default)
+            limiter = self._limiters[user_id] = self._cls(rule, self._clock)
+        return limiter.allow()
+# --- demo ---
+def burst(cls):
+    clock = FakeClock(start=9)
+    svc = RateLimiterService(cls, Rule(limit=3, window=10), clock)
+    results = [svc.allow("u") for _ in range(3)]       # three calls at t=9
+    clock.advance(1)                                   # t=10: a new fixed window starts
+    results += [svc.allow("u") for _ in range(3)]      # three more at t=10
+    return "".join("Y" if r else "n" for r in results)
+
+for cls in (FixedWindow, SlidingLog, SlidingWindowCounter, TokenBucket):
+    print(f"{cls.__name__:&lt;22}{burst(cls)}")
+
+clock = FakeClock()
+svc = RateLimiterService(TokenBucket, Rule(2, 10), clock, overrides={"vip": Rule(5, 10)})
+print([svc.allow("alice") for _ in range(3)])
+print([svc.allow("vip") for _ in range(3)])
+clock.advance(5)                      # 5s at 0.2 tokens/s = 1 token back
+print(svc.allow("alice"), svc.allow("alice"))
+
+for bad in ("", None):
+    try:
+        svc.allow(bad)
+    except InvalidUserError as e:
+        print("InvalidUserError:", e)
+try:
+    Rule(0, 10)
+except InvalidRuleError as e:
+    print("InvalidRuleError:", e)</code></pre>
+<pre class="out">FixedWindow           YYYYYY
+SlidingLog            YYYnnn
+SlidingWindowCounter  YYYnnn
+TokenBucket           YYYnnn
+[True, True, False]
+[True, True, True]
+True False
+InvalidUserError: user_id must be a non-empty string
+InvalidUserError: user_id must be a non-empty string
+InvalidRuleError: limit and window must be positive</pre>
+  <p class="cap">Fixed window lets all six through (YYYYYY): that's the double burst. The other three stop at three.</p>
+  <p>Read the rest of the output as the success and failure flows. Alice hits her limit of 2 on the third call while <code>vip</code> (override of 5) is untouched. Five seconds later, one token has dripped back for alice. The last three lines are the failure flows: a bad user id and a bad rule, each with its own named exception.</p>
+
+  <h3>5. What I'd test</h3>
+  <ul>
+   <li>Each algorithm: allows exactly <code>limit</code> calls, then blocks.</li>
+   <li>Time moves: after the window (or enough refill), calls are allowed again.</li>
+   <li>The edge: a call at exactly <code>window</code> seconds old (sliding log), and at exactly the window boundary (fixed window).</li>
+   <li>The fixed window double burst, written as a test that documents the known weakness.</li>
+   <li>Users are independent, and overrides apply only to their user.</li>
+   <li>Bad input raises the right exception.</li>
+  </ul>
+  <p>Exercise 6 writes these as real pytest tests.</p>
+
+  <h3>6. Picking an algorithm</h3>
+  <div class="flow">
+   <div class="fs"><div class="q"><b>Must the limit be exact, and is the limit small?</b></div><div class="a">Sliding log. Memory is bounded by the limit, and it is never wrong.</div></div>
+   <div class="fs"><div class="q"><b>Do you want to allow short bursts but keep a steady average?</b></div><div class="a">Token bucket. Capacity is the burst, refill rate is the average.</div></div>
+   <div class="fs"><div class="q"><b>Millions of users, and a small error is fine?</b></div><div class="a">Sliding window counter. Two numbers per user, close to the log.</div></div>
+   <div class="fs"><div class="q"><b>Simplest possible, edge bursts acceptable?</b></div><div class="a">Fixed window. Fine for coarse quotas such as "1000 per day".</div></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Calling the real clock inside the limiter</h4>
+    <p>If <code>allow()</code> calls <code>time.time()</code> directly, you can't test refill without sleeping. Inject a clock with a <code>now()</code> method. In production use <code>time.monotonic()</code>: it never jumps backwards when the system clock is adjusted.</p></div>
+   <div class="g"><h4>State at class level</h4>
+    <p>A dict or list written in the class body is shared by every instance, so one user's traffic counts against everyone. Create state in <code>__init__</code>. Exercise 4.</p></div>
+   <div class="g"><h4>A token bucket with no cap</h4>
+    <p>Adding <code>elapsed * rate</code> without <code>min(capacity, ...)</code> means a user who has been idle for an hour gets thousands of tokens and can fire thousands of requests at once. Exercise 5.</p></div>
+   <div class="g"><h4>Off-by-one at the edge</h4>
+    <p>Is a request exactly <code>window</code> seconds old still inside the window? Decide, write it down, test it. This page treats it as expired (<code>&lt;=</code>), so a limit of 2 per 10 seconds allows a call at t=0, t=5 and t=10.</p></div>
+   <div class="g"><h4>Counting blocked requests</h4>
+    <p>If a blocked call still adds to the count, a user who keeps retrying never gets out. Only allowed calls should count, unless the requirement says otherwise. Say which one you picked.</p></div>
+   <div class="g"><h4>Never cleaning up</h4>
+    <p>The service's dict grows by one limiter per user, forever. It's out of scope in an interview, but say it: evict idle limiters, or keep state in Redis with a TTL.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>API gateways and middleware: per API key or per IP limits, answering <code>429 Too Many Requests</code>.</li>
+    <li>Login and OTP endpoints: a tight limit on attempts per account to slow down guessing.</li>
+    <li>A client-side limiter in front of a third-party API that has its own quota.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>The sliding log is a queue with eviction from the front, the same shape as a <a href="/dsa-sliding-window">sliding window</a>.</li>
+    <li>LeetCode's "Logger Rate Limiter" and "Design Hit Counter" are small versions of this.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Strategy pattern, an injected clock, one object per user, a frozen <code>Rule</code> value class.</li>
+    <li>The same skeleton (interface, a few implementations, an orchestrator with a dict) fits caches, schedulers and notification throttles.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Across many servers the counters live in Redis and the check must be atomic: see <a href="/hld-rate-limit">Design: rate limiter</a>.</li>
+    <li>Where the limiter sits (gateway, service, client) and what to do when Redis is down are the usual follow-ups.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://blog.cloudflare.com/counting-things-a-lot-of-different-things/">How we built rate limiting capable of scaling to millions of domains (Cloudflare)</a><span>The clearest write-up of the sliding window counter and why the approximation is good enough.</span></li>
+   <li><span class="tag read">Read</span><a href="https://stripe.com/blog/rate-limiters">Scaling your API with rate limiters (Stripe)</a><span>What a production system actually runs: request limiters, concurrency limiters and load shedders.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.hellointerview.com/learn/system-design/problem-breakdowns/distributed-rate-limiter">Design a Distributed Rate Limiter (Hello Interview)</a><span>The four algorithms compared as a system design problem; the natural next step after this page.</span></li>
+   <li><span class="tag read">Read</span><a href="https://refactoring.guru/design-patterns/strategy">Strategy (Refactoring Guru)</a><span>The pattern behind the <code>Limiter</code> interface, with diagrams.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Fixed window, edge of the window</h4>
+   <p>Each letter is one call at the given time: <code>Y</code> allowed, <code>n</code> blocked. What does it print?</p>
+<pre><code class="language-python">def fixed(times, limit, window):
+    window_id, count, out = None, 0, []
+    for t in times:
+        wid = int(t // window)
+        if wid != window_id:
+            window_id, count = wid, 0
+        ok = count &lt; limit
+        count += ok
+        out.append("Y" if ok else "n")
+    return "".join(out)
+
+print(fixed([1, 2, 3, 10, 11, 12], limit=2, window=10))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">YYnYYn</pre>
+    <p>Calls at 1 and 2 fill window 0, so 3 is blocked. At t=10 window 1 begins with a fresh count, so 10 and 11 pass and 12 is blocked. Calls at 2 and 10 are only 8 seconds apart, yet both were counted in different windows. That's the edge problem.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Sliding log, exactly one window old</h4>
+<pre><code class="language-python">from collections import deque
+
+def log(times, limit, window):
+    q, out = deque(), []
+    for t in times:
+        while q and q[0] &lt;= t - window:
+            q.popleft()
+        ok = len(q) &lt; limit
+        if ok:
+            q.append(t)
+        out.append("Y" if ok else "n")
+    return "".join(out)
+
+print(log([0, 5, 10, 11], limit=2, window=10))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">YYYn</pre>
+    <p>At t=10 the entry at t=0 is exactly 10 seconds old, and <code>&lt;=</code> evicts it, so the log is <code>[5]</code> and the call passes. At t=11 the log is <code>[5, 10]</code>, full, so it's blocked. With <code>&lt;</code> instead, t=10 would have been blocked too: <code>YYnn</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Token bucket with fractions</h4>
+<pre><code class="language-python">def bucket(times, capacity, rate):
+    tokens, last, out = capacity, 0, []
+    for t in times:
+        tokens = min(capacity, tokens + (t - last) * rate)
+        last = t
+        ok = tokens &gt;= 1
+        if ok:
+            tokens -= 1
+        out.append("Y" if ok else "n")
+    return "".join(out)
+
+print(bucket([0, 0, 0, 0.5, 1, 1], capacity=2, rate=1))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">YYnnYn</pre>
+    <p>The bucket starts with 2 tokens: two calls pass at t=0, the third is blocked. At 0.5 there is half a token, not enough. At t=1 a full token has dripped in, so one call passes and the next one fails.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>4. Bob is blocked and never called anything</h4>
+<pre><code class="language-python">class FixedWindow:
+    hits = []                      # one list for the whole class
+
+    def __init__(self, limit):
+        self.limit = limit
+
+    def allow(self):
+        if len(self.hits) &gt;= self.limit:
+            return False
+        self.hits.append(1)
+        return True
+
+alice, bob = FixedWindow(2), FixedWindow(2)
+print([alice.allow() for _ in range(3)])
+print(bob.allow())               # expected True</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[True, True, False]
+False</pre>
+    <p><code>hits</code> is written in the class body, so alice and bob share one list. Create it per instance:</p>
+<pre><code class="language-python">class FixedWindow:
+    def __init__(self, limit):
+        self.limit = limit
+        self.hits = []             # per instance
+
+    def allow(self):
+        if len(self.hits) &gt;= self.limit:
+            return False
+        self.hits.append(1)
+        return True
+
+alice, bob = FixedWindow(2), FixedWindow(2)
+print([alice.allow() for _ in range(3)])
+print(bob.allow())</code></pre>
+<pre class="out">[True, True, False]
+True</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>5. The idle user who gets a thousand requests</h4>
+<pre><code class="language-python">class FakeClock:
+    def __init__(self): self.t = 0
+    def now(self): return self.t
+    def advance(self, s): self.t += s
+
+class TokenBucket:
+    def __init__(self, capacity, rate, clock):
+        self.capacity, self.rate, self.clock = capacity, rate, clock
+        self.tokens, self.last = capacity, clock.now()
+
+    def allow(self):
+        now = self.clock.now()
+        self.tokens += (now - self.last) * self.rate     # no cap
+        self.last = now
+        if self.tokens &lt; 1:
+            return False
+        self.tokens -= 1
+        return True
+
+clock = FakeClock()
+b = TokenBucket(capacity=3, rate=1, clock=clock)
+clock.advance(100)                  # idle for a long time
+print(sum(b.allow() for _ in range(10)))   # expected 3</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">10</pre>
+    <p>After 100 idle seconds the bucket holds 103 tokens, so all ten calls pass. Capacity is the maximum burst, so the refill must be capped:</p>
+<pre><code class="language-python">class FakeClock:
+    def __init__(self): self.t = 0
+    def now(self): return self.t
+    def advance(self, s): self.t += s
+
+class TokenBucket:
+    def __init__(self, capacity, rate, clock):
+        self.capacity, self.rate, self.clock = capacity, rate, clock
+        self.tokens, self.last = capacity, clock.now()
+
+    def allow(self):
+        now = self.clock.now()
+        self.tokens = min(self.capacity, self.tokens + (now - self.last) * self.rate)
+        self.last = now
+        if self.tokens &lt; 1:
+            return False
+        self.tokens -= 1
+        return True
+
+clock = FakeClock()
+b = TokenBucket(capacity=3, rate=1, clock=clock)
+clock.advance(100)
+print(sum(b.allow() for _ in range(10)))</code></pre>
+<pre class="out">3</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>6. Tests for a token bucket</h4>
+   <p>Write pytest tests for a <code>TokenBucket(capacity, refill_per_sec, clock)</code> using a fake clock: burst then block, refill over time, never above capacity, and a partial token not being enough.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">class FakeClock:
+    def __init__(self): self.t = 0.0
+    def now(self): return self.t
+    def advance(self, s): self.t += s
+
+
+class TokenBucket:
+    def __init__(self, capacity, refill_per_sec, clock):
+        self._capacity = capacity
+        self._rate = refill_per_sec
+        self._clock = clock
+        self._tokens = float(capacity)
+        self._last = clock.now()
+
+    def allow(self):
+        now = self._clock.now()
+        self._tokens = min(self._capacity, self._tokens + (now - self._last) * self._rate)
+        self._last = now
+        if self._tokens &lt; 1:
+            return False
+        self._tokens -= 1
+        return True
+
+
+def make(capacity=3, rate=1.0):
+    clock = FakeClock()
+    return clock, TokenBucket(capacity, rate, clock)
+
+
+def test_burst_up_to_capacity_then_blocked():
+    clock, b = make()
+    assert [b.allow() for _ in range(4)] == [True, True, True, False]
+
+
+def test_refills_over_time():
+    clock, b = make()
+    for _ in range(3):
+        b.allow()
+    clock.advance(2)
+    assert [b.allow() for _ in range(3)] == [True, True, False]
+
+
+def test_never_exceeds_capacity():
+    clock, b = make()
+    clock.advance(1000)
+    assert sum(b.allow() for _ in range(10)) == 3
+
+
+def test_partial_token_is_not_enough():
+    clock, b = make()
+    for _ in range(3):
+        b.allow()
+    clock.advance(0.5)
+    assert b.allow() is False</code></pre>
+<pre class="out">....                                                                     [100%]
+4 passed in 0.01s</pre>
+    <p>No test sleeps. Each one sets up the state with the fake clock, moves time by hand, and asserts. The <code>make()</code> helper keeps each test to three or four lines.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Tell the caller when to retry</h4>
+   <p>Change the fixed window limiter to return a <code>Decision(allowed, retry_after)</code>. A blocked call should say how many seconds until the next window starts.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">from dataclasses import dataclass
+
+
+class FakeClock:
+    def __init__(self): self.t = 0.0
+    def now(self): return self.t
+    def advance(self, s): self.t += s
+
+
+@dataclass(frozen=True)
+class Decision:
+    allowed: bool
+    retry_after: float      # seconds until a retry could succeed; 0 if allowed
+
+
+class FixedWindow:
+    def __init__(self, limit, window, clock):
+        self._limit, self._window, self._clock = limit, window, clock
+        self._window_id = None
+        self._count = 0
+
+    def check(self):
+        now = self._clock.now()
+        window_id = int(now // self._window)
+        if window_id != self._window_id:
+            self._window_id, self._count = window_id, 0
+        if self._count &gt;= self._limit:
+            next_start = (window_id + 1) * self._window
+            return Decision(False, next_start - now)
+        self._count += 1
+        return Decision(True, 0.0)
+
+
+clock = FakeClock()
+fw = FixedWindow(limit=2, window=10, clock=clock)
+clock.advance(3)
+print(fw.check())
+print(fw.check())
+print(fw.check())
+clock.advance(6.5)
+print(fw.check())
+clock.advance(0.5)
+print(fw.check())</code></pre>
+<pre class="out">Decision(allowed=True, retry_after=0.0)
+Decision(allowed=True, retry_after=0.0)
+Decision(allowed=False, retry_after=7.0)
+Decision(allowed=False, retry_after=0.5)
+Decision(allowed=True, retry_after=0.0)</pre>
+    <p>At t=3 two calls pass; the third is blocked and the next window starts at t=10, so 7 seconds. After advancing to 9.5, 0.5 seconds remain. This is what feeds a <code>Retry-After</code> header. A frozen dataclass is the right return type: it's a value, so it is immutable.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>Which rate limiting algorithm would you pick, and why?</h4>
+   <div class="say"><b>Say this:</b> "It depends on what a mistake costs. For a login throttle I'd use a sliding log, because it's exact and the limit is small. For a public API I'd lean on token bucket, because it allows short bursts but keeps a steady average, and it only needs two numbers per user. Fixed window is the simplest but lets through up to double the limit around a window edge."</div>
+   <p class="fu"><b>Follow-up:</b> "What's wrong with fixed window?" Draw the edge case: a full burst at the end of one window and another at the start of the next.</p></div>
+
+  <div class="qa"><h4>How did you make it testable?</h4>
+   <div class="say"><b>Say this:</b> "Time is injected. The limiters call <code>clock.now()</code> and never <code>time.time()</code>. Production passes a clock backed by <code>time.monotonic()</code>, tests pass a fake clock and call <code>advance()</code>. So tests are instant and don't flake."</div>
+   <p class="fu"><b>Follow-up:</b> "Why monotonic?" Wall-clock time can jump backwards when the system clock is corrected; monotonic time only moves forward.</p></div>
+
+  <div class="qa"><h4>How do you support different limits for different users?</h4>
+   <div class="say"><b>Say this:</b> "Each user gets their own limiter object, built from a rule. The service looks up an override for that user, falls back to the default rule, and creates the limiter on first use. The algorithm classes never need to know about users."</div>
+   <p class="fu"><b>Follow-up:</b> "What if the limit changes at runtime?" Rebuild that user's limiter, or add an <code>update_rule()</code> on the limiter. Say what happens to the current count.</p></div>
+
+  <div class="qa"><h4>Is it thread-safe? What changes for multiple servers?</h4>
+   <div class="say"><b>Say this:</b> "As written, no. Check-then-update on the count is a race, so I'd put a lock inside each limiter. One lock per user keeps users from blocking each other. Across servers the in-memory state is wrong anyway, so the counters move to Redis and the check-and-increment becomes one atomic script."</div>
+   <p class="fu"><b>Follow-up:</b> "Why a lock per limiter and not one global lock?" A global lock serialises every user for no reason. See <a href="/lld-concurrency">concurrency in LLD</a>.</p></div>
+
+  <div class="qa"><h4>How would you add a new algorithm, or a rule like "10 per second and 100 per minute"?</h4>
+   <div class="say"><b>Say this:</b> "A new algorithm is a new subclass of <code>Limiter</code>, and nothing else changes. For two rules at once I'd add a composite limiter that holds several limiters and allows a call only if all agree. I'd be careful to check all of them before consuming from any, or one rule can eat a token for a call another rule rejected."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

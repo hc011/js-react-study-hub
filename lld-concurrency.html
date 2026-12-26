@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concurrency in LLD: locks and thread safety (LLD and machine coding) · Study hub</title>
+<meta name="description" content="Race conditions in shared objects, locks, atomic operations, and talking about concurrency in an interview.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/lld-concurrency">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Concurrency in LLD: locks and thread safety (LLD and machine coding) · Study hub">
+<meta property="og:description" content="Race conditions in shared objects, locks, atomic operations, and talking about concurrency in an interview.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/lld-concurrency">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="lld-concurrency">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld" open><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready on" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="lld-concurrency">
+ <div class="crumb">LLD and machine coding</div>
+ <h1>Concurrency in LLD: locks and thread safety</h1>
+ <p class="hook">"Is this thread-safe?" is the follow-up to almost every design. "I'd add a lock" is only half an answer.</p>
+ <div class="meta"><span>About 40 min to read, 80 min to practise</span><button class="donebtn" data-done="lld-concurrency" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>A race condition happens when the result depends on how threads interleave, usually because a read, a decision and a write are separate steps on shared data. I find the shared mutable state, find the operations that must happen as one unit, and guard each with a lock, usually one per object. <code>x += 1</code> and "check then act" aren't atomic, and the GIL doesn't change that. For handing work between threads I use <code>queue.Queue</code>, not my own locking. If an operation needs two locks, I always take them in the same order to avoid deadlock. And I keep slow I/O outside the lock.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: one toilet key at the café</h2>
+  <div class="analogy">
+   <p>A café has one toilet and one key on a hook. Take the key, go in, come out, hang it back. Nobody else can get in while you have it. That's a <b>lock</b>, and the time you hold it is the <b>critical section</b>.</p>
+   <p>Without the key, two people check the door, both see "free", and both walk in. That's a <b>race condition</b>: checking and entering were two separate moments.</p>
+   <p>Two keys make a new problem. You hold key A and wait for B; your friend holds B and waits for A. Neither will ever move. That's a <b>deadlock</b>, and the cure is a house rule: always pick up A first.</p>
+   <p>One difference: the café key stops you physically. A lock only works if every piece of code that touches the data agrees to take it.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>Code is <b>thread-safe</b> when it behaves correctly however the threads are interleaved. <b>Shared mutable state</b> (data more than one thread can reach and at least one changes) is the only thing that needs protecting. Local variables and immutable objects are safe by themselves.</p>
+  <p>An operation is <b>atomic</b> if no other thread can see it half done. These are the tools in Python's standard library:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Tool</th><th>Use it for</th></tr></thead>
+   <tbody>
+    <tr><td><code>threading.Lock</code></td><td>Only one thread in a critical section at a time</td></tr>
+    <tr><td><code>threading.RLock</code></td><td>Same, but the holding thread may take it again (re-entrant)</td></tr>
+    <tr><td><code>threading.Condition</code></td><td>Wait until something becomes true, and be woken when it might have</td></tr>
+    <tr><td><code>queue.Queue</code></td><td>Handing items between producers and consumers, locking built in</td></tr>
+    <tr><td><code>asyncio.Lock</code></td><td>The same idea for coroutines, not threads</td></tr>
+   </tbody>
+  </table></div>
+  <p>How threads and the GIL work is covered in <a href="/py-concurrency">The GIL, threads and processes</a>. This page is about designing classes that survive them.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>The operating system and the interpreter can pause a thread between almost any two steps. Your one line of Python is several steps. The <b>GIL</b> lets only one thread run Python bytecode at a time in the default build, but it can switch between your read and your write, so it doesn't make your logic atomic. Python 3.14 also supports a free-threaded build with no GIL, where threads really run in parallel. Code that relied on luck has even less of it there; the Python docs recommend explicit locks over relying on built-in types' internal ones.</p>
+  <p>Races are nasty because they pass tests. The bad interleaving might happen once in a million calls, and then only under load. So you design it out rather than test it out.</p>
+  <p>Why you should care: machine-coding interviewers almost always ask "what if two users do this at once?" about a booking, a balance, a cache or a <a href="/lld-rate-limiter">rate limiter</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+
+  <h3>1. Make a race happen on purpose</h3>
+  <p>A counter whose <code>increment</code> reads, then writes. <code>time.sleep(0)</code> in the middle invites the interpreter to switch threads at the worst moment:</p>
+<pre><code class="language-python" data-norun>import threading
+import time
+
+class Counter:
+    def __init__(self):
+        self.value = 0
+
+    def increment(self):
+        current = self.value        # read
+        time.sleep(0)               # hand the CPU to another thread right here
+        self.value = current + 1    # write
+
+def hammer(counter):
+    for _ in range(1000):
+        counter.increment()
+
+c = Counter()
+threads = [threading.Thread(target=hammer, args=(c,)) for _ in range(4)]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+print("lost updates:", c.value &lt; 4000)</code></pre>
+<pre class="out">lost updates: True</pre>
+  <p>The final number differs from run to run, so it prints only whether updates were lost. For an exact, repeatable version, use a <code>Barrier</code>, which holds each thread until both arrive:</p>
+<pre><code class="language-python" data-norun>import threading
+
+value = 0
+both_have_read = threading.Barrier(2)
+
+def increment():
+    global value
+    current = value              # 1. read
+    both_have_read.wait()        # 2. wait until the other thread has read too
+    value = current + 1          # 3. write a stale result
+
+a = threading.Thread(target=increment)
+b = threading.Thread(target=increment)
+a.start(); b.start()
+a.join(); b.join()
+print("two increments, value =", value)</code></pre>
+<pre class="out">two increments, value = 1</pre>
+<pre class="diagram">   thread A                value          thread B
+   read 0          ◄──────   0   ──────►   read 0
+   (waits)                                 (waits)
+   write 0 + 1     ──────►   1
+                             1   ◄──────   write 0 + 1
+
+   two increments ran, the value moved by one: a lost update</pre>
+
+  <h3>2. Why <code>x += 1</code> isn't atomic</h3>
+  <p>It looks like one step. The bytecode says otherwise:</p>
+<pre><code class="language-python">import dis
+
+class Counter:
+    value = 0
+
+    def increment(self):
+        self.value += 1
+
+for ins in dis.get_instructions(Counter.increment):
+    if ins.opname.startswith(("LOAD_ATTR", "BINARY_OP", "STORE_ATTR")):
+        print(ins.opname)</code></pre>
+<pre class="out">LOAD_ATTR
+BINARY_OP
+STORE_ATTR</pre>
+  <p>Load, add, store: three instructions, and a thread switch between the load and the store loses an update. You may run a bare <code>+=</code> loop many times and never see it fail, because CPython only switches at certain points. That is an implementation detail, not a promise. Treat it as unsafe.</p>
+
+  <h3>3. Fix it with a lock</h3>
+<pre><code class="language-python" data-norun>import threading
+import time
+
+class Counter:
+    def __init__(self):
+        self.value = 0
+        self._lock = threading.Lock()       # one lock per object
+
+    def increment(self):
+        with self._lock:                    # released even if an exception is raised
+            current = self.value
+            time.sleep(0)
+            self.value = current + 1
+
+c = Counter()
+
+def hammer():
+    for _ in range(1000):
+        c.increment()
+
+threads = [threading.Thread(target=hammer) for _ in range(4)]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+print(c.value)</code></pre>
+<pre class="out">4000</pre>
+  <p>Even with the forced switch still in the middle, the count is exact: other threads can run, but they block at <code>with self._lock</code>. Always use <code>with</code>, so the lock is released if the code raises (<a href="/py-context-managers">context managers</a>). The lock lives on the object, so two different counters don't block each other.</p>
+
+  <h3>4. Check-then-act, and why RLock exists</h3>
+  <p>The most common race in LLD isn't a counter. It's <b>check-then-act</b>: "if there's enough, take it". The check and the update must be inside the same lock. Below, <code>withdraw_all</code> holds the lock and calls <code>withdraw</code>, which takes it again. A plain <code>Lock</code> would freeze the thread on itself; an <b>RLock</b> lets the owner re-enter.</p>
+<pre><code class="language-python" data-norun>import threading
+
+class InsufficientFundsError(Exception):
+    pass
+
+class Account:
+    def __init__(self, balance):
+        self.balance = balance
+        self._lock = threading.RLock()
+
+    def withdraw(self, amount):
+        with self._lock:                  # check and update are one unit
+            if amount &gt; self.balance:
+                raise InsufficientFundsError(f"balance {self.balance}, asked {amount}")
+            self.balance -= amount
+
+    def withdraw_all(self):
+        with self._lock:                  # takes the lock ...
+            amount = self.balance
+            self.withdraw(amount)         # ... and withdraw() takes it again: fine with RLock
+            return amount
+
+results = []
+acct = Account(100)
+
+def try_withdraw():
+    try:
+        acct.withdraw(80)
+        results.append("ok")
+    except InsufficientFundsError:
+        results.append("refused")
+
+threads = [threading.Thread(target=try_withdraw) for _ in range(3)]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+print(sorted(results), acct.balance)
+print(acct.withdraw_all(), acct.balance)</code></pre>
+<pre class="out">['ok', 'refused', 'refused'] 20
+20 0</pre>
+  <p>Three threads each asked for 80 from 100. Exactly one succeeded. Without the lock, two could pass the check before either subtracted. Note that <code>results.append</code> needs no extra lock here in CPython, but the order is unpredictable, so we sort.</p>
+
+  <h3>5. Producer and consumer: queue.Queue</h3>
+  <p>When threads pass work to each other, don't build it from locks. <code>queue.Queue</code> is already thread-safe, <code>get()</code> blocks while it's empty, and <code>maxsize</code> makes <code>put()</code> block when the consumer falls behind. That blocking is <b>backpressure</b>.</p>
+<pre><code class="language-python" data-norun>import queue
+import threading
+
+jobs = queue.Queue(maxsize=2)      # put() blocks when 2 jobs are waiting
+done = []
+STOP = object()                    # sentinel: "no more work"
+
+def producer():
+    for n in range(1, 6):
+        jobs.put(n)
+    jobs.put(STOP)
+
+def consumer():
+    while True:
+        job = jobs.get()           # blocks while the queue is empty
+        if job is STOP:
+            break
+        done.append(job * job)
+
+threads = [threading.Thread(target=producer), threading.Thread(target=consumer)]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+print(done)</code></pre>
+<pre class="out">[1, 4, 9, 16, 25]</pre>
+  <p>The <b>sentinel</b> object tells the consumer to stop. With several consumers, send one per consumer. Python 3.13 also added <code>Queue.shutdown()</code> for the same job.</p>
+
+  <h3>6. Condition: waiting for something to be true</h3>
+  <p>Interviewers sometimes ask you to build the bounded queue yourself. A <b>Condition</b> is a lock plus a waiting room. <code>wait_for(predicate)</code> releases the lock while sleeping, takes it back when woken, and checks the predicate again before going on. <code>notify_all()</code> wakes the sleepers.</p>
+<pre><code class="language-python" data-norun>import threading
+from collections import deque
+
+class BoundedBuffer:
+    def __init__(self, capacity):
+        self._items = deque()
+        self._capacity = capacity
+        self._cond = threading.Condition()
+
+    def put(self, item):
+        with self._cond:
+            self._cond.wait_for(lambda: len(self._items) &lt; self._capacity)
+            self._items.append(item)
+            self._cond.notify_all()
+
+    def get(self):
+        with self._cond:
+            self._cond.wait_for(lambda: self._items)
+            item = self._items.popleft()
+            self._cond.notify_all()
+            return item
+
+buf = BoundedBuffer(capacity=1)
+received = []
+consumer = threading.Thread(target=lambda: received.extend(buf.get() for _ in range(4)))
+consumer.start()
+for word in ["a", "b", "c", "d"]:
+    buf.put(word)
+consumer.join()
+print(received)</code></pre>
+<pre class="out">['a', 'b', 'c', 'd']</pre>
+  <p>If you use plain <code>wait()</code> instead, put it in a <code>while</code> loop, never an <code>if</code>: being woken doesn't prove the condition still holds, because another thread may have got there first.</p>
+
+  <h3>7. Deadlock and lock ordering</h3>
+  <p>Two threads, two locks, taken in opposite order. To keep the demo from hanging, the second <code>acquire</code> has a timeout:</p>
+<pre><code class="language-python" data-norun>import threading
+
+lock_a, lock_b = threading.Lock(), threading.Lock()
+both_hold_one = threading.Barrier(2)
+both_tried = threading.Barrier(2)
+results = {}
+
+def worker(name, first, second):
+    with first:
+        both_hold_one.wait()                       # each now holds one lock
+        got = second.acquire(timeout=0.2)          # without a timeout: stuck forever
+        results[name] = "got both" if got else "gave up"
+        both_tried.wait()
+        if got:
+            second.release()
+
+t1 = threading.Thread(target=worker, args=("t1", lock_a, lock_b))
+t2 = threading.Thread(target=worker, args=("t2", lock_b, lock_a))   # opposite order
+t1.start(); t2.start()
+t1.join(); t2.join()
+print(sorted(results.items()))</code></pre>
+<pre class="out">[('t1', 'gave up'), ('t2', 'gave up')]</pre>
+<pre class="diagram">   t1 holds A ──── wants ───► B
+      ▲                       │
+      │                       │
+      └──── wants ──── t2 holds B        a cycle: nobody can move</pre>
+  <p>A deadlock needs a cycle of waiting. Break it with a <b>lock ordering</b> rule: everyone takes locks in one global order, such as by account id. Then a transfer from x to y and one from y to x both lock x first.</p>
+<pre><code class="language-python" data-norun>import threading
+
+class Account:
+    def __init__(self, account_id, balance):
+        self.id, self.balance = account_id, balance
+        self.lock = threading.Lock()
+
+def transfer(src, dst, amount):
+    if src is dst:
+        return
+    first, second = sorted((src, dst), key=lambda a: a.id)   # same order for everyone
+    with first.lock, second.lock:
+        src.balance -= amount
+        dst.balance += amount
+
+x, y = Account(1, 500), Account(2, 500)
+
+def many(src, dst):
+    for _ in range(2000):
+        transfer(src, dst, 1)
+
+t1 = threading.Thread(target=many, args=(x, y))
+t2 = threading.Thread(target=many, args=(y, x))
+t1.start(); t2.start()
+t1.join(); t2.join()
+print(x.balance, y.balance, x.balance + y.balance)</code></pre>
+<pre class="out">500 500 1000</pre>
+  <p>The total stays 1000 and the program finishes. The <code>src is dst</code> guard matters: taking the same plain lock twice would hang. Databases hit the same problem with row locks, see <a href="/db-locks">Locks, deadlocks and optimistic concurrency</a>.</p>
+
+  <h3>8. A thread-safe singleton</h3>
+  <p>"Create it on first use" is check-then-act again. Here five threads ask at once while the constructor is slow:</p>
+<pre><code class="language-python" data-norun>import threading
+import time
+
+class Unsafe:
+    _instance = None
+
+    @classmethod
+    def get(cls):
+        if cls._instance is None:          # check
+            time.sleep(0.05)               # slow setup: others pass the check too
+            cls._instance = cls()          # act
+        return cls._instance
+
+class Safe:
+    _instance = None
+    _lock = threading.Lock()
+
+    @classmethod
+    def get(cls):
+        if cls._instance is None:          # fast path, no lock
+            with cls._lock:
+                if cls._instance is None:  # check again, now that we hold the lock
+                    time.sleep(0.05)
+                    cls._instance = cls()
+        return cls._instance
+
+def distinct_instances(cls, n=5):
+    seen = []
+    threads = [threading.Thread(target=lambda: seen.append(cls.get())) for _ in range(n)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    return len({id(obj) for obj in seen})
+
+print("unsafe made more than one:", distinct_instances(Unsafe) &gt; 1)
+print("safe made:", distinct_instances(Safe))</code></pre>
+<pre class="out">unsafe made more than one: True
+safe made: 1</pre>
+  <p><code>Safe</code> uses <b>double-checked locking</b>: a cheap check without the lock, then a second check inside it. In real Python the simplest singleton is a module-level object, because a module is imported once. Say that first, then show this if they want lazy creation.</p>
+
+  <h3>9. asyncio has races too</h3>
+  <p>Coroutines share one thread and only switch at <code>await</code> (the <a href="/event-loop">event loop</a> model in JavaScript is the same). So code between two awaits can't be interrupted, but a check before an <code>await</code> can be stale after it:</p>
+<pre><code class="language-python" data-norun>import asyncio
+
+class Stock:
+    def __init__(self):
+        self.left = 1
+        self.sold = 0
+        self.lock = asyncio.Lock()
+
+    async def buy_unsafe(self):
+        if self.left &gt; 0:
+            await asyncio.sleep(0.01)       # e.g. a payment call: others run here
+            self.left -= 1
+            self.sold += 1
+
+    async def buy_safe(self):
+        async with self.lock:
+            await self.buy_unsafe()
+
+async def main():
+    for name in ("buy_unsafe", "buy_safe"):
+        s = Stock()
+        await asyncio.gather(*(getattr(s, name)() for _ in range(3)))
+        print(f"{name}: sold={s.sold} left={s.left}")
+
+asyncio.run(main())</code></pre>
+<pre class="out">buy_unsafe: sold=3 left=-2
+buy_safe: sold=1 left=0</pre>
+  <p>All three buyers saw one item left and then waited for "payment". This happens in FastAPI <code>async def</code> endpoints and in React or Node code with no threads at all. An <code>asyncio.Lock</code> fixes it inside one process.</p>
+
+  <h3>10. Answering "is this thread-safe?"</h3>
+  <div class="flow">
+   <div class="fs"><div class="q"><b>1. What is shared and mutable?</b></div><div class="a">Name the fields: "the balance", "the dict of user to limiter".</div></div>
+   <div class="fs"><div class="q"><b>2. Which operations must be one unit?</b></div><div class="a">Name the read-decide-write sequences and give a concrete interleaving that breaks one.</div></div>
+   <div class="fs"><div class="q"><b>3. What guards it, at what size?</b></div><div class="a">One lock per object (account, seat, user) beats one global lock. Start coarse if in doubt, then narrow.</div></div>
+   <div class="fs"><div class="q"><b>4. Can two locks be held at once?</b></div><div class="a">If yes, state the ordering rule.</div></div>
+   <div class="fs"><div class="q"><b>5. Is anything slow inside the lock?</b></div><div class="a">Move network and disk calls out: reserve under the lock, do the slow part after, undo if it fails.</div></div>
+   <div class="fs"><div class="q"><b>6. More than one process or server?</b></div><div class="a">An in-memory lock is useless there. Use a database transaction or lock, or an atomic Redis operation.</div></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>A new lock on every call</h4>
+    <p><code>with threading.Lock():</code> creates a fresh lock each time, so nobody ever waits. Create it once, in <code>__init__</code>. Exercise 4.</p></div>
+   <div class="g"><h4>Locking the check and the act separately</h4>
+    <p>Two correctly locked methods can still race when called one after the other. The whole decision needs one critical section. Exercise 5.</p></div>
+   <div class="g"><h4>Assuming the GIL makes code safe</h4>
+    <p>It protects the interpreter's internals, not your invariants. A thread can be switched out between your read and your write.</p></div>
+   <div class="g"><h4>Taking a plain Lock twice</h4>
+    <p>A method holding a <code>Lock</code> that calls another method taking the same lock waits for itself forever. Use <code>RLock</code>, or split into a public locked method and a private unlocked one.</p></div>
+   <div class="g"><h4>Slow work inside the lock</h4>
+    <p>A payment call under a lock makes every other thread wait for the network. Change the state quickly, release, then do the slow part.</p></div>
+   <div class="g"><h4>Using threading.Lock in async code</h4>
+    <p>A blocking <code>acquire</code> inside a coroutine stops the whole event loop. If it must be held across an <code>await</code>, use <code>asyncio.Lock</code>.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>In FastAPI, plain <code>def</code> endpoints run in a thread pool, so a module-level dict or counter is shared between threads.</li>
+    <li>With several worker processes each has its own memory, so shared state belongs in the database or Redis.</li>
+    <li>Background workers consuming a queue of jobs are producer-consumer.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>"Print in order", "bounded blocking queue" and "dining philosophers" are the classic concurrency puzzles.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Seat and slot booking, inventory, wallets, rate limiters, caches, loggers, connection pools.</li>
+    <li>The <a href="/lld-elevator">elevator</a> follow-up: button presses arrive while the step loop reads the requests.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>The same problem across servers: optimistic locking with version columns, <code>SELECT ... FOR UPDATE</code>, atomic Redis commands, or one consumer per partition.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://realpython.com/intro-to-python-threading/">An Intro to Threading in Python (Real Python)</a><span>Walks through race conditions, locks and deadlock with small programs.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.python.org/3/library/threading.html">threading: Thread-based parallelism (Python docs)</a><span>The exact behaviour of Lock, RLock, Condition and Barrier.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.python.org/3/library/queue.html">queue: A synchronized queue class (Python docs)</a><span>Blocking, timeouts, task tracking and shutdown.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.python.org/3/howto/free-threading-python.html">Python support for free threading (Python docs)</a><span>What changes, and what to lock, without the GIL.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Lock vs RLock</h4>
+<pre><code class="language-python" data-norun>import threading
+
+plain = threading.Lock()
+print(plain.acquire(blocking=False))
+print(plain.acquire(blocking=False))
+
+re = threading.RLock()
+print(re.acquire(blocking=False))
+print(re.acquire(blocking=False))
+re.release()
+re.release()
+plain.release()
+print(plain.locked())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">True
+False
+True
+True
+False</pre>
+    <p><code>acquire(blocking=False)</code> returns <code>False</code> instead of waiting. A plain lock refuses even its own holder. An RLock lets the same thread in again, and needs as many releases as acquires.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. A bounded queue</h4>
+<pre><code class="language-python" data-norun>import queue
+
+q = queue.Queue(maxsize=2)
+q.put("a")
+q.put("b")
+try:
+    q.put("c", block=False)
+except queue.Full:
+    print("full")
+print(q.get(), q.qsize())
+q.put("c", block=False)
+print(q.get(), q.get())
+try:
+    q.get(timeout=0.01)
+except queue.Empty:
+    print("empty")</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">full
+a 1
+b c
+empty</pre>
+    <p>The third <code>put</code> finds the queue full and, being non-blocking, raises. Items come out first in, first out. A <code>get</code> with a timeout on an empty queue raises <code>queue.Empty</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. await in the middle</h4>
+<pre><code class="language-python" data-norun>import asyncio
+
+async def main():
+    total = 0
+
+    async def add_slow():
+        nonlocal total
+        current = total
+        await asyncio.sleep(0)       # yields to the other tasks
+        total = current + 1
+
+    async def add_fast():
+        nonlocal total
+        total += 1                   # no await between read and write
+
+    await asyncio.gather(*(add_slow() for _ in range(5)))
+    print(total)
+    total = 0
+    await asyncio.gather(*(add_fast() for _ in range(5)))
+    print(total)
+
+asyncio.run(main())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">1
+5</pre>
+    <p>All five slow tasks read 0 before any of them writes, so the total is 1. The fast ones never yield between reading and writing, so each runs to completion and the total is 5.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>4. The lock that locks nothing</h4>
+<pre><code class="language-python" data-norun>import threading
+import time
+
+class Hits:
+    def __init__(self):
+        self.count = 0
+
+    def record(self):
+        with threading.Lock():           # looks protected ...
+            current = self.count
+            time.sleep(0.01)
+            self.count = current + 1
+
+h = Hits()
+threads = [threading.Thread(target=h.record) for _ in range(10)]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+print("lost updates:", h.count &lt; 10)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">lost updates: True</pre>
+    <p>Every call makes its own lock, and a lock nobody else holds never blocks. Share one:</p>
+<pre><code class="language-python" data-norun>import threading
+import time
+
+class Hits:
+    def __init__(self):
+        self.count = 0
+        self._lock = threading.Lock()    # one lock, shared by all calls
+
+    def record(self):
+        with self._lock:
+            current = self.count
+            time.sleep(0.01)
+            self.count = current + 1
+
+h = Hits()
+threads = [threading.Thread(target=h.record) for _ in range(10)]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+print(h.count)</code></pre>
+<pre class="out">10</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>5. One seat, two bookings</h4>
+<pre><code class="language-python" data-norun>import threading
+import time
+
+class Seats:
+    def __init__(self, free):
+        self.free = free
+        self.booked = []
+        self._lock = threading.Lock()
+
+    def available(self):
+        with self._lock:
+            return self.free &gt; 0
+
+    def take(self, who):
+        with self._lock:
+            self.free -= 1
+            self.booked.append(who)
+
+def book(seats, who):
+    if seats.available():          # lock released after this line
+        time.sleep(0.05)           # payment
+        seats.take(who)
+
+seats = Seats(free=1)
+threads = [threading.Thread(target=book, args=(seats, n)) for n in ("asha", "ben")]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+print(len(seats.booked), seats.free)     # expected 1 0</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">2 -1</pre>
+    <p>Each method is locked, but the lock is free between them, so both threads see a free seat. Make checking and taking one method, and keep the slow payment outside the lock:</p>
+<pre><code class="language-python" data-norun>import threading
+import time
+
+class Seats:
+    def __init__(self, free):
+        self.free = free
+        self.booked = []
+        self._lock = threading.Lock()
+
+    def try_take(self, who):
+        with self._lock:                 # check and take in one critical section
+            if self.free == 0:
+                return False
+            self.free -= 1
+            self.booked.append(who)
+            return True
+
+def book(seats, who):
+    if seats.try_take(who):              # reserve first
+        time.sleep(0.05)                 # then pay, outside the lock
+
+seats = Seats(free=1)
+threads = [threading.Thread(target=book, args=(seats, n)) for n in ("asha", "ben")]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+print(len(seats.booked), seats.free)</code></pre>
+<pre class="out">1 0</pre>
+    <p>In a real system, a failed payment must give the seat back, usually through a hold that expires.</p>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>6. A thread-safe token bucket</h4>
+   <p>Make the token bucket from the rate limiter topic safe for many threads. Prove that 500 simultaneous calls against 100 tokens allow exactly 100.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python" data-norun>import threading
+
+class FakeClock:
+    def __init__(self): self.t = 0.0
+    def now(self): return self.t
+    def advance(self, s): self.t += s
+
+class TokenBucket:
+    def __init__(self, capacity, rate, clock):
+        self._capacity, self._rate, self._clock = capacity, rate, clock
+        self._tokens, self._last = float(capacity), clock.now()
+        self._lock = threading.Lock()
+
+    def allow(self):
+        with self._lock:
+            now = self._clock.now()
+            self._tokens = min(self._capacity, self._tokens + (now - self._last) * self._rate)
+            self._last = now
+            if self._tokens &lt; 1:
+                return False
+            self._tokens -= 1
+            return True
+
+clock = FakeClock()
+bucket = TokenBucket(capacity=100, rate=10, clock=clock)
+
+def burst():
+    results = []
+    def worker():
+        for _ in range(100):
+            results.append(bucket.allow())
+    threads = [threading.Thread(target=worker) for _ in range(5)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    return sum(results), len(results)
+
+print(burst())
+clock.advance(3)          # 30 tokens come back
+print(burst())</code></pre>
+<pre class="out">(100, 500)
+(30, 500)</pre>
+    <p>The refill, the check and the take sit in one critical section. The fake clock doesn't move during a burst, so the count is exact. After 3 seconds at 10 per second, 30 more get through.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. A blocking queue that can be closed</h4>
+   <p>Build a queue with <code>put</code>, a blocking <code>get</code> and <code>close</code>. After closing, consumers drain what's left and then get <code>ClosedError</code>, and <code>put</code> is refused.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python" data-norun>import threading
+from collections import deque
+
+class ClosedError(Exception):
+    pass
+
+class BlockingQueue:
+    def __init__(self):
+        self._items = deque()
+        self._closed = False
+        self._cond = threading.Condition()
+
+    def put(self, item):
+        with self._cond:
+            if self._closed:
+                raise ClosedError("queue is closed")
+            self._items.append(item)
+            self._cond.notify()
+
+    def get(self):
+        with self._cond:
+            self._cond.wait_for(lambda: self._items or self._closed)
+            if self._items:
+                return self._items.popleft()
+            raise ClosedError("queue is closed and empty")
+
+    def close(self):
+        with self._cond:
+            self._closed = True
+            self._cond.notify_all()      # wake every waiting consumer
+
+q = BlockingQueue()
+done = []
+
+def worker():
+    while True:
+        try:
+            done.append(q.get())
+        except ClosedError:
+            return
+
+workers = [threading.Thread(target=worker) for _ in range(3)]
+for t in workers:
+    t.start()
+for n in range(6):
+    q.put(n)
+q.close()
+for t in workers:
+    t.join()
+print(sorted(done))
+try:
+    q.put(99)
+except ClosedError as e:
+    print("ClosedError:", e)</code></pre>
+<pre class="out">[0, 1, 2, 3, 4, 5]
+ClosedError: queue is closed</pre>
+    <p><code>close</code> uses <code>notify_all</code> because every sleeping consumer needs to wake and leave. <code>put</code> uses <code>notify</code> because one item can satisfy only one consumer. The predicate covers both reasons to wake up.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What is a race condition? Give an example.</h4>
+   <div class="say"><b>Say this:</b> "It's when the result depends on the timing of threads. The classic case is check-then-act: two requests both see one seat left, both book it. The fix is to make the check and the update one atomic step, with a lock in one process or a transaction in the database."</div></div>
+
+  <div class="qa"><h4>Doesn't the GIL make Python thread-safe?</h4>
+   <div class="say"><b>Say this:</b> "No. The GIL lets one thread run bytecode at a time, but it can switch between any of my steps. <code>x += 1</code> is a load, an add and a store. And there's now a free-threaded build without the GIL, so shared state needs explicit locking."</div></div>
+
+  <div class="qa"><h4>Is your design thread-safe?</h4>
+   <div class="say"><b>Say this:</b> "Not yet. The shared state is the booking map, and the risky operation is checking a seat and then assigning it. I'd put a lock per show around those two steps, so different shows don't block each other. Payment stays outside the lock, using a temporary hold. With several servers I'd move this into a database transaction."</div>
+   <p class="fu"><b>Follow-up:</b> "Why not one global lock?" It's correct but every booking waits for every other. It's a fine first step if you say what you'd narrow next.</p></div>
+
+  <div class="qa"><h4>What causes a deadlock and how do you prevent it?</h4>
+   <div class="say"><b>Say this:</b> "A cycle: each thread holds something the next one wants. The simplest prevention is a global lock order, for example by account id. Other options are holding only one lock at a time, or acquiring with a timeout and retrying."</div>
+   <p class="fu"><b>Follow-up:</b> "What do databases do?" They detect the cycle and abort one transaction, so the application retries it.</p></div>
+
+  <div class="qa"><h4>Lock vs RLock vs Condition?</h4>
+   <div class="say"><b>Say this:</b> "A Lock is mutual exclusion and can't be re-taken by its holder. An RLock can, which helps when locked methods call each other. A Condition is for waiting: a thread sleeps until something might have changed, releasing the lock while it sleeps."</div></div>
+
+  <div class="qa"><h4>Why don't JavaScript developers usually need locks?</h4>
+   <div class="say"><b>Say this:</b> "Each JavaScript context runs on one thread and a task runs to completion, so nothing interrupts synchronous code. But anything across an <code>await</code> can go stale, so you can still double-submit or oversell. Python's asyncio behaves the same way."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

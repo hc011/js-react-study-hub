@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elevator and scheduling problems (LLD and machine coding) · Study hub</title>
+<meta name="description" content="Requests, direction, picking a car, the step loop, and extending to many elevators.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/lld-elevator">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Elevator and scheduling problems (LLD and machine coding) · Study hub">
+<meta property="og:description" content="Requests, direction, picking a car, the step loop, and extending to many elevators.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/lld-elevator">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="lld-elevator">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld" open><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready on" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="lld-elevator">
+ <div class="crumb">LLD and machine coding</div>
+ <h1>Elevator and scheduling problems</h1>
+ <p class="hook">The elevator question isn't about elevators. It's about deciding what happens on each tick, and which car should answer a button press.</p>
+ <div class="meta"><span>About 45 min to read, 90 min to practise</span><button class="donebtn" data-done="lld-elevator" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>I'd first ask whether this is a simulation driven by a <code>step()</code> call, which I assume it is. Then three classes: a controller that dispatches hall calls and steps every car, an <code>Elevator</code> with a floor, a direction and a set of requests, and a frozen <code>Request</code> of floor plus type (pickup up, pickup down or destination). To pick a car I use three tiers: a car already committed to that direction that hasn't passed the floor, else the nearest idle car, else the nearest car. Each car's <code>step()</code> does exactly one thing per tick, checked in order: empty, idle, stop, turn, move. That's the LOOK algorithm: keep going in one direction, stop only for matching requests, reverse when nothing is ahead.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: a bus that never U-turns early</h2>
+  <div class="analogy">
+   <p>Picture a bus on a straight road. It drives one way and stops for anyone who wants to go that way, or who is getting off. It doesn't U-turn in the middle of the road because someone on the other pavement waved. It drives to the last person it needs to reach, turns around there, and comes back for the people heading the other way.</p>
+   <p>A dispatcher with a radio decides which bus answers a new caller. A bus already heading toward the caller, in the right direction, is the best choice: it's practically there. A bus parked at the depot is the next best. Otherwise, send the nearest, even though it's busy.</p>
+   <p>The analogy breaks on timing. A bus has traffic. Our lift is a <b>simulation</b>: nothing moves until the code says one tick has passed, and in one tick a car does exactly one thing.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>The elevator problem has two sub-problems. <b>Scheduling inside one car</b>: given a set of pending requests, which way do I go, and where do I stop? <b>Dispatch across cars</b>: a hall call comes in, which car takes it?</p>
+  <p>For one car, the classic answer is the <b>elevator algorithm</b>: sweep in one direction, serve what's on the way, then reverse. The variant that reverses at the last request instead of the building's end is called <b>LOOK</b>. (Textbooks call the end-of-building version SCAN, and some interview write-ups use that name loosely. The code here is LOOK.)</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Thing</th><th>What it is</th><th>Example</th></tr></thead>
+   <tbody>
+    <tr><td><b>Hall call</b></td><td>A button outside the lift: up or down</td><td><code>Request(5, PICKUP_UP)</code></td></tr>
+    <tr><td><b>Destination</b></td><td>A button inside a car</td><td><code>Request(8, DESTINATION)</code></td></tr>
+    <tr><td><b>Direction</b></td><td>The way a car is facing</td><td><code>UP</code>, <code>DOWN</code>, <code>IDLE</code></td></tr>
+   </tbody>
+  </table></div>
+  <p>A car <b>serves</b> a request when it stops for it. Going up, a car serves <code>PICKUP_UP</code> and <code>DESTINATION</code>. Going down, it serves <code>PICKUP_DOWN</code> and <code>DESTINATION</code>. A <code>PICKUP_DOWN</code> request passed on the way up is left for the trip back.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Why not just serve requests in the order they arrive (<b>FIFO</b>)? Because the car zig-zags: up to 9, down to 2, up to 8. A sweep covers the same floors with far less travel (exercise 4). Why must a request carry a type and not just a floor? Because a person at floor 5 who wants to go down shouldn't be picked up by a car going up; they'd be carried the wrong way.</p>
+  <p>Why three dispatch tiers? Each fixes a failure of the simpler rule. "Nearest car" can send a car that's right next to you but moving away, or one that has to finish a long trip first. "Nearest car going my way" can pick a car that is already past you. The <b>committed</b> test (right direction, hasn't passed, has a stop at or beyond) picks a car that will really reach you soon without a detour.</p>
+  <p>Why do you care? This is a favourite machine-coding problem because it mixes a state machine (<a href="/lld-state-machine">state machines</a>), a scheduling rule and a small amount of data structure choice, and it's easy to get subtly wrong. The core move, "pick the nearest pending item", is what a <a href="/dsa-heaps">heap</a> does when the number of requests grows.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <p>Walking through the <a href="/lld-framework">4-step framework</a>.</p>
+
+  <h3>1. Requirements, and the questions to ask first</h3>
+  <p>State these as assumptions and let the interviewer correct you:</p>
+  <ul>
+   <li>"Is this a simulation driven by a <code>step()</code> call, or real control software?" I'll assume simulation: time moves only when <code>step()</code> is called, and constructors never start loops.</li>
+   <li>"Several cars, one building, floors numbered from 0?" Yes to all three.</li>
+   <li>"Do hall calls say only up or down, and the passenger picks the floor inside?" Yes, like a real building.</li>
+   <li>"Capacity, doors, express cars, maintenance?" Out of scope for now.</li>
+  </ul>
+  <div class="note"><p>1. The system should have a controller managing several cars in a building with a fixed number of floors.<br>
+  2. When a hall call arrives (a floor and a direction), the system should assign exactly one car to it.<br>
+  3. When a passenger presses a floor inside a car, the system should add a destination request to that car.<br>
+  4. When <code>step()</code> is called, every car should do exactly one thing: stay idle, stop at a floor, turn around, or move one floor.<br>
+  5. A car should stop only for requests that match its direction (pickups going the same way, and destinations), and reverse only when no request of any type remains ahead.<br>
+  6. A car with no requests should be idle and not move.<br>
+  7. If a floor does not exist, the system should raise <code>InvalidFloorError</code>. If a hall call asks for a button that doesn't exist (up on the top floor, down on the ground floor, or a destination as a hall call), it should raise <code>InvalidRequestError</code>.<br>
+  <b>Out of scope:</b> capacity and weight, door timing, express cars, cancelling a request, maintenance mode, concurrency, real time.</p></div>
+
+  <h3>2. Entities</h3>
+  <p>Nouns: building, floor, elevator, request, hall call, destination, direction, controller. <code>ElevatorController</code> decides and steps: a class. <code>Elevator</code> has changing state (floor, direction, pending requests) and behaviour: a class. <code>Request</code> is pure data and must be hashable so it can live in a set: a frozen dataclass. <code>Direction</code> and <code>RequestType</code> are fixed sets of options: enums. Floor numbers are plain ints. A hall call is just a <code>Request</code> whose type is <code>PICKUP_UP</code> or <code>PICKUP_DOWN</code>, so it doesn't need its own class.</p>
+  <p>One subtle choice: hall calls use <code>RequestType</code>, never <code>Direction</code>. A hall call can only be up or down, but <code>Direction</code> has a third value, <code>IDLE</code>, which would be a nonsense hall call.</p>
+
+  <h3>3. Class design</h3>
+<pre class="diagram">ElevatorController               Elevator
+  num_floors                       car_id
+  cars: list ──────────────────►   current_floor
+  request_pickup(floor, type)      direction: Direction
+  select_destination(car, floor)   requests: set of Request
+  step() -&gt; [Action]               add_request(req)
+  _choose_car() : C-I-A            step() -&gt; Action   (E-I-S-T-M)
+
+Request (frozen)    Direction: UP=1, DOWN=-1, IDLE=0
+  floor             RequestType: PICKUP_UP, PICKUP_DOWN, DESTINATION
+  type              Action: IDLE, STOP, TURN, MOVE (for traces and tests)</pre>
+  <p>The controller is the orchestrator and needs two things from a car: its position and direction, and whether it is idle. So <code>Elevator</code> exposes <code>current_floor</code>, <code>direction</code>, <code>is_idle</code> and its requests. Everything else about movement stays inside the car. The direction value (+1 or -1) doubles as the step to add to the floor, so moving is <code>floor += direction.value</code> with no if/else on direction.</p>
+
+  <h3>4. Dispatch: C-I-A</h3>
+  <p>When a hall call arrives, the controller tries three tiers in order and takes the first tier that has any car, then the nearest car in that tier (ties go to the lower car id):</p>
+  <div class="flow">
+   <div class="fs"><div class="q"><b>C: Committed.</b> Is any car moving the way the caller wants, not yet past their floor, with a queued stop at or beyond it?</div><div class="a">Pick the nearest of those. It will pass the caller anyway, so it costs nothing extra.</div></div>
+   <div class="fs"><div class="q"><b>I: Idle.</b> Is any car idle (no requests at all)?</div><div class="a">Pick the nearest idle car.</div></div>
+   <div class="fs"><div class="q"><b>A: Any.</b> Nothing fits.</div><div class="a">Pick the nearest car overall. It will get there eventually, after finishing its sweep.</div></div>
+  </div>
+
+  <h3>5. The step: E-I-S-T-M</h3>
+  <p>Each tick, a car checks five things in order, and the first one that applies ends the tick. Stopping and turning each use up a tick, so the car never stops and moves in the same tick.</p>
+<pre class="diagram">step()
+  │
+  ▼
+ E  no requests? ───────────yes─► direction = IDLE, return
+  │ no
+  ▼
+ I  direction is IDLE? ─────yes─► face the nearest request (tie: lower
+  │                               floor), then carry on to S
+  ▼
+ S  matching request here? ─yes─► serve and remove them; IDLE if none
+  │ no                            left; return (no movement)
+  ▼
+ T  nothing ahead, any type? yes─► reverse direction, return
+  │ no
+  ▼
+ M  floor += direction.value</pre>
+  <p>Two details decide correctness. <b>Matching</b> for S means the type matches the direction: going up serves <code>PICKUP_UP</code> and <code>DESTINATION</code> only. <b>Ahead</b> for T means any type: a lone <code>PICKUP_DOWN</code> at floor 9 still pulls an up-going car to 9, where it turns and then serves it. If T only looked at matching types, the car would turn too early and ignore that caller.</p>
+
+  <h3>6. Implementation and the two traces</h3>
+  <p>The first demo is a single car, run tick by tick. The expected behaviour: at floor 3 with a pickup-up at 5 and a destination at 7, it stops at 5, then at 7, then idles. At floor 4 with a pickup-down at 6 and a destination at 8, it drives past 6, stops at 8, turns, and stops at 6 on the way down.</p>
+<pre><code class="language-python">from dataclasses import dataclass
+from enum import Enum
+
+
+class Direction(Enum):
+    UP = 1
+    DOWN = -1
+    IDLE = 0
+
+
+class RequestType(Enum):
+    PICKUP_UP = "pickup_up"        # hall call: someone outside wants to go up
+    PICKUP_DOWN = "pickup_down"    # hall call: someone outside wants to go down
+    DESTINATION = "destination"    # button pressed inside the car
+
+
+class Action(Enum):
+    IDLE = "idle"
+    STOP = "stop"
+    TURN = "turn"
+    MOVE = "move"
+
+
+class ElevatorError(Exception):
+    pass
+
+
+class InvalidFloorError(ElevatorError):
+    pass
+
+
+class InvalidRequestError(ElevatorError):
+    pass
+
+
+@dataclass(frozen=True)
+class Request:
+    floor: int
+    type: RequestType
+
+
+# which request types a car serves when it is travelling in a direction
+SERVES = {
+    Direction.UP: {RequestType.PICKUP_UP, RequestType.DESTINATION},
+    Direction.DOWN: {RequestType.PICKUP_DOWN, RequestType.DESTINATION},
+}
+
+
+class Elevator:
+    def __init__(self, car_id, start_floor=0):
+        self.car_id = car_id
+        self.current_floor = start_floor
+        self.direction = Direction.IDLE
+        self.requests = set()
+
+    @property
+    def is_idle(self):
+        return not self.requests
+
+    def add_request(self, request):
+        if request.type is RequestType.DESTINATION and request.floor == self.current_floor:
+            return                          # already here
+        self.requests.add(request)
+
+    def _has_requests_ahead(self):
+        step = self.direction.value
+        return any((r.floor - self.current_floor) * step &gt; 0 for r in self.requests)
+
+    def step(self):
+        """One tick of time. Exactly one thing happens: E, I, S, T or M."""
+        # E: Empty
+        if not self.requests:
+            self.direction = Direction.IDLE
+            return Action.IDLE
+        # I: Idle but has work: face the nearest request (tie: lower floor)
+        if self.direction is Direction.IDLE:
+            nearest = min(self.requests,
+                          key=lambda r: (abs(r.floor - self.current_floor), r.floor))
+            if nearest.floor &gt; self.current_floor:
+                self.direction = Direction.UP
+            elif nearest.floor &lt; self.current_floor:
+                self.direction = Direction.DOWN
+            else:
+                self.direction = (Direction.UP if nearest.type is RequestType.PICKUP_UP
+                                  else Direction.DOWN)
+        # S: Stop for matching requests on this floor
+        here = {r for r in self.requests
+                if r.floor == self.current_floor and r.type in SERVES[self.direction]}
+        if here:
+            self.requests -= here
+            if not self.requests:
+                self.direction = Direction.IDLE
+            return Action.STOP
+        # T: Turn when nothing is ahead, of any type
+        if not self._has_requests_ahead():
+            self.direction = (Direction.DOWN if self.direction is Direction.UP
+                              else Direction.UP)
+            return Action.TURN
+        # M: Move one floor
+        self.current_floor += self.direction.value
+        return Action.MOVE
+
+
+class ElevatorController:
+    def __init__(self, num_floors, start_floors):
+        self.num_floors = num_floors
+        self.cars = [Elevator(i, f) for i, f in enumerate(start_floors)]
+
+    def _check_floor(self, floor):
+        if not 0 &lt;= floor &lt; self.num_floors:
+            raise InvalidFloorError(f"Floor {floor} does not exist (0 to {self.num_floors - 1})")
+
+    def request_pickup(self, floor, request_type):
+        """A hall call. Returns (car_id, tier) so callers and tests can see the choice."""
+        self._check_floor(floor)
+        if request_type is RequestType.PICKUP_UP and floor == self.num_floors - 1:
+            raise InvalidRequestError("No UP button on the top floor")
+        if request_type is RequestType.PICKUP_DOWN and floor == 0:
+            raise InvalidRequestError("No DOWN button on the ground floor")
+        if request_type is RequestType.DESTINATION:
+            raise InvalidRequestError("A hall call must be PICKUP_UP or PICKUP_DOWN")
+        car, tier = self._choose_car(floor, request_type)
+        car.add_request(Request(floor, request_type))
+        return car.car_id, tier
+
+    def select_destination(self, car_id, floor):
+        self._check_floor(floor)
+        self.cars[car_id].add_request(Request(floor, RequestType.DESTINATION))
+
+    def _choose_car(self, floor, request_type):
+        def nearest(cars):
+            return min(cars, key=lambda c: (abs(c.current_floor - floor), c.car_id))
+
+        want = Direction.UP if request_type is RequestType.PICKUP_UP else Direction.DOWN
+        committed = [c for c in self.cars if self._is_committed(c, floor, want)]
+        if committed:
+            return nearest(committed), "committed"
+        idle = [c for c in self.cars if c.is_idle]
+        if idle:
+            return nearest(idle), "idle"
+        return nearest(self.cars), "any"
+
+    @staticmethod
+    def _is_committed(car, floor, want):
+        """Moving the requested way, not yet past the floor, with a stop at or beyond it."""
+        if car.direction is not want:
+            return False
+        sign = want.value
+        not_passed = (floor - car.current_floor) * sign &gt;= 0
+        stop_beyond = any((r.floor - floor) * sign &gt;= 0 for r in car.requests)
+        return not_passed and stop_beyond
+
+    def step(self):
+        return [car.step() for car in self.cars]
+def trace(car, label, ticks):
+    print(label)
+    for t in range(1, ticks + 1):
+        action = car.step()
+        print(f"  t={t}: {action.value:&lt;5} floor={car.current_floor} dir={car.direction.name}")
+
+car = Elevator(0, start_floor=3)
+car.add_request(Request(5, RequestType.PICKUP_UP))
+car.add_request(Request(7, RequestType.DESTINATION))
+trace(car, "Trace 1: at 3, pickup-up at 5, destination 7", 8)
+
+car = Elevator(0, start_floor=4)
+car.add_request(Request(6, RequestType.PICKUP_DOWN))
+car.add_request(Request(8, RequestType.DESTINATION))
+trace(car, "Trace 2: at 4, pickup-down at 6, destination 8", 10)</code></pre>
+<pre class="out">Trace 1: at 3, pickup-up at 5, destination 7
+  t=1: move  floor=4 dir=UP
+  t=2: move  floor=5 dir=UP
+  t=3: stop  floor=5 dir=UP
+  t=4: move  floor=6 dir=UP
+  t=5: move  floor=7 dir=UP
+  t=6: stop  floor=7 dir=IDLE
+  t=7: idle  floor=7 dir=IDLE
+  t=8: idle  floor=7 dir=IDLE
+Trace 2: at 4, pickup-down at 6, destination 8
+  t=1: move  floor=5 dir=UP
+  t=2: move  floor=6 dir=UP
+  t=3: move  floor=7 dir=UP
+  t=4: move  floor=8 dir=UP
+  t=5: stop  floor=8 dir=UP
+  t=6: turn  floor=8 dir=DOWN
+  t=7: move  floor=7 dir=DOWN
+  t=8: move  floor=6 dir=DOWN
+  t=9: stop  floor=6 dir=IDLE
+  t=10: idle  floor=6 dir=IDLE</pre>
+  <p class="cap">Trace 2: the car passes floor 6 on the way up because <code>PICKUP_DOWN</code> isn't a match. It stops at 8 (tick 5), turns (tick 6), and serves 6 on the way down (tick 9).</p>
+  <p>Now the controller: dispatch tiers, error cases, and two cars running. The first block builds three cars that are already moving, then sends four hall calls so each tier shows up. Floor 5 holds an idle car, yet the first call goes to car 0 because it's committed: it will pass floor 6 anyway.</p>
+<pre><code class="language-python">from dataclasses import dataclass
+from enum import Enum
+
+
+class Direction(Enum):
+    UP = 1
+    DOWN = -1
+    IDLE = 0
+
+
+class RequestType(Enum):
+    PICKUP_UP = "pickup_up"        # hall call: someone outside wants to go up
+    PICKUP_DOWN = "pickup_down"    # hall call: someone outside wants to go down
+    DESTINATION = "destination"    # button pressed inside the car
+
+
+class Action(Enum):
+    IDLE = "idle"
+    STOP = "stop"
+    TURN = "turn"
+    MOVE = "move"
+
+
+class ElevatorError(Exception):
+    pass
+
+
+class InvalidFloorError(ElevatorError):
+    pass
+
+
+class InvalidRequestError(ElevatorError):
+    pass
+
+
+@dataclass(frozen=True)
+class Request:
+    floor: int
+    type: RequestType
+
+
+# which request types a car serves when it is travelling in a direction
+SERVES = {
+    Direction.UP: {RequestType.PICKUP_UP, RequestType.DESTINATION},
+    Direction.DOWN: {RequestType.PICKUP_DOWN, RequestType.DESTINATION},
+}
+
+
+class Elevator:
+    def __init__(self, car_id, start_floor=0):
+        self.car_id = car_id
+        self.current_floor = start_floor
+        self.direction = Direction.IDLE
+        self.requests = set()
+
+    @property
+    def is_idle(self):
+        return not self.requests
+
+    def add_request(self, request):
+        if request.type is RequestType.DESTINATION and request.floor == self.current_floor:
+            return                          # already here
+        self.requests.add(request)
+
+    def _has_requests_ahead(self):
+        step = self.direction.value
+        return any((r.floor - self.current_floor) * step &gt; 0 for r in self.requests)
+
+    def step(self):
+        """One tick of time. Exactly one thing happens: E, I, S, T or M."""
+        # E: Empty
+        if not self.requests:
+            self.direction = Direction.IDLE
+            return Action.IDLE
+        # I: Idle but has work: face the nearest request (tie: lower floor)
+        if self.direction is Direction.IDLE:
+            nearest = min(self.requests,
+                          key=lambda r: (abs(r.floor - self.current_floor), r.floor))
+            if nearest.floor &gt; self.current_floor:
+                self.direction = Direction.UP
+            elif nearest.floor &lt; self.current_floor:
+                self.direction = Direction.DOWN
+            else:
+                self.direction = (Direction.UP if nearest.type is RequestType.PICKUP_UP
+                                  else Direction.DOWN)
+        # S: Stop for matching requests on this floor
+        here = {r for r in self.requests
+                if r.floor == self.current_floor and r.type in SERVES[self.direction]}
+        if here:
+            self.requests -= here
+            if not self.requests:
+                self.direction = Direction.IDLE
+            return Action.STOP
+        # T: Turn when nothing is ahead, of any type
+        if not self._has_requests_ahead():
+            self.direction = (Direction.DOWN if self.direction is Direction.UP
+                              else Direction.UP)
+            return Action.TURN
+        # M: Move one floor
+        self.current_floor += self.direction.value
+        return Action.MOVE
+
+
+class ElevatorController:
+    def __init__(self, num_floors, start_floors):
+        self.num_floors = num_floors
+        self.cars = [Elevator(i, f) for i, f in enumerate(start_floors)]
+
+    def _check_floor(self, floor):
+        if not 0 &lt;= floor &lt; self.num_floors:
+            raise InvalidFloorError(f"Floor {floor} does not exist (0 to {self.num_floors - 1})")
+
+    def request_pickup(self, floor, request_type):
+        """A hall call. Returns (car_id, tier) so callers and tests can see the choice."""
+        self._check_floor(floor)
+        if request_type is RequestType.PICKUP_UP and floor == self.num_floors - 1:
+            raise InvalidRequestError("No UP button on the top floor")
+        if request_type is RequestType.PICKUP_DOWN and floor == 0:
+            raise InvalidRequestError("No DOWN button on the ground floor")
+        if request_type is RequestType.DESTINATION:
+            raise InvalidRequestError("A hall call must be PICKUP_UP or PICKUP_DOWN")
+        car, tier = self._choose_car(floor, request_type)
+        car.add_request(Request(floor, request_type))
+        return car.car_id, tier
+
+    def select_destination(self, car_id, floor):
+        self._check_floor(floor)
+        self.cars[car_id].add_request(Request(floor, RequestType.DESTINATION))
+
+    def _choose_car(self, floor, request_type):
+        def nearest(cars):
+            return min(cars, key=lambda c: (abs(c.current_floor - floor), c.car_id))
+
+        want = Direction.UP if request_type is RequestType.PICKUP_UP else Direction.DOWN
+        committed = [c for c in self.cars if self._is_committed(c, floor, want)]
+        if committed:
+            return nearest(committed), "committed"
+        idle = [c for c in self.cars if c.is_idle]
+        if idle:
+            return nearest(idle), "idle"
+        return nearest(self.cars), "any"
+
+    @staticmethod
+    def _is_committed(car, floor, want):
+        """Moving the requested way, not yet past the floor, with a stop at or beyond it."""
+        if car.direction is not want:
+            return False
+        sign = want.value
+        not_passed = (floor - car.current_floor) * sign &gt;= 0
+        stop_beyond = any((r.floor - floor) * sign &gt;= 0 for r in car.requests)
+        return not_passed and stop_beyond
+
+    def step(self):
+        return [car.step() for car in self.cars]
+# ---- dispatch: C-I-A ----
+ctl = ElevatorController(num_floors=10, start_floors=[2, 5, 8])
+ctl.select_destination(0, 9)
+ctl.cars[0].step()                         # car 0 starts heading up (2 -&gt; 3)
+ctl.select_destination(2, 0)
+ctl.cars[2].step()                         # car 2 starts heading down (8 -&gt; 7)
+print([(c.car_id, c.current_floor, c.direction.name) for c in ctl.cars])
+
+for floor, rtype in [(6, RequestType.PICKUP_UP), (5, RequestType.PICKUP_DOWN),
+                     (1, RequestType.PICKUP_UP), (9, RequestType.PICKUP_DOWN)]:
+    car_id, tier = ctl.request_pickup(floor, rtype)
+    print(f"{rtype.name} at {floor}: car {car_id} ({tier})")
+
+# ---- failure flows ----
+for call in (lambda: ctl.request_pickup(0, RequestType.PICKUP_DOWN),
+             lambda: ctl.request_pickup(9, RequestType.PICKUP_UP),
+             lambda: ctl.request_pickup(3, RequestType.DESTINATION),
+             lambda: ctl.select_destination(1, 12)):
+    try:
+        call()
+    except ElevatorError as e:
+        print(type(e).__name__ + ":", e)
+
+# ---- two cars running ----
+print("-- two cars, stepped --")
+ctl = ElevatorController(num_floors=10, start_floors=[0, 9])
+print("hall call up at 4  -&gt;", ctl.request_pickup(4, RequestType.PICKUP_UP))
+print("hall call down at 6 -&gt;", ctl.request_pickup(6, RequestType.PICKUP_DOWN))
+for t in range(1, 12):
+    acts = ctl.step()
+    row = "  ".join(f"car{c.car_id}: {a.value:&lt;5} @{c.current_floor}" for c, a in zip(ctl.cars, acts))
+    print(f"t={t:&gt;2}  {row}")
+    if t == 5:                              # the passenger boarded at 4 and presses 8
+        ctl.select_destination(0, 8)</code></pre>
+<pre class="out">[(0, 3, 'UP'), (1, 5, 'IDLE'), (2, 7, 'DOWN')]
+PICKUP_UP at 6: car 0 (committed)
+PICKUP_DOWN at 5: car 2 (committed)
+PICKUP_UP at 1: car 1 (idle)
+PICKUP_DOWN at 9: car 2 (any)
+InvalidRequestError: No DOWN button on the ground floor
+InvalidRequestError: No UP button on the top floor
+InvalidRequestError: A hall call must be PICKUP_UP or PICKUP_DOWN
+InvalidFloorError: Floor 12 does not exist (0 to 9)
+-- two cars, stepped --
+hall call up at 4  -&gt; (0, 'idle')
+hall call down at 6 -&gt; (1, 'idle')
+t= 1  car0: move  @1  car1: move  @8
+t= 2  car0: move  @2  car1: move  @7
+t= 3  car0: move  @3  car1: move  @6
+t= 4  car0: move  @4  car1: stop  @6
+t= 5  car0: stop  @4  car1: idle  @6
+t= 6  car0: move  @5  car1: idle  @6
+t= 7  car0: move  @6  car1: idle  @6
+t= 8  car0: move  @7  car1: idle  @6
+t= 9  car0: move  @8  car1: idle  @6
+t=10  car0: stop  @8  car1: idle  @6
+t=11  car0: idle  @8  car1: idle  @6</pre>
+  <p class="cap">Car 0 stops at 4 (tick 5) to pick up the passenger, who presses 8, then sweeps up and stops at 8 (tick 10). Car 1 started at floor 9, went down to 6, served the down call and went idle.</p>
+
+  <h3>7. What I'd test</h3>
+  <ul>
+   <li>Both traces above, tick by tick (stop at the right floors, the right order, idle at the end).</li>
+   <li>Each dispatch tier with a fixture: committed beats a nearer idle car; idle beats a nearer busy car; "any" when everyone is busy; a car that has passed the floor is not committed.</li>
+   <li>A request at the car's own floor: stop on the next tick; a destination equal to the current floor is ignored.</li>
+   <li>Invalid input: unknown floor, up on the top floor, down on the ground floor.</li>
+   <li>Determinism: ties always pick the lower floor or lower car id.</li>
+  </ul>
+
+  <h3>8. Follow-ups you should expect</h3>
+  <ul>
+   <li><b>Express cars:</b> give each car a set of allowed floors, and filter by it in <code>_choose_car</code> and when adding destinations.</li>
+   <li><b>Cancel a request:</b> remove it from the set. If it was the only request, the car goes idle on its next tick.</li>
+   <li><b>Swap the dispatch rule:</b> pull <code>_choose_car</code> out behind a <code>DispatchStrategy</code> interface (the <a href="/lld-rate-limiter">strategy pattern</a> again) so you can compare rules.</li>
+   <li><b>Capacity and maintenance:</b> flags on the car that make it ineligible in <code>_choose_car</code>.</li>
+   <li><b>Concurrency:</b> in real software, button presses come from other threads. Either one lock around "add request" and "step", or a thread-safe pending queue that <code>step()</code> drains at the start of each tick. See <a href="/lld-concurrency">concurrency in LLD</a>.</li>
+   <li><b>Many requests:</b> replace the scan over the set with two heaps (floors above, floors below). Exercise 7.</li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Requests as bare floor numbers</h4>
+    <p>Without a type, a car going up stops for someone who wants to go down. Store floor plus type, and match the type against the direction.</p></div>
+   <div class="g"><h4>No IDLE state</h4>
+    <p>With only UP and DOWN, an empty car keeps "going up" forever, and you can't tell which cars are free to dispatch. Make IDLE a real direction and set it when the last request is served.</p></div>
+   <div class="g"><h4>Stop and move in the same tick</h4>
+    <p>If <code>step()</code> serves a floor and then also moves, doors opening takes no time and traces stop matching the rules. One action per tick: return right after a stop or a turn.</p></div>
+   <div class="g"><h4>Looking only for matching requests ahead</h4>
+    <p>The turn check must count every request ahead, whatever its type. Otherwise a lone down call above an up-going car is never reached on this sweep. Exercise 5.</p></div>
+   <div class="g"><h4>Hardcoded top and bottom checks</h4>
+    <p>Adding "if at the top floor, reverse" on top of the nothing-ahead rule makes two rules fight. Requests are validated to be inside the building, so "nothing ahead, turn" already stops the car at the edges.</p></div>
+   <div class="g"><h4>Depending on set order</h4>
+    <p>Taking <code>next(iter(requests))</code> or a <code>min</code> with a key that ties gives an answer that depends on set ordering. Break ties explicitly: by floor, then by car id.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>Disk head scheduling uses the same sweeping idea, which is why it's also called the elevator algorithm.</li>
+    <li>Delivery or pickup routing on a line, and any job scheduler that batches nearby work before turning back.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>"Nearest pending item in one direction" is a pair of <a href="/dsa-heaps">heaps</a>, or a sorted list with binary search.</li>
+    <li>Simulation problems that advance one tick at a time (robot walks, traffic, process scheduling) share the step-loop shape.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Elevator, task scheduler, ride dispatch and printer queue questions: a controller picks a worker, each worker runs a small state machine.</li>
+    <li>A step or tick method makes any such system testable without real time, the same trick as the <a href="/lld-rate-limiter">fake clock</a>.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Dispatching drivers to riders has the same "who should take this" question, plus geography, supply and concurrency.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://www.hellointerview.com/learn/low-level-design/problem-breakdowns/elevator">Elevator Low Level Design (Hello Interview)</a><span>The breakdown this design follows: requirements, classes, movement rules and extensions. It calls the sweep SCAN.</span></li>
+   <li><span class="tag read">Read</span><a href="https://refactoring.guru/design-patterns/strategy">Strategy (Refactoring Guru)</a><span>For the follow-up "make the dispatch rule swappable".</span></li>
+   <li><span class="tag read">Read</span><a href="https://gameprogrammingpatterns.com/state.html">State (Game Programming Patterns)</a><span>For thinking about a car's direction and actions as a state machine.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Ties and sets</h4>
+<pre><code class="language-python">requests = {3, 7, 9, 1}
+floor = 5
+nearest = min(requests, key=lambda f: (abs(f - floor), f))
+print(nearest)
+nearest = min(requests, key=lambda f: abs(f - floor))
+print(nearest in {3, 7})
+print(sorted(requests, key=lambda f: (abs(f - floor), f)))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">3
+True
+[3, 7, 1, 9]</pre>
+    <p>Floors 3 and 7 are both 2 away from 5. The key <code>(distance, floor)</code> always picks 3. With distance alone, <code>min</code> returns whichever tied item it meets first, which for a set you shouldn't rely on, so the second line only asks whether it's one of the two.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Requests in a set</h4>
+<pre><code class="language-python">from dataclasses import dataclass
+from enum import Enum
+
+class T(Enum):
+    UP = 1
+    DEST = 2
+
+@dataclass(frozen=True)
+class Request:
+    floor: int
+    type: T
+
+pending = {Request(5, T.UP), Request(5, T.UP), Request(5, T.DEST)}
+print(len(pending))
+pending.discard(Request(5, T.UP))
+print(sorted(r.type.name for r in pending))
+try:
+    next(iter(pending)).floor = 6
+except Exception as e:
+    print(type(e).__name__)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">2
+['DEST']
+FrozenInstanceError</pre>
+    <p>A frozen dataclass hashes by its fields, so pressing the same button twice adds one entry. Floor 5 with a different type is a different request. Frozen also means nobody can change a request while it sits in the set, which would corrupt the lookup.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Trace a car by hand</h4>
+   <p>A compact version of <code>step()</code> using tuples. The car is at floor 2 with a down call at 4 and a destination at 1. Write out the eight actions.</p>
+<pre><code class="language-python">UP, DOWN, IDLE = 1, -1, 0
+SERVES = {UP: {"up", "dest"}, DOWN: {"down", "dest"}}
+
+
+def tick(floor, d, reqs):
+    """One step of a single car. reqs is a set of (floor, kind). Returns (action, floor, d)."""
+    if not reqs:
+        return "idle", floor, IDLE
+    if d == IDLE:
+        f, kind = min(reqs, key=lambda r: (abs(r[0] - floor), r[0]))
+        d = UP if f &gt; floor else DOWN if f &lt; floor else (UP if kind == "up" else DOWN)
+    here = {r for r in reqs if r[0] == floor and r[1] in SERVES[d]}
+    if here:
+        reqs -= here
+        return "stop", floor, (d if reqs else IDLE)
+    if not any((r[0] - floor) * d &gt; 0 for r in reqs):
+        return "turn", floor, -d
+    return "move", floor + d, d
+
+
+def run(floor, reqs, ticks):
+    d, out = IDLE, []
+    for _ in range(ticks):
+        action, floor, d = tick(floor, d, reqs)
+        out.append(f"{action}@{floor}")
+    return " ".join(out)
+
+
+print(run(2, {(4, "down"), (1, "dest")}, 8))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">move@1 stop@1 turn@1 move@2 move@3 move@4 turn@4 stop@4</pre>
+    <p>Floor 1 is nearest (distance 1 against 2), so the car faces down, moves and stops there. Nothing is below, so it turns, and climbs to 4. Going up it doesn't serve a down call, and nothing is above, so it turns again and stops at 4.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>4. The bouncing lift</h4>
+   <p>This car starts at floor 5 and serves floors in the order the buttons were pressed. Reduce the distance travelled.</p>
+<pre><code class="language-python">def travel(start, order):
+    total, floor = 0, start
+    for f in order:
+        total += abs(f - floor)
+        floor = f
+    return total
+
+requests = [9, 2, 8]                 # in the order people pressed
+print("FIFO:", travel(5, requests))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">FIFO: 17</pre>
+    <p>FIFO goes up to 9, down to 2, then up again to 8. Sweep instead: everything ahead in order, then everything behind.</p>
+<pre><code class="language-python">def travel(start, order):
+    total, floor = 0, start
+    for f in order:
+        total += abs(f - floor)
+        floor = f
+    return total
+
+def sweep_order(start, requests):
+    ahead = sorted(f for f in requests if f &gt;= start)                  # going up first
+    behind = sorted((f for f in requests if f &lt; start), reverse=True)  # then back down
+    return ahead + behind
+
+requests = [9, 2, 8]
+order = sweep_order(5, requests)
+print(order, "sweep:", travel(5, order))</code></pre>
+<pre class="out">[8, 9, 2] sweep: 11</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>5. The caller who is never reached</h4>
+<pre><code class="language-python">SERVES = {1: {"up", "dest"}, -1: {"down", "dest"}}
+
+def has_requests_ahead(floor, d, reqs):
+    # only looks at requests this direction would serve
+    return any((f - floor) * d &gt; 0 and kind in SERVES[d] for f, kind in reqs)
+
+# car at 6 going up, a passenger at 9 wants to go DOWN
+print("keeps going up:", has_requests_ahead(6, 1, {(9, "down")}))   # expected True</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">keeps going up: False</pre>
+    <p>The check ignores the down call at 9 because an up-going car won't <i>serve</i> it. But the car still has to <i>travel</i> there, turn, and then serve it. Count every request ahead:</p>
+<pre><code class="language-python">def has_requests_ahead(floor, d, reqs):
+    # any type counts: we must travel there even if we won't stop for it going this way
+    return any((f - floor) * d &gt; 0 for f, kind in reqs)
+
+print("keeps going up:", has_requests_ahead(6, 1, {(9, "down")}))</code></pre>
+<pre class="out">keeps going up: True</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>6. Write the dispatcher</h4>
+   <p>Given cars with an id, floor, direction (1, -1 or 0) and a set of stops, write <code>choose_car(cars, floor, want)</code> using committed, then idle, then any. Return the car id and the tier.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">from dataclasses import dataclass, field
+
+
+@dataclass
+class Car:
+    id: int
+    floor: int
+    direction: int = 0                           # 1 up, -1 down, 0 idle
+    stops: set = field(default_factory=set)      # floors this car will visit
+
+
+def choose_car(cars, floor, want):
+    """want is 1 for a hall call going up, -1 for going down. Returns (car_id, tier)."""
+    def nearest(cs):
+        return min(cs, key=lambda c: (abs(c.floor - floor), c.id))
+
+    committed = [c for c in cars
+                 if c.direction == want
+                 and (floor - c.floor) * want &gt;= 0                 # not passed yet
+                 and any((s - floor) * want &gt;= 0 for s in c.stops)]  # a stop at or beyond
+    if committed:
+        return nearest(committed).id, "committed"
+    idle = [c for c in cars if not c.stops]
+    if idle:
+        return nearest(idle).id, "idle"
+    return nearest(cars).id, "any"
+
+
+cars = [Car(0, 2, 1, {9}), Car(1, 5), Car(2, 8, -1, {0})]
+print(choose_car(cars, 6, 1))     # car 1 is nearer, but car 0 will pass 6 anyway
+print(choose_car(cars, 1, 1))     # car 0 is already past floor 1
+cars[1].stops.add(3)              # nobody is idle now
+print(choose_car(cars, 1, 1))
+print(choose_car(cars, 7, -1))    # car 2 moving down, still above 7</code></pre>
+<pre class="out">(0, 'committed')
+(1, 'idle')
+(0, 'any')
+(2, 'committed')</pre>
+    <p>Multiplying by <code>want</code> turns "at or above" and "at or below" into one comparison, so there's no separate code for up and down.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. A heap-based sweep queue</h4>
+   <p>For one car that only cares about floors (no types), keep pending floors in two heaps so the next stop costs O(log n) instead of a scan.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">import heapq
+
+
+class SweepQueue:
+    """Pending floors for one car. Serves the nearest floor in the current direction."""
+
+    def __init__(self, floor):
+        self.floor = floor
+        self.direction = 1
+        self._up = []        # min-heap of floors above the car
+        self._down = []      # max-heap (negated) of floors below the car
+
+    def add(self, floor):
+        if floor &gt; self.floor:
+            heapq.heappush(self._up, floor)
+        elif floor &lt; self.floor:
+            heapq.heappush(self._down, -floor)
+
+    def next_stop(self):
+        """Pop and return the next floor to visit, or None when empty."""
+        if self.direction == 1 and not self._up:
+            self.direction = -1
+        elif self.direction == -1 and not self._down:
+            self.direction = 1
+        heap, sign = (self._up, 1) if self.direction == 1 else (self._down, -1)
+        if not heap:
+            return None
+        self.floor = sign * heapq.heappop(heap)
+        return self.floor
+
+
+q = SweepQueue(floor=5)
+for f in [8, 2, 6, 1, 9]:
+    q.add(f)
+print([q.next_stop() for _ in range(6)])
+q.add(3)
+q.add(7)
+print([q.next_stop() for _ in range(3)])</code></pre>
+<pre class="out">[6, 8, 9, 2, 1, None]
+[3, 7, None]</pre>
+    <p>Floors above the car go in a min-heap, floors below in a max-heap (negated values, since <code>heapq</code> only does min). Finish one side, then flip. It relies on <code>floor</code> only changing when a stop is popped. Adding request types back means a heap per type and direction, which is rarely worth it for a building's worth of floors.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>Walk me through your elevator design.</h4>
+   <div class="say"><b>Say this:</b> "It's a tick-based simulation with three classes. A controller takes hall calls, picks a car and steps all cars. Each elevator holds its floor, direction and a set of requests. A request is a floor plus a type, so the car knows whether someone wants to go up or down. Each tick a car does one thing: idle, stop, turn or move."</div>
+   <p class="fu"><b>Follow-up:</b> "Why not put the logic in the controller?" The car owns its own state, so its movement rules belong with it. The controller only decides who takes a call.</p></div>
+
+  <div class="qa"><h4>How do you choose which elevator answers?</h4>
+   <div class="say"><b>Say this:</b> "Three tiers. First a committed car: moving the right way, not yet past the floor, with a stop at or beyond it. If none, the nearest idle car. If none, the nearest car of all. Plain nearest-car can pick one that's heading away, and nearest-going-my-way can pick one that's already passed you."</div>
+   <p class="fu"><b>Follow-up:</b> "Is this optimal?" No. It's a greedy heuristic. A better one would estimate arrival time including stops, and you can swap it in behind a strategy interface.</p></div>
+
+  <div class="qa"><h4>What algorithm does a single car follow?</h4>
+   <div class="say"><b>Say this:</b> "LOOK. It keeps moving in one direction, stops for matching requests, and reverses when nothing is left ahead, without running to the end of the building. SCAN would go to the end before reversing. It avoids the zig-zag of first come, first served, and nobody waits forever in a normal flow because the sweep always comes back."</div>
+   <p class="fu"><b>Follow-up:</b> "Can anyone starve?" If requests keep arriving just ahead of the car, the sweep can be delayed a long time. A real system might age requests or cap the sweep.</p></div>
+
+  <div class="qa"><h4>How would you make it thread-safe?</h4>
+   <div class="say"><b>Say this:</b> "Button presses add to the request set while <code>step()</code> reads it. The simplest fix is one lock around adding a request and around a step. If that's contended, presses go into a thread-safe queue, and each tick starts by draining it into the sets, so the movement code itself stays single-threaded."</div></div>
+
+  <div class="qa"><h4>How would you add express elevators?</h4>
+   <div class="say"><b>Say this:</b> "Each car gets a set of floors it can serve. The controller filters cars by that set before applying the three tiers, and a destination outside it is rejected with a clear error. The step logic doesn't change."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
