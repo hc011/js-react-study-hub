@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Types, unions and narrowing (TypeScript) · Study hub</title>
+<meta name="description" content="Annotations, union types, narrowing with typeof, in and discriminated unions, and unknown vs any.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/ts-narrowing">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Types, unions and narrowing (TypeScript) · Study hub">
+<meta property="og:description" content="Annotations, union types, narrowing with typeof, in and discriminated unions, and unknown vs any.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/ts-narrowing">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="ts-narrowing">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts" open><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready on" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="ts-narrowing">
+ <div class="crumb">TypeScript</div>
+ <h1>Types, unions and narrowing</h1>
+ <p class="hook">A union type says "it could be any of these". Narrowing is how you prove which one, so the compiler lets you use it.</p>
+ <div class="meta"><span>About 25 min to read, 50 min to practise</span><button class="donebtn" data-done="ts-narrowing" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>TypeScript types exist only at compile time: they are erased before the code runs. A union like <code>string | number</code> means the value is one of several types, and you can only use what all of them share until you narrow it. Narrowing is the compiler following your runtime checks (<code>typeof</code>, <code>instanceof</code>, <code>in</code>, equality, truthiness) and shrinking the type inside each branch. Give objects a shared literal tag and you get a discriminated union, where a <code>switch</code> plus a <code>never</code> check makes the compiler tell you when you forget a case. For data you don't control, use <code>unknown</code>, not <code>any</code>: <code>unknown</code> forces you to check before use, <code>any</code> switches the checker off.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: the sealed parcel</h2>
+  <div class="analogy">
+   <p>A union value is a <b>sealed parcel</b> with a label that says "book or toaster". Until you open it, you can only do things that are safe for both: carry it, weigh it. You can't plug it in.</p>
+   <p>Narrowing is <b>opening the parcel</b>. <code>if (typeof x === "string")</code> is you checking inside, and from that line on, in that branch, the label reads just "book". The compiler isn't guessing: it watches the checks in your code and updates the label as the code branches.</p>
+   <p><code>unknown</code> is a parcel with <b>no label at all</b>. You must open it and look before you do anything. <code>any</code> is a parcel where you've told the postman to stop checking. It will go wrong later, somewhere else.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>TypeScript is JavaScript plus a <b>static type checker</b>. It reads your code, works out a type for every expression, and reports mismatches before you run anything. Then the types are <b>erased</b>: the JavaScript that runs has no trace of them. That has one big consequence for this topic: you can't check a type at runtime. You check <i>values</i> at runtime (<code>typeof x</code>, <code>x instanceof Date</code>), and the compiler learns the type from that check.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Idea</th><th>What it means</th></tr></thead>
+   <tbody>
+    <tr><td><b>Annotation</b></td><td>You write the type: <code>let n: number</code>. Needed on function parameters and where inference can't know.</td></tr>
+    <tr><td><b>Inference</b></td><td>The compiler works the type out from the value: <code>let n = 5</code> is <code>number</code>.</td></tr>
+    <tr><td><b>Union</b></td><td><code>A | B</code>: a value that is either. You may only use what both have until you narrow.</td></tr>
+    <tr><td><b>Literal type</b></td><td>A type with exactly one value: <code>"circle"</code>, <code>42</code>, <code>true</code>.</td></tr>
+    <tr><td><b>Narrowing</b></td><td>A runtime check that makes the compiler shrink a union inside a branch.</td></tr>
+    <tr><td><code>unknown</code> / <code>any</code></td><td>"Could be anything". <code>unknown</code> is safe (must narrow), <code>any</code> is unchecked.</td></tr>
+   </tbody>
+  </table></div>
+  <p>The same job in the other direction: in JavaScript, <a href="/equality-coercion">coercion and loose equality</a> bugs show up at runtime. A type checker catches many of them before the code ships. Python's <a href="/py-typing">type hints</a> are the same idea, except Python doesn't erase them and nothing checks them unless you run a tool like mypy.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>JavaScript already existed, and it's dynamic: a variable can hold a string now and an object later. TypeScript didn't change the runtime. It added a checker on top that understands the patterns people already write, such as <code>if (typeof x === "string")</code>. So narrowing isn't a new language feature. It's the compiler reading your existing <b>control flow</b> and tracking what each check proves.</p>
+  <p>Types are erased because the goal is "JavaScript with safety", not a new runtime. That keeps the output plain JS that runs anywhere. The cost is that types can lie. If you write <code>JSON.parse(text) as User</code>, nothing checks the text. The compiler trusts you.</p>
+  <p>Why you should care: every React component with optional props, every API response, every <code>find()</code> that can return nothing is a union. Interviewers ask "what's the difference between <code>any</code> and <code>unknown</code>" and "how do you model a loading / success / error state" almost by reflex. Discriminated unions are the answer to the second one.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. Annotation vs inference</h3>
+  <p>Let the compiler infer when the value makes the type obvious. Annotate function parameters (it can't guess them) and empty containers.</p>
+<pre><code class="language-ts">let count = 0;                 // inferred: number
+const label = "total";         // const: the literal type "total"
+const ids: number[] = [];      // annotation: [] alone gives no hint
+
+function double(n: number): number {
+  return n * 2;
+}
+
+ids.push(double(21));
+console.log(typeof count, label, ids);</code></pre>
+<pre class="out">number total [ 42 ]</pre>
+  <p>Assigning the wrong type is the basic error:</p>
+<pre><code class="language-ts" data-norun>let count = 0;
+count = "five";</code></pre>
+<pre class="out">error TS2322: Type 'string' is not assignable to type 'number'.</pre>
+
+  <h3>2. A union only allows what every member allows</h3>
+<pre><code class="language-ts" data-norun>function len(x: string | number) {
+  return x.length;
+}</code></pre>
+<pre class="out">error TS2339: Property 'length' does not exist on type 'string | number'.
+  Property 'length' does not exist on type 'number'.</pre>
+  <p>The compiler is right: a number has no <code>length</code>. You have to prove it's a string first.</p>
+
+  <h3>3. <code>typeof</code> narrowing</h3>
+<pre><code class="language-ts">function len(x: string | number): number {
+  if (typeof x === "string") {
+    return x.length;           // x is string here
+  }
+  return String(x).length;     // x is number here
+}
+
+console.log(len("hello"), len(12345));</code></pre>
+<pre class="out">5 5</pre>
+<pre class="diagram">x: string | number
+        │
+ typeof x === "string"?
+   ┌────┴────┐
+  yes        no
+   ▼         ▼
+x: string   x: number     (the compiler removes what's been ruled out)</pre>
+
+  <h3>4. Equality, truthiness, <code>in</code> and <code>instanceof</code></h3>
+<pre><code class="language-ts">type Cat = { meow(): string };
+type Dog = { bark(): string };
+
+function speak(pet: Cat | Dog): string {
+  if ("meow" in pet) return pet.meow();     // `in` checks a property name
+  return pet.bark();
+}
+
+function greet(name: string | null | undefined): string {
+  if (!name) return "hello, stranger";      // truthiness removes null/undefined
+  return "hello, " + name.toUpperCase();
+}
+
+function when(d: Date | string): number {
+  return d instanceof Date ? d.getFullYear() : Number(d.slice(0, 4));
+}
+
+function same(a: string | number, b: string | boolean) {
+  if (a === b) return a.toUpperCase();      // equal means both must be string
+  return "different";
+}
+
+console.log(speak({ meow: () =&gt; "meow" }), speak({ bark: () =&gt; "woof" }));
+console.log(greet(null), greet("hc"));
+console.log(when(new Date(2024, 0, 1)), when("2023-05-01"));
+console.log(same("a", "a"), same("a", true));</code></pre>
+<pre class="out">meow woof
+hello, stranger hello, HC
+2024 2023
+A different</pre>
+  <p>Each check works because it proves something at runtime. <code>===</code> narrows too: if <code>a === b</code>, the only type they share is <code>string</code>. Careful with truthiness, though: it also removes <code>0</code> and <code>""</code>, which may be real values. See the gotchas.</p>
+
+  <h3>5. Discriminated unions</h3>
+  <p>Give every member a shared property with a different <b>literal type</b>, the tag. Checking the tag narrows the whole object.</p>
+<pre><code class="language-ts">type Shape =
+  | { kind: "circle"; r: number }
+  | { kind: "square"; side: number };
+
+function area(s: Shape): number {
+  switch (s.kind) {
+    case "circle":
+      return Math.round(Math.PI * s.r ** 2);   // s is the circle member
+    case "square":
+      return s.side ** 2;                      // s is the square member
+  }
+}
+
+console.log(area({ kind: "circle", r: 2 }), area({ kind: "square", side: 3 }));</code></pre>
+<pre class="out">13 9</pre>
+<pre class="diagram">Shape = { kind: "circle", r }  |  { kind: "square", side }
+                  │
+           switch (s.kind)
+        ┌─────────┴─────────┐
+   "circle"             "square"
+   s.r exists           s.side exists</pre>
+
+  <h3>6. Exhaustiveness with <code>never</code></h3>
+  <p><code>never</code> is the type with no values. If every case is handled, nothing is left over, so <code>s</code> in the <code>default</code> branch is <code>never</code>. Assign it to a <code>never</code> variable and the compiler tells you the moment someone adds a new member and forgets to handle it.</p>
+<pre><code class="language-ts" data-norun>type Shape =
+  | { kind: "circle"; r: number }
+  | { kind: "square"; side: number }
+  | { kind: "triangle"; base: number; height: number };
+
+function area(s: Shape): number {
+  switch (s.kind) {
+    case "circle":
+      return Math.PI * s.r ** 2;
+    case "square":
+      return s.side ** 2;
+    default: {
+      const _never: never = s;   // s is still the triangle member
+      return _never;
+    }
+  }
+}</code></pre>
+<pre class="out">error TS2322: Type '{ kind: "triangle"; base: number; height: number; }' is not assignable to type 'never'.</pre>
+  <p>That error is the feature. In real code, put the check in a helper that also throws at runtime, in case bad data slips past the types:</p>
+<pre><code class="language-ts">function assertNever(x: never): never {
+  throw new Error("Unhandled case: " + JSON.stringify(x));
+}
+
+type State =
+  | { status: "loading" }
+  | { status: "ok"; data: string[] }
+  | { status: "error"; message: string };
+
+function render(s: State): string {
+  switch (s.status) {
+    case "loading": return "Loading...";
+    case "ok": return s.data.join(", ");
+    case "error": return "Failed: " + s.message;
+    default: return assertNever(s);
+  }
+}
+
+console.log(render({ status: "ok", data: ["a", "b"] }));
+console.log(render({ status: "error", message: "timeout" }));
+// bad data from outside the type system:
+try { render({ status: "paused" } as unknown as State); } catch (e) { console.log((e as Error).message); }</code></pre>
+<pre class="out">a, b
+Failed: timeout
+Unhandled case: {"status":"paused"}</pre>
+
+  <h3>7. Type predicates: your own narrowing function</h3>
+  <p>When the check lives in a function, tell the compiler what a <code>true</code> result proves with <code>x is T</code>. You are making a promise the compiler can't verify, so write the check carefully.</p>
+<pre><code class="language-ts">type User = { id: number; name: string };
+
+function isUser(v: unknown): v is User {
+  return (
+    typeof v === "object" &amp;&amp; v !== null &amp;&amp;
+    typeof (v as Record&lt;string, unknown&gt;).id === "number" &amp;&amp;
+    typeof (v as Record&lt;string, unknown&gt;).name === "string"
+  );
+}
+
+const raw: unknown = JSON.parse('{"id": 7, "name": "Asha"}');
+if (isUser(raw)) {
+  console.log(raw.name.toUpperCase());   // raw is User here
+}
+
+const mixed = ["a", null, "b", undefined];
+const strings = mixed.filter((x): x is string =&gt; typeof x === "string");
+console.log(strings.map((s) =&gt; s.length));</code></pre>
+<pre class="out">ASHA
+[ 1, 1 ]</pre>
+  <p>Newer TypeScript can infer a predicate for simple arrow functions, so <code>xs.filter((x) =&gt; x !== null)</code> already gives you the narrower array type. Write the explicit <code>x is T</code> when the check is more complex or you want it documented.</p>
+
+  <h3>8. <code>unknown</code> vs <code>any</code></h3>
+<pre><code class="language-ts" data-norun>const v: unknown = JSON.parse("5");
+console.log(v.toFixed(1));</code></pre>
+<pre class="out">error TS18046: 'v' is of type 'unknown'.</pre>
+<pre><code class="language-ts">function describe(v: unknown): string {
+  if (typeof v === "number") return "number " + v.toFixed(1);
+  if (typeof v === "string") return "string of " + v.length;
+  if (Array.isArray(v)) return "array of " + v.length;
+  return "something else";
+}
+
+console.log(describe(5), describe("hey"), describe([1, 2]), describe({}));
+
+const loose: any = "text";
+try {
+  loose.toFixed(1);            // the compiler says nothing
+} catch (e) {
+  console.log("runtime crash:", (e as Error).message);
+}</code></pre>
+<pre class="out">number 5.0 string of 3 array of 2 something else
+runtime crash: loose.toFixed is not a function</pre>
+  <p><code>any</code> turns the checker off for that value and spreads: anything you get from an <code>any</code> is also <code>any</code>. <code>unknown</code> is the safe top type: you can put anything in, but you must narrow before you take anything out. Use it for <code>catch</code> variables, <code>JSON.parse</code> results and API data.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Types are erased, so you can't check them at runtime</h4>
+    <p><code>if (x instanceof User)</code> doesn't work when <code>User</code> is a <code>type</code> or <code>interface</code>: it doesn't exist at runtime. Check for properties (<code>"id" in x</code>), use a tag field, or write a type predicate. Exercise 3.</p></div>
+   <div class="g"><h4>Truthiness narrowing removes real values too</h4>
+    <p><code>if (!count)</code> is true for <code>0</code>, and <code>if (!name)</code> is true for <code>""</code>. When <code>0</code> or an empty string is valid, compare with <code>=== undefined</code> or <code>== null</code> instead. Exercise 4.</p></div>
+   <div class="g"><h4><code>as</code> is a promise, not a check</h4>
+    <p><code>value as User</code> tells the compiler to believe you. If the data is wrong, you get a crash later, far from the cause. Prefer a type predicate or a validation library at the boundary (Zod is common). Exercise 5.</p></div>
+   <div class="g"><h4>Narrowing is lost across function boundaries</h4>
+    <p>If you check <code>user.email !== undefined</code> and then use <code>user.email</code> inside a callback, the compiler may forget the check, because the callback could run after the property changes. Copy it to a <code>const</code> first. Exercise 6.</p></div>
+   <div class="g"><h4><code>typeof null</code> is <code>"object"</code></h4>
+    <p>JavaScript's old quirk. <code>typeof v === "object"</code> still leaves <code>null</code> in the type, so check <code>v !== null</code> as well. The compiler knows, and will complain if you forget.</p></div>
+   <div class="g"><h4>Optional isn't the same as <code>| undefined</code></h4>
+    <p><code>{ a?: number }</code> allows the key to be missing. <code>{ a: number | undefined }</code> requires the key, with an undefined value. They narrow the same way, but they differ when you build objects.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>API state as a discriminated union (<code>loading | ok | error</code>) instead of three booleans that can contradict each other.</li>
+    <li>Redux actions and <code>useReducer</code> actions: <code>{ type: "add"; ... } | { type: "remove"; ... }</code> narrowed in the reducer's <code>switch</code>.</li>
+    <li>Everything that can be missing: <code>Array.find</code>, <code>Map.get</code>, <code>document.querySelector</code>, optional props. All return a union with <code>undefined</code> or <code>null</code>.</li>
+    <li><code>catch (e)</code> gives <code>unknown</code> under <code>strict</code>. Narrow with <code>e instanceof Error</code> before reading <code>.message</code>.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Linked-list and tree nodes are <code>Node | null</code>. Every <code>while (node)</code> loop is narrowing.</li>
+    <li>A cache lookup like <code>map.get(key)</code> returns <code>V | undefined</code>, so you check before using it.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Model states and events as tagged unions: <code>{ type: "coin" } | { type: "select"; item: string }</code> for a vending machine.</li>
+    <li>Command and shape hierarchies: a tagged union plus a <code>switch</code> instead of a class tree, with exhaustiveness for free.</li>
+   </ul></div>
+   <div class="w"><h4>Across the stack</h4><ul>
+    <li>Python does the same with <code>Optional</code>, <code>Literal</code> and <code>match</code> on tagged models. See <a href="/py-typing">Type hints, Protocols and generics</a>.</li>
+    <li>JSON from a server is untyped at runtime. Validate it (Zod on the client, Pydantic on the server) and the type follows from the check.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://www.typescriptlang.org/docs/handbook/2/narrowing.html">TypeScript Handbook: Narrowing</a><span>The official reference for every narrowing form on this page, with short examples.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.typescriptlang.org/docs/handbook/2/everyday-types.html">TypeScript Handbook: Everyday Types</a><span>Annotations, unions, literal types and the basics, in one page.</span></li>
+   <li><span class="tag play">Try</span><a href="https://www.typescriptlang.org/play">TypeScript Playground</a><span>Hover over any variable inside an <code>if</code> to see its narrowed type live.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.typescriptlang.org/docs/handbook/2/types-from-types.html">TypeScript Handbook: Creating Types from Types</a><span>A short map of keyof, typeof, indexed access and mapped types, which the next topics build on.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Which branch runs?</h4>
+<pre><code class="language-ts">function f(x: string | number | null): string {
+  if (x == null) return "nothing";
+  if (typeof x === "number") return "num:" + x.toFixed(0);
+  return "str:" + x.length;
+}
+
+console.log(f(null), f(3.7), f("abc"), f(0));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">nothing num:4 str:3 num:0</pre>
+    <p><code>== null</code> matches both <code>null</code> and <code>undefined</code>, and it's the one place where loose equality is idiomatic. <code>0</code> is a number, so it goes to the second branch and prints <code>num:0</code>; it is not caught by the first check.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Predict the error</h4>
+   <p>This is meant to print a label. What does <code>tsc --strict</code> say?</p>
+<pre><code class="language-ts" data-norun>function label(x: string | null) {
+  return x.toUpperCase();
+}</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">error TS18047: 'x' is possibly 'null'.</pre>
+    <p>With <code>strict</code> on (specifically <code>strictNullChecks</code>), <code>null</code> is its own type and isn't part of <code>string</code>. Fix it by narrowing: <code>x?.toUpperCase() ?? ""</code>, or an <code>if (x === null)</code> guard.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Types don't exist at runtime</h4>
+<pre><code class="language-ts">type Admin = { role: "admin"; perms: string[] };
+type Guest = { role: "guest" };
+
+function describe(u: Admin | Guest): string {
+  if ("perms" in u) return "admin with " + u.perms.length + " perms";
+  return "guest";
+}
+
+const fromServer = JSON.parse('{"role":"admin","perms":["read","write"]}');
+console.log(describe(fromServer));
+console.log(describe({ role: "guest" }));
+console.log(typeof fromServer, fromServer instanceof Object);</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">admin with 2 perms
+guest
+object true</pre>
+    <p><code>JSON.parse</code> returns <code>any</code>, so it passes the compiler without a check, which is how bad data sneaks in. The <code>in</code> test works because it's a runtime check on a real property. You couldn't write <code>u instanceof Admin</code>: <code>Admin</code> is erased.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>4. The zero that vanished</h4>
+<pre><code class="language-ts">function showCount(count: number | undefined): string {
+  if (!count) return "no data";
+  return "count: " + count;
+}
+
+console.log(showCount(5), showCount(undefined), showCount(0));   // expected: count: 5, no data, count: 0</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">count: 5 no data no data</pre>
+    <p><code>!count</code> is true for <code>0</code>, so a real zero is reported as missing. Narrow on what you actually mean:</p>
+<pre><code class="language-ts">function showCount(count: number | undefined): string {
+  if (count === undefined) return "no data";
+  return "count: " + count;
+}
+
+console.log(showCount(5), showCount(undefined), showCount(0));</code></pre>
+<pre class="out">count: 5 no data count: 0</pre>
+    <p>The compiler didn't complain about the bug, because truthiness narrowing is valid TypeScript. It's a logic mistake the types can't see. The same bug hides empty strings.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>5. The cast that lied</h4>
+<pre><code class="language-ts">type User = { id: number; name: string };
+
+const user = JSON.parse('{"id": "7"}') as User;   // looks fine to the compiler
+console.log(user.name.toUpperCase());</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">TypeError: Cannot read properties of undefined (reading 'toUpperCase')</pre>
+    <p><code>as User</code> checks nothing: the data has a string id and no name. Take it in as <code>unknown</code> and validate:</p>
+<pre><code class="language-ts">type User = { id: number; name: string };
+
+function parseUser(text: string): User | null {
+  const v: unknown = JSON.parse(text);
+  if (
+    typeof v === "object" &amp;&amp; v !== null &amp;&amp;
+    "id" in v &amp;&amp; typeof v.id === "number" &amp;&amp;
+    "name" in v &amp;&amp; typeof v.name === "string"
+  ) {
+    return { id: v.id, name: v.name };
+  }
+  return null;
+}
+
+console.log(parseUser('{"id": "7"}'));
+console.log(parseUser('{"id": 7, "name": "Asha"}'));</code></pre>
+<pre class="out">null
+{ id: 7, name: 'Asha' }</pre>
+    <p>Note that <code>"id" in v</code> narrows <code>v</code> to something with an <code>id</code> property, so <code>v.id</code> type-checks without a cast. In a real project, a schema library does this for you.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>6. The check the callback forgot</h4>
+   <p>This compiles in the first function but not the second. Why, and what's the fix?</p>
+<pre><code class="language-ts" data-norun>type Opts = { retries?: number };
+
+function a(o: Opts) {
+  if (o.retries !== undefined) {
+    return o.retries.toFixed(0);
+  }
+}
+
+function b(o: Opts) {
+  if (o.retries !== undefined) {
+    return [1, 2].map(() =&gt; o.retries.toFixed(0));
+  }
+}</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">error TS18048: 'o.retries' is possibly 'undefined'.</pre>
+    <p>Inside the callback, the compiler can't be sure <code>o.retries</code> is still defined when the callback runs, because <code>o</code> is mutable and the callback may run later. Copy the narrowed value into a <code>const</code>, which can't change:</p>
+<pre><code class="language-ts">type Opts = { retries?: number };
+
+function b(o: Opts): string[] | undefined {
+  const retries = o.retries;
+  if (retries !== undefined) {
+    return [1, 2].map(() =&gt; retries.toFixed(0));
+  }
+}
+
+console.log(b({ retries: 3 }), b({}));</code></pre>
+<pre class="out">[ '3', '3' ] undefined</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>7. A safe <code>getErrorMessage</code></h4>
+   <p>In <code>strict</code> mode, <code>catch (e)</code> gives you <code>unknown</code>, because anything can be thrown. Write <code>getErrorMessage(e: unknown): string</code> that works for <code>Error</code> objects, plain strings, objects with a string <code>message</code>, and anything else.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-ts">function getErrorMessage(e: unknown): string {
+  if (e instanceof Error) return e.message;
+  if (typeof e === "string") return e;
+  if (
+    typeof e === "object" &amp;&amp; e !== null &amp;&amp;
+    "message" in e &amp;&amp; typeof e.message === "string"
+  ) {
+    return e.message;
+  }
+  return "Unknown error";
+}
+
+const cases: unknown[] = [new Error("boom"), "plain", { message: "from API" }, 42, null];
+for (const c of cases) {
+  console.log(getErrorMessage(c));
+}
+
+try {
+  throw { message: "thrown object" };
+} catch (e) {
+  console.log(getErrorMessage(e));
+}</code></pre>
+<pre class="out">boom
+plain
+from API
+Unknown error
+Unknown error
+thrown object</pre>
+    <p>Each check proves one more thing: <code>instanceof</code> for real errors, <code>typeof</code> for strings, then <code>object</code> plus non-null plus <code>in</code> plus a type check for <code>message</code>. The order matters, from most specific to the fallback.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>8. A request state machine with exhaustive handling</h4>
+   <p>Model <code>idle | loading | success(data) | failure(error)</code> as a discriminated union. Write <code>reduce(state, event)</code> where events are <code>fetch</code>, <code>resolve(data)</code> and <code>reject(error)</code>, and a <code>label(state)</code> function that is checked for exhaustiveness.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-ts">type State =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "success"; data: string }
+  | { status: "failure"; error: string };
+
+type Event =
+  | { type: "fetch" }
+  | { type: "resolve"; data: string }
+  | { type: "reject"; error: string };
+
+function assertNever(x: never): never {
+  throw new Error("Unhandled: " + JSON.stringify(x));
+}
+
+function reduce(state: State, event: Event): State {
+  switch (event.type) {
+    case "fetch":
+      return { status: "loading" };
+    case "resolve":
+      return state.status === "loading" ? { status: "success", data: event.data } : state;
+    case "reject":
+      return state.status === "loading" ? { status: "failure", error: event.error } : state;
+    default:
+      return assertNever(event);
+  }
+}
+
+function label(s: State): string {
+  switch (s.status) {
+    case "idle": return "Ready";
+    case "loading": return "Loading...";
+    case "success": return "Got " + s.data;
+    case "failure": return "Error: " + s.error;
+    default: return assertNever(s);
+  }
+}
+
+let s: State = { status: "idle" };
+const events: Event[] = [
+  { type: "resolve", data: "ignored" },   // not loading yet: ignored
+  { type: "fetch" },
+  { type: "resolve", data: "42 rows" },
+];
+for (const e of events) {
+  s = reduce(s, e);
+  console.log(label(s));
+}</code></pre>
+<pre class="out">Ready
+Loading...
+Got 42 rows</pre>
+    <p>Add a fifth state and <code>label</code> stops compiling until you handle it. This is the same shape as a <code>useReducer</code> reducer in React.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What's the difference between <code>any</code> and <code>unknown</code>?</h4>
+   <div class="say"><b>Say this:</b> "Both can hold anything. <code>any</code> turns off type checking for that value, so you can call anything on it and errors only show up at runtime. <code>unknown</code> is the type-safe version: you can't use it until you narrow it with <code>typeof</code>, <code>instanceof</code> or a type predicate. I use <code>unknown</code> for <code>catch</code> variables and parsed JSON, and avoid <code>any</code>."</div>
+   <p class="fu"><b>Follow-up:</b> "When is <code>any</code> OK?" Rarely: migrating old JS, or a genuinely untyped third-party boundary, ideally wrapped in one small function so it doesn't spread.</p></div>
+  <div class="qa"><h4>What is type narrowing?</h4>
+   <div class="say"><b>Say this:</b> "Narrowing is when TypeScript uses a runtime check to refine a broad type, like a union, to a more specific one inside a branch. It follows <code>typeof</code>, <code>instanceof</code>, <code>in</code>, equality, truthiness and discriminant properties. It works because the compiler analyses control flow, so the type changes as the code branches."</div></div>
+  <div class="qa"><h4>What is a discriminated union and why use it?</h4>
+   <div class="say"><b>Say this:</b> "It's a union where every member has a common property with a unique literal value, like <code>kind</code> or <code>status</code>. Checking that property narrows the whole object, so each branch only sees the fields that exist for that case. It's how I model things like loading, success and error, instead of several optional fields or booleans that can get into impossible combinations."</div>
+   <p class="fu"><b>Follow-up:</b> "How do you make sure you handled every case?" Assign the value to a <code>never</code> variable in the <code>default</code> branch (or call an <code>assertNever</code> helper). If a member is unhandled, it won't be assignable to <code>never</code> and the build fails.</p></div>
+  <div class="qa"><h4>Types are erased at runtime. How do you validate data from an API?</h4>
+   <div class="say"><b>Say this:</b> "The compiler can't check data that arrives at runtime, so I treat it as <code>unknown</code> and validate at the boundary: a type predicate with manual checks, or a schema library like Zod that gives me the checked value and the type together. Casting with <code>as</code> would only silence the compiler."</div></div>
+  <div class="qa"><h4>What does <code>strict</code> change for null and undefined?</h4>
+   <div class="say"><b>Say this:</b> "With <code>strictNullChecks</code>, <code>null</code> and <code>undefined</code> are their own types and not part of every other type. So a value that may be missing is typed <code>T | undefined</code> and I have to narrow before using it. That removes the classic 'cannot read properties of undefined' from the cases the compiler can see."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

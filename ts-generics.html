@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generics (TypeScript) · Study hub</title>
+<meta name="description" content="Generic functions and types, constraints, inference and keyof.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/ts-generics">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Generics (TypeScript) · Study hub">
+<meta property="og:description" content="Generic functions and types, constraints, inference and keyof.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/ts-generics">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="ts-generics">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts" open><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready on" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="ts-generics">
+ <div class="crumb">TypeScript</div>
+ <h1>Generics</h1>
+ <p class="hook">A generic is a function or type with a blank in it: write the logic once, and let each caller fill in the type.</p>
+ <div class="meta"><span>About 25 min to read, 50 min to practise</span><button class="donebtn" data-done="ts-generics" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>A generic adds a type parameter, like <code>&lt;T&gt;</code>, so one function or type works for many types without losing information. <code>identity&lt;T&gt;(x: T): T</code> returns exactly the type it was given, where a version typed with <code>any</code> would forget it. TypeScript usually infers <code>T</code> from the arguments, so you rarely write it out. <code>extends</code> adds a constraint ("T must have a length"), <code>keyof T</code> gives the union of property names, and <code>T[K]</code> looks up the type of one property, which together let you write a type-safe <code>getProp(obj, key)</code>. Defaults like <code>&lt;T = string&gt;</code> make the parameter optional. Generics are erased at runtime, so they cost nothing and you can't inspect <code>T</code> in code.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: a labelled box with a blank</h2>
+  <div class="analogy">
+   <p>Picture a storage box with a label slot: <b>"Box of ___"</b>. The box itself works the same way whatever goes in it: you put things in, you take things out. The blank is the type parameter.</p>
+   <p>Fill in the blank when you buy one: <b>"Box of apples"</b>. Now the box can't be used for shoes, and when you reach in, you know you get an apple, not "something". That is what a generic gives you: one design, many specific boxes, each remembering what it holds.</p>
+   <p>An <code>any</code> box is a box with no label. Everything fits, and everything that comes out is a mystery.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>A <b>generic</b> declares one or more <b>type parameters</b> in angle brackets. They are placeholders that get replaced by real types when you use the function or type. They work on four things:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Kind</th><th>Declaration</th><th>Use</th></tr></thead>
+   <tbody>
+    <tr><td>Function</td><td><code>function first&lt;T&gt;(xs: T[]): T | undefined</code></td><td><code>first([1, 2])</code></td></tr>
+    <tr><td>Type alias</td><td><code>type Pair&lt;A, B&gt; = [A, B]</code></td><td><code>Pair&lt;string, number&gt;</code></td></tr>
+    <tr><td>Interface</td><td><code>interface Box&lt;T&gt; { value: T }</code></td><td><code>Box&lt;number&gt;</code></td></tr>
+    <tr><td>Class</td><td><code>class Stack&lt;T&gt; { ... }</code></td><td><code>new Stack&lt;string&gt;()</code></td></tr>
+   </tbody>
+  </table></div>
+  <p>You have already used generics: <code>Array&lt;number&gt;</code> (same as <code>number[]</code>), <code>Promise&lt;User&gt;</code>, <code>Map&lt;string, number&gt;</code>, and React's <code>useState&lt;string&gt;</code>. A type like <code>Array</code> on its own is incomplete: it needs its blank filled.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Without generics you have two bad options for a function like <code>first</code>. Write it once per type (<code>firstNumber</code>, <code>firstString</code>, ...), or type it with <code>any</code> or <code>unknown</code> and lose the link between input and output. A generic keeps that link: "whatever type goes in, that type comes out".</p>
+  <p>Generics are also erased. After compiling, <code>first&lt;number&gt;</code> and <code>first&lt;string&gt;</code> are the same JavaScript function. There's no runtime cost, and it means you can't write <code>if (T === string)</code>: <code>T</code> doesn't exist when the code runs. Anything you need at runtime has to come in as a value.</p>
+  <p>Why you should care: every typed library you use is built on generics (React's <code>useState</code>, <code>Array.map</code>, Axios, TanStack Query, Zod). Reading their type errors and writing a small reusable helper both need this. It is the standard "go one level deeper than the basics" TypeScript interview topic. Python has the same idea: see <a href="/py-typing">Type hints, Protocols and generics</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. The problem: <code>any</code> forgets, a generic remembers</h3>
+<pre><code class="language-ts">function identityAny(x: any): any {
+  return x;
+}
+function identity&lt;T&gt;(x: T): T {
+  return x;
+}
+
+const a = identityAny("hello");   // type: any
+const b = identity("hello");      // type: "hello" (a string)
+console.log(a.toUpperCase(), b.toUpperCase());</code></pre>
+<pre class="out">HELLO HELLO</pre>
+  <p>At runtime both do the same thing. The difference is only what the compiler knows afterwards: <code>a</code> is <code>any</code>, so a typo like <code>a.toUpperCas()</code> compiles and crashes later. <code>b</code> is known to be a string, so the same typo is a compile error.</p>
+  <p>You can also pass <code>T</code> yourself, and then it's checked against your arguments:</p>
+<pre><code class="language-ts" data-norun>identity&lt;string&gt;(5);</code></pre>
+<pre class="out">error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.</pre>
+
+  <h3>2. Inference: usually you don't write <code>&lt;T&gt;</code></h3>
+  <p>TypeScript works out <code>T</code> from the arguments. Think of it as solving for the blank: you passed a <code>number[]</code>, the parameter is <code>T[]</code>, so <code>T</code> must be <code>number</code>.</p>
+<pre><code class="language-ts">function first&lt;T&gt;(xs: T[]): T | undefined {
+  return xs[0];
+}
+
+const n = first([10, 20]);        // T = number   -&gt; number | undefined
+const s = first(["a", "b"]);      // T = string   -&gt; string | undefined
+const mixed = first([1, "a"]);    // T = string | number
+console.log(n, s, mixed, first([]));</code></pre>
+<pre class="out">10 a 1 undefined</pre>
+  <p>Write the explicit form (<code>first&lt;number&gt;([])</code>) only when inference has nothing to work with, like an empty array or a function that takes no arguments but returns a <code>T</code>.</p>
+  <pre class="diagram">first([10, 20])
+
+ parameter: xs: T[]      argument: number[]
+                 │                   │
+                 └────── match ──────┘
+                          │
+                          ▼
+                     T = number
+                          │
+                          ▼
+ return type  T | undefined  ──►  number | undefined</pre>
+
+  <h3>3. Several type parameters, and generic types</h3>
+<pre><code class="language-ts">function pair&lt;A, B&gt;(a: A, b: B): [A, B] {
+  return [a, b];
+}
+
+type Result&lt;T, E = Error&gt; =
+  | { ok: true; value: T }
+  | { ok: false; error: E };
+
+function parse(input: string): Result&lt;number, string&gt; {
+  const n = Number(input);
+  return Number.isNaN(n) ? { ok: false, error: "not a number" } : { ok: true, value: n };
+}
+
+console.log(pair("age", 30));
+console.log(parse("42"), parse("x"));</code></pre>
+<pre class="out">[ 'age', 30 ]
+{ ok: true, value: 42 } { ok: false, error: 'not a number' }</pre>
+  <p><code>Result&lt;T, E&gt;</code> is a generic <b>discriminated union</b> (see <a href="/ts-narrowing">Types, unions and narrowing</a>). Checking <code>r.ok</code> narrows it, and <code>r.value</code> has the right type for each caller. Error handling as a value instead of a thrown exception is a common pattern in typed code.</p>
+
+  <h3>4. Constraints: <code>T extends ...</code></h3>
+  <p>A bare <code>T</code> could be anything, so you can't do much with it. Inside the function, TypeScript only lets you use what is true for every possible <code>T</code>:</p>
+<pre><code class="language-ts" data-norun>function len&lt;T&gt;(x: T) {
+  return x.length;
+}</code></pre>
+<pre class="out">error TS2339: Property 'length' does not exist on type 'T'.</pre>
+  <p>A <b>constraint</b> says "T can be any type, as long as it has at least this shape":</p>
+<pre><code class="language-ts">function longest&lt;T extends { length: number }&gt;(a: T, b: T): T {
+  return a.length &gt;= b.length ? a : b;
+}
+
+console.log(longest("hi", "hello"));
+console.log(longest([1, 2, 3], [4]));</code></pre>
+<pre class="out">hello
+[ 1, 2, 3 ]</pre>
+  <p>Both calls work, and each returns its own type (<code>string</code>, then <code>number[]</code>), not a vague <code>{ length: number }</code>. That's the point of a constraint on a generic, compared with typing the parameters as <code>{ length: number }</code> directly. Callers that break the rule get an error:</p>
+<pre><code class="language-ts" data-norun>longest(1, 2);</code></pre>
+<pre class="out">error TS2345: Argument of type 'number' is not assignable to parameter of type '{ length: number; }'.</pre>
+
+  <h3>5. <code>keyof</code> and indexed access: <code>T[K]</code></h3>
+  <p><code>keyof T</code> is the union of the property names of <code>T</code>. <code>T[K]</code> is the type of that property. Combine them with a constraint that ties the key to the object, and you get a type-safe property getter:</p>
+<pre><code class="language-ts">type User = { id: number; name: string; admin: boolean };
+
+type UserKeys = keyof User;          // "id" | "name" | "admin"
+type NameType = User["name"];        // string
+
+function getProp&lt;T, K extends keyof T&gt;(obj: T, key: K): T[K] {
+  return obj[key];
+}
+
+const u: User = { id: 1, name: "Asha", admin: false };
+const id = getProp(u, "id");         // number
+const name = getProp(u, "name");     // string
+console.log(id, name, getProp(u, "admin"));</code></pre>
+<pre class="out">1 Asha false</pre>
+<pre><code class="language-ts" data-norun>getProp(u, "nmae");</code></pre>
+<pre class="out">error TS2345: Argument of type '"nmae"' is not assignable to parameter of type 'keyof User'.</pre>
+  <p>Read the signature as a sentence: "for any object type <code>T</code>, and any key <code>K</code> that is one of <code>T</code>'s keys, return the type of that property". The typo is caught at compile time, and the return type changes with the key you pass. Autocomplete suggests only valid keys.</p>
+  <pre class="diagram">getProp(u, "name")
+
+  T = User                 K = "name"   (must be in keyof User)
+                                 │
+  return type  T[K]  =  User["name"]  =  string</pre>
+
+  <h3>6. Defaults and generic types in practice</h3>
+  <p>A type parameter can have a <b>default</b>, used when the caller doesn't supply one. Params with defaults go after the ones without:</p>
+<pre><code class="language-ts">type ApiResponse&lt;T = unknown&gt; = { status: number; data: T };
+
+const raw: ApiResponse = { status: 200, data: "anything" };       // data: unknown
+const typed: ApiResponse&lt;string[]&gt; = { status: 200, data: ["a", "b"] };
+
+class Stack&lt;T&gt; {
+  private items: T[] = [];
+  push(x: T): this {
+    this.items.push(x);
+    return this;
+  }
+  pop(): T | undefined {
+    return this.items.pop();
+  }
+  get size(): number {
+    return this.items.length;
+  }
+}
+
+const st = new Stack&lt;number&gt;();
+st.push(1).push(2).push(3);
+console.log(st.pop(), st.size, typed.data.length, typeof raw.data);</code></pre>
+<pre class="out">3 2 2 string</pre>
+  <p>With <code>unknown</code> as the default, forgetting to say what's inside means you have to narrow before using it, which is the safe failure. A default of <code>any</code> would hide the mistake.</p>
+
+  <h3>7. A taste of generic components</h3>
+  <p>The same mechanism types React components. A list component that works for any item type and passes the right type to its render callback:</p>
+<pre><code class="language-tsx">type ListProps&lt;T&gt; = {
+  items: T[];
+  render: (item: T) =&gt; React.ReactNode;
+  getKey: (item: T) =&gt; string | number;
+};
+
+function List&lt;T&gt;({ items, render, getKey }: ListProps&lt;T&gt;) {
+  return &lt;ul&gt;{items.map((it) =&gt; &lt;li key={getKey(it)}&gt;{render(it)}&lt;/li&gt;)}&lt;/ul&gt;;
+}
+
+type Person = { id: number; name: string };
+const people: Person[] = [{ id: 1, name: "Asha" }, { id: 2, name: "Ravi" }];
+
+render(&lt;List items={people} getKey={(p) =&gt; p.id} render={(p) =&gt; p.name.toUpperCase()} /&gt;);
+console.log(text("ul"));</code></pre>
+<pre class="out">ASHARAVI</pre>
+  <p>Nobody wrote <code>&lt;Person&gt;</code>: <code>T</code> was inferred from <code>items</code>, so <code>p</code> inside <code>render</code> is a <code>Person</code>. Typing React properly is covered in <a href="/ts-react">Typing React</a>.</p>
+  <p>One syntax trap: in a <code>.tsx</code> file, an arrow function <code>&lt;T&gt;(x: T) =&gt; x</code> is parsed as a JSX tag. Write <code>&lt;T,&gt;(x: T) =&gt; x</code> or <code>&lt;T extends unknown&gt;(x: T) =&gt; x</code>, or just use a <code>function</code> declaration.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>A generic you only use once is a smell</h4>
+    <p><code>function log&lt;T&gt;(x: T): void</code> doesn't relate anything to anything, so <code>T</code> does no work. Use <code>unknown</code> or the plain type. A type parameter earns its place by appearing at least twice: tying a parameter to the return type, or two parameters to each other. Exercise 6.</p></div>
+   <div class="g"><h4>Inference can pick the narrowest type</h4>
+    <p><code>longest("a", [1])</code> doesn't fail with "string vs array". TypeScript infers <code>T</code> from the first argument as the literal <code>"a"</code>, then complains that the array isn't assignable to it. When a call gives a confusing error, hover the call to see what <code>T</code> was inferred as. Exercise 2.</p></div>
+   <div class="g"><h4>You can't create a <code>T</code> out of nothing</h4>
+    <p><code>function make&lt;T&gt;(): T { return 5 }</code> is an error: "'T' could be instantiated with an arbitrary type which could be unrelated to 'number'". The caller picks <code>T</code>, not you. A cast (<code>as T</code>) silences it but lies. Return-only generics like <code>fetchJson&lt;T&gt;()</code> are casts in disguise: the type is a promise, not a check.</p></div>
+   <div class="g"><h4>No runtime access to T</h4>
+    <p><code>new T()</code>, <code>typeof T</code> and <code>T === string</code> don't work: types are erased. If you need to create or check something, take a value (a constructor, a schema, a default) as a parameter.</p></div>
+   <div class="g"><h4><code>T extends X</code> is "at least", not "exactly"</h4>
+    <p>A constraint of <code>{ id: number }</code> accepts objects with more properties. And a <code>T</code> constrained to <code>string | number</code> can be inferred as <code>"a"</code> or <code>42</code>, not just <code>string</code>.</p></div>
+   <div class="g"><h4>Every parameter should be inferable</h4>
+    <p>With <code>function f&lt;A, B&gt;(a: A): B</code>, <code>B</code> can't be inferred, so it defaults to <code>unknown</code>. TypeScript has no "supply some type arguments and infer the rest": it's all or none (unless the rest have defaults).</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In React apps</h4><ul>
+    <li><code>useState&lt;User | null&gt;(null)</code>, <code>useRef&lt;HTMLInputElement&gt;(null)</code>, <code>createContext&lt;Theme&gt;(...)</code>: all generics. Without the argument, <code>useState(null)</code> infers <code>null</code> only.</li>
+    <li>Reusable components: <code>Table&lt;Row&gt;</code>, <code>Select&lt;Option&gt;</code>, <code>List&lt;T&gt;</code>. Custom hooks like <code>useFetch&lt;T&gt;(url)</code> and <code>useLocalStorage&lt;T&gt;(key, initial)</code>.</li>
+    <li>TanStack Query: <code>useQuery&lt;User[]&gt;</code>. Redux Toolkit and Zod infer types from your definitions, with generics underneath.</li>
+   </ul></div>
+   <div class="w"><h4>In libraries and utilities</h4><ul>
+    <li><code>Promise&lt;T&gt;</code>, <code>Array&lt;T&gt;</code>, <code>Map&lt;K, V&gt;</code>, <code>Set&lt;T&gt;</code>, and <code>Record&lt;K, V&gt;</code>.</li>
+    <li>Helpers like <code>groupBy&lt;T, K extends string&gt;(items: T[], key: (t: T) =&gt; K)</code>, <code>pick</code>, <code>debounce&lt;F&gt;</code>, <code>memoize</code>.</li>
+    <li>The next topic, <a href="/ts-utility">Utility types</a>, is built from generics plus <code>keyof</code>.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li><code>class TreeNode&lt;T&gt;</code>, <code>LinkedList&lt;T&gt;</code>, <code>Stack&lt;T&gt;</code>, <code>Queue&lt;T&gt;</code>: write the structure once for any element type.</li>
+    <li>A <code>MinHeap&lt;T&gt;</code> that takes a <code>compare: (a: T, b: T) =&gt; number</code> function. Exercise 8.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li><code>interface Repository&lt;T, ID&gt;</code> with <code>get(id: ID): T | undefined</code>: the standard repository pattern.</li>
+    <li>An <code>EventEmitter&lt;Events&gt;</code> whose <code>on("login", cb)</code> checks the callback against that event's payload. A generic <code>Cache&lt;K, V&gt;</code> for an LRU question.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://www.typescriptlang.org/docs/handbook/2/generics.html">TypeScript Handbook: Generics</a><span>The official walk-through: type variables, generic types, constraints and defaults.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.typescriptlang.org/docs/handbook/2/keyof-types.html">TypeScript Handbook: Keyof Type Operator</a><span>Short and exact, the other half of the <code>getProp</code> pattern.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.typescriptlang.org/docs/handbook/2/indexed-access-types.html">TypeScript Handbook: Indexed Access Types</a><span>How <code>T[K]</code> and <code>T[number]</code> look up types.</span></li>
+   <li><span class="tag play">Try</span><a href="https://github.com/type-challenges/type-challenges">Type Challenges</a><span>A large set of graded type puzzles. Do the easy ones after this topic and the next.</span></li>
+   <li><span class="tag play">Try</span><a href="https://www.typescriptlang.org/play">TypeScript Playground</a><span>Hover over a call to see what <code>T</code> was inferred as. The fastest way to debug generics.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. What does this print?</h4>
+<pre><code class="language-ts">function swap&lt;A, B&gt;(t: [A, B]): [B, A] {
+  return [t[1], t[0]];
+}
+
+const r = swap(["x", 1]);
+console.log(r, r[0] + 1);</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[ 1, 'x' ] 2</pre>
+    <p><code>A</code> is <code>string</code>, <code>B</code> is <code>number</code>, so the result type is <code>[number, string]</code>. That's why <code>r[0] + 1</code> is arithmetic, not string concatenation.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Predict the error</h4>
+   <p>The function should accept two values of the same type. What does <code>tsc --strict</code> say about the second call?</p>
+<pre><code class="language-ts" data-norun>function same&lt;T&gt;(a: T, b: T): T {
+  return a;
+}
+same(1, 2);
+same(1, "a");</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">error TS2345: Argument of type '"a"' is not assignable to parameter of type '1'.</pre>
+    <p><code>T</code> is inferred from the first argument as the literal <code>1</code> (that's why the message says <code>'1'</code>, not <code>number</code>), then the second one doesn't fit. If you want to allow both, give each its own parameter: <code>&lt;A, B&gt;(a: A, b: B)</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. What is the type, and what prints?</h4>
+<pre><code class="language-ts">function pluck&lt;T, K extends keyof T&gt;(items: T[], key: K): T[K][] {
+  return items.map((it) =&gt; it[key]);
+}
+
+const rows = [{ id: 1, tag: "a" }, { id: 2, tag: "b" }];
+const ids = pluck(rows, "id");
+const tags = pluck(rows, "tag");
+console.log(ids, tags, ids.length + tags.length);</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[ 1, 2 ] [ 'a', 'b' ] 4</pre>
+    <p><code>ids</code> is <code>number[]</code> and <code>tags</code> is <code>string[]</code>: the return type <code>T[K][]</code> follows the key. A version that returned <code>any[]</code> would print the same thing but lose both types.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>4. The helper claims a type it can't deliver</h4>
+   <p>Someone wrote a generic "parse JSON" helper. The call site says the result is a <code>User</code>, but at runtime the data is wrong and the crash is far from the cause.</p>
+<pre><code class="language-ts">type User = { id: number; name: string };
+
+function parseJson&lt;T&gt;(text: string): T {
+  return JSON.parse(text) as T;
+}
+
+const u = parseJson&lt;User&gt;('{"id": 1}');
+console.log(u.name.toUpperCase());</code></pre>
+<pre class="out">TypeError: Cannot read properties of undefined (reading 'toUpperCase')</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>The <code>T</code> is only a claim: nothing checks the data. Make the helper return <code>unknown</code> and make the caller prove the shape, with a validator passed in as a value (a hand-written guard here, a Zod schema in real projects):</p>
+<pre><code class="language-ts">type User = { id: number; name: string };
+
+function parseJson&lt;T&gt;(text: string, isT: (v: unknown) =&gt; v is T): T {
+  const v: unknown = JSON.parse(text);
+  if (!isT(v)) throw new Error("unexpected shape");
+  return v;
+}
+
+function isUser(v: unknown): v is User {
+  return typeof v === "object" &amp;&amp; v !== null
+    &amp;&amp; typeof (v as User).id === "number"
+    &amp;&amp; typeof (v as User).name === "string";
+}
+
+try {
+  parseJson('{"id": 1}', isUser);
+} catch (e) {
+  console.log((e as Error).message);
+}
+console.log(parseJson('{"id": 2, "name": "Asha"}', isUser).name);</code></pre>
+<pre class="out">unexpected shape
+Asha</pre>
+    <p>Now the generic is honest: <code>T</code> comes from a guard that actually ran. See type predicates in <a href="/ts-narrowing">Types, unions and narrowing</a>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>5. This getter accepts any string key</h4>
+   <p>The function compiles, but it returns <code>any</code> and happily takes a misspelt key.</p>
+<pre><code class="language-ts">function get(obj: Record&lt;string, any&gt;, key: string) {
+  return obj[key];
+}
+
+const cfg = { port: 8080, host: "localhost" };
+const port = get(cfg, "prot");
+console.log(port + 1);</code></pre>
+<pre class="out">NaN</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Tie the key to the object with <code>K extends keyof T</code> and return <code>T[K]</code>:</p>
+<pre><code class="language-ts">function get&lt;T, K extends keyof T&gt;(obj: T, key: K): T[K] {
+  return obj[key];
+}
+
+const cfg = { port: 8080, host: "localhost" };
+console.log(get(cfg, "port") + 1, get(cfg, "host").toUpperCase());</code></pre>
+<pre class="out">8081 LOCALHOST</pre>
+<pre><code class="language-ts" data-norun>get(cfg, "prot");</code></pre>
+<pre class="out">error TS2345: Argument of type '"prot"' is not assignable to parameter of type '"host" | "port"'.</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. Remove the pointless generic</h4>
+   <p>What is wrong with this signature, and what is a better one?</p>
+<pre><code class="language-ts" data-norun>function printAll&lt;T extends string&gt;(items: T[]): void {
+  items.forEach((s) =&gt; console.log(s));
+}</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p><code>T</code> appears only in the parameter and is never related to anything else, so it does no work. Write <code>items: string[]</code> (or <code>readonly string[]</code>, which also accepts read-only arrays). Reach for a type parameter only when it links two places, such as input and output.</p>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>7. <code>groupBy</code></h4>
+   <p>Write <code>groupBy(items, keyFn)</code> that returns a <code>Record</code> from each key to the array of items with that key. Type it so <code>keyFn</code> receives the item type and the result's arrays hold the same item type.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-ts">function groupBy&lt;T, K extends string&gt;(items: T[], keyFn: (item: T) =&gt; K): Record&lt;string, T[]&gt; {
+  const out: Record&lt;string, T[]&gt; = {};
+  for (const item of items) {
+    const k = keyFn(item);
+    (out[k] ??= []).push(item);
+  }
+  return out;
+}
+
+const words = ["apple", "avocado", "banana", "blueberry", "cherry"];
+const byLetter = groupBy(words, (w) =&gt; w[0]);
+console.log(byLetter);
+console.log(Object.keys(groupBy([1, 2, 3, 4, 5], (n) =&gt; (n % 2 ? "odd" : "even"))));</code></pre>
+<pre class="out">{
+  a: [ 'apple', 'avocado' ],
+  b: [ 'banana', 'blueberry' ],
+  c: [ 'cherry' ]
+}
+[ 'odd', 'even' ]</pre>
+    <p><code>T</code> is the item type, inferred from <code>items</code>, then used again in <code>keyFn</code>'s parameter: that's two uses, so it earns its place. <code>??=</code> creates the array the first time a key is seen. (Newer runtimes also have <code>Object.groupBy</code>.)</p>
+   </div></details></div>
+
+  <div class="ex"><h4>8. A generic min-heap</h4>
+   <p>Write a <code>MinHeap&lt;T&gt;</code> class that takes a comparison function in its constructor and has <code>push</code>, <code>pop</code> and <code>size</code>. Use it with numbers and with objects.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-ts">class MinHeap&lt;T&gt; {
+  private a: T[] = [];
+  constructor(private cmp: (x: T, y: T) =&gt; number) {}
+
+  get size(): number {
+    return this.a.length;
+  }
+
+  push(v: T): void {
+    const a = this.a;
+    a.push(v);
+    let i = a.length - 1;
+    while (i &gt; 0) {
+      const p = (i - 1) &gt;&gt; 1;
+      if (this.cmp(a[i], a[p]) &gt;= 0) break;
+      [a[i], a[p]] = [a[p], a[i]];
+      i = p;
+    }
+  }
+
+  pop(): T | undefined {
+    const a = this.a;
+    if (a.length === 0) return undefined;
+    const top = a[0];
+    const last = a.pop() as T;
+    if (a.length &gt; 0) {
+      a[0] = last;
+      let i = 0;
+      for (;;) {
+        const l = 2 * i + 1, r = l + 1;
+        let m = i;
+        if (l &lt; a.length &amp;&amp; this.cmp(a[l], a[m]) &lt; 0) m = l;
+        if (r &lt; a.length &amp;&amp; this.cmp(a[r], a[m]) &lt; 0) m = r;
+        if (m === i) break;
+        [a[i], a[m]] = [a[m], a[i]];
+        i = m;
+      }
+    }
+    return top;
+  }
+}
+
+const nums = new MinHeap&lt;number&gt;((x, y) =&gt; x - y);
+[5, 1, 4, 2].forEach((n) =&gt; nums.push(n));
+console.log(nums.pop(), nums.pop(), nums.size);
+
+type Task = { name: string; prio: number };
+const tasks = new MinHeap&lt;Task&gt;((x, y) =&gt; x.prio - y.prio);
+tasks.push({ name: "email", prio: 3 });
+tasks.push({ name: "deploy", prio: 1 });
+console.log(tasks.pop()?.name);</code></pre>
+<pre class="out">1 2 2
+deploy</pre>
+    <p>The heap never looks inside <code>T</code>. All it knows about ordering comes from <code>cmp</code>, so it works for any element type. The same trick turns it into a max-heap. See <a href="/dsa-heaps">the heaps topic</a> if you haven't built one before.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What are generics and why do we need them?</h4>
+   <div class="say"><b>Say this:</b> "Generics let you write a function or type with a type parameter, so one definition works for many types without losing type information. Without them you either duplicate code per type or use <code>any</code>, and then the output type is unknown. With <code>identity&lt;T&gt;(x: T): T</code>, passing a string gives a string back. TypeScript infers <code>T</code> from the arguments most of the time, and the whole thing is erased at compile time."</div>
+   <p class="fu"><b>Follow-up:</b> "Why not just use <code>unknown</code>?" Because <code>unknown</code> in gives <code>unknown</code> out, so the caller has to narrow again. A generic carries the specific type through.</p></div>
+  <div class="qa"><h4>What does <code>T extends X</code> do?</h4>
+   <div class="say"><b>Say this:</b> "It constrains the type parameter: callers can pass any type that is assignable to <code>X</code>. Inside the function I can use the properties of <code>X</code>. And because <code>T</code> is still generic, the return type keeps the caller's specific type instead of widening to <code>X</code>. For example <code>&lt;T extends { length: number }&gt;</code> accepts strings and arrays and gives back the same one."</div></div>
+  <div class="qa"><h4>Explain <code>function getProp&lt;T, K extends keyof T&gt;(obj: T, key: K): T[K]</code>.</h4>
+   <div class="say"><b>Say this:</b> "<code>keyof T</code> is the union of <code>T</code>'s property names, so <code>K</code> has to be one of the object's real keys. <code>T[K]</code> is an indexed access type: the type of that property. So the key is checked against the object, typos fail to compile, and the return type changes with the key: pass <code>'id'</code> and you get a number, pass <code>'name'</code> and you get a string."</div></div>
+  <div class="qa"><h4>Can you check <code>T</code> at runtime? What if you need to?</h4>
+   <div class="say"><b>Say this:</b> "No. Generics and all types are erased when TypeScript compiles to JavaScript, so there's no <code>T</code> to inspect. If I need runtime behaviour, I pass in a value that carries it: a constructor, a schema, a validator function or a default. That's also why a helper like <code>fetchJson&lt;User&gt;()</code> is only a cast unless I validate the data."</div></div>
+  <div class="qa"><h4>When would you avoid a generic?</h4>
+   <div class="say"><b>Say this:</b> "When the type parameter appears only once, because then it's not linking anything and a plain type or <code>unknown</code> is simpler. I also avoid clever generics that need five type parameters and nested conditionals: error messages become unreadable for the next person. A generic should make the call site simpler, so if callers have to write the type arguments by hand, the design is off."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

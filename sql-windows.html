@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Window functions and CTEs (Postgres and Redis) · Study hub</title>
+<meta name="description" content="ROW_NUMBER, RANK, running totals, LAG and LEAD, and readable queries with CTEs.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/sql-windows">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Window functions and CTEs (Postgres and Redis) · Study hub">
+<meta property="og:description" content="ROW_NUMBER, RANK, running totals, LAG and LEAD, and readable queries with CTEs.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/sql-windows">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="sql-windows">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db" open><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready on" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="sql-windows">
+ <div class="crumb">Postgres and Redis</div>
+ <h1>Window functions and CTEs</h1>
+ <p class="hook">GROUP BY squashes rows into one. A window function looks at the same rows and leaves them all standing.</p>
+ <div class="meta"><span>About 30 min to read, 60 min to practise</span><button class="donebtn" data-done="sql-windows" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>A window function computes a value for each row from a set of related rows (its window), without collapsing them like <code>GROUP BY</code> does. <code>OVER (PARTITION BY ... ORDER BY ...)</code> defines the window. <code>ROW_NUMBER</code>, <code>RANK</code> and <code>DENSE_RANK</code> number rows and differ only on ties; wrap them in a CTE or subquery to get top-N per group. With an <code>ORDER BY</code>, <code>SUM</code> becomes a running total, and the frame (<code>ROWS</code> vs <code>RANGE</code>) decides exactly which rows count. <code>LAG</code> and <code>LEAD</code> read neighbouring rows, which gives month-over-month changes. CTEs (<code>WITH</code>) name subqueries so a long query reads top to bottom, and recursive CTEs walk trees such as org charts.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: a sliding picture frame</h2>
+  <div class="analogy">
+   <p>Line up the rows of a table like photos on a wall. <code>GROUP BY</code> is a <b>shredder</b>: it takes each group, adds it up, and gives you one new photo per group. The originals are gone.</p>
+   <p>A window function is a <b>picture frame</b> you hold up to the wall. For each photo you can see a few neighbours through the frame (your department, the previous three days, everything above you), and you write a note under the photo: "rank 2 of 4", "running total 250", "up 20% on last month". Every photo stays on the wall.</p>
+   <p><code>PARTITION BY</code> says which photos belong to the same wall section. <code>ORDER BY</code> lines them up inside the section. The <b>frame</b> says how far the picture frame reaches from the current photo.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>A <b>window function</b> is any function followed by <code>OVER (...)</code>. It can be an ordinary aggregate (<code>sum</code>, <code>avg</code>, <code>count</code>, <code>min</code>, <code>max</code>) or a dedicated window function. The result is attached to every input row.</p>
+  <pre class="diagram">function(...) OVER ( PARTITION BY dept        ◄ split rows into groups
+                     ORDER BY salary DESC    ◄ order inside each group
+                     ROWS BETWEEN ... )      ◄ the frame: how far to look</pre>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Family</th><th>Functions</th><th>Use</th></tr></thead>
+   <tbody>
+    <tr><td>Numbering</td><td><code>row_number</code>, <code>rank</code>, <code>dense_rank</code>, <code>ntile</code></td><td>rankings, top-N, buckets</td></tr>
+    <tr><td>Neighbours</td><td><code>lag</code>, <code>lead</code>, <code>first_value</code>, <code>last_value</code></td><td>compare with previous or next row</td></tr>
+    <tr><td>Aggregates as windows</td><td><code>sum</code>, <code>avg</code>, <code>count</code>, <code>min</code>, <code>max</code> + <code>OVER</code></td><td>running totals, moving averages, share of total</td></tr>
+   </tbody>
+  </table></div>
+  <p>A <b>CTE</b> (common table expression) is a named subquery at the top of a statement: <code>WITH name AS (SELECT ...) SELECT ... FROM name</code>. It doesn't store anything; it's a way to give a step a name.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Before window functions, "each employee next to their department average" needed a self join or a correlated subquery (<a href="/sql-joins">SQL: joins, GROUP BY and HAVING</a>), and "running total" needed a join of the table with itself on <code>b.day &lt;= a.day</code>. Window functions say it directly, and the engine can compute it in one sorted pass.</p>
+  <p>Logically, windows run <b>after</b> <code>WHERE</code>, <code>GROUP BY</code> and <code>HAVING</code>, and just before the final <code>ORDER BY</code>. So window functions can only appear in the <code>SELECT</code> list and <code>ORDER BY</code>, never in <code>WHERE</code>. That one rule explains why top-N needs a wrapper query.</p>
+  <p>CTEs exist for readability: a 40-line query with three nested subqueries becomes three named steps. Recursive CTEs add loops to SQL, which plain SELECT lacks, for trees and graphs.</p>
+  <p>Why you should care: "second highest salary", "top 3 per category", "consecutive login days" and "month-over-month growth" are the most common SQL interview questions after joins. The sliding-window idea is the same one you meet in <a href="/dsa-sliding-window">Sliding window</a>, just declared instead of coded.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <p>The tables here are tiny: <code>employees(id, name, dept, salary)</code> with eight people in <code>eng</code>, <code>ops</code> and <code>hr</code>, plus <code>sales(day, amount)</code>. Each block creates what it needs.</p>
+  <h3>1. GROUP BY collapses rows; OVER keeps them</h3>
+<pre><code class="language-sql">create table employees(id int primary key, name text, dept text, salary int);
+insert into employees values (1,'Asha','eng',120),(2,'Ravi','eng',150),(3,'Meera','eng',150),(4,'Karan','eng',90),
+  (5,'Neha','ops',80),(6,'Dev','ops',100),(7,'Isha','ops',100),(8,'Om','hr',70);
+
+select dept, avg(salary) as dept_avg
+from employees
+group by dept
+order by dept;
+
+select name, dept, salary,
+       round(avg(salary) over (partition by dept), 1) as dept_avg
+from employees
+order by id;</code></pre>
+<pre class="out"> dept |       dept_avg
+------+----------------------
+ eng  | 127.5000000000000000
+ hr   |  70.0000000000000000
+ ops  |  93.3333333333333333
+(3 rows)
+
+ name  | dept | salary | dept_avg
+-------+------+--------+----------
+ Asha  | eng  |    120 |    127.5
+ Ravi  | eng  |    150 |    127.5
+ Meera | eng  |    150 |    127.5
+ Karan | eng  |     90 |    127.5
+ Neha  | ops  |     80 |     93.3
+ Dev   | ops  |    100 |     93.3
+ Isha  | ops  |    100 |     93.3
+ Om    | hr   |     70 |     70.0
+(8 rows)</pre>
+  <p>The first query has three rows, one per department, and you lose the names. The second keeps all eight people and puts their department average beside each. Now "who earns above their department average" is just a comparison on the second query's columns (in an outer query, since windows can't be in <code>WHERE</code>).</p>
+
+  <h3>2. Reading OVER: PARTITION BY and ORDER BY</h3>
+<pre><code class="language-sql">create table employees(id int primary key, name text, dept text, salary int);
+insert into employees values (1,'Asha','eng',120),(2,'Ravi','eng',150),(3,'Meera','eng',150),(4,'Karan','eng',90),
+  (5,'Neha','ops',80),(6,'Dev','ops',100),(7,'Isha','ops',100),(8,'Om','hr',70);
+
+select name, dept, salary,
+       sum(salary) over ()                        as company_total,
+       sum(salary) over (partition by dept)       as dept_total,
+       round(100.0 * salary / sum(salary) over (partition by dept), 1) as pct_of_dept
+from employees
+order by dept, id;</code></pre>
+<pre class="out"> name  | dept | salary | company_total | dept_total | pct_of_dept
+-------+------+--------+---------------+------------+-------------
+ Asha  | eng  |    120 |           860 |        510 |        23.5
+ Ravi  | eng  |    150 |           860 |        510 |        29.4
+ Meera | eng  |    150 |           860 |        510 |        29.4
+ Karan | eng  |     90 |           860 |        510 |        17.6
+ Om    | hr   |     70 |           860 |         70 |       100.0
+ Neha  | ops  |     80 |           860 |        280 |        28.6
+ Dev   | ops  |    100 |           860 |        280 |        35.7
+ Isha  | ops  |    100 |           860 |        280 |        35.7
+(8 rows)</pre>
+  <p><code>OVER ()</code> with nothing inside means the window is the whole result. <code>PARTITION BY dept</code> means "one window per department". Partitions are independent: nothing leaks between <code>eng</code> and <code>ops</code>.</p>
+  <pre class="diagram">dept  name   salary                window for each row
+eng   Asha   120   ┐
+eng   Ravi   150   │ partition eng      PARTITION BY dept
+eng   Meera  150   │                    (rows only see their own dept)
+eng   Karan   90   ┘
+ops   Neha    80   ┐
+ops   Dev    100   │ partition ops
+ops   Isha   100   ┘
+hr    Om      70   ─ partition hr</pre>
+
+  <h3>3. ROW_NUMBER vs RANK vs DENSE_RANK</h3>
+<pre><code class="language-sql">create table employees(id int primary key, name text, dept text, salary int);
+insert into employees values (1,'Asha','eng',120),(2,'Ravi','eng',150),(3,'Meera','eng',150),(4,'Karan','eng',90),
+  (5,'Neha','ops',80),(6,'Dev','ops',100),(7,'Isha','ops',100),(8,'Om','hr',70);
+
+select name, salary,
+       row_number() over (order by salary desc, id) as row_num,
+       rank()       over (order by salary desc)     as rnk,
+       dense_rank() over (order by salary desc)     as dense
+from employees
+where dept = 'eng'
+order by salary desc, id;</code></pre>
+<pre class="out"> name  | salary | row_num | rnk | dense
+-------+--------+---------+-----+-------
+ Ravi  |    150 |       1 |   1 |     1
+ Meera |    150 |       2 |   1 |     1
+ Asha  |    120 |       3 |   3 |     2
+ Karan |     90 |       4 |   4 |     3
+(4 rows)</pre>
+  <p>Ravi and Meera tie at 150. All three functions agree until the tie, then differ:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Function</th><th>On a tie</th><th>After the tie</th></tr></thead>
+   <tbody>
+    <tr><td><code>row_number</code></td><td>still unique numbers 1, 2 (arbitrary unless you add a tie-breaker)</td><td>3, 4</td></tr>
+    <tr><td><code>rank</code></td><td>same number 1, 1</td><td><b>skips</b>: 3, 4 (like Olympic medals)</td></tr>
+    <tr><td><code>dense_rank</code></td><td>same number 1, 1</td><td>no gaps: 2, 3</td></tr>
+   </tbody>
+  </table></div>
+  <p>Always put a tie-breaker (<code>, id</code>) in <code>row_number</code>'s <code>ORDER BY</code>, otherwise two runs can number tied rows differently.</p>
+
+  <h3>4. Top-N per group</h3>
+  <p>You can't filter on a window function in the same query:</p>
+<pre><code class="language-sql">create table employees(id int primary key, name text, dept text, salary int);
+insert into employees values (1,'Asha','eng',120),(2,'Ravi','eng',150),(3,'Meera','eng',150),(4,'Karan','eng',90),
+  (5,'Neha','ops',80),(6,'Dev','ops',100),(7,'Isha','ops',100),(8,'Om','hr',70);
+
+select name, dept, salary
+from employees
+where row_number() over (partition by dept order by salary desc) &lt;= 2;</code></pre>
+<pre class="out">ERROR:  window functions are not allowed in WHERE</pre>
+  <p><code>WHERE</code> runs before windows exist. Compute the number in a CTE (or subquery) and filter in the outer query:</p>
+<pre><code class="language-sql">create table employees(id int primary key, name text, dept text, salary int);
+insert into employees values (1,'Asha','eng',120),(2,'Ravi','eng',150),(3,'Meera','eng',150),(4,'Karan','eng',90),
+  (5,'Neha','ops',80),(6,'Dev','ops',100),(7,'Isha','ops',100),(8,'Om','hr',70);
+
+with ranked as (
+  select name, dept, salary,
+         row_number() over (partition by dept order by salary desc, id) as rn
+  from employees
+)
+select dept, name, salary, rn
+from ranked
+where rn &lt;= 2
+order by dept, rn;</code></pre>
+<pre class="out"> dept | name  | salary | rn
+------+-------+--------+----
+ eng  | Ravi  |    150 |  1
+ eng  | Meera |    150 |  2
+ hr   | Om    |     70 |  1
+ ops  | Dev   |    100 |  1
+ ops  | Isha  |    100 |  2
+(5 rows)</pre>
+  <p>Use <code>row_number</code> for "exactly N rows per group", and <code>dense_rank</code> or <code>rank</code> for "everyone in the top N including ties".</p>
+
+  <h3>5. Running totals, and what the frame really is</h3>
+<pre><code class="language-sql">create table sales(day date, amount int);
+insert into sales values ('2026-01-01',100),('2026-01-02',50),('2026-01-03',80),('2026-01-04',70),('2026-01-05',120),('2026-01-06',60);
+
+select day, amount,
+       sum(amount) over (order by day) as running_total
+from sales
+order by day;</code></pre>
+<pre class="out">    day     | amount | running_total
+------------+--------+---------------
+ 2026-01-01 |    100 |           100
+ 2026-01-02 |     50 |           150
+ 2026-01-03 |     80 |           230
+ 2026-01-04 |     70 |           300
+ 2026-01-05 |    120 |           420
+ 2026-01-06 |     60 |           480
+(6 rows)</pre>
+  <p>With an <code>ORDER BY</code> inside <code>OVER</code> and no explicit frame, the default frame is <b>from the start of the partition up to the current row</b>, plus any rows that tie with the current row on the ordering column. That "plus ties" bit is the difference between <code>RANGE</code> (the default) and <code>ROWS</code>:</p>
+<pre><code class="language-sql">create table pay(day int, amount int);
+insert into pay values (1,10),(2,20),(2,30),(3,40);
+
+select day, amount,
+       sum(amount) over (order by day)                                    as range_default,
+       sum(amount) over (order by day rows between unbounded preceding
+                                                and current row)          as rows_frame
+from pay
+order by day, amount;</code></pre>
+<pre class="out"> day | amount | range_default | rows_frame
+-----+--------+---------------+------------
+   1 |     10 |            10 |         10
+   2 |     20 |            60 |         30
+   2 |     30 |            60 |         60
+   3 |     40 |           100 |        100
+(4 rows)</pre>
+  <p>The two day-2 rows are <b>peers</b> (equal on the <code>ORDER BY</code> column). <code>RANGE</code> treats peers as one lump, so both show 60. <code>ROWS</code> counts physical rows, so you get 30 then 60. For a running total you almost always want <code>ROWS</code> (or a unique ordering column). Without <code>ORDER BY</code>, the frame is the whole partition, so <code>sum(x) over ()</code> is a grand total.</p>
+  <pre class="diagram">frame clause                          rows included for the current row (●)
+
+ROWS UNBOUNDED PRECEDING..CURRENT ROW   ■ ■ ■ ●  . . .     all above, and me
+ROWS 2 PRECEDING..CURRENT ROW               ■ ■ ●  . . .   me and 2 above
+ROWS 1 PRECEDING..1 FOLLOWING                 ■ ● ■  . .   a window around me
+ROWS BETWEEN UNBOUNDED PRECEDING             ■ ■ ■ ● ■ ■ ■ whole partition
+          AND UNBOUNDED FOLLOWING</pre>
+
+  <h3>6. LAG and LEAD: look at neighbouring rows</h3>
+<pre><code class="language-sql">create table monthly(month date, revenue int);
+insert into monthly values ('2026-01-01',1000),('2026-02-01',1200),('2026-03-01',900),('2026-04-01',1350);
+
+select month, revenue,
+       lag(revenue)  over (order by month) as prev,
+       lead(revenue) over (order by month) as next,
+       revenue - lag(revenue) over (order by month) as change,
+       round(100.0 * (revenue - lag(revenue) over (order by month))
+             / lag(revenue) over (order by month), 1) as pct_change
+from monthly
+order by month;</code></pre>
+<pre class="out">   month    | revenue | prev | next | change | pct_change
+------------+---------+------+------+--------+------------
+ 2026-01-01 |    1000 |      | 1200 |        |
+ 2026-02-01 |    1200 | 1000 |  900 |    200 |       20.0
+ 2026-03-01 |     900 | 1200 | 1350 |   -300 |      -25.0
+ 2026-04-01 |    1350 |  900 |      |    450 |       50.0
+(4 rows)</pre>
+  <p><code>lag(x)</code> is the value from the previous row in window order, <code>lead(x)</code> from the next. The first row has no previous one, so it gets <code>NULL</code>. <code>lag(x, 2, 0)</code> looks two rows back and uses 0 instead of NULL. Add <code>PARTITION BY</code> to restart per group (per user, per product).</p>
+
+  <h3>7. Moving averages</h3>
+<pre><code class="language-sql">create table sales(day date, amount int);
+insert into sales values ('2026-01-01',100),('2026-01-02',50),('2026-01-03',80),('2026-01-04',70),('2026-01-05',120),('2026-01-06',60);
+
+select day, amount,
+       round(avg(amount) over (order by day rows between 2 preceding and current row), 1) as avg3,
+       count(*)          over (order by day rows between 2 preceding and current row)     as rows_used
+from sales
+order by day;</code></pre>
+<pre class="out">    day     | amount | avg3  | rows_used
+------------+--------+-------+-----------
+ 2026-01-01 |    100 | 100.0 |         1
+ 2026-01-02 |     50 |  75.0 |         2
+ 2026-01-03 |     80 |  76.7 |         3
+ 2026-01-04 |     70 |  66.7 |         3
+ 2026-01-05 |    120 |  90.0 |         3
+ 2026-01-06 |     60 |  83.3 |         3
+(6 rows)</pre>
+  <p>Each row averages itself and the two before it. The first two rows have fewer than three rows to look at, which <code>rows_used</code> shows. Decide whether partial windows are acceptable or should be NULL (filter on <code>rows_used = 3</code>). This is the sliding-window idea from <a href="/dsa-sliding-window">Sliding window</a>, and the database maintains the running sum for you.</p>
+
+  <h3>8. CTEs: name each step</h3>
+<pre><code class="language-sql">create table employees(id int primary key, name text, dept text, salary int);
+insert into employees values (1,'Asha','eng',120),(2,'Ravi','eng',150),(3,'Meera','eng',150),(4,'Karan','eng',90),
+  (5,'Neha','ops',80),(6,'Dev','ops',100),(7,'Isha','ops',100),(8,'Om','hr',70);
+
+with dept_stats as (
+  select dept, avg(salary) as dept_avg, count(*) as headcount
+  from employees
+  group by dept
+),
+above_avg as (
+  select e.name, e.dept, e.salary, s.dept_avg
+  from employees e
+  join dept_stats s on s.dept = e.dept
+  where e.salary &gt; s.dept_avg
+)
+select name, dept, salary, round(dept_avg, 1) as dept_avg
+from above_avg
+order by dept, name;</code></pre>
+<pre class="out"> name  | dept | salary | dept_avg
+-------+------+--------+----------
+ Meera | eng  |    150 |    127.5
+ Ravi  | eng  |    150 |    127.5
+ Dev   | ops  |    100 |     93.3
+ Isha  | ops  |    100 |     93.3
+(4 rows)</pre>
+  <p>Read it top to bottom: stats per department, then people above their department's average, then the final shape. Later CTEs can use earlier ones. A CTE is not a table: it isn't stored and has no index. In Postgres a plain CTE that is referenced once is normally merged into the main query, as if you had written a subquery. If it's referenced more than once, Postgres computes it once and reuses the result. You can force either behaviour with <code>AS MATERIALIZED</code> or <code>AS NOT MATERIALIZED</code>.</p>
+
+  <h3>9. Recursive CTEs: loops in SQL</h3>
+  <p>A recursive CTE has two parts joined by <code>UNION ALL</code>: an <b>anchor</b> that starts the walk, and a <b>recursive step</b> that refers to the CTE itself. The step runs on the rows produced last time until it produces nothing new.</p>
+<pre><code class="language-sql">create table staff(id int primary key, name text, manager_id int);
+insert into staff values (1,'Neha',null),(2,'Dev',1),(3,'Isha',1),(4,'Om',2),(5,'Tara',4);
+
+with recursive chain as (
+  select id, name, 0 as depth, name::text as path          -- anchor: the top boss
+  from staff where manager_id is null
+  union all
+  select s.id, s.name, c.depth + 1, c.path || ' &gt; ' || s.name   -- step: direct reports
+  from staff s
+  join chain c on s.manager_id = c.id
+)
+select depth, path from chain order by path;</code></pre>
+<pre class="out"> depth |          path
+-------+------------------------
+     0 | Neha
+     1 | Neha &gt; Dev
+     2 | Neha &gt; Dev &gt; Om
+     3 | Neha &gt; Dev &gt; Om &gt; Tara
+     1 | Neha &gt; Isha
+(5 rows)</pre>
+  <pre class="diagram">round 0 (anchor):   Neha
+round 1:            Dev, Isha            (staff whose manager is in round 0)
+round 2:            Om                   (manager is Dev)
+round 3:            Tara                 (manager is Om)
+round 4:            nothing  ──► stop</pre>
+  <p>If the data has a cycle (A manages B manages A), the recursion never stops. Guard with a depth limit (<code>where depth &lt; 20</code>), or use Postgres's <code>CYCLE</code> clause. Another handy use is generating a series:</p>
+<pre><code class="language-sql">with recursive n(i) as (
+  select 1
+  union all
+  select i + 1 from n where i &lt; 5
+)
+select i, i * i as square from n order by i;</code></pre>
+<pre class="out"> i | square
+---+--------
+ 1 |      1
+ 2 |      4
+ 3 |      9
+ 4 |     16
+ 5 |     25
+(5 rows)</pre>
+
+  <h3>10. Three classics</h3>
+  <p><b>Second-highest salary.</b> <code>dense_rank</code> handles ties, so two people on the top salary don't hide the second value.</p>
+<pre><code class="language-sql">create table employees(id int primary key, name text, dept text, salary int);
+insert into employees values (1,'Asha','eng',120),(2,'Ravi','eng',150),(3,'Meera','eng',150),(4,'Karan','eng',90),
+  (5,'Neha','ops',80),(6,'Dev','ops',100),(7,'Isha','ops',100),(8,'Om','hr',70);
+
+with r as (
+  select salary, dense_rank() over (order by salary desc) as dr
+  from employees
+)
+select distinct salary as second_highest from r where dr = 2;</code></pre>
+<pre class="out"> second_highest
+----------------
+            120
+(1 row)</pre>
+  <p>If there's no second value this returns zero rows. Interviewers sometimes want <code>NULL</code> instead: finish the CTE with <code>select (select distinct salary from r where dr = 2) as second_highest</code>, because a scalar subquery with no rows gives NULL.</p>
+  <p><b>Consecutive days (streaks).</b> Number each user's days, then subtract the number from the date. Days in an unbroken run all land on the same result.</p>
+<pre><code class="language-sql">create table logins(username text, day date);
+insert into logins values ('asha','2026-01-01'),('asha','2026-01-02'),('asha','2026-01-03'),('asha','2026-01-05'),('asha','2026-01-06'),
+  ('ravi','2026-01-01'),('ravi','2026-01-03');
+
+with d as (
+  select username, day,
+         day - (row_number() over (partition by username order by day))::int as grp
+  from logins
+)
+select username, min(day) as streak_start, max(day) as streak_end, count(*) as days
+from d
+group by username, grp
+order by username, streak_start;</code></pre>
+<pre class="out"> username | streak_start | streak_end | days
+----------+--------------+------------+------
+ asha     | 2026-01-01   | 2026-01-03 |    3
+ asha     | 2026-01-05   | 2026-01-06 |    2
+ ravi     | 2026-01-01   | 2026-01-01 |    1
+ ravi     | 2026-01-03   | 2026-01-03 |    1
+(4 rows)</pre>
+  <pre class="diagram">asha:  day      row_number   day - row_number
+       Jan 1        1         Dec 31 ┐
+       Jan 2        2         Dec 31 ├ same key: one streak (3 days)
+       Jan 3        3         Dec 31 ┘
+       Jan 5        4         Jan 1  ┐ different key: new streak
+       Jan 6        5         Jan 1  ┘</pre>
+  <p>The gap on Jan 4 pushes the date ahead of the counter, so the key changes. Add <code>having count(*) &gt;= 3</code> for "users with a 3-day streak". This assumes one row per user per day: use <code>select distinct</code> first if a day can repeat.</p>
+  <p><b>Month-over-month growth</b> is step 6 above: <code>lag(revenue) over (order by month)</code>, then the percentage. Remember the first month has no previous value, and watch for <b>missing months</b>: <code>lag</code> looks at the previous <i>row</i>, not the previous month.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Window functions can't be used in WHERE</h4>
+    <p>They run after <code>WHERE</code>, <code>GROUP BY</code> and <code>HAVING</code>. Wrap the query in a CTE or subquery and filter there. Exercise 5.</p></div>
+   <div class="g"><h4>The default frame is RANGE, so ties share a running total</h4>
+    <p>Rows with equal <code>ORDER BY</code> values are peers and all see the same sum. Use <code>ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code> or a unique ordering. Exercise 6.</p></div>
+   <div class="g"><h4>last_value looks broken</h4>
+    <p>With the default frame, <code>last_value(x) over (order by d)</code> only sees up to the current row (and its peers), so it returns the current value. Add <code>ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING</code>.</p></div>
+   <div class="g"><h4>row_number without a tie-breaker is not stable</h4>
+    <p>Equal rows can be numbered in any order, and "top 1 per group" can return a different row on each run. Add a unique column to the <code>ORDER BY</code>.</p></div>
+   <div class="g"><h4>LAG ignores missing periods</h4>
+    <p>If March has no row, April's <code>lag</code> is February. Generate the full calendar with <code>generate_series</code> and left join it first when gaps are possible.</p></div>
+   <div class="g"><h4>Recursive CTEs can loop forever</h4>
+    <p>Bad data (cycles) or a missing stop condition keeps producing rows. Always have a termination condition, a depth cap, or <code>CYCLE</code>.</p></div>
+   <div class="g"><h4>Don't assume CTEs are optimisation fences</h4>
+    <p>In current Postgres a single-use plain CTE is inlined. If you relied on a CTE to force a separate step, say <code>AS MATERIALIZED</code> explicitly.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>Leaderboards, "latest row per user" (<code>row_number() ... = 1</code>), de-duplication, and percent-of-total columns in dashboards.</li>
+    <li>Cohort and retention analysis: <code>lag</code> and running counts per user over time.</li>
+    <li>Tree walks: category trees, comment threads and org charts with recursive CTEs. In an ORM you'll often drop to raw SQL for these.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Running totals are prefix sums. Moving averages are sliding windows. See <a href="/dsa-sliding-window">Sliding window</a>.</li>
+    <li>The streak trick (value minus index) is the same as grouping consecutive numbers in "longest consecutive sequence" problems.</li>
+    <li>LeetCode SQL: Second Highest Salary, Nth Highest Salary, Department Top Three Salaries, Consecutive Numbers, Rank Scores.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>"Top 3 per category", "last N orders per customer" and "running balance" in a machine-coding round are one window query instead of a loop in application code.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Analytics on a read replica or warehouse uses windows heavily. For huge tables, precompute rollups rather than window over raw rows on every request.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://www.postgresql.org/docs/current/tutorial-window.html">PostgreSQL tutorial: Window Functions</a><span>Short and exact: what a window is, <code>PARTITION BY</code>, <code>ORDER BY</code> and the default frame, with the employee-salary example.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.postgresql.org/docs/current/functions-window.html">PostgreSQL docs: Window Functions (reference)</a><span>Every built-in window function with its exact behaviour, including frame rules for <code>first_value</code> and <code>last_value</code>.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.postgresql.org/docs/current/queries-with.html">PostgreSQL docs: WITH Queries (Common Table Expressions)</a><span>Recursive CTEs, <code>MATERIALIZED</code>, and the <code>SEARCH</code> and <code>CYCLE</code> clauses.</span></li>
+   <li><span class="tag play">Try</span><a href="https://pgexercises.com/">PostgreSQL Exercises</a><span>Has dedicated sections for window functions and recursive queries, with an in-browser checker.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Three ranking functions</h4>
+<pre><code class="language-sql">create table scores(name text, pts int);
+insert into scores values ('a',90),('b',80),('c',80),('d',70);
+
+select name, pts,
+       row_number() over (order by pts desc, name) as rn,
+       rank()       over (order by pts desc)       as rk,
+       dense_rank() over (order by pts desc)       as dr
+from scores
+order by pts desc, name;</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out"> name | pts | rn | rk | dr
+------+-----+----+----+----
+ a    |  90 |  1 |  1 |  1
+ b    |  80 |  2 |  2 |  2
+ c    |  80 |  3 |  2 |  2
+ d    |  70 |  4 |  4 |  3
+(4 rows)</pre>
+    <p>b and c tie. <code>rank</code> gives both 2, then jumps to 4 for d. <code>dense_rank</code> gives both 2, then 3.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Running total with a tie</h4>
+<pre><code class="language-sql">create table t(k int, v int);
+insert into t values (1,5),(2,10),(2,20),(3,1);
+
+select k, v, sum(v) over (order by k) as s from t order by k, v;</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out"> k | v  | s
+---+----+----
+ 1 |  5 |  5
+ 2 | 10 | 35
+ 2 | 20 | 35
+ 3 |  1 | 36
+(4 rows)</pre>
+    <p>The two <code>k = 2</code> rows are peers, so both see the sum through the end of the peer group: 5 + 10 + 20 = 35. Use <code>rows between unbounded preceding and current row</code> to get 15 then 35.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. LAG at the edges</h4>
+<pre><code class="language-sql">create table t(d int, v int);
+insert into t values (1,10),(2,15),(3,12);
+
+select d, v,
+       lag(v) over (order by d)       as prev,
+       lag(v, 1, 0) over (order by d) as prev_or_zero,
+       lead(v, 2) over (order by d)   as two_ahead
+from t
+order by d;</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out"> d | v  | prev | prev_or_zero | two_ahead
+---+----+------+--------------+-----------
+ 1 | 10 |      |            0 |        12
+ 2 | 15 |   10 |           10 |
+ 3 | 12 |   15 |           15 |
+(3 rows)</pre>
+    <p>The first row has no previous row, so <code>lag</code> is NULL, or the default 0 if you pass one. <code>lead(v, 2)</code> only exists for the first row; the others run off the end.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Partitioned count</h4>
+<pre><code class="language-sql">create table e(name text, dept text);
+insert into e values ('a','x'),('b','x'),('c','y');
+
+select name, dept, count(*) over (partition by dept) as dept_size,
+       count(*) over () as everyone
+from e order by name;</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out"> name | dept | dept_size | everyone
+------+------+-----------+----------
+ a    | x    |         2 |        3
+ b    | x    |         2 |        3
+ c    | y    |         1 |        3
+(3 rows)
+</pre>
+    <p>Each row keeps its identity and gets two counts: its department size and the whole table size.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. Top earner per department</h4>
+   <p>This was meant to return the highest-paid person per department.</p>
+<pre><code class="language-sql">create table employees(id int primary key, name text, dept text, salary int);
+insert into employees values (1,'Asha','eng',120),(2,'Ravi','eng',150),(3,'Meera','eng',150),(4,'Karan','eng',90),
+  (5,'Neha','ops',80),(6,'Dev','ops',100),(7,'Isha','ops',100),(8,'Om','hr',70);
+
+select name, dept, salary
+from employees
+where row_number() over (partition by dept order by salary desc) = 1;</code></pre>
+<pre class="out">ERROR:  window functions are not allowed in WHERE</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Window functions can't be used in <code>WHERE</code>. Compute the row number in a CTE and filter outside:</p>
+<pre><code class="language-sql">create table employees(id int primary key, name text, dept text, salary int);
+insert into employees values (1,'Asha','eng',120),(2,'Ravi','eng',150),(3,'Meera','eng',150),(4,'Karan','eng',90),
+  (5,'Neha','ops',80),(6,'Dev','ops',100),(7,'Isha','ops',100),(8,'Om','hr',70);
+
+with r as (
+  select name, dept, salary,
+         row_number() over (partition by dept order by salary desc, id) as rn
+  from employees
+)
+select dept, name, salary from r where rn = 1 order by dept;</code></pre>
+<pre class="out"> dept | name | salary
+------+------+--------
+ eng  | Ravi |    150
+ hr   | Om   |     70
+ ops  | Dev  |    100
+(3 rows)</pre>
+    <p>If ties for the top should all show, use <code>rank()</code> and <code>rk = 1</code> instead.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>6. The running total that jumps</h4>
+   <p>A bank statement should show a balance after each transaction, but two transactions on the same day show the same balance.</p>
+<pre><code class="language-sql">create table tx(id int primary key, day int, amount int);
+insert into tx values (1,1,100),(2,2,-30),(3,2,-20),(4,3,50);
+
+select id, day, amount, sum(amount) over (order by day) as balance
+from tx order by id;</code></pre>
+<pre class="out"> id | day | amount | balance
+----+-----+--------+---------
+  1 |   1 |    100 |     100
+  2 |   2 |    -30 |      50
+  3 |   2 |    -20 |      50
+  4 |   3 |     50 |     100
+(4 rows)</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Ids 2 and 3 are peers on <code>day</code>, and the default <code>RANGE</code> frame includes all peers. Order by a unique column too and use <code>ROWS</code>:</p>
+<pre><code class="language-sql">create table tx(id int primary key, day int, amount int);
+insert into tx values (1,1,100),(2,2,-30),(3,2,-20),(4,3,50);
+
+select id, day, amount,
+       sum(amount) over (order by day, id rows between unbounded preceding and current row) as balance
+from tx order by id;</code></pre>
+<pre class="out"> id | day | amount | balance
+----+-----+--------+---------
+  1 |   1 |    100 |     100
+  2 |   2 |    -30 |      70
+  3 |   2 |    -20 |      50
+  4 |   3 |     50 |     100
+(4 rows)</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>7. "Last value" that is just the current value</h4>
+   <p>We want each month's revenue next to the revenue of the <i>latest</i> month in the table.</p>
+<pre><code class="language-sql">create table monthly(month date, revenue int);
+insert into monthly values ('2026-01-01',1000),('2026-02-01',1200),('2026-03-01',900),('2026-04-01',1350);
+
+select month, revenue,
+       last_value(revenue) over (order by month) as latest
+from monthly order by month;</code></pre>
+<pre class="out">   month    | revenue | latest
+------------+---------+--------
+ 2026-01-01 |    1000 |   1000
+ 2026-02-01 |    1200 |   1200
+ 2026-03-01 |     900 |    900
+ 2026-04-01 |    1350 |   1350
+(4 rows)</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>The default frame stops at the current row, so the "last" row it can see is the current row. Extend the frame to the end of the partition:</p>
+<pre><code class="language-sql">create table monthly(month date, revenue int);
+insert into monthly values ('2026-01-01',1000),('2026-02-01',1200),('2026-03-01',900),('2026-04-01',1350);
+
+select month, revenue,
+       last_value(revenue) over (order by month
+         rows between unbounded preceding and unbounded following) as latest
+from monthly order by month;</code></pre>
+<pre class="out">   month    | revenue | latest
+------------+---------+--------
+ 2026-01-01 |    1000 |   1350
+ 2026-02-01 |    1200 |   1350
+ 2026-03-01 |     900 |   1350
+ 2026-04-01 |    1350 |   1350
+(4 rows)</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. The top 2 paid people per department, with ties included</h4>
+   <p>List everyone whose salary is in the top 2 <i>distinct</i> salaries of their department.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-sql">create table employees(id int primary key, name text, dept text, salary int);
+insert into employees values (1,'Asha','eng',120),(2,'Ravi','eng',150),(3,'Meera','eng',150),(4,'Karan','eng',90),
+  (5,'Neha','ops',80),(6,'Dev','ops',100),(7,'Isha','ops',100),(8,'Om','hr',70);
+
+with r as (
+  select name, dept, salary,
+         dense_rank() over (partition by dept order by salary desc) as dr
+  from employees
+)
+select dept, name, salary, dr from r where dr &lt;= 2 order by dept, dr, name;</code></pre>
+<pre class="out"> dept | name  | salary | dr
+------+-------+--------+----
+ eng  | Meera |    150 |  1
+ eng  | Ravi  |    150 |  1
+ eng  | Asha  |    120 |  2
+ hr   | Om    |     70 |  1
+ ops  | Dev   |    100 |  1
+ ops  | Isha  |    100 |  1
+ ops  | Neha  |     80 |  2
+(7 rows)</pre>
+    <p><code>dense_rank</code> counts distinct salaries, so both people on 150 are rank 1 and Asha (120) is rank 2. Karan (90) is rank 3 and drops out. In <code>ops</code> Dev and Isha tie at 100 and Neha is second.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. Longest login streak per user</h4>
+   <p>Using the <code>logins(username, day)</code> table, return each user's longest streak of consecutive days.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-sql">create table logins(username text, day date);
+insert into logins values ('asha','2026-01-01'),('asha','2026-01-02'),('asha','2026-01-03'),('asha','2026-01-05'),('asha','2026-01-06'),
+  ('ravi','2026-01-01'),('ravi','2026-01-03');
+
+with d as (
+  select username, day,
+         day - (row_number() over (partition by username order by day))::int as grp
+  from (select distinct username, day from logins) x
+),
+streaks as (
+  select username, count(*) as days
+  from d group by username, grp
+),
+ranked as (
+  select username, days,
+         row_number() over (partition by username order by days desc) as rn
+  from streaks
+)
+select username, days as longest_streak from ranked where rn = 1 order by username;</code></pre>
+<pre class="out"> username | longest_streak
+----------+----------------
+ asha     |              3
+ ravi     |              1
+(2 rows)</pre>
+    <p>Three CTEs, three named steps: build streak keys, count each streak, keep the biggest per user. Asha's best is 3 (Jan 1–3), Ravi's is 1.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>10. Share of total and cumulative share</h4>
+   <p>For <code>sales</code>, show each day's percentage of the grand total and the cumulative percentage by day.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-sql">create table sales(day date, amount int);
+insert into sales values ('2026-01-01',100),('2026-01-02',50),('2026-01-03',80),('2026-01-04',70),('2026-01-05',120),('2026-01-06',60);
+
+select day, amount,
+       round(100.0 * amount / sum(amount) over (), 1) as pct,
+       round(100.0 * sum(amount) over (order by day) / sum(amount) over (), 1) as cum_pct
+from sales
+order by day;</code></pre>
+<pre class="out">    day     | amount | pct  | cum_pct
+------------+--------+------+---------
+ 2026-01-01 |    100 | 20.8 |    20.8
+ 2026-01-02 |     50 | 10.4 |    31.3
+ 2026-01-03 |     80 | 16.7 |    47.9
+ 2026-01-04 |     70 | 14.6 |    62.5
+ 2026-01-05 |    120 | 25.0 |    87.5
+ 2026-01-06 |     60 | 12.5 |   100.0
+(6 rows)</pre>
+    <p>Two windows in one query: <code>over ()</code> is the grand total (480), <code>over (order by day)</code> is the running total. The last cumulative value is 100.0, which makes a handy sanity check.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What is a window function, and how is it different from GROUP BY?</h4>
+   <div class="say"><b>Say this:</b> "<code>GROUP BY</code> collapses rows into one per group. A window function computes a value over a set of related rows but keeps every row, so I can show a row's own columns next to a department average or a rank. The window is defined with <code>OVER</code>, using <code>PARTITION BY</code> for the groups and <code>ORDER BY</code> for the order inside them."</div>
+   <p class="fu"><b>Follow-up:</b> "Can you use one in WHERE?" No, they run after <code>WHERE</code>, so I filter in an outer query or CTE.</p></div>
+  <div class="qa"><h4>ROW_NUMBER vs RANK vs DENSE_RANK?</h4>
+   <div class="say"><b>Say this:</b> "All three number rows in a window. <code>row_number</code> is always unique, so ties get arbitrary different numbers. <code>rank</code> gives tied rows the same number and then skips, like 1, 1, 3. <code>dense_rank</code> gives ties the same number and doesn't skip: 1, 1, 2. For the nth highest salary I use <code>dense_rank</code>, for exactly one row per group I use <code>row_number</code> with a tie-breaker."</div></div>
+  <div class="qa"><h4>Find the second-highest salary.</h4>
+   <div class="say"><b>Say this:</b> "I'd rank salaries with <code>dense_rank() over (order by salary desc)</code> in a CTE and select the rows where the rank is 2, using <code>distinct</code>. Dense rank matters because two people on the top salary would otherwise hide the second value. A non-window version is <code>max(salary)</code> where salary is below the overall max. I'd ask what should happen if there's no second value, zero rows or NULL."</div></div>
+  <div class="qa"><h4>What is the window frame, and what's the difference between ROWS and RANGE?</h4>
+   <div class="say"><b>Say this:</b> "The frame is the subset of the partition used for each row's calculation. <code>ROWS</code> counts physical rows relative to the current one. <code>RANGE</code> works on values of the <code>ORDER BY</code> column, so rows with equal values, called peers, are all included together. The default with an <code>ORDER BY</code> is <code>RANGE UNBOUNDED PRECEDING</code> to current row, which is why tied rows show the same running total. For a running total I specify <code>ROWS</code> explicitly."</div></div>
+  <div class="qa"><h4>How would you compute month-over-month growth?</h4>
+   <div class="say"><b>Say this:</b> "Aggregate revenue by month, then use <code>lag(revenue) over (order by month)</code> to get last month's value on each row, and compute (revenue minus previous) divided by previous. The first month is NULL. I'd check for missing months, because <code>lag</code> takes the previous row, not the previous calendar month, and fill gaps with <code>generate_series</code> if needed."</div></div>
+  <div class="qa"><h4>What is a CTE, and when would you use a recursive one?</h4>
+   <div class="say"><b>Say this:</b> "A CTE names a subquery with <code>WITH</code>, so a long query reads as a series of steps. It's mostly about readability, not speed: in Postgres a plain CTE used once gets inlined. A recursive CTE has an anchor query and a step that refers to itself, joined by <code>UNION ALL</code>, and runs until the step returns nothing. I'd use it for hierarchies like an org chart or category tree, and I'd add a depth limit or <code>CYCLE</code> in case the data has loops."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

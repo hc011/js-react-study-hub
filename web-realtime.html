@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebSockets vs SSE vs polling (Web and APIs) · Study hub</title>
+<meta name="description" content="How each works, the trade-offs, reconnects and heartbeats, and scaling connections.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/web-realtime">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="WebSockets vs SSE vs polling (Web and APIs) · Study hub">
+<meta property="og:description" content="How each works, the trade-offs, reconnects and heartbeats, and scaling connections.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/web-realtime">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="web-realtime">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web" open><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready on" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="web-realtime">
+ <div class="crumb">Web and APIs</div>
+ <h1>WebSockets vs SSE vs polling</h1>
+ <p class="hook">HTTP lets the client ask. It has no built-in way for the server to tap you on the shoulder.</p>
+ <div class="meta"><span>About 30 min to read, 55 min to practise</span><button class="donebtn" data-done="web-realtime" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>There are four ways to get fresh data to a browser. Short polling asks on a timer: simple, but wasteful and late. Long polling holds the request open until there is news. SSE keeps one HTTP response open and streams text events from server to client, with reconnection built into the browser. A WebSocket upgrades the connection to a two-way message channel, which suits chat and collaboration, but you own heartbeats, reconnects with backoff and jitter, and scaling, usually with a pub/sub layer between servers.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: waiting for a parcel</h2>
+  <div class="analogy">
+   <p><b>Short polling</b> is walking to the gate every five minutes to see whether the parcel is there. Mostly it isn't, and when it is, it may have been sitting for a while.</p>
+   <p><b>Long polling</b> is standing at the gate until something arrives, taking it, and walking straight back to stand there again.</p>
+   <p><b>SSE</b> is a conveyor belt from the depot into your house. Parcels keep arriving on it, one way. <b>WebSocket</b> is a serving hatch that stays open: either side can pass things through at any moment.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>All four are answers to one problem: something changed on the server and the client should know soon.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Technique</th><th>Direction and delay</th><th>Cost and catch</th></tr></thead>
+   <tbody>
+    <tr><td><b>Short polling</b></td><td>Client asks. Delay up to one interval.</td><td>Many empty requests. Works everywhere.</td></tr>
+    <tr><td><b>Long polling</b></td><td>Client asks, server waits. Near instant.</td><td>One held request per client, re-sent after every message.</td></tr>
+    <tr><td><b>SSE</b></td><td>Server to client only. Near instant.</td><td>Plain HTTP, text only, browser reconnects for you.</td></tr>
+    <tr><td><b>WebSocket</b></td><td>Both ways. Near instant.</td><td>Its own message protocol. Text or binary. You handle reconnects.</td></tr>
+   </tbody>
+  </table></div>
+  <p>This page is about choosing and understanding them. Writing the endpoints in FastAPI is covered in <a href="/fa-realtime">Background tasks, WebSockets and SSE</a>, and the basics of requests and headers in <a href="/web-http">HTTP, REST and status codes</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>HTTP is request then response. The server can't start a conversation, partly because the client is usually behind a router or firewall that only lets replies back in. So every technique starts with the <b>client</b> opening a connection. The only question is how long it stays open and what flows through it.</p>
+  <p>An open connection is cheap while idle, if the server is built on an <a href="/event-loop">event loop</a>: a waiting socket is just a bit of memory and a callback, not a blocked thread. That is why one async process can hold thousands of quiet connections.</p>
+  <p>Why you should care: "how would you push this to the user?" comes up in chat, notification, dashboard and live score designs. The strong answer picks the <b>simplest</b> option that meets the delay and direction needs, then says how it survives drops and scales.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. Short polling: cheap to build, costly to run</h3>
+  <p>Ask every N seconds. Here a message appears at second 7 and second 8, and the client polls every 5 seconds for 20 seconds.</p>
+<pre><code class="language-js">const arrivals = [7, 8];   // second at which each message appears
+let delivered = 0, empty = 0;
+
+for (let t = 5; t &lt;= 20; t += 5) {
+  const ready = arrivals.filter(a =&gt; a &lt;= t).slice(delivered);
+  if (ready.length === 0) empty++;
+  for (const a of ready) console.log(`message from ${a}s seen at ${t}s`);
+  delivered += ready.length;
+}
+console.log(`requests: 4, empty: ${empty}`);</code></pre>
+<pre class="out">message from 7s seen at 10s
+message from 8s seen at 10s
+requests: 4, empty: 3</pre>
+  <p>Three of four requests did nothing, and a message still waited 3 seconds. Shorten the interval and you get less delay but more waste. With 10,000 users polling every 5 seconds you serve 2,000 requests a second even when nothing happens.</p>
+
+  <h3>2. Long polling: the server holds the request</h3>
+  <p>The client asks, and the server doesn't answer until it has something or a timeout passes. Then the client immediately asks again.</p>
+<pre><code class="language-python">import asyncio
+
+async def long_poll(queue, timeout):
+    try:
+        msg = await asyncio.wait_for(queue.get(), timeout)
+        return 200, msg
+    except TimeoutError:
+        return 204, None            # nothing yet: client asks again
+
+async def main():
+    queue = asyncio.Queue()
+    loop = asyncio.get_running_loop()
+    loop.call_later(0.15, queue.put_nowait, "order shipped")
+
+    for attempt in (1, 2, 3):
+        print(attempt, await long_poll(queue, timeout=0.1))
+
+asyncio.run(main())</code></pre>
+<pre class="out">1 (204, None)
+2 (200, 'order shipped')
+3 (204, None)</pre>
+  <pre class="diagram">client                         server
+  │── GET /updates ──────────────►│
+  │                               │  waits...
+  │◄───────────── 200 message ────│  news arrives
+  │── GET /updates ──────────────►│  ask again at once
+  │                               │  waits...
+  │◄───────────── 204 (timeout) ──│  nothing happened
+  │── GET /updates ──────────────►│</pre>
+  <p>Messages can arrive in the gap between two requests, so the server must keep them in a queue per client (or the client must send "give me everything after id 41"), not just fire and forget.</p>
+
+  <h3>3. SSE: one response that never ends</h3>
+  <p><b>Server-Sent Events</b> is a normal response with <code>Content-Type: text/event-stream</code>. The body is UTF-8 text. Each line is <code>field: value</code>, and a <b>blank line ends the event</b>.</p>
+<pre><code class="language-http">HTTP/1.1 200 OK
+Content-Type: text/event-stream
+Cache-Control: no-cache
+
+: this line is a comment, often used as a keep-alive
+retry: 3000
+
+event: price
+id: 42
+data: {"symbol": "ABC", "price": 101}
+
+data: two data lines
+data: become one message
+</code></pre>
+  <p>The fields are <code>data</code>, <code>event</code> (a name, default <code>message</code>), <code>id</code> and <code>retry</code> (milliseconds to wait before reconnecting). The network delivers bytes in arbitrary chunks, so a parser must <b>buffer</b> until it sees the blank line. This is what you write when you read an LLM stream from a <code>fetch</code> POST, where <code>EventSource</code> can't help.</p>
+<pre><code class="language-js">function createParser(onEvent) {
+  let buffer = "";
+  return function feed(chunk) {
+    buffer += chunk;
+    const blocks = buffer.split("\n\n");
+    buffer = blocks.pop();               // last piece is unfinished
+    for (const block of blocks) {
+      const event = { type: "message", data: [] };
+      for (const line of block.split("\n")) {
+        if (line.startsWith(":")) continue;          // comment
+        const i = line.indexOf(":");
+        const field = i &lt; 0 ? line : line.slice(0, i);
+        const value = i &lt; 0 ? "" : line.slice(i + 1).replace(/^ /, "");
+        if (field === "data") event.data.push(value);
+        else if (field === "event") event.type = value;
+        else if (field === "id") event.id = value;
+      }
+      if (event.data.length) onEvent({ ...event, data: event.data.join("\n") });
+    }
+  };
+}
+
+const feed = createParser(e =&gt; console.log(JSON.stringify(e)));
+feed(": ping\n\nevent: price\nid: 4");
+console.log("-- first chunk done");
+feed("2\ndata: 101\n\ndata: two\nda");
+feed("ta: lines\n\ndata: never finished");</code></pre>
+<pre class="out">-- first chunk done
+{"type":"price","data":"101","id":"42"}
+{"type":"message","data":"two\nlines"}</pre>
+  <p class="cap">A simplified parser: it assumes <code>\n</code> line endings (the spec also allows <code>\r\n</code> and <code>\r</code>).</p>
+  <p>With <code>new EventSource(url)</code> you get parsing and reconnection for free. After a drop the browser reconnects and, if it has seen an <code>id</code>, sends it back in a <code>Last-Event-ID</code> header so the server can replay what was missed. The server has to do the replaying.</p>
+
+  <h3>4. WebSocket: the upgrade handshake</h3>
+  <p>A WebSocket starts life as an HTTP GET that asks to switch protocols.</p>
+<pre><code class="language-http">GET /chat HTTP/1.1
+Host: example.com
+Upgrade: websocket
+Connection: Upgrade
+Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==
+Sec-WebSocket-Version: 13
+Origin: https://example.com
+
+HTTP/1.1 101 Switching Protocols
+Upgrade: websocket
+Connection: Upgrade
+Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=</code></pre>
+  <p>The server proves it understood by hashing the client's key with a fixed string from the spec. It is not authentication or encryption, it just stops a non-WebSocket server from accidentally "accepting".</p>
+<pre><code class="language-python">import base64, hashlib
+
+GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"   # fixed by RFC 6455
+
+def accept_value(key):
+    digest = hashlib.sha1((key + GUID).encode()).digest()
+    return base64.b64encode(digest).decode()
+
+print(accept_value("dGhlIHNhbXBsZSBub25jZQ=="))</code></pre>
+<pre class="out">s3pPLMBiTxaQ9kYGzzhZRbK+xOo=</pre>
+
+  <h3>5. Frames: what travels after the upgrade</h3>
+  <p>After <code>101</code>, both sides send <b>frames</b>: a few header bytes, then the payload. The header holds a "final piece" bit, an <b>opcode</b> (text <code>0x1</code>, binary <code>0x2</code>, close <code>0x8</code>, ping <code>0x9</code>, pong <code>0xA</code>) and the length. Frames from the client are always <b>masked</b> (XORed with a random 4-byte key), which protects old proxies from being tricked by crafted bytes. Masking is not secrecy: use <code>wss://</code> for that.</p>
+<pre><code class="language-python">def decode(frame):
+    fin = bool(frame[0] &amp; 0x80)
+    opcode = frame[0] &amp; 0x0F
+    masked = bool(frame[1] &amp; 0x80)
+    length = frame[1] &amp; 0x7F          # 126 and 127 mean "longer, read more"
+    pos = 2
+    payload = frame[pos:]
+    if masked:
+        key, data = frame[pos:pos + 4], frame[pos + 4:]
+        payload = bytes(b ^ key[i % 4] for i, b in enumerate(data))
+    return fin, opcode, masked, length, payload
+
+# the masked "Hello" example from the spec
+frame = bytes.fromhex("818537fa213d7f9f4d5158")
+print(decode(frame))
+print(len(frame), "bytes on the wire for 5 bytes of text")</code></pre>
+<pre class="out">(True, 1, True, 5, b'Hello')
+11 bytes on the wire for 5 bytes of text</pre>
+  <p>Compare that with a polling request, where headers and cookies are often hundreds of bytes before any data.</p>
+
+  <h3>6. A real WebSocket round trip</h3>
+  <p>FastAPI's test client speaks the protocol in process, so you can see the message flow without a browser.</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+log = []
+
+@app.websocket("/ws/{name}")
+async def chat(ws: WebSocket, name: str):
+    await ws.accept()                       # this sends the 101
+    await ws.send_json({"system": f"hi {name}"})
+    try:
+        while True:
+            text = await ws.receive_text()
+            await ws.send_json({"from": name, "text": text})
+    except WebSocketDisconnect as e:
+        log.append(f"{name} left with code {e.code}")
+
+client = TestClient(app)
+with client.websocket_connect("/ws/asha") as ws:
+    print(ws.receive_json())                # server spoke first
+    ws.send_text("hello")
+    ws.send_text("bye")
+    print(ws.receive_json())
+    print(ws.receive_json())
+print(log)</code></pre>
+<pre class="out">{'system': 'hi asha'}
+{'from': 'asha', 'text': 'hello'}
+{'from': 'asha', 'text': 'bye'}
+['asha left with code 1000']</pre>
+  <p>Note what SSE and polling can't do here: the server pushed first, and the client sent two messages without waiting. Code <code>1000</code> means a normal close. <code>1006</code> is what the browser reports when the connection just vanished without a close frame.</p>
+
+  <h3>7. Reconnect with backoff and jitter</h3>
+  <p>Connections drop: phones change networks, laptops sleep, servers deploy. If every client retries at once, a restarted server is knocked over again. So wait longer after each failure (<b>exponential backoff</b>), cap it, and add randomness (<b>jitter</b>) so clients spread out. "Full jitter" picks a random delay between zero and the backoff value.</p>
+<pre><code class="language-python">import random
+
+def delays(attempts, base=1.0, cap=30.0, rng=None):
+    for attempt in range(attempts):
+        ceiling = min(cap, base * 2 ** attempt)
+        yield ceiling, (rng.uniform(0, ceiling) if rng else ceiling)
+
+rng = random.Random(7)              # seeded so the output repeats
+for ceiling, wait in delays(7, rng=rng):
+    print(f"ceiling {ceiling:&gt;4}s   wait {wait:5.2f}s")</code></pre>
+<pre class="out">ceiling  1.0s   wait  0.32s
+ceiling  2.0s   wait  0.30s
+ceiling  4.0s   wait  2.60s
+ceiling  8.0s   wait  0.58s
+ceiling 16.0s   wait  8.57s
+ceiling 30.0s   wait 10.96s
+ceiling 30.0s   wait  1.76s</pre>
+  <p>Reset the attempt counter only after a connection has proved healthy. And reconnecting is half the job: you also need to <b>resync</b>. Send the last message id you saw and let the server send what you missed.</p>
+
+  <h3>8. Heartbeats: noticing a dead connection</h3>
+  <p>A connection can die silently: the phone enters a tunnel and no close frame is ever sent. Both ends think it is open. Proxies also close connections that stay quiet, often after somewhere between 30 and 120 seconds. A <b>heartbeat</b> solves both: send something small on a timer, and if nothing comes back in time, close and reconnect.</p>
+<pre><code class="language-js">const PING_EVERY = 20, PONG_TIMEOUT = 10;   // seconds
+const networkDiesAt = 45;
+let waitingSince = null;
+
+for (let t = 1; t &lt;= 90; t++) {
+  if (waitingSince !== null &amp;&amp; t - waitingSince &gt;= PONG_TIMEOUT) {
+    console.log(`${t}s no pong, close and reconnect`);
+    break;
+  }
+  if (t % PING_EVERY === 0) {
+    const alive = t &lt; networkDiesAt;
+    console.log(`${t}s ping -&gt; ${alive ? "pong" : "silence"}`);
+    waitingSince = alive ? null : t;
+  }
+}</code></pre>
+<pre class="out">20s ping -&gt; pong
+40s ping -&gt; pong
+60s ping -&gt; silence
+70s no pong, close and reconnect</pre>
+  <p>WebSocket has ping and pong frames, and servers can send them, but the browser's <code>WebSocket</code> API gives JavaScript no way to send or see them. For the client to detect a dead link you send your own <code>{"type":"ping"}</code> messages. For SSE, a comment line every so often keeps proxies happy.</p>
+
+  <h3>9. Scaling: the connection lives on one server</h3>
+  <p>A held connection belongs to one process. Asha is connected to server 1, Ravi to server 2. When Asha sends Ravi a message, server 1 has no socket for him. The usual fix is <b>pub/sub</b>: servers publish to a shared channel (Redis, a message broker) and each delivers to its own sockets.</p>
+  <pre class="diagram">  Asha              Ravi
+   │                 ▲
+   ▼                 │
+┌──────────┐    ┌──────────┐
+│ server 1 │    │ server 2 │
+└────┬─────┘    └────▲─────┘
+     │ publish       │ deliver
+     ▼               │
+┌───────────────────────────┐
+│  pub/sub channel (Redis)  │
+└───────────────────────────┘</pre>
+<pre><code class="language-python">class Broker:                       # stands in for Redis pub/sub
+    def __init__(self):
+        self.servers = []
+    def publish(self, to, text):
+        for s in self.servers:      # every server hears every message
+            s.deliver(to, text)
+
+class Server:
+    def __init__(self, name, broker):
+        self.name, self.broker, self.sockets = name, broker, {}
+        broker.servers.append(self)
+    def deliver(self, to, text):
+        if to in self.sockets:      # only the holder of the socket acts
+            self.sockets[to].append(f"{text} (via {self.name})")
+
+broker = Broker()
+s1, s2 = Server("server-1", broker), Server("server-2", broker)
+s1.sockets["asha"], s2.sockets["ravi"] = [], []
+
+s1.broker.publish("ravi", "hi")     # sent from Asha's server
+s1.broker.publish("meera", "yo")    # offline: nobody has her socket
+print(s2.sockets["ravi"])
+print(s1.sockets["asha"])</code></pre>
+<pre class="out">['hi (via server-2)']
+[]</pre>
+  <p>Notice Meera's message simply vanished. Redis pub/sub behaves the same way: no storage, at most once. Save messages in a database first, then publish, so offline users can catch up.</p>
+  <p><b>Sticky sessions</b> (the load balancer keeps sending a client to the same server) matter when a logical session spans several requests, as with long polling state or libraries that fall back to polling, like Socket.IO. One WebSocket is a single connection, so it stays put by nature. Stickiness does not replace pub/sub. Also plan for deploys: close connections gradually, or everyone reconnects in the same second.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Six connections per domain on HTTP/1.1</h4>
+    <p>A browser allows about six HTTP/1.1 connections per domain, across all tabs. A few tabs with SSE streams can use them all up. Over HTTP/2 the streams share one connection and the limit is far higher.</p></div>
+   <div class="g"><h4>A proxy buffers your stream</h4>
+    <p>SSE works locally, then arrives in one lump in production. Some proxies buffer responses until they finish. Turn buffering off for that route and raise idle timeouts.</p></div>
+   <div class="g"><h4>WebSockets skip the same-origin policy</h4>
+    <p>CORS doesn't apply to them, and cookies are sent with the handshake. Check the <code>Origin</code> header on the server, or another site can open a socket as your logged-in user.</p></div>
+   <div class="g"><h4>No custom headers from the browser</h4>
+    <p>Neither <code>new WebSocket()</code> nor <code>new EventSource()</code> lets you set an <code>Authorization</code> header. Use a cookie, or send a short-lived ticket in the first message. A long-lived token in the URL ends up in logs.</p></div>
+   <div class="g"><h4>Auth is checked once</h4>
+    <p>A socket opened at 10:00 can still be open after the user's access has been revoked. Close connections on logout or expiry.</p></div>
+   <div class="g"><h4>Slow consumers</h4>
+    <p>If the server produces faster than a client reads, messages pile up in memory. Bound each client's queue, then drop, merge or disconnect. This is <b>backpressure</b>.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>LLM chat answers that appear word by word are usually SSE over a POST.</li>
+    <li>Build logs, job progress and notification bells fit SSE or plain polling.</li>
+    <li>Chat, multiplayer and collaborative editors use WebSockets.</li>
+    <li>In React, open the connection in <a href="/use-effect">an effect</a> and close it in the cleanup, or StrictMode leaves you with two.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>A connection manager (user to sockets), and an observer or pub/sub pattern for rooms.</li>
+    <li>A reconnecting client is a small state machine: connecting, open, waiting to retry, closed.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>A gateway layer holds connections, separate from the services that do the work. See <a href="/hld-chat">chat and notifications</a>.</li>
+    <li>Capacity is counted in open connections and memory, not just requests per second.</li>
+    <li>Presence (who is online) falls out of heartbeats with an expiry.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://javascript.info/websocket">javascript.info: WebSocket</a><span>Handshake, frames, close codes and a small chat, explained from the browser side.</span></li>
+   <li><span class="tag read">Read</span><a href="https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events">Using server-sent events (MDN)</a><span>The event stream format and the connection limit.</span></li>
+   <li><span class="tag read">Read</span><a href="https://javascript.info/long-polling">javascript.info: Long polling</a><span>A short, working client and server.</span></li>
+   <li><span class="tag read">Read</span><a href="https://websockets.readthedocs.io/en/stable/topics/keepalive.html">Keepalive and latency (websockets docs)</a><span>Why pings exist, proxy timeouts, and the browser API gap.</span></li>
+   <li><span class="tag read">Read</span><a href="https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/">Exponential Backoff and Jitter (AWS Architecture Blog)</a><span>Graphs showing why randomness beats plain backoff.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Where does each event end?</h4>
+<pre><code class="language-js">const stream = "data: a\ndata: b\n\n: hi\n\ndata:c\n\ndata: d\n";
+const blocks = stream.split("\n\n");
+const tail = blocks.pop();
+
+for (const block of blocks) {
+  const data = block.split("\n")
+    .filter(l =&gt; l.startsWith("data:"))
+    .map(l =&gt; l.slice(5).replace(/^ /, ""));
+  if (data.length) console.log(JSON.stringify(data.join("\n")));
+}
+console.log("waiting:", JSON.stringify(tail));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">"a\nb"
+"c"
+waiting: "data: d\n"</pre>
+    <p>Two <code>data</code> lines join with a newline. The comment block has no data, so no event fires. The space after the colon is optional. <code>d</code> has no blank line yet, so it isn't an event.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Who connects when?</h4>
+<pre><code class="language-js">const delay = attempt =&gt; Math.min(8, 2 ** attempt);
+let clock = 0;
+for (let attempt = 0; attempt &lt; 6; attempt++) {
+  clock += delay(attempt);
+  console.log(`retry ${attempt + 1} at ${clock}s`);
+}</code></pre>
+   <p>1,000 clients disconnect at the same instant and all run this. How many hit the server at second 7?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">retry 1 at 1s
+retry 2 at 3s
+retry 3 at 7s
+retry 4 at 15s
+retry 5 at 23s
+retry 6 at 31s</pre>
+    <p>All 1,000. Backoff without jitter keeps them in step: the spikes get further apart but no smaller.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. A socket that gets closed</h4>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI, WebSocket
+from fastapi.testclient import TestClient
+from starlette.websockets import WebSocketDisconnect
+
+app = FastAPI()
+
+@app.websocket("/ws")
+async def ws_endpoint(ws: WebSocket, ticket: str = ""):
+    if ticket != "good":
+        await ws.close(code=1008)
+        return
+    await ws.accept()
+    await ws.send_text("welcome")
+    await ws.close()
+
+client = TestClient(app)
+for ticket in ("good", "bad"):
+    try:
+        with client.websocket_connect(f"/ws?ticket={ticket}") as ws:
+            print(ws.receive_text())
+            print(ws.receive_text())
+    except WebSocketDisconnect as e:
+        print(ticket, "closed", e.code)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">welcome
+good closed 1000
+bad closed 1008</pre>
+    <p>The good ticket gets one message, then a normal close. The bad one is rejected before <code>accept</code>, so it never becomes a socket. <code>1008</code> means policy violation.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>4. The stream that delivers nothing</h4>
+<pre><code class="language-python">def sse(event_id, text):
+    return f"id: {event_id}\ndata: {text}\n"
+
+stream = sse(1, "started") + sse(2, "line one\nline two")
+complete = stream.split("\n\n")[:-1]
+print(len(complete), "events dispatched")</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">0 events dispatched</pre>
+    <p>No blank line, so the client keeps buffering forever. There's a second bug: a newline inside the text starts a line with no <code>data:</code> prefix, which is silently ignored.</p>
+<pre><code class="language-python">def sse(event_id, text):
+    data = "".join(f"data: {line}\n" for line in text.split("\n"))
+    return f"id: {event_id}\n{data}\n"
+
+stream = sse(1, "started") + sse(2, "line one\nline two")
+complete = stream.split("\n\n")[:-1]
+print(len(complete), "events dispatched")
+print(complete[1])</code></pre>
+<pre class="out">2 events dispatched
+id: 2
+data: line one
+data: line two</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>5. Backoff that never backs off</h4>
+<pre><code class="language-js">let attempt = 0;
+function onOpen()  { attempt = 0; }
+function onClose() { console.log(`retry in ${2 ** attempt++}s`); }
+
+// the server accepts the socket, then crashes at once, four times
+for (let i = 0; i &lt; 4; i++) { onOpen(); onClose(); }</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">retry in 1s
+retry in 1s
+retry in 1s
+retry in 1s</pre>
+    <p>"Opened" isn't the same as "working". Reset only if the connection stayed up for a while (or after the first real message).</p>
+<pre><code class="language-js">let attempt = 0, openedAt = 0;
+function onOpen(now)  { openedAt = now; }
+function onClose(now) {
+  if (now - openedAt &gt;= 10) attempt = 0;      // it was stable
+  console.log(`retry in ${Math.min(30, 2 ** attempt++)}s`);
+}
+
+for (let i = 0; i &lt; 4; i++) { onOpen(i); onClose(i); }
+onOpen(100); onClose(160);                    // a good long session</code></pre>
+<pre class="out">retry in 1s
+retry in 2s
+retry in 4s
+retry in 8s
+retry in 1s</pre>
+    <p>Add jitter on top before using it for real.</p>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>6. Replay after reconnect</h4>
+   <p>Build a <code>Channel</code> that keeps the last N messages with increasing ids. <code>since(last_id)</code> returns what a reconnecting client missed, and says so when the gap is too old to replay.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">from collections import deque
+
+class Channel:
+    def __init__(self, keep=3):
+        self.buffer = deque(maxlen=keep)
+        self.last_id = 0
+
+    def publish(self, text):
+        self.last_id += 1
+        self.buffer.append((self.last_id, text))
+
+    def since(self, last_seen):
+        oldest = self.buffer[0][0] if self.buffer else self.last_id + 1
+        if last_seen &lt; oldest - 1:
+            return "reload"              # some messages are gone for good
+        return [m for m in self.buffer if m[0] &gt; last_seen]
+
+ch = Channel(keep=3)
+for text in "abcde":
+    ch.publish(text)
+
+print(ch.since(5))
+print(ch.since(3))
+print(ch.since(2))
+print(ch.since(1))</code></pre>
+<pre class="out">[]
+[(4, 'd'), (5, 'e')]
+[(3, 'c'), (4, 'd'), (5, 'e')]
+reload</pre>
+    <p>The buffer must be shared between servers in a real system (a Redis stream or a database table), since the client may reconnect elsewhere.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. A reconnecting client</h4>
+   <p>Write <code>connect(open, schedule)</code>: it opens a socket, queues messages sent while disconnected, flushes them on open, and reconnects with capped backoff unless you called <code>stop()</code>. The socket and timer are passed in, so you can test it without a network.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">function connect(open, schedule) {
+  let socket, ready = false, stopped = false, attempt = 0;
+  const outbox = [];
+
+  function start() {
+    socket = open();
+    socket.onopen = () =&gt; {
+      ready = true;
+      attempt = 0;      // production: only after it proves stable
+      while (outbox.length) socket.send(outbox.shift());
+    };
+    socket.onclose = () =&gt; {
+      ready = false;
+      if (!stopped) schedule(start, Math.min(8000, 500 * 2 ** attempt++));
+    };
+  }
+  start();
+  return {
+    send: m =&gt; (ready ? socket.send(m) : outbox.push(m)),
+    stop: () =&gt; { stopped = true; socket.onclose(); },
+  };
+}
+
+// test with fakes
+const sockets = [], timers = [];
+const client = connect(
+  () =&gt; {
+    const s = { send: m =&gt; console.log(`socket ${sockets.length} got ${m}`) };
+    sockets.push(s);
+    return s;
+  },
+  (fn, ms) =&gt; { console.log(`retry in ${ms}ms`); timers.push(fn); },
+);
+
+client.send("a");            // queued
+sockets[0].onopen();         // flushed
+sockets[0].onclose();        // dropped
+client.send("b");            // queued again
+timers.shift()();            // timer fires
+sockets[1].onclose();        // fails to open
+timers.shift()();
+sockets[2].onopen();
+client.stop();
+console.log("pending timers:", timers.length);</code></pre>
+<pre class="out">socket 1 got a
+retry in 500ms
+retry in 1000ms
+socket 3 got b
+pending timers: 0</pre>
+    <p>Say what's missing: jitter, a heartbeat, a limit on the outbox, and message ids so a resend isn't processed twice.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>WebSockets, SSE or polling: how do you choose?</h4>
+   <div class="say"><b>Say this:</b> "I start with direction and delay. If a few seconds of delay is fine, I poll, because it's plain HTTP and easy to run. If only the server needs to push, like notifications or token streaming, I use SSE, which reconnects on its own. If both sides talk often, like chat or shared editing, I use WebSockets and accept the extra work."</div></div>
+  <div class="qa"><h4>How does a WebSocket connection get established?</h4>
+   <div class="say"><b>Say this:</b> "The client sends an HTTP GET with <code>Upgrade: websocket</code> and a random key. The server replies <code>101 Switching Protocols</code> with a hash of that key. From then on the same connection carries frames in both directions, with opcodes for text, binary, close, ping and pong."</div>
+   <p class="fu"><b>Follow-up:</b> "What about HTTP/2?" There is an extension (RFC 8441) that runs a WebSocket inside one HTTP/2 stream, if both ends support it.</p></div>
+  <div class="qa"><h4>How do you scale WebSockets to many servers?</h4>
+   <div class="say"><b>Say this:</b> "Each connection is pinned to one server, so I put a pub/sub layer between them. Messages are stored first, then published, and the server holding the recipient's socket delivers it. I track connections per node, raise file descriptor limits, and drain slowly during deploys."</div>
+   <p class="fu"><b>Follow-up:</b> "What if the recipient is offline?" Pub/sub drops it, so they fetch from the database on reconnect using their last seen id, and get a push notification meanwhile.</p></div>
+  <div class="qa"><h4>Why add jitter to reconnects?</h4>
+   <div class="say"><b>Say this:</b> "When a server restarts, all its clients disconnect together. With plain exponential backoff they also retry together, so the load arrives in waves. A random delay spreads them out."</div></div>
+  <div class="qa"><h4>How do you detect a dead connection?</h4>
+   <div class="say"><b>Say this:</b> "TCP may not notice for a long time, so I use heartbeats. The server pings and drops clients that don't answer. The browser API hides ping frames, so the client uses application level ping messages and reconnects if nothing arrives in time."</div></div>
+  <div class="qa"><h4>Why pick SSE over WebSockets for streaming an LLM answer?</h4>
+   <div class="say"><b>Say this:</b> "The stream only goes one way, and SSE is ordinary HTTP, so my auth, logging and load balancing work unchanged. The prompt goes in a POST body and I parse the stream from <code>fetch</code>. Stopping generation is just aborting the request."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

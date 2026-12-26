@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The this keyword (JavaScript) · Study hub</title>
+<meta name="description" content="How this is decided at call time, call/apply/bind, arrow functions, and why passing a method as a callback breaks it.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/this-keyword">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="The this keyword (JavaScript) · Study hub">
+<meta property="og:description" content="How this is decided at call time, call/apply/bind, arrow functions, and why passing a method as a callback breaks it.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/this-keyword">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="this-keyword">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready on" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="this-keyword">
+ <div class="crumb">JavaScript core</div>
+ <h1>The <code>this</code> keyword</h1>
+ <p class="hook"><code>this</code> isn't where the function lives. It's who called it.</p>
+ <div class="meta"><span>About 25 min to read, 50 min to practise</span><button class="donebtn" data-done="this-keyword" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>For a normal function, <code>this</code> is decided when it's called, by how it's called. <code>obj.method()</code> gives <code>obj</code>. A plain <code>fn()</code> gives <code>undefined</code> in strict mode. <code>new Fn()</code> gives the new object. <code>call</code>, <code>apply</code> and <code>bind</code> give whatever you pass. Arrow functions don't have their own <code>this</code>; they use the <code>this</code> of the code around them. Most bugs come from passing a method as a callback, which separates it from its object.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: the word "me"</h2>
+  <div class="analogy">
+   <p><code>this</code> works like the word <b>"me"</b>. The sentence "give me the file" means something different depending on who says it. The words don't change; the speaker does.</p>
+   <p>A method is a line of script. <code>this</code> is <b>whoever is performing it right now</b>. Hand the same script to a different actor and "me" means them.</p>
+   <p>An arrow function is a <b>voice recording</b>. It plays back the voice of whoever was speaking when it was recorded, no matter who presses play later.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p><code>this</code> is a hidden parameter every regular function gets. You never declare it; the caller fills it in. That's why the same function can give different <code>this</code> values on different calls.</p>
+  <p>There are four ways a regular function gets called, and each fills <code>this</code> differently: as a method, with <code>new</code>, with <code>call</code>/<code>apply</code>/<code>bind</code>, or as a plain function. Arrow functions skip all four and borrow <code>this</code> from where they were written.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it's designed this way</h2>
+  <p>Dynamic <code>this</code> lets one function serve many objects. Every array shares one <code>push</code> on <code>Array.prototype</code>, and every instance of your class shares the same methods. That only works if the method finds out which object it's working on at call time.</p>
+  <p>The cost is that a method torn away from its object forgets who it belonged to. Arrow functions were added in 2015 largely to fix that inside callbacks.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How to work out this, every time</h2>
+  <h3>Look at the call, not the definition</h3>
+<pre><code class="language-js">"use strict";
+
+function whoAmI() {
+  return this ? this.name : this;
+}
+
+const asha = { name: "Asha", whoAmI };
+const ravi = { name: "Ravi", whoAmI };
+
+console.log(asha.whoAmI());   // same function...
+console.log(ravi.whoAmI());   // ...different caller
+console.log(whoAmI());        // nobody to the left of the dot</code></pre>
+<pre class="out">Asha
+Ravi
+undefined</pre>
+<pre class="diagram">asha.whoAmI()     →  this = asha        what's left of the dot, at call time
+ravi.whoAmI()     →  this = ravi
+whoAmI()          →  this = undefined   no dot (strict mode)
+
+const f = asha.whoAmI;
+f()               →  this = undefined   the dot was lost when you copied it</pre>
+
+  <h3>The five questions, in order</h3>
+  <p>Ask these top to bottom and stop at the first yes. This order is also the priority order when two rules seem to apply.</p>
+  <div class="flow">
+   <div class="fs"><div class="q"><b>Is it an arrow function?</b></div><div class="a">Yes: <b>this</b> is whatever it is in the code around where the arrow was written. Nothing at call time changes it, not even <code>bind</code>.</div></div>
+   <div class="fs"><div class="q"><b>Was it called with <code>new</code>?</b></div><div class="a">Yes: <b>this</b> is the brand-new object being built.</div></div>
+   <div class="fs"><div class="q"><b>Is it bound, or called with <code>call</code> / <code>apply</code>?</b></div><div class="a">Yes: <b>this</b> is the object you passed in.</div></div>
+   <div class="fs"><div class="q"><b>Was it called as <code>something.fn()</code>?</b></div><div class="a">Yes: <b>this</b> is <code>something</code>, the thing left of the dot.</div></div>
+   <div class="fs"><div class="q"><b>None of the above</b></div><div class="a"><b>undefined</b> in strict mode, ES modules and classes. The global object in old sloppy scripts.</div></div>
+  </div>
+
+  <h3>call, apply and bind</h3>
+<pre><code class="language-js">function intro(greeting, end) {
+  return `${greeting}, I'm ${this.name}${end}`;
+}
+const user = { name: "Asha" };
+
+console.log(intro.call(user, "Hi", "!"));        // args one by one
+console.log(intro.apply(user, ["Hello", "."]));  // args as an array
+const introAsha = intro.bind(user, "Namaste");   // new function, this locked
+console.log(introAsha("!!"));</code></pre>
+<pre class="out">Hi, I'm Asha!
+Hello, I'm Asha.
+Namaste, I'm Asha!!</pre>
+  <p class="cap">Memory hook: <b>call</b> takes commas, <b>apply</b> takes an array, <b>bind</b> is for later.</p>
+
+  <h3>What new actually does</h3>
+<pre><code class="language-js">function Car(brand) {
+  // new has already done: this = {}, linked to Car.prototype
+  this.brand = brand;
+  // ...and will return this automatically
+}
+const car = new Car("Tata");
+console.log(car.brand, car instanceof Car);</code></pre>
+<pre class="out">Tata true</pre>
+  <p><code>new</code> does four things: creates an empty object, links it to <code>Car.prototype</code>, calls <code>Car</code> with <code>this</code> set to that object, and returns it (unless the function returns a different object itself).</p>
+
+  <h3>Arrow functions borrow this</h3>
+<pre><code class="language-js">"use strict";
+const team = {
+  name: "Platform",
+  members: ["Asha", "Ravi"],
+  listRegular() {
+    return this.members.map(function (m) {
+      return `${m} (${this &amp;&amp; this.name})`;   // plain call from map: no this
+    });
+  },
+  listArrow() {
+    return this.members.map((m) =&gt; `${m} (${this.name})`);   // borrows listArrow's this
+  },
+};
+console.log(team.listRegular());
+console.log(team.listArrow());</code></pre>
+<pre class="out">[ 'Asha (undefined)', 'Ravi (undefined)' ]
+[ 'Asha (Platform)', 'Ravi (Platform)' ]</pre>
+<pre class="diagram">team.listArrow()            this = team
+   └─ (m) =&gt; ...this.name   arrow: no own this, looks outward
+                            like any closure variable → team</pre>
+
+  <h3>Classes: methods vs arrow fields</h3>
+<pre><code class="language-js">class Counter {
+  count = 0;
+  increment() { this.count++; }               // on the prototype, shared
+  incrementArrow = () =&gt; { this.count++; };   // own copy per instance, this locked
+}
+
+const c = new Counter();
+const { incrementArrow } = c;
+incrementArrow();
+incrementArrow();
+console.log(c.count);
+
+const { increment } = c;
+try { increment(); } catch (e) { console.log(e.constructor.name); }</code></pre>
+<pre class="out">2
+TypeError</pre>
+  <p>Class bodies are always strict, so a detached method gets <code>this = undefined</code> and crashes. Arrow fields survive being passed around, at the cost of one function copy per instance.</p>
+
+  <h3>Top-level this depends on where you are</h3>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Where</th><th>Top-level this</th></tr></thead>
+   <tbody>
+    <tr><td>Browser, classic script</td><td><code>window</code></td></tr>
+    <tr><td>ES module (browser or Node)</td><td><code>undefined</code></td></tr>
+    <tr><td>Node, CommonJS file</td><td><code>module.exports</code>, an empty object</td></tr>
+   </tbody>
+  </table></div>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Passing a method as a callback drops this</h4>
+    <p><code>setTimeout(obj.save)</code>, <code>items.forEach(cart.add)</code> and <code>button.addEventListener("click", this.handle)</code> all hand over the bare function. Whoever calls it later doesn't use your dot. Wrap it (<code>() =&gt; cart.add(x)</code>), bind it, or use an arrow field.</p></div>
+   <div class="g"><h4>An arrow function as an object method</h4>
+<pre><code class="language-js">const account = {
+  balance: 100,
+  show: () =&gt; this.balance,   // this is NOT account
+};</code></pre>
+    <p>The arrow borrows <code>this</code> from the code around the object literal, which is the module or global scope. Use method shorthand: <code>show() { return this.balance; }</code>.</p></div>
+   <div class="g"><h4>A regular function inside a method</h4>
+    <p>A <code>function tick() {}</code> declared inside a method and called as <code>tick()</code> is a plain call, so it doesn't get the method's <code>this</code>. Make it an arrow.</p></div>
+   <div class="g"><h4>Event listeners</h4>
+    <p>With a regular function, <code>this</code> is the element the listener is attached to (same as <code>event.currentTarget</code>). With an arrow, it's the outer <code>this</code>. Prefer <code>event.currentTarget</code>; it's clearer either way.</p></div>
+   <div class="g"><h4>bind only works once</h4>
+    <p><code>fn.bind(a).bind(b)</code> is still bound to <code>a</code>. And arrow functions ignore <code>bind</code>, <code>call</code> and <code>apply</code> completely.</p></div>
+   <div class="g"><h4>Destructuring a method off an object</h4>
+    <p><code>const { add } = cart; add("pen")</code> is the same as copying the method into a variable: the dot is gone.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>Classes for services, models and SDK clients, where every method reads state from <code>this</code>.</li>
+    <li>Older React class components with <code>this.handleClick = this.handleClick.bind(this)</code> in the constructor. You'll meet them in legacy codebases.</li>
+    <li>Chaining APIs that <code>return this</code>: query builders, test assertions like <code>expect(x).toBe(y)</code>, request builders.</li>
+    <li>Node's <code>EventEmitter</code> calls listeners with <code>this</code> set to the emitter; DOM listeners get the element.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Data structures written as classes (MinHeap, Trie, LRUCache, LinkedList) use <code>this</code> in every method.</li>
+    <li>Passing <code>heap.push</code> straight into <code>forEach</code> breaks. Use <code>nums.forEach((n) =&gt; heap.push(n))</code>.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Machine-coding rounds are classes calling each other, with state held on <code>this</code>.</li>
+    <li>Builder pattern: each setter returns <code>this</code> so calls chain.</li>
+    <li>Observer pattern: registering <code>this.onEvent</code> as a listener needs a bind or an arrow field, or the callback loses its object.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Not an HLD topic. It matters inside each service's code, not in how services fit together.</li>
+   </ul></div>
+  </div>
+  <div class="links">Connects to <a href="/closures">Closures</a><a href="/scope-hoisting">Scope and hoisting</a><a href="/prototypes" class="soon">Prototypes and classes</a></div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://web.dev/articles/javascript-this">Jake Archibald: JavaScript, what is the meaning of this?</a><span>Written as one long if/else chain, most specific case first: the same idea as the five questions above.</span></li>
+   <li><span class="tag watch">Watch</span><a href="https://www.youtube.com/watch?v=9T4z98JcHR0">Namaste JavaScript, Season 2 Ep. 6: this keyword</a><span>Global, strict vs sloppy, methods, call/apply/bind and arrows, all in one video.</span></li>
+   <li><span class="tag read">Read</span><a href="https://javascript.info/object-methods">javascript.info: Object methods, "this"</a><span>Then <a href="https://javascript.info/bind">Function binding</a> and <a href="https://javascript.info/arrow-functions">Arrow functions revisited</a>. Short pages with tasks.</span></li>
+   <li><span class="tag read">Read</span><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this">MDN: this</a><span>The full reference, including getters, classes and callbacks. Use it to settle arguments.</span></li>
+   <li><span class="tag read">Read</span><a href="https://github.com/getify/You-Dont-Know-JS/tree/1st-ed/this%20%26%20object%20prototypes">You Don't Know JS: this &amp; Object Prototypes, ch. 1–2</a><span>The four binding rules and their priority, in depth. <em>1st edition, still accurate.</em></span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. The copied method</h4>
+<pre><code class="language-js">"use strict";
+const user = {
+  name: "Asha",
+  greet() {
+    console.log(this === user, this?.name);
+  },
+};
+user.greet();
+const g = user.greet;
+g();</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">true Asha
+false undefined</pre>
+    <p><code>g()</code> has nothing left of the dot, so in strict mode <code>this</code> is <code>undefined</code>. Same function, different call.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Regular, arrow, nested</h4>
+<pre><code class="language-js">"use strict";
+function make() {
+  return {
+    name: "box",
+    regular() { return this.name; },
+    arrow: () =&gt; this,
+    nested() {
+      const inner = () =&gt; this.name;
+      return inner();
+    },
+  };
+}
+const obj = make();
+console.log(obj.regular(), obj.arrow(), obj.nested());</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">box undefined box</pre>
+    <p><code>arrow</code> borrows <code>this</code> from <code>make</code>, which was called plainly in strict mode, so it's <code>undefined</code>. The object literal's braces aren't a scope for <code>this</code>. <code>inner</code> borrows from <code>nested</code>, which was called as <code>obj.nested()</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Who wins, bind or call?</h4>
+<pre><code class="language-js">function show() { return this.label; }
+const a = { label: "A" };
+const b = { label: "B" };
+const bound = show.bind(a);
+console.log(bound.call(b));
+console.log(bound.bind(b)());</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">A
+A</pre>
+    <p>A bound function ignores the <code>this</code> it's called with, and binding it again doesn't change it. Only <code>new</code> can override a bind.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Constructor without new</h4>
+<pre><code class="language-js">function Car(brand) {
+  this.brand = brand;
+}
+const c = new Car("Tata");
+console.log(c.brand);
+const d = Car.call({}, "Maruti");
+console.log(d);</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">Tata
+undefined</pre>
+    <p><code>Car.call({}, …)</code> sets <code>brand</code> on that empty object, but <code>Car</code> returns nothing, so <code>d</code> is <code>undefined</code>. Only <code>new</code> returns the object automatically.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>5. Can call change an arrow?</h4>
+<pre><code class="language-js">"use strict";
+function outer() {
+  const arrow = () =&gt; this.tag;
+  return arrow.call({ tag: "ignored" });
+}
+console.log(outer.call({ tag: "outer's this" }));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">outer's this</pre>
+    <p>Arrow functions have no <code>this</code> of their own, so <code>call</code> has nothing to set. The arrow reads <code>outer</code>'s <code>this</code>.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>6. The cart that crashes</h4>
+<pre><code class="language-js">class Cart {
+  constructor() { this.items = []; }
+  add(item) { this.items.push(item); }
+}
+const cart = new Cart();
+["pen", "book"].forEach(cart.add);
+console.log(cart.items);</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">TypeError: Cannot read properties of undefined (reading 'items')</pre>
+    <p><code>forEach</code> receives the bare <code>add</code> function and calls it plainly. Class code is strict, so <code>this</code> is <code>undefined</code>. Any of these fixes it:</p>
+<pre><code class="language-js">class Cart {
+  constructor() { this.items = []; }
+  add(item) { this.items.push(item); }
+}
+const cart = new Cart();
+["pen", "book"].forEach((item) =&gt; cart.add(item));   // 1. wrap it
+// ["pen", "book"].forEach(cart.add.bind(cart));     // 2. bind it
+// ["pen", "book"].forEach(cart.add, cart);          // 3. forEach's thisArg
+console.log(cart.items);</code></pre>
+<pre class="out">[ 'pen', 'book' ]</pre>
+    <p>A fourth option is changing the class: <code>add = (item) =&gt; { this.items.push(item); }</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. The withdrawal that returns NaN</h4>
+<pre><code class="language-js">const account = {
+  balance: 100,
+  withdraw: (amount) =&gt; {
+    this.balance -= amount;
+    return this.balance;
+  },
+};
+console.log(account.withdraw(30)); // expected 70</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">NaN</pre>
+    <p>The arrow borrows the outer <code>this</code>. In a Node CommonJS file that's <code>module.exports</code> (an empty object), so <code>this.balance</code> is <code>undefined</code> and you get <code>NaN</code>. In an ES module it'd be a TypeError. Use a regular method:</p>
+<pre><code class="language-js">const account = {
+  balance: 100,
+  withdraw(amount) {
+    this.balance -= amount;
+    return this.balance;
+  },
+};
+console.log(account.withdraw(30));</code></pre>
+<pre class="out">70</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>8. The helper inside a method</h4>
+<pre><code class="language-js">"use strict";
+const timer = {
+  seconds: 0,
+  start() {
+    function tick() {
+      this.seconds++;
+    }
+    tick();
+    tick();
+    return this.seconds;
+  },
+};
+console.log(timer.start()); // expected 2</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">TypeError: Cannot read properties of undefined (reading 'seconds')</pre>
+    <p><code>tick()</code> is a plain call, so it gets <code>undefined</code>, not <code>start</code>'s <code>this</code>. Make <code>tick</code> an arrow so it borrows <code>this</code> from <code>start</code>:</p>
+<pre><code class="language-js">"use strict";
+const timer = {
+  seconds: 0,
+  start() {
+    const tick = () =&gt; {
+      this.seconds++;
+    };
+    tick();
+    tick();
+    return this.seconds;
+  },
+};
+console.log(timer.start());</code></pre>
+<pre class="out">2</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>9. Write your own call</h4>
+   <p>Implement <code>Function.prototype.myCall(thisArg, ...args)</code> without using <code>call</code>, <code>apply</code> or <code>bind</code>. Hint: which of the four rules can you trigger yourself?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">Function.prototype.myCall = function (thisArg, ...args) {
+  const ctx = thisArg == null ? globalThis : Object(thisArg);
+  const key = Symbol("fn");
+  ctx[key] = this;               // `this` here is the function being called
+  try {
+    return ctx[key](...args);    // called with a dot, so this = ctx
+  } finally {
+    delete ctx[key];
+  }
+};
+
+// tests
+function intro(greeting) {
+  return `${greeting}, I'm ${this.name}`;
+}
+console.log(intro.myCall({ name: "Asha" }, "Hi"));
+
+const obj = { name: "Ravi" };
+intro.myCall(obj, "Hey");
+console.log(Object.getOwnPropertySymbols(obj).length);   // cleaned up</code></pre>
+<pre class="out">Hi, I'm Asha
+0</pre>
+    <p>The trick is the method-call rule: put the function on the object and call it with a dot. A <code>Symbol</code> key can't clash with a real property, and <code>finally</code> removes it even if the function throws.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>10. Write your own bind</h4>
+   <p>Implement <code>Function.prototype.myBind(thisArg, ...preset)</code>, including preset arguments. This is one of the most-asked JavaScript machine-coding questions.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">Function.prototype.myBind = function (thisArg, ...preset) {
+  const fn = this;
+  return function (...later) {
+    return fn.apply(thisArg, [...preset, ...later]);
+  };
+};
+
+// tests
+function sum(a, b, c) {
+  return `${this.label}: ${a + b + c}`;
+}
+const bound = sum.myBind({ label: "total" }, 1, 2);
+console.log(bound(3));
+console.log(bound.call({ label: "ignored" }, 10));</code></pre>
+<pre class="out">total: 6
+total: 13</pre>
+    <p>It's a closure holding <code>fn</code>, <code>thisArg</code> and <code>preset</code>, which is why this question tests closures and <code>this</code> together. <b>Stretch:</b> make <code>new bound()</code> ignore <code>thisArg</code>, like the real <code>bind</code>. Check <code>new.target</code> inside the returned function.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>11. A chainable query builder</h4>
+   <p>Build a <code>QueryBuilder</code> class so this works: <code>new QueryBuilder("orders").where(…).where(…).orderBy("created_at", "DESC").limit(10).build()</code>.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">class QueryBuilder {
+  constructor(table) {
+    this.table = table;
+    this.filters = [];
+    this.order = null;
+    this.max = null;
+  }
+  where(condition) {
+    this.filters.push(condition);
+    return this;
+  }
+  orderBy(column, dir = "ASC") {
+    this.order = `${column} ${dir}`;
+    return this;
+  }
+  limit(n) {
+    this.max = n;
+    return this;
+  }
+  build() {
+    let sql = `SELECT * FROM ${this.table}`;
+    if (this.filters.length) sql += ` WHERE ${this.filters.join(" AND ")}`;
+    if (this.order) sql += ` ORDER BY ${this.order}`;
+    if (this.max != null) sql += ` LIMIT ${this.max}`;
+    return sql;
+  }
+}
+
+console.log(
+  new QueryBuilder("orders")
+    .where("status = 'PAID'")
+    .where("amount &gt; 500")
+    .orderBy("created_at", "DESC")
+    .limit(10)
+    .build()
+);</code></pre>
+<pre class="out">SELECT * FROM orders WHERE status = 'PAID' AND amount &gt; 500 ORDER BY created_at DESC LIMIT 10</pre>
+    <p>Every setter returns <code>this</code>, the same object, so the next call has something to the left of its dot. In an interview, add that real builders use parameterised queries and never paste user input into SQL strings.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>How is the value of this decided?</h4>
+   <div class="say"><b>Say this:</b> "For regular functions it's decided at call time. Called with <code>new</code>, it's the new object. Bound or called with <code>call</code>/<code>apply</code>, it's what you passed. Called as <code>obj.method()</code>, it's <code>obj</code>. Otherwise it's <code>undefined</code> in strict mode. Arrow functions are the exception: they don't have their own <code>this</code> and use the one from the surrounding code."</div>
+   <p class="fu"><b>Follow-up:</b> "Why does passing <code>obj.method</code> to <code>setTimeout</code> break?" Because the timer calls the bare function later, without your dot.</p></div>
+  <div class="qa"><h4>call vs apply vs bind?</h4>
+   <div class="say"><b>Say this:</b> "All three set <code>this</code>. <code>call</code> runs the function now with arguments listed one by one. <code>apply</code> runs it now with arguments as an array. <code>bind</code> doesn't run it; it returns a new function with <code>this</code>, and optionally some arguments, locked in."</div></div>
+  <div class="qa"><h4>When shouldn't you use an arrow function?</h4>
+   <div class="say"><b>Say this:</b> "As an object or prototype method that needs <code>this</code>, as a constructor since arrows can't be used with <code>new</code>, and as a DOM handler where you want <code>this</code> to be the element. They're great for callbacks inside methods, precisely because they keep the outer <code>this</code>."</div></div>
+  <div class="qa"><h4>What's this inside an event listener?</h4>
+   <div class="say"><b>Say this:</b> "With a regular function, the element the listener is attached to, the same as <code>event.currentTarget</code>. With an arrow function, whatever <code>this</code> was outside. In React function components you don't use <code>this</code> at all, which removes this whole class of bugs."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>useRef and the DOM (React) · Study hub</title>
+<meta name="description" content="Refs vs state, DOM access, storing values without re-rendering, and passing refs to children.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/use-ref">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="useRef and the DOM (React) · Study hub">
+<meta property="og:description" content="Refs vs state, DOM access, storing values without re-rendering, and passing refs to children.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/use-ref">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="use-ref">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react" open><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready on" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="use-ref">
+ <div class="crumb">React</div>
+ <h1>useRef and the DOM</h1>
+ <p class="hook">A ref is a box that React keeps across renders and never watches. Put things in it that the screen doesn't need to know about.</p>
+ <div class="meta"><span>About 30 min to read, 60 min to practise</span><button class="donebtn" data-done="use-ref" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p><code>useRef(initial)</code> returns a plain object <code>{ current }</code> that stays the same object for the life of the component. Changing <code>current</code> does not cause a re-render, which is the difference from state. You use it for two things: holding a DOM node (to focus it, scroll it or measure it) and holding a mutable value that isn't part of what's on screen, like a timer id or the previous value. Read and write refs in event handlers and effects, not during render. Callback refs run when a node is attached and detached. In React 19, <code>ref</code> is an ordinary prop on function components, so <code>forwardRef</code> is no longer needed for new code.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: the sticky note on the fridge</h2>
+  <div class="analogy">
+   <p>State is the <b>whiteboard</b> everybody looks at. When someone writes on it, the whole room turns round and re-reads it (a re-render).</p>
+   <p>A ref is a <b>sticky note on the fridge</b>. It stays there between visits and anyone with access can change it, but nobody is watching it. Change the note and nothing happens until someone happens to walk past and read it.</p>
+   <p>That's why a ref suits things the screen never shows: "the id of the timer I started", "the last value I saw". And for DOM nodes, React writes the address of the real element on the note for you, so you can walk over and, say, focus it.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p><code>const ref = useRef(initial)</code> gives back <code>{ current: initial }</code>. The <b>same object</b> is returned on every render. React doesn't look at <code>current</code>, so you can change it freely.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th></th><th>State (<code>useState</code>)</th><th>Ref (<code>useRef</code>)</th></tr></thead>
+   <tbody>
+    <tr><td>Survives re-renders</td><td>Yes</td><td>Yes</td></tr>
+    <tr><td>Changing it re-renders</td><td>Yes</td><td>No</td></tr>
+    <tr><td>Update style</td><td>Through the setter, queued</td><td>Direct mutation, immediate</td></tr>
+    <tr><td>Safe to read in render</td><td>Yes</td><td>No (except one-time setup)</td></tr>
+    <tr><td>Use for</td><td>Anything shown on screen</td><td>DOM nodes, timer ids, previous values, instances</td></tr>
+   </tbody>
+  </table></div>
+  <p>When you write <code>&lt;input ref={myRef} /&gt;</code>, React sets <code>myRef.current</code> to the real DOM element after it creates it, and back to <code>null</code> when it's removed. That's how you reach the DOM when JSX alone can't do the job: focus, scroll, text selection, measuring size, playing a <code>&lt;video&gt;</code>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>React's model is "UI is a function of state". Most of the time you describe the screen and React updates the DOM for you. But some things are <b>imperative</b> by nature: <code>input.focus()</code> is a command, not a description. Refs are the sanctioned escape hatch from the declarative world to the imperative one.</p>
+  <p>The second job comes from the snapshot model in <a href="/state-updates">state updates</a>. State is frozen per render, and updating it re-renders. Sometimes you need a value that is the opposite: <b>always the latest</b> and <b>silent</b>. A timer id is the perfect case. Nobody needs a re-render because you stored an id, and you need the same id again later in another handler. A variable declared in the component body would be lost every render. A ref lives outside the render cycle but inside the component instance.</p>
+  <p>The rule "don't read or write <code>ref.current</code> during render" follows from purity (<a href="/react-rendering">How React renders</a>). Render may run more than once or be thrown away. If it mutates a ref, the result depends on how often React rendered, and React can't track it, so it can't keep the UI consistent.</p>
+  <p>Why you should care: "ref vs state" and "how do you focus an input" are among the most common React questions, and refs are the cleanest answer to many stale-closure problems in <a href="/use-effect">effects</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+
+  <h3>1. A ref changes without a re-render</h3>
+<pre><code class="language-jsx">import { useRef, useState } from "react";
+
+let renders = 0;
+let shown;
+
+function Counters() {
+  renders++;
+  const [stateCount, setStateCount] = useState(0);
+  const refCount = useRef(0);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setStateCount(stateCount + 1)}&gt;state +1&lt;/button&gt;
+      &lt;button onClick={() =&gt; { refCount.current += 1; }}&gt;ref +1&lt;/button&gt;
+      &lt;button onClick={() =&gt; { shown = refCount.current; }}&gt;show ref&lt;/button&gt;
+      &lt;p&gt;state: {stateCount}, ref when rendered: {refCount.current}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Counters /&gt;);
+click("ref +1"); click("ref +1"); click("ref +1");
+console.log("renders after 3 ref changes:", renders, "|", text("p"));
+click("show ref");
+console.log("handler reads:", shown);
+click("state +1");
+console.log("renders:", renders, "|", text("p"));</code></pre>
+<pre class="out">renders after 3 ref changes: 1 | state: 0, ref when rendered: 0
+handler reads: 3
+renders: 2 | state: 1, ref when rendered: 3</pre>
+  <p>Three ref changes, zero renders, and the screen still says 0. The handler sees the real value, 3. The screen only caught up when an unrelated state change forced a render. (Reading <code>refCount.current</code> in JSX is what the rule forbids. We did it here only to show the screen not updating.)</p>
+<pre class="diagram">  state                              ref
+  ┌─────────┐                        ┌─────────────────┐
+  │ setX(v) │──► schedule render     │ ref.current = v │──► nothing else
+  └─────────┘      │                 └─────────────────┘     happens
+                   ▼
+              new snapshot,
+              screen updates</pre>
+
+  <h3>2. DOM access: focus</h3>
+<pre><code class="language-jsx">import { useRef } from "react";
+
+function SearchBox() {
+  const inputRef = useRef(null);
+  return (
+    &lt;div&gt;
+      &lt;input ref={inputRef} id="s" aria-label="search" /&gt;
+      &lt;button onClick={() =&gt; inputRef.current.focus()}&gt;focus it&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;SearchBox /&gt;);
+console.log("before:", document.activeElement.id || document.activeElement.tagName);
+click("focus it");
+console.log("after:", document.activeElement.id);</code></pre>
+<pre class="out">before: BODY
+after: s</pre>
+  <p><code>inputRef.current</code> is the real <code>&lt;input&gt;</code> element, so every DOM method is there. Safe moments to use it: in an event handler (as here) or inside an effect (for example <code>autoFocus</code> behaviour on mount). Before the first commit it is <code>null</code>.</p>
+
+  <h3>3. DOM access: measuring</h3>
+  <p>Layout size only exists once the browser has laid the element out, so measure in an effect or handler, never in render. The jsdom engine used on this page has no layout engine (every size is 0), so we stub one number to show the pattern. In a real browser you'd get the real width.</p>
+<pre><code class="language-jsx">import { useEffect, useRef, useState } from "react";
+
+document.defaultView.Element.prototype.getBoundingClientRect = () =&gt; ({ width: 320, height: 40 });   // jsdom has no layout
+
+function Panel() {
+  const boxRef = useRef(null);
+  const [width, setWidth] = useState(null);
+  useEffect(() =&gt; {
+    setWidth(boxRef.current.getBoundingClientRect().width);
+  }, []);
+  return &lt;div ref={boxRef}&gt;width: {width ?? "?"}&lt;/div&gt;;
+}
+
+render(&lt;Panel /&gt;);
+console.log(text());</code></pre>
+<pre class="out">width: 320</pre>
+  <p>The ref gets the node, the effect reads it, and the result goes into <b>state</b> because the screen needs to show it. That's a good rule of thumb: the ref is the tool for reaching out; if the answer must appear on screen, store it in state. For measurements that must happen before the browser paints (to avoid a flash), React offers <code>useLayoutEffect</code>.</p>
+
+  <h3>4. Keeping a timer id</h3>
+<pre><code class="language-jsx">import { useEffect, useRef, useState } from "react";
+
+function Stopwatch() {
+  const [secs, setSecs] = useState(0);
+  const timerRef = useRef(null);
+  const start = () =&gt; {
+    if (timerRef.current !== null) return;          // already running
+    timerRef.current = setInterval(() =&gt; setSecs((s) =&gt; s + 1), 20);
+  };
+  const stop = () =&gt; {
+    clearInterval(timerRef.current);
+    timerRef.current = null;
+  };
+  useEffect(() =&gt; stop, []);                        // clean up on unmount
+  return (
+    &lt;div&gt;
+      &lt;button onClick={start}&gt;start&lt;/button&gt;
+      &lt;button onClick={stop}&gt;stop&lt;/button&gt;
+      &lt;p&gt;{secs}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Stopwatch /&gt;);
+click("start");
+click("start");                                     // ignored, only one timer
+await wait(70);
+click("stop");
+const stoppedAt = text("p");
+await wait(70);
+console.log("still same after stop:", text("p") === stoppedAt, "| ticked:", Number(stoppedAt) &gt; 0);
+unmount();</code></pre>
+<pre class="out">still same after stop: true | ticked: true</pre>
+  <p>The timer id isn't displayed, so it doesn't belong in state, and it has to survive renders so a later click can find it. A ref does both. The timer's own updates (<code>secs</code>) are state because they are shown. Note <code>useEffect(() => stop, [])</code>: the effect returns <code>stop</code> as its cleanup, so unmounting clears the timer (<a href="/use-effect">useEffect</a>).</p>
+
+  <h3>5. Remembering the previous value</h3>
+<pre><code class="language-jsx">import { useEffect, useRef, useState } from "react";
+
+function Price() {
+  const [price, setPrice] = useState(100);
+  const prev = useRef(price);
+  const before = prev.current;                  // read during render, written after
+  useEffect(() =&gt; { prev.current = price; });
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setPrice(price + 10)}&gt;raise&lt;/button&gt;
+      &lt;p&gt;{before} to {price}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Price /&gt;);
+console.log(text("p"));
+click("raise");
+console.log(text("p"));
+click("raise");
+console.log(text("p"));</code></pre>
+<pre class="out">100 to 100
+100 to 110
+110 to 120</pre>
+  <p>During a render the ref still holds the value from the <b>previous</b> commit. The effect updates it after the screen is done. React's docs flag reading a ref in render as something to avoid, because the output then depends on a hidden mutable value. It works here, but for "previous value" the cleaner alternative is often state (store the previous alongside the current), so treat this as a known trick, not a default.</p>
+
+  <h3>6. The "latest value" ref</h3>
+  <p>An interval set up once can read the newest value through a ref, which fixes the stale-closure bug from <a href="/use-effect">useEffect</a> without re-creating the timer.</p>
+<pre><code class="language-jsx">import { useEffect, useRef, useState } from "react";
+
+const seen = [];
+
+function Logger() {
+  const [n, setN] = useState(0);
+  const latest = useRef(n);
+  useEffect(() =&gt; { latest.current = n; });          // keep the note up to date
+  useEffect(() =&gt; {
+    const id = setInterval(() =&gt; seen.push(latest.current), 30);
+    return () =&gt; clearInterval(id);
+  }, []);                                             // timer made once
+  return &lt;button onClick={() =&gt; setN(n + 1)}&gt;inc&lt;/button&gt;;
+}
+
+render(&lt;Logger /&gt;);
+click("inc"); click("inc");
+await wait(80);
+console.log(seen.length &gt; 0, seen.every((v) =&gt; v === 2));
+unmount();</code></pre>
+<pre class="out">true true</pre>
+  <p>The interval closure holds the <b>ref object</b>, which never changes, and reads <code>current</code> at tick time. That is the same trick <code>useEffectEvent</code> packages up officially. Prefer <code>useEffectEvent</code> when your React version has it, and a ref when you need the pattern in an older codebase.</p>
+
+  <h3>7. Callback refs</h3>
+  <p>A ref doesn't have to be an object. You can pass a <b>function</b>, and React calls it when the node is attached. In React 19 the function may return a cleanup, which React calls when the node is detached.</p>
+<pre><code class="language-jsx">import { useState } from "react";
+
+const log = [];
+
+function Item({ show }) {
+  return show ? (
+    &lt;p ref={(node) =&gt; {
+      log.push("attach " + node.tagName);
+      return () =&gt; log.push("detach");
+    }}&gt;hi&lt;/p&gt;
+  ) : null;
+}
+
+function App() {
+  const [show, setShow] = useState(true);
+  return &lt;div&gt;&lt;button onClick={() =&gt; setShow(!show)}&gt;toggle&lt;/button&gt;&lt;Item show={show} /&gt;&lt;/div&gt;;
+}
+
+render(&lt;App /&gt;);
+click("toggle");
+click("toggle");
+console.log(log.join(", "));</code></pre>
+<pre class="out">attach P, detach, attach P</pre>
+  <p>Use a callback ref when you need to react to the node appearing, for example to measure it as soon as it exists, observe it with <code>ResizeObserver</code> or <code>IntersectionObserver</code>, or collect many nodes into a map (one ref per list item). Note an inline arrow function is a new function every render, so React calls the old one's cleanup and the new one's setup on <b>every</b> render. Wrap it in <code>useCallback</code> if that matters. Before React 19, React called the old callback with <code>null</code> instead of using a cleanup; the older style is still supported. A side effect of the new rule: a callback ref must not return anything except a cleanup function, so write <code>ref={(n) => { x = n; }}</code> with braces rather than <code>ref={(n) => (x = n)}</code>.</p>
+
+  <h3>8. Passing a ref to a child: ref as a prop</h3>
+  <p>Before React 19, function components couldn't receive <code>ref</code> at all; you wrapped them in <code>forwardRef</code>. In React 19 a function component simply reads <code>ref</code> from its props. The React team has said <code>forwardRef</code> will be deprecated in a future version, so new code should not use it. It still works, which matters for libraries and older code.</p>
+<pre><code class="language-jsx">import { forwardRef, useRef } from "react";
+
+function FancyInput({ ref, label }) {            // React 19: ref is a normal prop
+  return &lt;input ref={ref} aria-label={label} id="fancy" /&gt;;
+}
+
+const OldInput = forwardRef(function OldInput({ label }, ref) {   // older style, still works
+  return &lt;input ref={ref} aria-label={label} id="old" /&gt;;
+});
+
+function App() {
+  const a = useRef(null);
+  const b = useRef(null);
+  return (
+    &lt;div&gt;
+      &lt;FancyInput ref={a} label="new" /&gt;
+      &lt;OldInput ref={b} label="old" /&gt;
+      &lt;button onClick={() =&gt; a.current.focus()}&gt;focus new&lt;/button&gt;
+      &lt;button onClick={() =&gt; b.current.focus()}&gt;focus old&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+click("focus new");
+console.log(document.activeElement.id);
+click("focus old");
+console.log(document.activeElement.id);</code></pre>
+<pre class="out">fancy
+old</pre>
+  <p>Passing a ref gives the parent the child's raw DOM node. That is a big hole in the child's encapsulation. If the parent should only be able to do a few things, expose just those with <code>useImperativeHandle</code>:</p>
+<pre><code class="language-jsx">import { useImperativeHandle, useRef } from "react";
+
+function Field({ ref }) {
+  const inputRef = useRef(null);
+  useImperativeHandle(ref, () =&gt; ({
+    focus() { inputRef.current.focus(); },
+    clear() { inputRef.current.value = ""; },
+  }), []);
+  return &lt;input ref={inputRef} id="f" defaultValue="draft" /&gt;;
+}
+
+let handle;
+function App() {
+  const r = useRef(null);
+  handle = r;
+  return &lt;Field ref={r} /&gt;;
+}
+
+render(&lt;App /&gt;);
+handle.current.focus();
+console.log(document.activeElement.id, Object.keys(handle.current).join());</code></pre>
+<pre class="out">f focus,clear</pre>
+  <p>The parent's ref holds an object with only <code>focus</code> and <code>clear</code>, not the whole input. Use this sparingly. Most of the time, props and state are a better interface than imperative handles; imperative handles are for things like <code>focus()</code>, <code>scrollIntoView()</code>, <code>play()</code> and <code>open()</code> on modals and media.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Using a ref for something the screen shows</h4>
+    <p>If the value appears in the UI, changing a ref won't update it (step 1). Put it in state. Exercise 5.</p></div>
+   <div class="g"><h4>Reading or writing <code>ref.current</code> during render</h4>
+    <p>Render must be pure and may run more than once. The one allowed exception is setting up a ref the first time: <code>if (ref.current === null) ref.current = makeExpensive();</code>. Everything else goes in handlers and effects.</p></div>
+   <div class="g"><h4><code>ref.current</code> is <code>null</code> at the wrong moment</h4>
+    <p>It's <code>null</code> during the first render, when the element is conditionally not rendered, and after unmount. <code>inputRef.current.focus()</code> in the render body throws. Guard with <code>?.</code> or only touch it in effects and handlers. Exercise 6.</p></div>
+   <div class="g"><h4>One ref, many elements</h4>
+    <p>A single <code>useRef</code> shared by items in a <code>map</code> only holds the last one. For lists, use a callback ref that stores each node in a <code>Map</code> keyed by id, and delete it in the cleanup.</p></div>
+   <div class="g"><h4>Reaching into the DOM and fighting React</h4>
+    <p>If you change what React renders (setting <code>innerHTML</code>, removing children), React's view and the real DOM disagree and you get errors on the next update. Refs are for focus, scroll, measure, play and for non-React libraries. Leave the content React manages to React.</p></div>
+   <div class="g"><h4>Callback refs that return a value</h4>
+    <p><code>ref={(n) => (el = n)}</code> returns the node. Since React 19 a returned value is treated as a cleanup function, so use braces and no return. TypeScript flags this for you.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In React apps</h4><ul>
+    <li>Focus management: autofocus a search box, focus the first invalid field after a failed submit, return focus when a modal closes.</li>
+    <li>Scrolling: <code>scrollIntoView()</code> for chat messages, scroll-to-error, infinite scroll via an <code>IntersectionObserver</code>.</li>
+    <li>Timer ids, abort controllers, WebSocket instances and "is mounted" style flags that don't affect the screen.</li>
+    <li>Wrapping non-React libraries: a chart, map or video player needs a container node to attach to, created in an <a href="/use-effect">effect</a>.</li>
+    <li>Uncontrolled inputs: read <code>inputRef.current.value</code> on submit instead of storing every keystroke in state (compare with <a href="/forms">Forms</a>).</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Not a DSA topic. The "previous value" ref is the same trick as keeping a <code>prev</code> pointer while iterating a list.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>OTP input (move focus to the next box), stopwatch and timer, modal with focus trap, autocomplete with keyboard navigation, drag handles, image carousels, "click outside to close" (a ref on the container plus a document listener).</li>
+    <li>Interviewers watch for: a ref for the timer id and a cleanup on unmount, state only for what's displayed, and refs read only in handlers and effects.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Nothing system-level. At the UI edge, refs are where a React app meets browser APIs that are imperative by design: media, canvas, observers.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://react.dev/reference/react/useRef">useRef</a><span>The official reference: the ref object, the render-time rules, ref as a prop and the pitfalls.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/learn/referencing-values-with-refs">Referencing Values with Refs</a><span>The ref-vs-state mental model, with the stopwatch and timer-id example.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/learn/manipulating-the-dom-with-refs">Manipulating the DOM with Refs</a><span>Focus, scroll and measure, lists of refs and when not to touch the DOM.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/blog/2024/12/05/react-19">React v19</a><span>The release post that introduces <code>ref</code> as a prop, the plan to retire <code>forwardRef</code> and ref cleanup functions.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Ref in a handler, state in render</h4>
+<pre><code class="language-jsx">import { useRef, useState } from "react";
+
+function Box() {
+  const clicks = useRef(0);
+  const [, setTick] = useState(0);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; { clicks.current++; }}&gt;count&lt;/button&gt;
+      &lt;button onClick={() =&gt; setTick((t) =&gt; t + 1)}&gt;refresh&lt;/button&gt;
+      &lt;p&gt;{clicks.current}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Box /&gt;);
+click("count"); click("count");
+const a = text("p");
+click("refresh");
+console.log(a, text("p"));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">0 2</pre>
+    <p>The two ref changes caused no render, so the screen said 0. The refresh button changed state, React re-rendered, and that render read the ref's current value, 2. This is why displayed values belong in state.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Is it the same object?</h4>
+<pre><code class="language-jsx">import { useRef, useState } from "react";
+
+const refs = [];
+const objs = [];
+
+function Box() {
+  const r = useRef({ n: 0 });
+  const o = { n: 0 };
+  refs.push(r);
+  objs.push(o);
+  const [, setX] = useState(0);
+  return &lt;button onClick={() =&gt; setX((x) =&gt; x + 1)}&gt;go&lt;/button&gt;;
+}
+
+render(&lt;Box /&gt;);
+click("go");
+console.log(refs[0] === refs[1], objs[0] === objs[1]);</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">true false</pre>
+    <p>React returns the same ref object on every render, so its identity is stable and you can safely leave it out of dependency arrays. A plain object in the body is rebuilt each render.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. When is the node there?</h4>
+<pre><code class="language-jsx">import { useEffect, useRef } from "react";
+
+const log = [];
+
+function Box() {
+  const ref = useRef(null);
+  log.push("render: " + (ref.current === null ? "null" : "node"));
+  useEffect(() =&gt; {
+    log.push("effect: " + (ref.current === null ? "null" : ref.current.tagName));
+  }, []);
+  return &lt;h2 ref={ref}&gt;title&lt;/h2&gt;;
+}
+
+render(&lt;Box /&gt;);
+console.log(log.join(", "));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">render: null, effect: H2</pre>
+    <p>React attaches refs while it commits, before effects run. During the first render the node doesn't exist yet. That's why DOM work goes in effects and handlers.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>4. The counter that never moves</h4>
+  <p>A "likes" button uses a ref for the count. Clicking it three times should show 3.</p>
+<pre><code class="language-jsx">import { useRef } from "react";
+
+function Likes() {
+  const likes = useRef(0);
+  return &lt;button onClick={() =&gt; { likes.current += 1; }}&gt;likes: {likes.current}&lt;/button&gt;;
+}
+
+render(&lt;Likes /&gt;);
+click("likes: 0"); 
+console.log(text());</code></pre>
+<pre class="out">likes: 0</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Nothing tells React to re-render, so the screen never changes. Anything the user sees is state.</p>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function Likes() {
+  const [likes, setLikes] = useState(0);
+  return &lt;button onClick={() =&gt; setLikes(likes + 1)}&gt;likes: {likes}&lt;/button&gt;;
+}
+
+render(&lt;Likes /&gt;);
+click("likes: 0");
+console.log(text());</code></pre>
+<pre class="out">likes: 1</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>5. The focus that crashes</h4>
+  <p>The input should focus when the component is first shown. This version crashes.</p>
+<pre><code class="language-jsx">import { useRef } from "react";
+
+function Login() {
+  const ref = useRef(null);
+  ref.current.focus();
+  return &lt;input ref={ref} id="user" /&gt;;
+}
+
+render(&lt;Login /&gt;);
+console.log("focused:", document.activeElement.id);</code></pre>
+<pre class="out">TypeError: Cannot read properties of null (reading 'focus')</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>During render the DOM node doesn't exist, so <code>ref.current</code> is <code>null</code>. Move the call into an effect, which runs after the node is attached.</p>
+<pre><code class="language-jsx">import { useEffect, useRef } from "react";
+
+function Login() {
+  const ref = useRef(null);
+  useEffect(() =&gt; { ref.current.focus(); }, []);
+  return &lt;input ref={ref} id="user" /&gt;;
+}
+
+render(&lt;Login /&gt;);
+console.log("focused:", document.activeElement.id);</code></pre>
+<pre class="out">focused: user</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. One ref for a whole list</h4>
+  <p>Each row should be reachable by id so we can focus the second one. It always focuses the last.</p>
+<pre><code class="language-jsx">import { useRef } from "react";
+
+function Rows() {
+  const rowRef = useRef(null);
+  return (
+    &lt;div&gt;
+      {["a", "b", "c"].map((id) =&gt; &lt;input key={id} id={id} ref={rowRef} aria-label={id} /&gt;)}
+      &lt;button onClick={() =&gt; rowRef.current.focus()}&gt;focus b&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Rows /&gt;);
+click("focus b");
+console.log(document.activeElement.id);</code></pre>
+<pre class="out">c</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>All three inputs wrote into the same <code>current</code>, so it holds the last one. Use a callback ref that fills a <code>Map</code> and removes the entry in cleanup.</p>
+<pre><code class="language-jsx">import { useRef } from "react";
+
+function Rows() {
+  const nodes = useRef(new Map());
+  return (
+    &lt;div&gt;
+      {["a", "b", "c"].map((id) =&gt; (
+        &lt;input key={id} id={id} aria-label={id}
+          ref={(node) =&gt; { nodes.current.set(id, node); return () =&gt; nodes.current.delete(id); }} /&gt;
+      ))}
+      &lt;button onClick={() =&gt; nodes.current.get("b").focus()}&gt;focus b&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Rows /&gt;);
+click("focus b");
+console.log(document.activeElement.id);</code></pre>
+<pre class="out">b</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>7. usePrevious and a "changed" label</h4>
+  <p>Write a <code>usePrevious(value)</code> hook returning the value from the previous committed render, and a component that shows "up", "down" or "same" when a number changes.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-jsx">import { useEffect, useRef, useState } from "react";
+
+function usePrevious(value) {
+  const ref = useRef(undefined);
+  useEffect(() =&gt; { ref.current = value; });
+  return ref.current;                               // value from the render before
+}
+
+function Ticker() {
+  const [n, setN] = useState(5);
+  const prev = usePrevious(n);
+  const dir = prev === undefined || prev === n ? "same" : n &gt; prev ? "up" : "down";
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setN(n + 1)}&gt;+&lt;/button&gt;
+      &lt;button onClick={() =&gt; setN(n - 1)}&gt;-&lt;/button&gt;
+      &lt;button onClick={() =&gt; setN(n)}&gt;=&lt;/button&gt;
+      &lt;p&gt;{n} {dir}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Ticker /&gt;);
+console.log(text("p"));
+click("+");
+console.log(text("p"));
+click("-"); click("-");
+console.log(text("p"));</code></pre>
+<pre class="out">5 same
+6 up
+4 down
+</pre>
+    <p>On a render the ref still has the old value, and the effect updates it afterwards. Clicking "-" twice from 6 lands on 4, and the render that shows 4 sees 5 as previous, so "down". The custom-hook packaging is covered in <a href="/custom-hooks">Custom hooks</a>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>8. Click outside to close</h4>
+  <p>Build a <code>Dropdown</code> with a button that toggles a menu, and the menu closes when the user clicks anywhere outside it. Use a ref and a document listener with cleanup.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-jsx">import { useEffect, useRef, useState } from "react";
+
+function Dropdown() {
+  const [open, setOpen] = useState(false);
+  const boxRef = useRef(null);
+  useEffect(() =&gt; {
+    if (!open) return;
+    const onDown = (e) =&gt; {
+      if (!boxRef.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () =&gt; document.removeEventListener("mousedown", onDown);
+  }, [open]);
+  return (
+    &lt;div&gt;
+      &lt;div ref={boxRef}&gt;
+        &lt;button onClick={() =&gt; setOpen(!open)}&gt;menu&lt;/button&gt;
+        {open &amp;&amp; &lt;ul&gt;&lt;li&gt;profile&lt;/li&gt;&lt;li&gt;logout&lt;/li&gt;&lt;/ul&gt;}
+      &lt;/div&gt;
+      &lt;p id="outside"&gt;elsewhere&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Dropdown /&gt;);
+click("menu");
+console.log("open:", html("ul") !== undefined &amp;&amp; text("ul"));
+act(() =&gt; { document.querySelector("li").dispatchEvent(new MouseEvent("mousedown", { bubbles: true })); });
+console.log("after click inside:", !!document.querySelector("ul"));
+act(() =&gt; { document.querySelector("#outside").dispatchEvent(new MouseEvent("mousedown", { bubbles: true })); });
+console.log("after click outside:", !!document.querySelector("ul"));</code></pre>
+<pre class="out">open: profilelogout
+after click inside: true
+after click outside: false</pre>
+    <p>The ref marks "inside". The listener is added only while open and removed in cleanup. Listening on the whole document is what makes "outside" detectable, and <code>contains</code> is a DOM call you can only make through a ref.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What is useRef and how is it different from useState?</h4>
+   <div class="say"><b>Say this:</b> "<code>useRef</code> returns a stable object with a <code>current</code> property that persists across renders. Unlike state, changing it doesn't trigger a re-render, and the change is visible immediately, not on the next render. So state is for anything the UI displays, and refs are for values React doesn't need to know about, like a timer id or the previous value, and for holding DOM nodes."</div>
+   <p class="fu"><b>Follow-up:</b> "Can I put a ref in a dependency array?" It's allowed and never triggers a re-run, since the ref object is stable. The linter knows that and doesn't ask for it.</p></div>
+
+  <div class="qa"><h4>How do you focus an input on mount, or on a button click?</h4>
+   <div class="say"><b>Say this:</b> "I create a ref, attach it with <code>ref={inputRef}</code>, and call <code>inputRef.current.focus()</code>. On click, I call it in the handler. On mount, I call it inside a <code>useEffect</code> with an empty array, because the node doesn't exist during render. For a plain autofocus the HTML attribute is enough, but for conditional or timed focus I need the ref."</div>
+   <p class="fu"><b>Follow-up:</b> "How would you focus the first invalid field of a form?" Keep a ref (or a Map of refs by field name), find the first field with an error in the submit handler, and call <code>focus()</code> on it.</p></div>
+
+  <div class="qa"><h4>Why shouldn't you read or write ref.current while rendering?</h4>
+   <div class="say"><b>Say this:</b> "Rendering is supposed to be a pure function of props and state. React can render a component more than once, or throw a render away. A ref is mutable and React doesn't track it, so output that depends on it can differ between renders and won't update when the ref changes. The exception is initialising a ref once, such as creating an expensive object. Everything else goes in event handlers and effects."</div>
+   <p class="fu"><b>Follow-up:</b> "But the usePrevious trick reads a ref in render?" Yes, it's a known pattern that works because the effect updates the ref after commit, but it's the exception, and keeping the previous value in state is the safer alternative.</p></div>
+
+  <div class="qa"><h4>What changed with refs in React 19?</h4>
+   <div class="say"><b>Say this:</b> "Function components can now receive <code>ref</code> as a normal prop, so I don't need <code>forwardRef</code> for new code. The React team has said <code>forwardRef</code> will be deprecated later, but it still works. Also, callback refs can return a cleanup function that React calls when the node is detached, instead of being called with <code>null</code>."</div>
+   <p class="fu"><b>Follow-up:</b> "What do you do if you don't want to expose the whole DOM node?" Use <code>useImperativeHandle</code> to expose a small object with just the methods the parent needs, like <code>focus</code> and <code>clear</code>.</p></div>
+
+  <div class="qa"><h4>When would you use a callback ref?</h4>
+   <div class="say"><b>Say this:</b> "When I need to react to a node being attached or detached, not just read it later. For example, measuring an element as soon as it appears, starting an <code>IntersectionObserver</code> and disconnecting it in the cleanup, or collecting one ref per item of a list into a Map. A single <code>useRef</code> can only hold one node, so lists need a callback ref."</div>
+   <p class="fu"><b>Follow-up:</b> "What's the catch with an inline callback ref?" It's a new function every render, so React runs its cleanup and setup each time. Wrap it in <code>useCallback</code> if that is costly.</p></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

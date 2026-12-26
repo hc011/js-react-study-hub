@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTP caching and CDNs (Web and APIs) · Study hub</title>
+<meta name="description" content="Cache-Control, ETags, revalidation, CDNs and what to cache where.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/web-caching">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="HTTP caching and CDNs (Web and APIs) · Study hub">
+<meta property="og:description" content="Cache-Control, ETags, revalidation, CDNs and what to cache where.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/web-caching">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="web-caching">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web" open><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready on" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="web-caching">
+ <div class="crumb">Web and APIs</div>
+ <h1>HTTP caching and CDNs</h1>
+ <p class="hook">The fastest request is the one that never leaves the laptop. A couple of headers decide which requests those are.</p>
+ <div class="meta"><span>About 25 min to read, 50 min to practise</span><button class="donebtn" data-done="web-caching" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>HTTP caching is controlled by response headers. While a response is fresh (<code>max-age</code>), it is reused with no request at all. Once stale, the cache asks "has it changed?" using an <code>ETag</code> or <code>Last-Modified</code>, and a <code>304</code> answer reuses the stored body. Files with a content hash in their name get a year and <code>immutable</code>, HTML gets <code>no-cache</code> so deploys show up at once, and private data gets <code>private</code> or <code>no-store</code>. A CDN is a shared cache near the user that obeys similar rules.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: milk with a date on it</h2>
+  <div class="analogy">
+   <p>A carton in your fridge has a <b>use by date</b>. Before it, you just pour: no phone call to the shop. That is <b>freshness</b>.</p>
+   <p>After the date you don't throw everything out. You ring the shop: "I have batch 42, is it still the latest?" "Yes, keep it" is much quicker than a new delivery. That is <b>revalidation</b>, and "yes, keep it" is a <code>304</code>.</p>
+   <p>A <b>CDN</b> is a corner shop near your house that stocks copies, so most trips never reach the dairy. You wouldn't want it handing your personal prescription to the next customer, which is what <code>private</code> prevents.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>An HTTP cache stores a response and reuses it for a later matching request. There are two kinds. A <b>private cache</b> belongs to one user (the browser). A <b>shared cache</b> serves many users (a CDN or proxy). The server steers both with <code>Cache-Control</code>.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Response directive</th><th>What it means</th></tr></thead>
+   <tbody>
+    <tr><td><code>max-age=60</code></td><td>Fresh for 60 seconds: reuse without asking.</td></tr>
+    <tr><td><code>s-maxage=600</code></td><td>Like max-age, for shared caches only, and it wins there.</td></tr>
+    <tr><td><code>no-cache</code></td><td>Store it, but <b>check with the server before every reuse</b>.</td></tr>
+    <tr><td><code>no-store</code></td><td>Don't store it at all.</td></tr>
+    <tr><td><code>private</code></td><td>Only the user's own cache may store it.</td></tr>
+    <tr><td><code>public</code></td><td>Shared caches may store it, even in cases where they normally wouldn't.</td></tr>
+    <tr><td><code>must-revalidate</code></td><td>Once stale, never serve it without checking.</td></tr>
+    <tr><td><code>immutable</code></td><td>Will never change while fresh, so don't check even on reload.</td></tr>
+    <tr><td><code>stale-while-revalidate=30</code></td><td>For 30s after going stale, serve it and refresh in the background.</td></tr>
+   </tbody>
+  </table></div>
+  <p>This is one layer of a bigger picture. Application and database caches are in <a href="/hld-caching">Caching strategies and invalidation</a> and <a href="/redis-caching">Redis</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Distance and repetition. A round trip across the world costs well over 100ms, and most bytes a page needs are the same as last time. Caching removes the trip, or at least the body.</p>
+  <p>The catch: <b>the server can't reach into caches it doesn't control</b>. If you told a browser a file is good for a year, you cannot call it back. So the design has two safe tools: a short or zero lifetime with cheap checking, or a long lifetime on a URL whose content never changes.</p>
+  <p>Why you should care: "users still see the old version after deploy" and "one user saw another's data" are both caching header bugs, and both are popular interview stories.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. Fresh, then stale</h3>
+  <p>A stored response has an <b>age</b>. Under <code>max-age</code> it is fresh. Past it, it is stale, which doesn't mean deleted, only that it needs checking.</p>
+<pre><code class="language-js">function decide(age, { maxAge, swr = 0 }) {
+  if (age &lt; maxAge) return "use cache, no request";
+  if (age &lt; maxAge + swr) return "use cache, refresh in background";
+  return "ask the server first";
+}
+
+const rules = { maxAge: 60, swr: 30 };
+for (const age of [10, 59, 60, 89, 90]) {
+  console.log(`${age}s: ${decide(age, rules)}`);
+}</code></pre>
+<pre class="out">10s: use cache, no request
+59s: use cache, no request
+60s: use cache, refresh in background
+89s: use cache, refresh in background
+90s: ask the server first</pre>
+  <p>With no <code>Cache-Control</code> at all, a cache may still <b>guess</b> a lifetime (often about a tenth of the time since <code>Last-Modified</code>). Always say what you mean.</p>
+
+  <h3>2. Revalidation with ETag</h3>
+  <p>An <b>ETag</b> is a version label for a response. The cache sends it back in <code>If-None-Match</code>. If it still matches, the server replies <code>304 Not Modified</code> with no body. This is a <b>conditional request</b>.</p>
+<pre><code class="language-python" data-norun>import hashlib, json
+from fastapi import FastAPI, Request, Response
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+product = {"id": 1, "name": "Kettle", "price": 999}
+
+@app.get("/products/1")
+def get_product(request: Request):
+    body = json.dumps(product).encode()
+    etag = f'"{hashlib.sha256(body).hexdigest()[:12]}"'
+    headers = {"ETag": etag, "Cache-Control": "no-cache"}
+    if request.headers.get("if-none-match") == etag:
+        return Response(status_code=304, headers=headers)
+    return Response(body, media_type="application/json", headers=headers)
+
+client = TestClient(app)
+first = client.get("/products/1")
+tag = first.headers["etag"]
+print(first.status_code, len(first.content), "bytes")
+
+again = client.get("/products/1", headers={"If-None-Match": tag})
+print(again.status_code, len(again.content), "bytes")
+
+product["price"] = 899
+after = client.get("/products/1", headers={"If-None-Match": tag})
+print(after.status_code, after.json()["price"], after.headers["etag"] != tag)</code></pre>
+<pre class="out">200 41 bytes
+304 0 bytes
+200 899 True</pre>
+  <pre class="diagram">browser                              server
+  │── GET /products/1 ─────────────────►│
+  │◄──── 200, ETag "a1", body ──────────│
+  │── GET, If-None-Match: "a1" ────────►│  still "a1"
+  │◄──── 304, no body ──────────────────│
+  │── GET, If-None-Match: "a1" ────────►│  now "b2"
+  │◄──── 200, ETag "b2", new body ──────│</pre>
+  <p>A 304 saves bandwidth, not the round trip, and here the server still built the body to hash it. To save server work too, derive the ETag from something cheap, such as a row version. The browser does all the client side by itself: your <code>fetch</code> just sees a <code>200</code> with the stored body.</p>
+
+  <h3>3. Last-Modified, the older pair</h3>
+  <p>The server sends <code>Last-Modified</code>, the cache returns it in <code>If-Modified-Since</code>. It only has one second precision and a rewrite with identical content still counts as changed, so prefer ETags. If both are present, <code>If-None-Match</code> wins.</p>
+<pre><code class="language-python">from email.utils import formatdate, parsedate_to_datetime
+
+def respond(modified_at, if_modified_since=None):
+    headers = {"Last-Modified": formatdate(modified_at, usegmt=True)}
+    if if_modified_since:
+        since = parsedate_to_datetime(if_modified_since).timestamp()
+        if int(modified_at) &lt;= since:
+            return 304, headers
+    return 200, headers
+
+status, h = respond(1_700_000_000)
+print(status, h["Last-Modified"])
+print(respond(1_700_000_000, h["Last-Modified"])[0])
+print(respond(1_700_000_000.7, h["Last-Modified"])[0])   # changed 0.7s later
+print(respond(1_700_000_100, h["Last-Modified"])[0])</code></pre>
+<pre class="out">200 Tue, 14 Nov 2023 22:13:20 GMT
+304
+304
+200</pre>
+  <p>The third line is the precision problem: a change in the same second is missed.</p>
+
+  <h3>4. Hashed filenames: cache forever, safely</h3>
+  <p>Build tools such as Vite put a hash of the content in the filename. New content means a new URL, so the old entry never needs removing. This is <b>cache busting</b>.</p>
+<pre><code class="language-python">import hashlib
+
+def asset_name(name, content):
+    stem, ext = name.rsplit(".", 1)
+    return f"{stem}.{hashlib.sha256(content.encode()).hexdigest()[:8]}.{ext}"
+
+v1 = asset_name("app.js", "console.log('v1')")
+v2 = asset_name("app.js", "console.log('v2')")
+print(v1 != v2, v1 == asset_name("app.js", "console.log('v1')"))
+print(len(v1.split(".")[1]))</code></pre>
+<pre class="out">True True
+8</pre>
+  <p>Someone must point at the new name, and that is the HTML. So the two get opposite headers:</p>
+<pre><code class="language-http"># /assets/app.3f9a1c2b.js
+Cache-Control: public, max-age=31536000, immutable
+
+# /index.html
+Cache-Control: no-cache
+ETag: "9c1e"</code></pre>
+  <p>On deploy, keep the old asset files around for a while. A tab opened before the deploy may still ask for them.</p>
+
+  <h3>5. What a CDN adds</h3>
+  <p>A <b>CDN</b> has servers in many cities (<b>edge</b> locations). A request goes to a nearby one. On a hit it answers itself; on a miss it fetches from your <b>origin</b> server, stores the copy and passes it on. It helps with latency, origin load and traffic spikes.</p>
+  <pre class="diagram">user ─► browser cache ─► CDN edge ─► origin ─► app cache ─► database
+          private          shared
+
+ each layer that hits stops the request there</pre>
+  <p>The <b>cache key</b> decides what counts as "the same request". It is usually the host, path and query string, plus any request headers named in <code>Vary</code>. Miss something that changes the answer and users get each other's content; include too much (every cookie, every tracking parameter) and nothing ever hits.</p>
+<pre><code class="language-python">from urllib.parse import parse_qsl, urlencode
+
+def cache_key(path, query="", headers=None, vary=()):
+    kept = sorted((k, v) for k, v in parse_qsl(query)
+                  if not k.startswith("utm_"))
+    extra = [f"{h}={(headers or {}).get(h, '')}" for h in vary]
+    return "|".join([path, urlencode(kept), *extra])
+
+a = cache_key("/list", "page=2&amp;sort=new&amp;utm_source=x")
+b = cache_key("/list", "sort=new&amp;page=2")
+print(a == b, a)
+
+for lang in ("en", "hi"):
+    print(cache_key("/home", headers={"accept-language": lang},
+                    vary=["accept-language"]))</code></pre>
+<pre class="out">True /list|page=2&amp;sort=new
+/home||accept-language=en
+/home||accept-language=hi</pre>
+
+  <h3>6. Purging</h3>
+  <p>Unlike browsers, your CDN can be told to drop things: by URL, by prefix, or by a <b>tag</b> you attached to responses (support varies by provider). A purge doesn't touch copies already in browsers. So a common setup is a short browser lifetime and a long edge one:</p>
+<pre><code class="language-http">Cache-Control: max-age=0, s-maxage=3600</code></pre>
+  <p class="cap">Browsers check every time (with an ETag); the edge keeps it for an hour, or until you purge.</p>
+
+  <h3>7. What to cache where</h3>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Content</th><th>Header</th></tr></thead>
+   <tbody>
+    <tr><td>Hashed JS, CSS, fonts, images</td><td><code>public, max-age=31536000, immutable</code></td></tr>
+    <tr><td>HTML entry page</td><td><code>no-cache</code></td></tr>
+    <tr><td>Public data that may lag a little</td><td><code>public, max-age=60, stale-while-revalidate=300</code></td></tr>
+    <tr><td>Per-user data</td><td><code>private, no-cache</code></td></tr>
+    <tr><td>Bank balances, tokens, sensitive pages</td><td><code>no-store</code></td></tr>
+   </tbody>
+  </table></div>
+  <p>By default a shared cache won't reuse a response to a request with an <code>Authorization</code> header unless the response explicitly allows it (<code>public</code>, <code>s-maxage</code> or <code>must-revalidate</code>). Cookie authentication gets no such protection from the standard, so mark those <code>private</code> yourself.</p>
+
+  <h3>8. Service workers, briefly</h3>
+  <p>A <b>service worker</b> is a script that sits between your page and the network and can answer requests itself, with its own storage (the Cache API). It gives offline support and lets you choose a strategy in code.</p>
+<pre><code class="language-js" data-norun>self.addEventListener("fetch", (event) =&gt; {
+  event.respondWith(
+    caches.match(event.request).then((hit) =&gt; hit ?? fetch(event.request)),
+  );
+});</code></pre>
+<pre><code class="language-js">const cache = new Map([["/news", "old news"]]);
+let online = true;
+const network = async () =&gt; {
+  if (!online) throw new Error("offline");
+  return "fresh news";
+};
+
+const cacheFirst = async (url) =&gt; cache.get(url) ?? network();
+const networkFirst = async (url) =&gt; {
+  try { return await network(); }
+  catch { return cache.get(url); }
+};
+
+console.log(await cacheFirst("/news"), "|", await networkFirst("/news"));
+online = false;
+console.log(await cacheFirst("/news"), "|", await networkFirst("/news"));</code></pre>
+<pre class="out">old news | fresh news
+old news | old news</pre>
+  <p>A service worker with a careless cache-first rule can keep serving an old app for a long time. Add one only when you need offline or fine control.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4><code>no-cache</code> does not mean "don't cache"</h4>
+    <p>It stores the response and revalidates each time. "Never store" is <code>no-store</code>.</p></div>
+   <div class="g"><h4>Long max-age on a URL that changes</h4>
+    <p><code>/app.js</code> with a year's lifetime cannot be recalled. You have to change the URL.</p></div>
+   <div class="g"><h4>Caching personalised pages at the edge</h4>
+    <p>A "cache everything" CDN rule on <code>/account</code> serves one person's page to the next visitor.</p></div>
+   <div class="g"><h4>Forgetting <code>Vary</code></h4>
+    <p>If the response depends on a request header such as <code>Accept-Encoding</code>, <code>Accept-Language</code> or <code>Origin</code>, say so, or the wrong variant gets reused.</p></div>
+   <div class="g"><h4>Purging the CDN and expecting browsers to follow</h4>
+    <p>Browser copies stay until they expire.</p></div>
+   <div class="g"><h4>Different ETags on each server</h4>
+    <p>If the tag depends on something local, such as file timestamps that differ per machine, revalidation behind a load balancer keeps missing. Derive it from content or a version.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>Static hosting for React apps: long cache on hashed assets, revalidate <code>index.html</code>.</li>
+    <li>Setting headers in FastAPI: <code>response.headers["Cache-Control"] = ...</code>.</li>
+    <li>TanStack Query keeps its own cache in JavaScript, separate from the HTTP cache. See <a href="/data-fetching">data fetching</a>.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Freshness plus revalidation is a TTL cache with a version check. Build it in exercise 7.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Put images, video and static files on a CDN in any read-heavy design.</li>
+    <li>Say what is cacheable, for how long, and how it gets invalidated. See <a href="/hld-caching">caching layers</a>.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://jakearchibald.com/2016/caching-best-practices/">Caching best practices &amp; max-age gotchas (Jake Archibald)</a><span>The two safe patterns and why mixing them breaks sites.</span></li>
+   <li><span class="tag read">Read</span><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching">HTTP caching (MDN)</a><span>The full picture: freshness, validation, Vary and cache busting.</span></li>
+   <li><span class="tag read">Read</span><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control">Cache-Control header (MDN)</a><span>Look up any directive.</span></li>
+   <li><span class="tag read">Read</span><a href="https://web.dev/articles/http-cache">Prevent unnecessary network requests with the HTTP Cache (web.dev)</a><span>A short decision guide for your own site.</span></li>
+   <li><span class="tag read">Read</span><a href="https://web.dev/articles/offline-cookbook">Common techniques to build offline applications (web.dev)</a><span>Jake Archibald's Offline Cookbook: service worker caching strategies with pictures.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Browser or edge?</h4>
+<pre><code class="language-js">const header = "public, max-age=10, s-maxage=100";
+const get = (name) =&gt; {
+  const m = header.match(new RegExp(`(?:^|, )${name}=(\\d+)`));
+  return m ? Number(m[1]) : undefined;
+};
+const fresh = (age, shared) =&gt;
+  age &lt; ((shared ? get("s-maxage") : undefined) ?? get("max-age"));
+
+console.log(fresh(50, false), fresh(50, true));
+console.log(fresh(5, false), fresh(150, true));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">false true
+true false</pre>
+    <p>The browser ignores <code>s-maxage</code> and uses 10 seconds. The shared cache uses 100.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. What reaches the server?</h4>
+<pre><code class="language-python">server_hits = []
+store = {}
+
+def server(tag):
+    server_hits.append(tag)
+    return (304, None) if tag == "v1" else (200, "v1")
+
+def get(now, max_age=60):
+    if "page" in store:
+        tag, saved_at = store["page"]
+        if now - saved_at &lt; max_age:
+            return "HIT"
+        status, _ = server(tag)
+    else:
+        status, tag = server(None)
+    store["page"] = (tag, now)
+    return status
+
+print([get(t) for t in (0, 30, 70, 100, 140)])
+print(server_hits)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[200, 'HIT', 304, 'HIT', 304]
+[None, 'v1', 'v1']</pre>
+    <p>A <code>304</code> restarts the freshness clock. Only three of five requests left the browser, and only one carried a body back.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. The query string</h4>
+<pre><code class="language-js">const edge = new Map();
+let originCalls = 0;
+function cdn(url) {
+  if (!edge.has(url)) { originCalls++; edge.set(url, "page"); }
+  return edge.get(url);
+}
+["/p?a=1&amp;b=2", "/p?b=2&amp;a=1", "/p?a=1&amp;b=2&amp;t=9", "/p?a=1&amp;b=2"].forEach(cdn);
+console.log(originCalls, edge.size);</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">3 3</pre>
+    <p>A key made from the raw URL treats a different parameter order or an extra timestamp as a new page. Normalise the key.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>4. Deploys that don't show up</h4>
+<pre><code class="language-python">def headers_for(path):
+    return "public, max-age=86400"
+
+for p in ["/index.html", "/assets/app.3f9a1c2b.js", "/api/me"]:
+    print(p, "-&gt;", headers_for(p))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">/index.html -&gt; public, max-age=86400
+/assets/app.3f9a1c2b.js -&gt; public, max-age=86400
+/api/me -&gt; public, max-age=86400</pre>
+    <p>One rule for everything is wrong three ways: old HTML for a day, hashed assets re-fetched daily for no reason, and private data marked public.</p>
+<pre><code class="language-python">def headers_for(path):
+    if path.startswith("/assets/"):
+        return "public, max-age=31536000, immutable"
+    if path.startswith("/api/"):
+        return "private, no-cache"
+    return "no-cache"
+
+for p in ["/index.html", "/assets/app.3f9a1c2b.js", "/api/me"]:
+    print(p, "-&gt;", headers_for(p))</code></pre>
+<pre class="out">/index.html -&gt; no-cache
+/assets/app.3f9a1c2b.js -&gt; public, max-age=31536000, immutable
+/api/me -&gt; private, no-cache</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>5. The ETag that never matches</h4>
+<pre><code class="language-python">import itertools
+
+counter = itertools.count(1)
+
+def get(body, if_none_match=None):
+    etag = f'"{next(counter)}"'
+    return (304 if if_none_match == etag else 200), etag
+
+status, tag = get("hello")
+print(get("hello", tag)[0])</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">200</pre>
+    <p>The tag changes on every request, so it can never match. It must depend only on the content (or its version).</p>
+<pre><code class="language-python">import hashlib
+
+def get(body, if_none_match=None):
+    etag = f'"{hashlib.sha256(body.encode()).hexdigest()[:12]}"'
+    return (304 if if_none_match == etag else 200), etag
+
+status, tag = get("hello")
+print(get("hello", tag)[0], get("hello!", tag)[0])</code></pre>
+<pre class="out">304 200</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>6. Parse Cache-Control</h4>
+   <p>Turn a header into an object, then answer "may a shared cache store this?" for the common cases (<code>no-store</code> and <code>private</code> say no).</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">function parse(header) {
+  const out = {};
+  for (const part of header.split(",")) {
+    const [name, value] = part.trim().toLowerCase().split("=");
+    if (name) out[name] = value === undefined ? true : Number(value);
+  }
+  return out;
+}
+const sharedMayStore = (h) =&gt; !parse(h)["no-store"] &amp;&amp; !parse(h).private;
+
+console.log(JSON.stringify(parse("Public, max-age=60, immutable")));
+console.log(sharedMayStore("private, max-age=60"));
+console.log(sharedMayStore("s-maxage=600"));</code></pre>
+<pre class="out">{"public":true,"max-age":60,"immutable":true}
+false
+true</pre>
+    <p>A real cache also looks at the method, status code and <code>Authorization</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. A tiny HTTP cache</h4>
+   <p>Write <code>Cache(origin, max_age)</code> with a <code>get(url, now)</code>: serve fresh entries, revalidate stale ones with the stored ETag, and refresh on <code>200</code>.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">class Cache:
+    def __init__(self, origin, max_age):
+        self.origin, self.max_age, self.store = origin, max_age, {}
+
+    def get(self, url, now):
+        entry = self.store.get(url)
+        if entry and now - entry["at"] &lt; self.max_age:
+            return "hit", entry["body"]
+        status, etag, body = self.origin(url, entry and entry["etag"])
+        if status == 304:
+            entry["at"] = now
+            return "revalidated", entry["body"]
+        self.store[url] = {"etag": etag, "body": body, "at": now}
+        return "miss", body
+
+data = {"/a": ("v1", "hello")}
+
+def origin(url, if_none_match):
+    etag, body = data[url]
+    if if_none_match == etag:
+        return 304, etag, None
+    return 200, etag, body
+
+c = Cache(origin, max_age=10)
+print(c.get("/a", 0))
+print(c.get("/a", 5))
+print(c.get("/a", 20))
+data["/a"] = ("v2", "bye")
+print(c.get("/a", 25))      # still fresh: stale content for the user
+print(c.get("/a", 40))</code></pre>
+<pre class="out">('miss', 'hello')
+('hit', 'hello')
+('revalidated', 'hello')
+('hit', 'hello')
+('miss', 'bye')</pre>
+    <p>The fourth line is the price of freshness: until <code>max-age</code> runs out, nobody asks.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>Difference between <code>no-cache</code> and <code>no-store</code>?</h4>
+   <div class="say"><b>Say this:</b> "no-store means don't keep a copy anywhere. no-cache allows a copy but it must be revalidated with the server before each use, so I still get cheap 304s. I use no-cache for HTML and no-store for sensitive data."</div></div>
+  <div class="qa"><h4>How does an ETag work?</h4>
+   <div class="say"><b>Say this:</b> "The server labels a response version with an ETag. When the cached copy is stale, the client sends it in If-None-Match. If unchanged, the server returns 304 with no body and the client reuses its copy. It saves bandwidth, though not the round trip."</div></div>
+  <div class="qa"><h4>How do you make sure users get the new frontend after a deploy?</h4>
+   <div class="say"><b>Say this:</b> "Assets get a content hash in the filename and are cached for a year as immutable. The HTML is served with no-cache, so it's checked every time and points at the new filenames. I keep old assets for a while for tabs that are still open."</div></div>
+  <div class="qa"><h4>What does a CDN do, and what shouldn't go on it?</h4>
+   <div class="say"><b>Say this:</b> "It caches content at locations near users, which cuts latency and takes load off the origin. Static files and public pages are ideal. Personalised or sensitive responses should be private or no-store, unless the cache key safely includes what makes them differ."</div>
+   <p class="fu"><b>Follow-up:</b> "How do you invalidate?" Prefer versioned URLs; otherwise purge by URL or tag, and remember browsers keep their own copies.</p></div>
+  <div class="qa"><h4>What is stale-while-revalidate?</h4>
+   <div class="say"><b>Say this:</b> "For a set window after a response expires, the cache may serve the old copy immediately and fetch a new one in the background. Users never wait, at the cost of seeing slightly old data once. TanStack Query uses the same idea in the app."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

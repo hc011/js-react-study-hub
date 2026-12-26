@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API design: pagination, idempotency, versioning (Web and APIs) · Study hub</title>
+<meta name="description" content="Consistent errors, pagination styles, idempotency keys, versioning, and rate-limit headers.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/web-api-design">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="API design: pagination, idempotency, versioning (Web and APIs) · Study hub">
+<meta property="og:description" content="Consistent errors, pagination styles, idempotency keys, versioning, and rate-limit headers.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/web-api-design">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="web-api-design">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web" open><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready on" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="web-api-design">
+ <div class="crumb">Web and APIs</div>
+ <h1>API design: pagination, idempotency, versioning</h1>
+ <p class="hook">The happy path is easy. A good API is judged by what happens on the retry, the typo and the millionth row.</p>
+ <div class="meta"><span>About 30 min to read, 60 min to practise</span><button class="donebtn" data-done="web-api-design" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>I design around resources with plain nouns and the right HTTP methods, and every error has the same shape with a real status code, ideally Problem Details. Lists are always paginated, with opaque cursors when data is large or changing. Writes that must not happen twice take an idempotency key, so a client can safely retry after a timeout. I evolve the API by adding optional things and version only for breaking changes, and I tell clients about rate limits in headers with a <code>429</code> and <code>Retry-After</code>.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: a good counter clerk</h2>
+  <div class="analogy">
+   <p>Think of a government counter. A bad clerk says "problem with form" and hands it back. A good one says which box is wrong, in the same format every time.</p>
+   <p>Ask for all records and the good clerk hands over one folder with a slip saying "continue from here". Hand in the same payment slip twice, because you weren't sure the first one landed, and they check the slip number and give you the <b>same receipt</b> instead of charging you again. When the form changes, old forms keep working for a while, with a clear end date.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>An API is a <b>contract</b> between programs that are deployed at different times by different people. Design is mostly deciding what that contract promises.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Concern</th><th>The question</th><th>Usual answer</th></tr></thead>
+   <tbody>
+    <tr><td>Errors</td><td>What went wrong, and can code act on it?</td><td>Status code plus one consistent JSON body</td></tr>
+    <tr><td>Lists</td><td>How do I get the rest?</td><td>Cursor or offset pagination, with a maximum page size</td></tr>
+    <tr><td>Retries</td><td>Is it safe to send again?</td><td>Idempotent methods, or an idempotency key</td></tr>
+    <tr><td>Change</td><td>How do old clients survive?</td><td>Additive changes; versions for breaking ones</td></tr>
+    <tr><td>Overuse</td><td>How much may I call?</td><td><code>429</code>, <code>Retry-After</code>, limit headers</td></tr>
+   </tbody>
+  </table></div>
+  <p>Methods, status codes and what REST means are covered in <a href="/web-http">HTTP, REST and status codes</a>. This page starts where that one stops.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Two facts drive almost every rule. First, <b>you can't update your clients</b>. A mobile app from last year is still calling you, so a renamed field is an outage for someone. Second, <b>the network fails in the middle</b>. When a request times out, the client can't tell whether the server never got it, or did the work and lost the reply.</p>
+  <pre class="diagram">client                      server
+  │── POST /payments ─────────►│  charges the card
+  │            ╳ ◄─────────────│  reply is lost
+  │
+  └─ timeout. Charged or not? Retrying blindly may charge twice.</pre>
+  <p>Why you should care: "design the APIs" is a step in most system design and machine coding rounds. Naming a cursor, an idempotency key and an error shape, with reasons, is what separates a senior-sounding answer.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <h3>1. One error shape for everything</h3>
+  <p><b>Problem Details</b> (RFC 9457, which replaced RFC 7807) is a standard JSON error body with the media type <code>application/problem+json</code>. <code>type</code> is a URI naming the kind of problem (clients branch on this), <code>title</code> is a short summary, <code>status</code> repeats the code, <code>detail</code> explains this occurrence and <code>instance</code> identifies it. You may add your own fields.</p>
+<pre><code class="language-python" data-norun>import json
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from fastapi.testclient import TestClient
+
+class Problem(Exception):
+    def __init__(self, status, kind, title, detail, **extra):
+        self.status = status
+        self.body = {"type": f"https://api.example.com/problems/{kind}",
+                     "title": title, "status": status,
+                     "detail": detail, **extra}
+
+app = FastAPI()
+
+@app.exception_handler(Problem)
+async def problem_handler(request: Request, exc: Problem):
+    return JSONResponse(exc.body, status_code=exc.status,
+                        media_type="application/problem+json")
+
+@app.post("/orders")
+def create_order(qty: int):
+    raise Problem(409, "out-of-stock", "Out of stock",
+                  f"Asked for {qty}, only 2 left.", available=2)
+
+r = TestClient(app).post("/orders?qty=5")
+print(r.status_code, r.headers["content-type"])
+print(json.dumps(r.json(), indent=2))</code></pre>
+<pre class="out">409 application/problem+json
+{
+  "type": "https://api.example.com/problems/out-of-stock",
+  "title": "Out of stock",
+  "status": 409,
+  "detail": "Asked for 5, only 2 left.",
+  "available": 2
+}</pre>
+  <p>FastAPI's own validation errors use a different shape (<code>{"detail": [...]}</code>), so override that handler too if you want one format. Never send stack traces or SQL to clients.</p>
+
+  <h3>2. PUT replaces, PATCH changes</h3>
+  <p><code>PUT</code> sends the whole new resource: leave a field out and it is gone or reset. It is idempotent. <code>PATCH</code> sends only the change, and is idempotent only if the change is (<code>set qty to 3</code> is, <code>add 1</code> isn't). One common patch format is <b>JSON Merge Patch</b>, where <code>null</code> means delete.</p>
+<pre><code class="language-python">def put(current, body):
+    return dict(body)                  # the body IS the new resource
+
+def merge_patch(current, patch):
+    result = dict(current)
+    for key, value in patch.items():
+        if value is None:
+            result.pop(key, None)      # null removes the field
+        elif isinstance(value, dict) and isinstance(result.get(key), dict):
+            result[key] = merge_patch(result[key], value)
+        else:
+            result[key] = value
+    return result
+
+user = {"name": "Asha", "city": "Pune", "prefs": {"theme": "dark", "lang": "en"}}
+print(put(user, {"city": "Delhi"}))
+print(merge_patch(user, {"city": "Delhi"}))
+print(merge_patch(user, {"city": None, "prefs": {"lang": "hi"}}))</code></pre>
+<pre class="out">{'city': 'Delhi'}
+{'name': 'Asha', 'city': 'Delhi', 'prefs': {'theme': 'dark', 'lang': 'en'}}
+{'name': 'Asha', 'prefs': {'theme': 'dark', 'lang': 'hi'}}</pre>
+  <p>In Pydantic, "field not sent" and "field sent as null" look alike unless you use <code>model_dump(exclude_unset=True)</code>.</p>
+
+  <h3>3. Pagination: offset drifts, cursors don't</h3>
+  <p><b>Offset</b> says "skip 2, give me 2". If something is added or removed before your position, the pages shift. A <b>cursor</b> says "give me what comes after this item".</p>
+<pre><code class="language-python">feed = [50, 40, 30, 20, 10]          # newest first
+
+def by_offset(offset, limit=2):
+    return feed[offset:offset + limit]
+
+def by_cursor(after=None, limit=2):
+    return [x for x in feed if after is None or x &lt; after][:limit]
+
+first_o, first_c = by_offset(0), by_cursor()
+feed.insert(0, 60)                   # a new post arrives
+print("offset:", first_o, by_offset(2))
+print("cursor:", first_c, by_cursor(after=first_c[-1]))</code></pre>
+<pre class="out">offset: [50, 40] [40, 30]
+cursor: [50, 40] [30, 20]</pre>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Style</th><th>Good at</th><th>Weak at</th></tr></thead>
+   <tbody>
+    <tr><td><code>?page=3</code> or <code>?offset=40</code></td><td>Page numbers, jumping around, small admin tables</td><td>Slow when deep; skips and repeats on changing data</td></tr>
+    <tr><td><code>?cursor=abc</code></td><td>Feeds, infinite scroll, large or live data</td><td>No "go to page 7"; needs a stable sort</td></tr>
+   </tbody>
+  </table></div>
+
+  <h3>4. Making the cursor opaque</h3>
+  <p>The cursor holds the sort key of the last row, <b>plus a unique tiebreaker</b> such as the id. Encode it so clients treat it as a token and you can change its insides later.</p>
+<pre><code class="language-python">import base64, json
+
+def encode(created_at, id):
+    raw = json.dumps([created_at, id]).encode()
+    return base64.urlsafe_b64encode(raw).decode()
+
+def decode(cursor):
+    return json.loads(base64.urlsafe_b64decode(cursor))
+
+rows = [(300, 9), (300, 7), (200, 8), (100, 3)]   # (created_at, id) desc
+
+def page(cursor=None, limit=2):
+    after = tuple(decode(cursor)) if cursor else None
+    matching = [r for r in rows if after is None or r &lt; after]
+    items = matching[:limit]
+    more = len(matching) &gt; limit
+    return {"items": items, "next_cursor": encode(*items[-1]) if more else None}
+
+first = page(limit=1)
+print(first)
+print(decode(first["next_cursor"]))
+second = page(first["next_cursor"], limit=2)
+print(second["items"])
+print(page(second["next_cursor"])["next_cursor"])</code></pre>
+<pre class="out">{'items': [(300, 9)], 'next_cursor': 'WzMwMCwgOV0='}
+[300, 9]
+[(300, 7), (200, 8)]
+None</pre>
+  <p>Base64 is encoding, not protection: anyone can read and edit it. Validate what you decode, apply permissions on every page, and sign it if tampering matters. The SQL is a row comparison backed by an index on the same columns, covered in <a href="/db-n-plus-one">N+1 queries and pagination</a>:</p>
+<pre><code class="language-sql">CREATE TABLE posts (id int PRIMARY KEY, created_at int);
+INSERT INTO posts VALUES (9,300), (7,300), (8,200), (3,100);
+
+SELECT id, created_at FROM posts
+WHERE (created_at, id) &lt; (300, 9)          -- from the cursor
+ORDER BY created_at DESC, id DESC
+LIMIT 2;</code></pre>
+<pre class="out"> id | created_at
+----+------------
+  7 |        300
+  8 |        200
+(2 rows)</pre>
+
+  <h3>5. Filtering and sorting</h3>
+  <p>Put them in the query string: <code>GET /orders?status=paid&amp;created_after=2026-01-01&amp;sort=-total,id&amp;limit=20</code>. A leading <code>-</code> for descending is a common convention. <b>Allow only listed fields</b>: it blocks injection and stops people sorting by a column with no index.</p>
+<pre><code class="language-python">SORTABLE = {"total": "total_paise", "created": "created_at"}
+
+def parse_sort(text):
+    clauses = []
+    for part in text.split(","):
+        name = part.removeprefix("-")
+        if name not in SORTABLE:
+            raise ValueError(f"cannot sort by {name!r}")
+        direction = "DESC" if part.startswith("-") else "ASC"
+        clauses.append(f"{SORTABLE[name]} {direction}")
+    return ", ".join(clauses + ["id ASC"])     # stable tiebreaker
+
+print(parse_sort("-total,created"))
+try:
+    parse_sort("password_hash")
+except ValueError as e:
+    print(e)</code></pre>
+<pre class="out">total_paise DESC, created_at ASC, id ASC
+cannot sort by 'password_hash'</pre>
+
+  <h3>6. Idempotency keys: safe retries for POST</h3>
+  <p>The client makes a unique key <b>once per intended action</b>, sends it in an <code>Idempotency-Key</code> header, and reuses it on every retry. The server stores the key with the response and replays it. The header is used by payment APIs such as Stripe's and is being standardised at the IETF (still a draft). The draft suggests <code>400</code> when a required key is missing, <code>409</code> while the first attempt is still running, and <code>422</code> for a key reused with a different body.</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI, Header
+from fastapi.responses import JSONResponse
+from fastapi.testclient import TestClient
+from pydantic import BaseModel
+
+app = FastAPI()
+charges = []
+seen = {}          # key -&gt; (request body, response body)
+
+class Pay(BaseModel):
+    amount: int
+
+@app.post("/payments", status_code=201)
+def pay(body: Pay, idempotency_key: str = Header()):
+    if idempotency_key in seen:
+        original, saved = seen[idempotency_key]
+        if original != body.model_dump():
+            return JSONResponse({"title": "Key reused"}, status_code=422)
+        return saved                              # replay, no new charge
+    charges.append(body.amount)
+    saved = {"payment_id": len(charges), "amount": body.amount}
+    seen[idempotency_key] = (body.model_dump(), saved)
+    return saved
+
+client = TestClient(app)
+def send(key, amount):
+    r = client.post("/payments", json={"amount": amount},
+                    headers={"Idempotency-Key": key})
+    print(r.status_code, r.json())
+
+send("k-1", 500)
+send("k-1", 500)      # retry after a timeout
+send("k-1", 900)      # same key, different request
+send("k-2", 500)      # a genuinely new payment
+print("charges:", charges)</code></pre>
+<pre class="out">201 {'payment_id': 1, 'amount': 500}
+201 {'payment_id': 1, 'amount': 500}
+422 {'title': 'Key reused'}
+201 {'payment_id': 2, 'amount': 500}
+charges: [500, 500]</pre>
+  <p>This demo has a race: two copies of the request arriving together can both find the key missing. In real code, <b>claim the key atomically first</b>, with a unique constraint (or Redis <code>SET NX</code>), and only the winner does the work.</p>
+<pre><code class="language-sql">CREATE TABLE idem (
+  user_id int, key text, response text,
+  PRIMARY KEY (user_id, key)
+);
+
+INSERT INTO idem (user_id, key) VALUES (1, 'k-1')
+ON CONFLICT DO NOTHING RETURNING 'winner: do the work' AS result;
+
+INSERT INTO idem (user_id, key) VALUES (1, 'k-1')
+ON CONFLICT DO NOTHING RETURNING 'winner: do the work' AS result;</code></pre>
+<pre class="out">       result
+---------------------
+ winner: do the work
+(1 row)
+
+ result
+--------
+(0 rows)</pre>
+  <p>The loser returns the saved response, or <code>409</code> if the first one is still running. Scope keys per user, expire them (Stripe removes them once they are at least 24 hours old), and remember that a payment provider call needs its own key too. The system-wide version of this is in <a href="/hld-consistency">Consistency, CAP and idempotency</a>.</p>
+
+  <h3>7. Versioning: break as rarely as possible</h3>
+  <p>Adding an optional request field or a new response field is usually safe. Removing, renaming, changing a type or meaning, or making something required is <b>breaking</b>. When you must break, run both versions and give notice.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Where the version goes</th><th>For</th><th>Against</th></tr></thead>
+   <tbody>
+    <tr><td>Path: <code>/v2/orders</code></td><td>Obvious, easy to route, log and test</td><td>Whole new URLs for one change</td></tr>
+    <tr><td>Header: <code>API-Version: 2026-03-01</code></td><td>Clean URLs, fine-grained</td><td>Easy to miss, must be part of cache keys</td></tr>
+   </tbody>
+  </table></div>
+  <p>The <code>Deprecation</code> header (RFC 9745) marks an endpoint as deprecated from a date, and <code>Sunset</code> (RFC 8594) says when it is expected to stop working.</p>
+<pre><code class="language-http">HTTP/1.1 200 OK
+Deprecation: @1688169599
+Sunset: Sun, 30 Jun 2024 23:59:59 GMT
+Link: &lt;https://api.example.com/docs/migrate&gt;; rel="deprecation"</code></pre>
+
+  <h3>8. Rate-limit headers</h3>
+  <p>Over the limit, answer <code>429 Too Many Requests</code> with <code>Retry-After</code> (seconds or a date). To help clients slow down <i>before</i> that, many APIs send <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code> and <code>X-RateLimit-Reset</code>. These are a convention, not a standard: GitHub's reset is a Unix timestamp, others send seconds remaining.</p>
+  <p>The IETF is standardising <code>RateLimit-Policy</code> and <code>RateLimit</code>, but it is <b>still a draft</b> (version 12, November 2026) and its syntax has changed between versions.</p>
+<pre><code class="language-http">RateLimit-Policy: "default";q=100;w=60
+RateLimit: "default";a=15;w=40</code></pre>
+  <p class="cap">Draft-12 form: a quota of 100 per 60 seconds; 15 still available over the next 40.</p>
+<pre><code class="language-python">def check(used, limit, reset_in):
+    remaining = max(0, limit - used - 1)
+    headers = {"X-RateLimit-Limit": limit,
+               "X-RateLimit-Remaining": remaining}
+    if used &gt;= limit:
+        return 429, {**headers, "Retry-After": reset_in}
+    return 200, headers
+
+for used in (0, 2, 3):
+    print(*check(used, limit=3, reset_in=40))</code></pre>
+<pre class="out">200 {'X-RateLimit-Limit': 3, 'X-RateLimit-Remaining': 2}
+200 {'X-RateLimit-Limit': 3, 'X-RateLimit-Remaining': 0}
+429 {'X-RateLimit-Limit': 3, 'X-RateLimit-Remaining': 0, 'Retry-After': 40}</pre>
+  <p>How to count requests is in <a href="/hld-rate-limit">rate limiting</a>.</p>
+
+  <h3>9. REST, GraphQL or gRPC</h3>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Style</th><th>Shape</th><th>Pick it when</th></tr></thead>
+   <tbody>
+    <tr><td><b>REST</b></td><td>Resources at URLs, HTTP methods, usually JSON</td><td>Public APIs, simple CRUD, you want HTTP caching</td></tr>
+    <tr><td><b>GraphQL</b></td><td>One endpoint; the client asks for the exact fields</td><td>Many different screens over connected data</td></tr>
+    <tr><td><b>gRPC</b></td><td>Typed function calls, Protocol Buffers over HTTP/2</td><td>Service to service, streaming, strict contracts</td></tr>
+   </tbody>
+  </table></div>
+  <p>GraphQL ends over-fetching, but resolvers easily cause <a href="/db-n-plus-one">N+1 queries</a>, you must limit query cost, and ordinary URL caching mostly stops helping. gRPC is compact and fast, but not human readable, and browsers need a proxy layer such as gRPC-Web.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4><code>200 OK</code> with an error inside</h4>
+    <p>Monitoring, retries and caches all read the status code. A failure dressed as success is invisible to them.</p></div>
+   <div class="g"><h4>No maximum page size</h4>
+    <p><code>?limit=1000000</code> is a free denial of service. Set a default and a hard cap.</p></div>
+   <div class="g"><h4>A cursor on a non-unique column</h4>
+    <p>If two rows share a <code>created_at</code>, "after this time" skips one. Always add the id as a tiebreaker.</p></div>
+   <div class="g"><h4>A new key on every retry</h4>
+    <p>An idempotency key generated inside the retry loop protects nothing. Create it when the user's intent is created.</p></div>
+   <div class="g"><h4>Returning a bare array</h4>
+    <p><code>[...]</code> leaves nowhere to put <code>next_cursor</code> later without breaking clients. Return <code>{"items": [...]}</code>.</p></div>
+   <div class="g"><h4>Sequential ids in public URLs</h4>
+    <p>They leak how many records you have and make guessing easy. The real fix is checking permission on every object; random ids are only extra cover.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>Real code</h4><ul>
+    <li>FastAPI: <code>Query(20, le=100)</code> for page limits, <code>Header()</code> for idempotency keys, exception handlers for one error shape.</li>
+    <li>React: <code>useInfiniteQuery</code> passes your <code>next_cursor</code> back in. See <a href="/data-fetching">data fetching</a>.</li>
+    <li>Webhook receivers must be idempotent, since senders retry.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Sketch the method list and error cases before classes.</li>
+    <li>A payment or booking service should take a request id and ignore repeats.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>The API section of a design: endpoints, cursor, idempotency on writes, limits at the gateway.</li>
+    <li>Queues deliver at least once, so consumers reuse the same dedupe idea.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://docs.stripe.com/api/idempotent_requests">Idempotent requests (Stripe docs)</a><span>How a payments API really handles retries, in one short page.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.rfc-editor.org/rfc/rfc9457.html">RFC 9457: Problem Details for HTTP APIs</a><span>The error format, short and readable for a spec.</span></li>
+   <li><span class="tag read">Read</span><a href="https://use-the-index-luke.com/no-offset">Use The Index, Luke: We need tool support for keyset pagination</a><span>Why OFFSET hurts and what to do instead.</span></li>
+   <li><span class="tag read">Read</span><a href="https://google.aip.dev/158">AIP-158: Pagination</a><span>Google's rules for page tokens, a good model of a contract.</span></li>
+   <li><span class="tag read">Read</span><a href="https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api">Rate limits for the REST API (GitHub Docs)</a><span>Real headers and how a client should back off.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Delete while paging</h4>
+<pre><code class="language-js">const items = [1, 2, 3, 4, 5, 6];
+const byOffset = (o) =&gt; items.slice(o, o + 2);
+const after = (id) =&gt; items.filter(x =&gt; x &gt; id).slice(0, 2);
+
+console.log(JSON.stringify(byOffset(0)));
+items.shift();                     // item 1 is deleted
+console.log("offset", JSON.stringify(byOffset(2)));
+console.log("cursor", JSON.stringify(after(2)));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[1,2]
+offset [4,5]
+cursor [3,4]</pre>
+    <p>A delete before your position pulls everything up by one, so offset paging never shows item 3.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Which calls change anything?</h4>
+<pre><code class="language-python">cart = {"qty": 1}
+
+def set_qty(n):
+    cart["qty"] = n
+
+def add_qty(n):
+    cart["qty"] += n
+
+for op, arg in [(set_qty, 3), (set_qty, 3), (add_qty, 2), (add_qty, 2)]:
+    op(arg)
+    print(op.__name__, cart["qty"])</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">set_qty 3
+set_qty 3
+add_qty 5
+add_qty 7</pre>
+    <p>"Set" is idempotent, "add" isn't. If "add to cart" must survive retries, give it a key, or model it as <code>PUT</code> with the target quantity.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Missing versus null</h4>
+<pre><code class="language-python" data-norun>from pydantic import BaseModel
+
+class Patch(BaseModel):
+    name: str | None = None
+    city: str | None = None
+
+p = Patch.model_validate({"city": None})
+print(p.model_dump())
+print(p.model_dump(exclude_unset=True))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">{'name': None, 'city': None}
+{'city': None}</pre>
+    <p>The plain dump would wipe <code>name</code> even though the client never mentioned it. <code>exclude_unset=True</code> keeps only what was sent.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>4. The vanishing post</h4>
+<pre><code class="language-python">rows = [(300, 9), (300, 7), (200, 8)]      # (created_at, id)
+
+def page(before=None, limit=1):
+    return [r for r in rows if before is None or r[0] &lt; before][:limit]
+
+last, seen = None, []
+while batch := page(last):
+    seen += batch
+    last = batch[-1][0]
+print(seen)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[(300, 9), (200, 8)]</pre>
+    <p>The cursor holds only the time, so the other row at 300 is skipped. Compare the whole (time, id) pair.</p>
+<pre><code class="language-python">rows = [(300, 9), (300, 7), (200, 8)]
+
+def page(before=None, limit=1):
+    return [r for r in rows if before is None or r &lt; before][:limit]
+
+last, seen = None, []
+while batch := page(last):
+    seen += batch
+    last = batch[-1]
+print(seen)</code></pre>
+<pre class="out">[(300, 9), (300, 7), (200, 8)]</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>5. Two clicks, two charges</h4>
+<pre><code class="language-python">import asyncio
+
+done, charges = {}, []
+
+async def pay(key):
+    if key in done:
+        return done[key]
+    await asyncio.sleep(0.01)          # calling the bank
+    charges.append(key)
+    done[key] = "paid"
+    return "paid"
+
+async def main():
+    await asyncio.gather(pay("k-1"), pay("k-1"))
+    print(len(charges), "charge(s)")
+
+asyncio.run(main())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">2 charge(s)</pre>
+    <p>Both calls check before either writes. Claim the key <b>before</b> the first <code>await</code>. With several servers, the claim must be a unique constraint in a shared store.</p>
+<pre><code class="language-python">import asyncio
+
+claims, charges = {}, []
+
+async def charge(key):
+    await asyncio.sleep(0.01)
+    charges.append(key)
+    return "paid"
+
+async def pay(key):
+    if key not in claims:              # check and claim, no await between
+        claims[key] = asyncio.create_task(charge(key))
+    return await claims[key]
+
+async def main():
+    print(await asyncio.gather(pay("k-1"), pay("k-1")))
+    print(len(charges), "charge(s)")
+
+asyncio.run(main())</code></pre>
+<pre class="out">['paid', 'paid']
+1 charge(s)</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>6. A tamper-proof cursor</h4>
+   <p>Write <code>sign(data)</code> and <code>read(cursor)</code> so that a client can't edit a cursor without being rejected.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">import base64, hashlib, hmac, json
+
+SECRET = b"demo-only-secret"
+
+def b64(b):
+    return base64.urlsafe_b64encode(b).decode()
+
+def mac(body):
+    return b64(hmac.new(SECRET, body.encode(), hashlib.sha256).digest())
+
+def sign(data):
+    body = b64(json.dumps(data).encode())
+    return f"{body}.{mac(body)}"
+
+def read(cursor):
+    body, _, tag = cursor.partition(".")
+    if not hmac.compare_digest(tag, mac(body)):
+        raise ValueError("bad cursor")     # answer with 400
+    return json.loads(base64.urlsafe_b64decode(body))
+
+good = sign({"after": [300, 9], "status": "paid"})
+print(read(good))
+
+forged = b64(json.dumps({"after": [999, 1]}).encode()) + "." + good.split(".")[1]
+try:
+    read(forged)
+except ValueError as e:
+    print(e)</code></pre>
+<pre class="out">{'after': [300, 9], 'status': 'paid'}
+bad cursor</pre>
+    <p>Putting the filters inside the cursor also stops someone reusing it with a different query. Signing hides nothing: encrypt if the contents are sensitive.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Design the API for food orders</h4>
+   <p>List the endpoints for creating, viewing, listing and cancelling orders. Say what is idempotent and what the errors are.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-text">POST /v1/orders                Idempotency-Key required
+     201 + Location | 409 out of stock | 422 invalid
+GET  /v1/orders/{id}           200 | 404 (also for other users' orders)
+GET  /v1/orders?status=&amp;limit=20&amp;cursor=
+     200 {"items": [...], "next_cursor": "..."}
+POST /v1/orders/{id}/cancel    repeat returns 200, same result
+     409 if already out for delivery
+All errors: application/problem+json
+All routes: 401 without a token, 429 with Retry-After</code></pre>
+    <p>Cancel is an action with rules, so a sub-resource is clearer than letting clients <code>PATCH</code> the status to anything.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>Offset or cursor pagination?</h4>
+   <div class="say"><b>Say this:</b> "Offset is fine for small, stable tables where people want page numbers. For feeds or big tables I use a cursor built from the sort key plus the id. It stays fast at any depth with the right index, and inserts don't cause repeats or gaps. The price is that you can't jump to page 50."</div></div>
+  <div class="qa"><h4>How do you stop a user being charged twice?</h4>
+   <div class="say"><b>Say this:</b> "The client creates an idempotency key for the payment and sends it on every attempt. The server claims that key with a unique constraint before doing anything, stores the response, and replays it for repeats. The same key with a different body is rejected."</div>
+   <p class="fu"><b>Follow-up:</b> "What if the server crashes after calling the provider?" The record stays pending. Pass a key to the provider too, then retry or ask it for the status, and reconcile with a job or webhook.</p></div>
+  <div class="qa"><h4>PUT vs PATCH?</h4>
+   <div class="say"><b>Say this:</b> "PUT replaces the whole resource and is idempotent. PATCH applies a partial change and is idempotent only if the change itself is. With PATCH I'm careful to tell apart a field that wasn't sent from one set to null."</div></div>
+  <div class="qa"><h4>How do you version an API?</h4>
+   <div class="say"><b>Say this:</b> "First I avoid needing to, by only adding optional things. For a breaking change I publish a new version, usually in the path because it's easy to see and route, run both for a while, mark the old one with Deprecation and Sunset headers, and watch usage before switching it off."</div></div>
+  <div class="qa"><h4>When would you choose GraphQL or gRPC over REST?</h4>
+   <div class="say"><b>Say this:</b> "GraphQL when many clients need different slices of connected data and I can manage query cost and N+1. gRPC between internal services that want typed contracts and streaming. REST for public or simple APIs, because every tool understands it and HTTP caching works."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

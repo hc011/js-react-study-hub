@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>useEffect, cleanup and stale closures (React) · Study hub</title>
+<meta name="description" content="Effects as synchronisation, dependency arrays, cleanup, stale closures, and when you don&#x27;t need an effect at all.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/use-effect">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="useEffect, cleanup and stale closures (React) · Study hub">
+<meta property="og:description" content="Effects as synchronisation, dependency arrays, cleanup, stale closures, and when you don&#x27;t need an effect at all.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/use-effect">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="use-effect">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react" open><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready on" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="use-effect">
+ <div class="crumb">React</div>
+ <h1>useEffect, cleanup and stale closures</h1>
+ <p class="hook">An effect isn't "run this on mount". It's "keep this outside thing in sync with what's on screen", and cleanup is how you unplug the old sync before plugging in the new one.</p>
+ <div class="meta"><span>About 35 min to read, 70 min to practise</span><button class="donebtn" data-done="use-effect" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p><code>useEffect</code> lets a component synchronise with something outside React, like a timer, a subscription, a socket or the document title. React runs the effect after the screen has been updated, and re-runs it only when a value in its dependency array changed. Before re-running (and on unmount) React calls the cleanup function you returned, so the old setup is torn down first. Every render has its own effect closure, so an effect with the wrong dependencies reads stale props or state. Fix that by listing what you read, using an updater function, or moving event-like logic into <code>useEffectEvent</code>. And most of the time you don't need an effect at all: derive values during render and do user-triggered work in event handlers.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: the radio and the dial</h2>
+  <div class="analogy">
+   <p>Your component is a <b>car</b>. The screen is the dashboard. Outside the car there is a world React doesn't control: a radio station, the network, the browser tab title.</p>
+   <p>An effect is the instruction "<b>tune the radio to the station on the dial</b>". The dial is a value from props or state, like <code>roomId</code>. When the dial moves, you don't just turn on the new station. You first <b>switch the old one off</b> (cleanup), then tune the new one (the effect body).</p>
+   <p>If the dial hasn't moved, the radio is left alone, even when the dashboard re-draws a hundred times. The dependency array is simply the list of dials that matter to this radio.</p>
+   <p>Notice what the effect isn't: it isn't "the mount hook". You never say "when the car starts, do X". You say "whatever the dial says, make the world match", and React works out when to run it.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p><code>useEffect(setup, dependencies?)</code> registers a function that React calls <b>after</b> it has committed a render to the screen. The <code>setup</code> function may return a <b>cleanup</b> function. The dependency array says when to run it again.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Dependency array</th><th>Effect runs</th><th>Typical use</th></tr></thead>
+   <tbody>
+    <tr><td>omitted</td><td>after every render</td><td>Rare. Usually a sign something is wrong.</td></tr>
+    <tr><td><code>[]</code></td><td>once after mount; cleanup on unmount</td><td>Setup that reads no props or state</td></tr>
+    <tr><td><code>[a, b]</code></td><td>after mount, and after any render where <code>a</code> or <code>b</code> changed (by <code>Object.is</code>)</td><td>Everything else</td></tr>
+   </tbody>
+  </table></div>
+  <p>The word for the whole idea is <b>synchronisation</b>: an effect keeps an external system in line with the current props and state. External means outside React's rendering: the DOM API, timers, network, subscriptions, third-party widgets, analytics.</p>
+  <p>The one thing an effect is <b>not</b> for: computing what to show (that's render), or reacting to a click (that's an event handler). Those two cases are the "you might not need an effect" list in step 7.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Rendering has to be <b>pure</b>: same props and state in, same description of the UI out. React may call your component more than once, throw a render away, or render in the background. If you start a timer or a request inside render, you'd start it every time React merely thinks about your component. So side effects are moved out of render into a place React runs only once the result is actually on screen.</p>
+  <p>The dependency array exists because of the snapshot model from <a href="/state-updates">state updates</a>: each render is a photo, and each effect is a closure over that photo's props and state. React can't see inside your function to know which values you read, so you tell it. If the list is right, "re-run when a value I read changed" always keeps the outside world matching the latest photo. If the list is wrong, the effect keeps looking at an old photo. That's a <b>stale closure</b>, and it is the main bug in this topic. The <a href="/closures">closures</a> page explains the language feature underneath.</p>
+  <p>Cleanup exists because many external things need an off switch: clear the timer, close the socket, remove the listener. Running cleanup before every re-run (not just on unmount) is what makes "dial moved" safe: no two stations playing at once.</p>
+  <p>Why you should care: effects are the part of React interviewers use to separate people who memorised hooks from people who understand rendering. "What is the dependency array for", "why did my interval freeze", "why do I see two requests in dev" are all the same model.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+
+  <h3>1. Render first, effect after</h3>
+  <p>The component function runs, React updates the screen, and only then your effect runs. We record the order in a log array.</p>
+<pre><code class="language-jsx">import { useEffect, useState } from "react";
+
+const log = [];
+
+function Title() {
+  const [name, setName] = useState("Asha");
+  log.push("render " + name);
+  useEffect(() =&gt; {
+    log.push("effect " + name);
+    document.title = "Hi " + name;
+  });
+  return &lt;button onClick={() =&gt; setName("Ravi")}&gt;change&lt;/button&gt;;
+}
+
+render(&lt;Title /&gt;);
+log.push("title: " + document.title);
+click("change");
+log.push("title: " + document.title);
+console.log(log.join("\n"));</code></pre>
+<pre class="out">render Asha
+effect Asha
+title: Hi Asha
+render Ravi
+effect Ravi
+title: Hi Ravi</pre>
+  <p>Changing <code>document.title</code> is the textbook effect: the title lives outside React, and it should match the current <code>name</code>. With no dependency array it re-syncs after every render, which is correct here but wasteful, so you'd normally write <code>[name]</code>.</p>
+<pre class="diagram">  state/props change
+        │
+        ▼
+  ┌───────────┐   ┌─────────────┐   ┌──────────────┐   ┌──────────┐
+  │  render   │──►│ React edits │──►│ cleanup of   │──►│ new      │
+  │ (pure)    │   │ the DOM     │   │ previous run │   │ effect   │
+  └───────────┘   └─────────────┘   └──────────────┘   └──────────┘
+   no side effects   screen updated    only if deps       only if deps
+                                       changed            changed</pre>
+
+  <h3>2. The dependency array decides when it re-runs</h3>
+<pre><code class="language-jsx">import { useEffect, useState } from "react";
+
+const log = [];
+
+function Demo() {
+  const [a, setA] = useState(0);
+  const [b, setB] = useState(0);
+  useEffect(() =&gt; { log.push("every render"); });
+  useEffect(() =&gt; { log.push("mount only"); }, []);
+  useEffect(() =&gt; { log.push("a changed: " + a); }, [a]);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setA(a + 1)}&gt;bump a&lt;/button&gt;
+      &lt;button onClick={() =&gt; setB(b + 1)}&gt;bump b&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Demo /&gt;);
+log.push("--- bump a");
+click("bump a");
+log.push("--- bump b");
+click("bump b");
+console.log(log.join("\n"));</code></pre>
+<pre class="out">every render
+mount only
+a changed: 0
+--- bump a
+every render
+a changed: 1
+--- bump b
+every render</pre>
+  <p>Bumping <code>b</code> re-rendered the component, but <code>[a]</code> didn't change, so that effect stayed quiet. React compares each dependency with <code>Object.is</code> against the value from the previous render. For objects and arrays that means <b>reference</b> equality, so an object created inline in render is "new" every time (see <a href="/memoization">memoisation</a>).</p>
+
+  <h3>3. Cleanup runs before the next effect, and on unmount</h3>
+<pre><code class="language-jsx">import { useEffect, useState } from "react";
+
+const log = [];
+
+function Room({ id }) {
+  useEffect(() =&gt; {
+    log.push("connect " + id);
+    return () =&gt; log.push("disconnect " + id);
+  }, [id]);
+  return &lt;p&gt;room {id}&lt;/p&gt;;
+}
+
+function App() {
+  const [id, setId] = useState("a");
+  const [show, setShow] = useState(true);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setId("b")}&gt;go to b&lt;/button&gt;
+      &lt;button onClick={() =&gt; setShow(false)}&gt;hide&lt;/button&gt;
+      {show &amp;&amp; &lt;Room id={id} /&gt;}
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+click("go to b");
+click("hide");
+console.log(log.join("\n"));</code></pre>
+<pre class="out">connect a
+disconnect a
+connect b
+disconnect b</pre>
+  <p>Read it as pairs. Moving to room <code>b</code> first disconnects <code>a</code> (the cleanup closed over the old <code>id</code>), then connects <code>b</code>. Hiding the room runs the last cleanup. The cleanup always sees the props and state of the render whose effect created it, which is exactly what you want when it needs to undo that particular setup.</p>
+  <div class="note"><b>StrictMode.</b> In development, <code>&lt;StrictMode&gt;</code> mounts every component, runs its effect, immediately runs the cleanup, then runs the effect again. That is on purpose: it checks that your cleanup really undoes your setup. If you see "connect, disconnect, connect" in dev, your code is fine; if you see two requests or two timers still running, your cleanup is missing. Production runs the effect once. The demo harness on this page does not use StrictMode, so counts here show the production behaviour.</div>
+
+  <h3>4. Stale closures: the frozen counter</h3>
+  <p>The classic. An interval is set up once with <code>[]</code>, but it reads <code>count</code>.</p>
+<pre><code class="language-jsx">import { useEffect, useState } from "react";
+
+function Ticker() {
+  const [count, setCount] = useState(0);
+  useEffect(() =&gt; {
+    const id = setInterval(() =&gt; setCount(count + 1), 20);   // reads count from render 1
+    return () =&gt; clearInterval(id);
+  }, []);
+  return &lt;p&gt;{count}&lt;/p&gt;;
+}
+
+render(&lt;Ticker /&gt;);
+await wait(110);
+console.log(text("p"));</code></pre>
+<pre class="out">1</pre>
+  <p>The interval callback was created in the first render, where <code>count</code> is 0. Every tick it does <code>setCount(0 + 1)</code>. The screen goes to 1 and stays there. Three fixes, in order of preference for this case.</p>
+  <p><b>Fix A: the updater form.</b> The effect no longer reads <code>count</code> at all, so <code>[]</code> becomes honest.</p>
+<pre><code class="language-jsx">import { useEffect, useState } from "react";
+
+function Ticker() {
+  const [count, setCount] = useState(0);
+  useEffect(() =&gt; {
+    const id = setInterval(() =&gt; setCount((c) =&gt; c + 1), 20);
+    return () =&gt; clearInterval(id);
+  }, []);
+  return &lt;p&gt;{count}&lt;/p&gt;;
+}
+
+render(&lt;Ticker /&gt;);
+await wait(110);
+console.log(Number(text("p")) &gt;= 3);</code></pre>
+<pre class="out">true</pre>
+  <p>(Timers in tests aren't exact, so we print a boolean instead of the exact count.) <b>Fix B: list the dependency.</b> <code>[count]</code> works too: each tick re-renders, cleanup clears the old interval, and a new one is created with the fresh <code>count</code>. It's correct but tears down and rebuilds the timer on every tick. <b>Fix C</b> is <code>useEffectEvent</code>, shown next.</p>
+<pre class="diagram">  Fix nothing ([] but reads count)      Fix A (updater)
+
+  render 1  count=0                     render 1  count=0
+    effect closure ─ count = 0            effect closure ─ no count
+    interval ─► setCount(0 + 1)           interval ─► setCount(c =&gt; c + 1)
+  render 2  count=1                     render 2  count=1
+    (effect not re-run)                   (effect not re-run)
+    interval ─► still setCount(0 + 1)     interval ─► c is the latest: 2</pre>
+
+  <h3>5. useEffectEvent: read the latest value without re-running</h3>
+  <p>Sometimes an effect needs to <b>read</b> a value but shouldn't <b>react</b> to it. A chat that connects per room and shows a toast "connected" in the current theme: changing the theme must not reconnect. Putting <code>theme</code> in the dependency array reconnects. Leaving it out is a lie to the linter and a stale-closure bug waiting to happen. <code>useEffectEvent</code> is built for this.</p>
+<pre><code class="language-jsx">import { useEffect, useEffectEvent, useState } from "react";
+
+const log = [];
+
+function Chat({ room, theme }) {
+  const onConnected = useEffectEvent(() =&gt; {
+    log.push("toast in " + theme + " theme (" + room + ")");
+  });
+  useEffect(() =&gt; {
+    log.push("connect " + room);
+    onConnected();
+    return () =&gt; log.push("disconnect " + room);
+  }, [room]);                       // theme is not a dependency
+  return &lt;p&gt;{room}/{theme}&lt;/p&gt;;
+}
+
+function App() {
+  const [room, setRoom] = useState("a");
+  const [theme, setTheme] = useState("light");
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setTheme("dark")}&gt;dark&lt;/button&gt;
+      &lt;button onClick={() =&gt; setRoom("b")}&gt;room b&lt;/button&gt;
+      &lt;Chat room={room} theme={theme} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+click("dark");
+log.push("--- room b");
+click("room b");
+console.log(log.join("\n"));</code></pre>
+<pre class="out">connect a
+toast in light theme (a)
+--- room b
+disconnect a
+connect b
+toast in dark theme (b)</pre>
+  <p>Switching to dark caused no reconnect. When the room did change, the event function saw the <b>latest</b> theme, "dark". Rules (checked against react.dev): <code>useEffectEvent</code> is documented in the React 19.2 release notes and the current reference. Call it only at the top of a component or custom hook, call the returned function only from inside effects, never pass it to children, and never put it in a dependency array. Its identity changes every render on purpose. Don't use it to silence the linter about a value that should re-trigger the effect; use it only for logic that is conceptually an event fired from the effect. Older codebases get the same result with a ref that holds the latest value (see <a href="/use-ref">useRef</a>).</p>
+
+  <h3>6. Fetching: the race condition</h3>
+  <p>The effect starts a request for <code>id</code>. If the user switches to another id before the first response lands, <b>both</b> responses will arrive, and whichever arrives last wins, even if it's the stale one. We fake the network with timers: id 1 is slow, id 2 is fast.</p>
+<pre><code class="language-jsx">import { useEffect, useState } from "react";
+
+const delays = { 1: 80, 2: 10 };
+const fakeFetch = (id) =&gt; new Promise((r) =&gt; setTimeout(() =&gt; r("user " + id), delays[id]));
+
+function Profile({ id }) {
+  const [data, setData] = useState("loading");
+  useEffect(() =&gt; {
+    fakeFetch(id).then((d) =&gt; setData(d));            // no guard
+  }, [id]);
+  return &lt;p&gt;{data}&lt;/p&gt;;
+}
+
+function App() {
+  const [id, setId] = useState(1);
+  return &lt;div&gt;&lt;button onClick={() =&gt; setId(2)}&gt;next&lt;/button&gt;&lt;Profile id={id} /&gt;&lt;/div&gt;;
+}
+
+render(&lt;App /&gt;);
+click("next");                      // now showing id 2
+await wait(150);
+console.log("showing id 2, screen says:", text("p"));</code></pre>
+<pre class="out">showing id 2, screen says: user 1</pre>
+  <p>The fast response for id 2 arrived first, then the slow response for id 1 overwrote it. The screen is wrong. The cleanup function is the fix: mark the old run as ignored.</p>
+<pre><code class="language-jsx">import { useEffect, useState } from "react";
+
+const delays = { 1: 80, 2: 10 };
+const fakeFetch = (id) =&gt; new Promise((r) =&gt; setTimeout(() =&gt; r("user " + id), delays[id]));
+
+function Profile({ id }) {
+  const [data, setData] = useState("loading");
+  useEffect(() =&gt; {
+    let ignore = false;
+    fakeFetch(id).then((d) =&gt; { if (!ignore) setData(d); });
+    return () =&gt; { ignore = true; };                  // runs before the next effect
+  }, [id]);
+  return &lt;p&gt;{data}&lt;/p&gt;;
+}
+
+function App() {
+  const [id, setId] = useState(1);
+  return &lt;div&gt;&lt;button onClick={() =&gt; setId(2)}&gt;next&lt;/button&gt;&lt;Profile id={id} /&gt;&lt;/div&gt;;
+}
+
+render(&lt;App /&gt;);
+click("next");
+await wait(150);
+console.log("screen says:", text("p"));</code></pre>
+<pre class="out">screen says: user 2</pre>
+  <p>When <code>id</code> changed, cleanup set the old run's <code>ignore</code> to <code>true</code>, so the late response for id 1 was dropped. The <code>ignore</code> flag stops the wrong <b>state update</b>, but the old request still runs. To also stop the work, cancel it with an <code>AbortController</code>: pass its <code>signal</code> to <code>fetch</code> and call <code>abort()</code> in cleanup. An aborted <code>fetch</code> rejects with an <code>AbortError</code>, which you should not treat as a real failure. The full story is in <a href="/abort-fetch">Fetch, AbortController and race conditions</a>. Here is the pattern with a fake fetch that honours a signal:</p>
+<pre><code class="language-jsx">import { useEffect, useState } from "react";
+
+const delays = { 1: 80, 2: 10 };
+const events = [];
+
+function fakeFetch(id, signal) {
+  return new Promise((resolve, reject) =&gt; {
+    const t = setTimeout(() =&gt; resolve("user " + id), delays[id]);
+    signal.addEventListener("abort", () =&gt; {
+      clearTimeout(t);
+      events.push("aborted " + id);
+      reject(new DOMException("aborted", "AbortError"));
+    });
+  });
+}
+
+function Profile({ id }) {
+  const [data, setData] = useState("loading");
+  useEffect(() =&gt; {
+    const controller = new AbortController();
+    fakeFetch(id, controller.signal)
+      .then(setData)
+      .catch((e) =&gt; { if (e.name !== "AbortError") setData("error"); });
+    return () =&gt; controller.abort();
+  }, [id]);
+  return &lt;p&gt;{data}&lt;/p&gt;;
+}
+
+function App() {
+  const [id, setId] = useState(1);
+  return &lt;div&gt;&lt;button onClick={() =&gt; setId(2)}&gt;next&lt;/button&gt;&lt;Profile id={id} /&gt;&lt;/div&gt;;
+}
+
+render(&lt;App /&gt;);
+click("next");
+await wait(150);
+console.log(text("p"), "|", events.join());</code></pre>
+<pre class="out">user 2 | aborted 1</pre>
+  <p>In real projects you rarely hand-write this. A data library such as TanStack Query handles races, caching and cancellation for you (<a href="/data-fetching">Data fetching</a>). But you need to know what it's doing for you, and interviewers ask for exactly this fix.</p>
+
+  <h3>7. You might not need an effect</h3>
+  <p>Most effects in beginner code are not synchronisation at all. Two big cases.</p>
+  <p><b>Case 1: derived data.</b> Copying one piece of state into another with an effect costs an extra render and flashes a wrong value in between.</p>
+<pre><code class="language-jsx">import { useEffect, useState } from "react";
+
+let renders = 0;
+
+function WithEffect() {
+  renders++;
+  const [first, setFirst] = useState("Asha");
+  const [full, setFull] = useState("");
+  useEffect(() =&gt; { setFull(first + " Rao"); }, [first]);        // avoid
+  return &lt;p&gt;{full}&lt;/p&gt;;
+}
+
+function Derived() {
+  renders++;
+  const [first, setFirst] = useState("Asha");
+  const full = first + " Rao";                                     // just compute it
+  return &lt;p&gt;{full}&lt;/p&gt;;
+}
+
+render(&lt;WithEffect /&gt;);
+console.log("effect version:", text("p"), "renders:", renders);
+renders = 0;
+render(&lt;Derived /&gt;);
+console.log("derived version:", text("p"), "renders:", renders);</code></pre>
+<pre class="out">effect version: Asha Rao renders: 2
+derived version: Asha Rao renders: 1</pre>
+  <p>For expensive derivations see <a href="/memoization">memoisation</a>. To reset state when a prop changes, give the component a <code>key</code> instead of an effect (<a href="/keys-reconciliation">Keys and reconciliation</a>).</p>
+  <p><b>Case 2: work caused by a user action.</b> If something happens <i>because the user clicked</i>, do it in the click handler. An effect that watches a state flag and then does the work is a roundabout way to write the handler, and it will fire again whenever the flag changes for another reason.</p>
+<pre><code class="language-jsx">import { useEffect, useState } from "react";
+
+const sent = [];
+
+function Bad() {
+  const [item, setItem] = useState(null);
+  useEffect(() =&gt; { if (item) sent.push("bad sent " + item); }, [item]);
+  return &lt;button onClick={() =&gt; setItem("tea")}&gt;buy&lt;/button&gt;;
+}
+
+function Good() {
+  const buy = () =&gt; sent.push("good sent tea");
+  return &lt;button onClick={buy}&gt;buy&lt;/button&gt;;
+}
+
+render(&lt;Bad /&gt;);
+click("buy");
+render(&lt;Good /&gt;);
+click("buy");
+console.log(sent.join(" | "));</code></pre>
+<pre class="out">bad sent tea | good sent tea</pre>
+  <p>Same output, different design. The test for each effect is: <b>why does this code run?</b> If the answer is "because the component was shown" or "because this value changed and the outside world must follow", it's an effect (analytics page view, subscription, fetch for the visible id). If it's "because the user did something", use a handler. Fetching in effects is also on the "mostly handled elsewhere now" list: frameworks and data libraries fetch for you.</p>
+
+  <h3>8. Objects and functions as dependencies</h3>
+  <p>An object or function created in the component body is a new reference each render. As a dependency it makes the effect run every time.</p>
+<pre><code class="language-jsx">import { useEffect, useState } from "react";
+
+let runs = 0;
+
+function Bad({ tick }) {
+  const options = { limit: 10 };                      // new object each render
+  useEffect(() =&gt; { runs++; }, [options]);
+  return &lt;p&gt;{tick}&lt;/p&gt;;
+}
+
+function Good({ tick }) {
+  const limit = 10;                                   // primitive: compared by value
+  useEffect(() =&gt; { runs++; }, [limit]);
+  return &lt;p&gt;{tick}&lt;/p&gt;;
+}
+
+function App({ Child }) {
+  const [tick, setTick] = useState(0);
+  return &lt;div&gt;&lt;button onClick={() =&gt; setTick(tick + 1)}&gt;tick&lt;/button&gt;&lt;Child tick={tick} /&gt;&lt;/div&gt;;
+}
+
+render(&lt;App Child={Bad} /&gt;);
+click("tick"); click("tick");
+console.log("bad runs:", runs);
+runs = 0;
+render(&lt;App Child={Good} /&gt;);
+click("tick"); click("tick");
+console.log("good runs:", runs);</code></pre>
+<pre class="out">bad runs: 3
+good runs: 1</pre>
+  <p>Best fixes, in order: move the object or function <b>inside the effect</b> (then it isn't a dependency); depend on the primitive fields you actually read; lift a constant object outside the component; only as a last resort, <code>useMemo</code> / <code>useCallback</code> to keep a stable reference. Never silence the exhaustive-deps lint rule to make the loop stop: it's reporting a real stale-closure risk.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Lying about dependencies</h4>
+    <p>Leaving a value out of the array (or disabling <code>exhaustive-deps</code>) doesn't make the effect "run less". It makes it read an old photo. If the effect shouldn't re-run when a value changes, the answer is restructure (updater function, move code inside, <code>useEffectEvent</code>), never lie. Exercise 5.</p></div>
+   <div class="g"><h4>Forgetting cleanup</h4>
+    <p>Add a listener, interval or subscription without removing it and every re-run stacks another one. You get duplicate handlers, memory leaks and updates on unmounted components. The pattern is always "whatever setup does, cleanup undoes". Exercise 6.</p></div>
+   <div class="g"><h4>Effects don't run "on mount", they run "after render with these values"</h4>
+    <p>Thinking in lifecycle terms ("componentDidMount, componentDidUpdate") leads to wrong code. Ask "what outside thing must match which values?". An effect with <code>[]</code> that reads props is a bug, not a mount hook.</p></div>
+   <div class="g"><h4>Async functions can't be the effect itself</h4>
+    <p><code>useEffect(async () => ...)</code> returns a promise, but React expects nothing or a cleanup function. Declare an async function inside the effect and call it. Also remember it can finish after cleanup, so guard with an <code>ignore</code> flag or an abort signal.</p></div>
+   <div class="g"><h4>Infinite loops</h4>
+    <p>An effect that sets state it also depends on, or depends on an object or function recreated each render, re-runs forever. Check what's in the array and whether the state update is even needed (step 7).</p></div>
+   <div class="g"><h4>StrictMode double-run isn't a bug in React</h4>
+    <p>In development you see setup, cleanup, setup on mount. Don't add a "ran already" ref to hide it. If the double run breaks your page, your cleanup is incomplete. Exercise 6.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In React apps</h4><ul>
+    <li>Subscriptions: WebSocket or SSE connections, <code>window</code> listeners (resize, keydown, online/offline), <code>matchMedia</code>.</li>
+    <li>Timers: polling, countdowns, debounced search (the logic is in <a href="/debounce-throttle">debounce and throttle</a>).</li>
+    <li>Talking to non-React widgets: charts, maps, video players, focus management (<a href="/use-ref">useRef</a>).</li>
+    <li>Data fetching in plain React, before you adopt a library (<a href="/data-fetching">Data fetching</a>). Most effect code gets wrapped into <a href="/custom-hooks">custom hooks</a>.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Not really a DSA topic. The nearest idea is "do the setup, and always pair it with the undo": acquire and release, like the push and pop in backtracking.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Autocomplete, stopwatch, countdown, auto-refreshing feed, infinite scroll (an <code>IntersectionObserver</code> in an effect), live search with race protection.</li>
+    <li>Interviewers watch for: a cleanup on every timer and listener, honest dependencies, an <code>ignore</code> or abort guard on fetches, and no effect where a derived value would do.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Connect, reconnect and teardown with cleanup is the client side of real-time design: polling vs WebSocket choices, backoff and what happens to in-flight requests (<a href="/fa-realtime">FastAPI real time</a>).</li>
+    <li>"Cleanup runs before setup" is the same shape as <a href="/py-context-managers">Python context managers</a>: acquire, use, always release.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://react.dev/learn/synchronizing-with-effects">Synchronizing with Effects</a><span>The official starting point: after-render timing, dependencies, cleanup and the StrictMode double run.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/learn/you-might-not-need-an-effect">You Might Not Need an Effect</a><span>The checklist for removing effects: derived data, event handlers, resetting with a key.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/learn/lifecycle-of-reactive-effects">Lifecycle of Reactive Effects</a><span>Why an effect starts and stops, not mounts and updates, and what "honest dependencies" mean.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/learn/separating-events-from-effects">Separating Events from Effects</a><span>The official explanation of <code>useEffectEvent</code> and the stale-value problem it solves.</span></li>
+   <li><span class="tag read">Read</span><a href="https://overreacted.io/a-complete-guide-to-useeffect/">A Complete Guide to useEffect</a><span>Dan Abramov's long essay on "each render has its own everything". Written for hooks' early days, still the best mental model.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Parent and child order</h4>
+<pre><code class="language-jsx">import { useEffect } from "react";
+
+const log = [];
+
+function Child() {
+  log.push("child render");
+  useEffect(() =&gt; { log.push("child effect"); }, []);
+  return &lt;p&gt;child&lt;/p&gt;;
+}
+
+function Parent() {
+  log.push("parent render");
+  useEffect(() =&gt; { log.push("parent effect"); }, []);
+  return &lt;Child /&gt;;
+}
+
+render(&lt;Parent /&gt;);
+console.log(log.join(", "));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">parent render, child render, child effect, parent effect</pre>
+    <p>Render goes top-down (a parent has to render to know its children). Effects run after the commit, children first, then parents.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Setting the same value</h4>
+<pre><code class="language-jsx">import { useEffect, useState } from "react";
+
+const log = [];
+
+function Box() {
+  const [n, setN] = useState(1);
+  useEffect(() =&gt; { log.push("effect " + n); }, [n]);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setN(1)}&gt;same&lt;/button&gt;
+      &lt;button onClick={() =&gt; setN(2)}&gt;new&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Box /&gt;);
+click("same");
+click("new");
+click("new");
+console.log(log.join(", "));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">effect 1, effect 2</pre>
+    <p>Setting a state to the value it already has doesn't change anything, so the dependency is equal and there's no new effect. The second <code>new</code> also sets 2 to 2. The effect runs on mount and once when <code>n</code> became 2.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Which count does the timer see?</h4>
+<pre><code class="language-jsx">import { useEffect, useState } from "react";
+
+const log = [];
+
+function Box() {
+  const [n, setN] = useState(0);
+  useEffect(() =&gt; {
+    const t = setTimeout(() =&gt; log.push("timer saw " + n), 50);
+    return () =&gt; clearTimeout(t);
+  }, [n]);
+  return &lt;button onClick={() =&gt; setN(n + 1)}&gt;inc&lt;/button&gt;;
+}
+
+render(&lt;Box /&gt;);
+click("inc");
+click("inc");
+await wait(100);
+console.log(log.join(", "));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">timer saw 2</pre>
+    <p>Each click re-rendered, and each re-run first ran the cleanup that cancelled the previous timer. Only the timer from the last render survived, and it closed over <code>n = 2</code>. This is the shape of a debounce.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Cleanup and unmount</h4>
+<pre><code class="language-jsx">import { useEffect, useState } from "react";
+
+const log = [];
+
+function Item({ label }) {
+  useEffect(() =&gt; {
+    log.push("+" + label);
+    return () =&gt; log.push("-" + label);
+  }, [label]);
+  return &lt;p&gt;{label}&lt;/p&gt;;
+}
+
+function App() {
+  const [label, setLabel] = useState("x");
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setLabel("y")}&gt;y&lt;/button&gt;
+      {label === "x" ? &lt;Item label="x" /&gt; : &lt;Item label="y" /&gt;}
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;App /&gt;);
+click("y");
+console.log(log.join(" "));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">+x -x +y</pre>
+    <p>Both branches render an <code>Item</code> in the same spot, so React keeps one instance and just changes its <code>label</code> prop. The effect's dependency changed: cleanup for x, then setup for y. If the two branches had been different component types, or had different keys, the result would be the same log here, but through unmount and mount instead of an update (<a href="/keys-reconciliation">Keys and reconciliation</a>).</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. The listener that reads old state</h4>
+  <p>A key press should add the current count to a total. The listener is added once with <code>[]</code>. The test fires three events. Expected total: 0 + 1 + 2 = 3.</p>
+<pre><code class="language-jsx">import { useEffect, useState } from "react";
+
+function Pad() {
+  const [count, setCount] = useState(0);
+  const [total, setTotal] = useState(0);
+  useEffect(() =&gt; {
+    const onPing = () =&gt; { setTotal(total + count); setCount(count + 1); };
+    document.addEventListener("ping", onPing);
+    return () =&gt; document.removeEventListener("ping", onPing);
+  }, []);
+  return &lt;p&gt;count {count} total {total}&lt;/p&gt;;
+}
+
+render(&lt;Pad /&gt;);
+for (let i = 0; i &lt; 3; i++) act(() =&gt; { document.dispatchEvent(new Event("ping")); });
+console.log(text("p"));</code></pre>
+<pre class="out">count 1 total 0</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>The listener closed over render 1 (<code>count = 0</code>, <code>total = 0</code>) and never changed. Every event does <code>setTotal(0)</code> and <code>setCount(1)</code>. Best fix: make the handler not depend on the snapshot. Here the two values depend on each other, so use one reducer-style update, or list the dependencies so the listener is replaced after each render.</p>
+<pre><code class="language-jsx">import { useEffect, useState } from "react";
+
+function Pad() {
+  const [s, setS] = useState({ count: 0, total: 0 });
+  useEffect(() =&gt; {
+    const onPing = () =&gt; setS((p) =&gt; ({ count: p.count + 1, total: p.total + p.count }));
+    document.addEventListener("ping", onPing);
+    return () =&gt; document.removeEventListener("ping", onPing);
+  }, []);
+  return &lt;p&gt;count {s.count} total {s.total}&lt;/p&gt;;
+}
+
+render(&lt;Pad /&gt;);
+for (let i = 0; i &lt; 3; i++) act(() =&gt; { document.dispatchEvent(new Event("ping")); });
+console.log(text("p"));</code></pre>
+<pre class="out">count 3 total 3</pre>
+    <p>One state object plus an updater means the effect reads nothing from the render, so <code>[]</code> is now true. Adding <code>[count, total]</code> instead would also be correct, at the price of removing and re-adding the listener on every event.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>6. The leaking subscription</h4>
+  <p>This component subscribes to a tiny event source. After a re-render, one <code>emit</code> should call it once. The harness doesn't use StrictMode, but the stacking is exactly what StrictMode's double run exposes.</p>
+<pre><code class="language-jsx">import { useEffect, useState } from "react";
+
+const listeners = new Set();
+const emit = () =&gt; listeners.forEach((fn) =&gt; fn());
+let calls = 0;
+
+function Watcher({ name }) {
+  useEffect(() =&gt; {
+    const fn = () =&gt; { calls++; };
+    listeners.add(fn);
+  }, [name]);
+  return &lt;p&gt;{name}&lt;/p&gt;;
+}
+
+function App() {
+  const [name, setName] = useState("a");
+  return &lt;div&gt;&lt;button onClick={() =&gt; setName("b")}&gt;rename&lt;/button&gt;&lt;Watcher name={name} /&gt;&lt;/div&gt;;
+}
+
+render(&lt;App /&gt;);
+click("rename");
+emit();
+console.log("listeners:", listeners.size, "calls:", calls);</code></pre>
+<pre class="out">listeners: 2 calls: 2</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>No cleanup, so the first subscription was never removed. Return a cleanup that undoes the setup.</p>
+<pre><code class="language-jsx">import { useEffect, useState } from "react";
+
+const listeners = new Set();
+const emit = () =&gt; listeners.forEach((fn) =&gt; fn());
+let calls = 0;
+
+function Watcher({ name }) {
+  useEffect(() =&gt; {
+    const fn = () =&gt; { calls++; };
+    listeners.add(fn);
+    return () =&gt; { listeners.delete(fn); };
+  }, [name]);
+  return &lt;p&gt;{name}&lt;/p&gt;;
+}
+
+function App() {
+  const [name, setName] = useState("a");
+  return &lt;div&gt;&lt;button onClick={() =&gt; setName("b")}&gt;rename&lt;/button&gt;&lt;Watcher name={name} /&gt;&lt;/div&gt;;
+}
+
+render(&lt;App /&gt;);
+click("rename");
+emit();
+console.log("listeners:", listeners.size, "calls:", calls);</code></pre>
+<pre class="out">listeners: 1 calls: 1</pre>
+    <p>With StrictMode on in development you'd see this bug right on mount: setup, then the simulated cleanup that doesn't clean, then setup again, leaving two listeners.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Resetting state with an effect</h4>
+  <p>A comment draft should start empty for each post. The author used an effect to reset it, and counts renders to show the cost.</p>
+<pre><code class="language-jsx">import { useEffect, useState } from "react";
+
+const seen = [];
+
+function Draft({ postId }) {
+  const [text, setText] = useState("");
+  seen.push("post " + postId + " draft '" + text + "'");
+  useEffect(() =&gt; { setText(""); }, [postId]);
+  return &lt;input aria-label="draft" value={text} onChange={(e) =&gt; setText(e.target.value)} /&gt;;
+}
+
+function App() {
+  const [id, setId] = useState(1);
+  return &lt;div&gt;&lt;button onClick={() =&gt; setId(2)}&gt;next post&lt;/button&gt;&lt;Draft postId={id} /&gt;&lt;/div&gt;;
+}
+
+render(&lt;App /&gt;);
+type("draft", "hello");
+seen.length = 0;
+click("next post");
+console.log(seen.join("\n"));</code></pre>
+<pre class="out">post 2 draft 'hello'
+post 2 draft ''
+</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>The component rendered post 2 with post 1's draft first (a flash of wrong content), then the effect cleared it and caused a second render. Fix: give the component a <code>key</code> so React treats each post as a new instance with fresh state. No effect at all.</p>
+<pre><code class="language-jsx">import { useState } from "react";
+
+const seen = [];
+
+function Draft({ postId }) {
+  const [text, setText] = useState("");
+  seen.push("post " + postId + " draft '" + text + "'");
+  return &lt;input aria-label="draft" value={text} onChange={(e) =&gt; setText(e.target.value)} /&gt;;
+}
+
+function App() {
+  const [id, setId] = useState(1);
+  return &lt;div&gt;&lt;button onClick={() =&gt; setId(2)}&gt;next post&lt;/button&gt;&lt;Draft key={id} postId={id} /&gt;&lt;/div&gt;;
+}
+
+render(&lt;App /&gt;);
+type("draft", "hello");
+seen.length = 0;
+click("next post");
+console.log(seen.join("\n"));</code></pre>
+<pre class="out">post 2 draft ''</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>8. A countdown that stops</h4>
+  <p>Build <code>Countdown</code> that takes <code>from</code> (a number), counts down every 100 ms, shows the number, and stops the interval when it hits 0. It must clean up on unmount.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-jsx">import { useEffect, useState } from "react";
+
+function Countdown({ from }) {
+  const [left, setLeft] = useState(from);
+  const running = left &gt; 0;
+  useEffect(() =&gt; {
+    if (!running) return;                           // nothing to sync: no timer
+    const id = setInterval(() =&gt; setLeft((n) =&gt; Math.max(0, n - 1)), 100);
+    return () =&gt; clearInterval(id);
+  }, [running]);
+  return &lt;p&gt;{running ? left : "done"}&lt;/p&gt;;
+}
+
+render(&lt;Countdown from={3} /&gt;);
+console.log(text("p"));
+await wait(150);
+console.log(text("p"));
+await wait(400);
+console.log(text("p"));
+unmount();</code></pre>
+<pre class="out">3
+2
+done</pre>
+    <p>The effect depends on <code>running</code>, not on <code>left</code>, so the interval is created once and not rebuilt on every tick (the updater form means it needs no <code>left</code>). When <code>left</code> hits 0, <code>running</code> flips to <code>false</code>, React runs the cleanup that clears the interval, and the new effect run does nothing. The same cleanup handles unmount. The <code>Math.max</code> guards against a tick landing before the re-render.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. Debounced search with race protection</h4>
+  <p>Build <code>Search</code>: an input; 30 ms after the user stops typing, call a fake <code>searchApi(q)</code> and show the result. A slow earlier response must never overwrite a newer one. Don't search for an empty query.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-jsx">import { useEffect, useState } from "react";
+
+const calls = [];
+function searchApi(q) {
+  calls.push(q);
+  const delay = q === "re" ? 120 : 10;               // the early query is the slow one
+  return new Promise((r) =&gt; setTimeout(() =&gt; r("results for " + q), delay));
+}
+
+function Search() {
+  const [q, setQ] = useState("");
+  const [result, setResult] = useState("");
+  useEffect(() =&gt; {
+    if (!q) { setResult(""); return; }
+    let ignore = false;
+    const t = setTimeout(() =&gt; {
+      searchApi(q).then((r) =&gt; { if (!ignore) setResult(r); });
+    }, 30);
+    return () =&gt; { ignore = true; clearTimeout(t); };
+  }, [q]);
+  return (
+    &lt;div&gt;
+      &lt;input aria-label="search" value={q} onChange={(e) =&gt; setQ(e.target.value)} /&gt;
+      &lt;p&gt;{result}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Search /&gt;);
+type("search", "re");
+await wait(50);                      // debounce fired for "re", response still pending
+type("search", "act");               // input is now "react"
+await wait(200);
+console.log(text("p"));
+console.log(calls.join());</code></pre>
+<pre class="out">results for react
+re,react</pre>
+    <p>Two protections, two jobs. The <code>setTimeout</code> plus <code>clearTimeout</code> in cleanup is the debounce: typing fast keeps cancelling the pending call, so only the last query is sent. The <code>ignore</code> flag is the race guard: "re" did get sent and was slow, but when <code>q</code> changed its cleanup flagged it, so its late response is dropped. Add an <code>AbortController</code> on the real <code>fetch</code> to also cancel the request itself.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What does useEffect do, and when does it run?</h4>
+   <div class="say"><b>Say this:</b> "It lets a component synchronise with something outside React, like a subscription, a timer or the document title. React runs it after the render has been committed to the screen, then again after any render where a value in the dependency array changed. If I return a function, React calls it before the next run and on unmount. So I think of it as keeping an outside system in line with my current props and state, not as a mount hook."</div>
+   <p class="fu"><b>Follow-up:</b> "What's the difference from useLayoutEffect?" It's the same API but runs synchronously after DOM changes and before the browser paints, so you can measure the DOM and re-render without a visible flicker. Default to <code>useEffect</code>; use layout effects only for measuring or positioning.</p></div>
+
+  <div class="qa"><h4>What's a stale closure and how do you fix one in an effect?</h4>
+   <div class="say"><b>Say this:</b> "Each render has its own props and state, and an effect closes over the ones from its render. If the dependency array doesn't list a value I read, the effect keeps using the old one, like an interval stuck on count zero. The fixes are to list the dependency honestly, to use an updater like <code>setCount(c => c + 1)</code> so I don't read the value, to move the logic inside the effect, or to use <code>useEffectEvent</code> when I need the latest value but shouldn't re-run when it changes. I don't disable the lint rule."</div>
+   <p class="fu"><b>Follow-up:</b> "Why not just use a ref?" A ref holding the latest value works and was the common workaround before <code>useEffectEvent</code>, but you have to keep it updated yourself and it's easier to get wrong.</p></div>
+
+  <div class="qa"><h4>How do you handle race conditions when fetching in an effect?</h4>
+   <div class="say"><b>Say this:</b> "Responses can arrive out of order, so the last one to arrive wins even if it's for an old input. In the effect I create an <code>AbortController</code> or an <code>ignore</code> flag and cancel or set it in the cleanup. Because cleanup runs before the next effect, the old request can never update state after the id changed. And I treat <code>AbortError</code> as expected, not as a failure. In a real app I'd usually let TanStack Query do this."</div>
+   <p class="fu"><b>Follow-up:</b> "Does the ignore flag cancel the request?" No, it only stops the state update. Aborting actually cancels the network request.</p></div>
+
+  <div class="qa"><h4>Why do my effects run twice in development?</h4>
+   <div class="say"><b>Say this:</b> "That's StrictMode. In development React mounts a component, runs the effect, runs the cleanup and runs the effect again, to prove the cleanup properly undoes the setup. It doesn't happen in production. If the double run causes a visible bug, like two connections, the real bug is a missing or incomplete cleanup. I fix the cleanup rather than adding a flag to skip the second run."</div>
+   <p class="fu"><b>Follow-up:</b> "What about a POST that must only run once?" That belongs in an event handler, not an effect. For a one-off like analytics on page view, a double fire in dev is accepted, or deduplicate on the server.</p></div>
+
+  <div class="qa"><h4>When don't you need an effect?</h4>
+   <div class="say"><b>Say this:</b> "When I can compute something from props and state, I do it during render instead of syncing it into state with an effect. When the work happens because the user did something, I put it in the event handler. When I want to reset state for a new entity, I use a <code>key</code>. Effects are for syncing with external systems. An effect that only calls <code>setState</code> from other state is usually a smell, because it costs an extra render and flashes stale data."</div>
+   <p class="fu"><b>Follow-up:</b> "Where does data fetching go then?" A data library or a framework loader is best. A plain effect with cleanup is fine for small cases, as long as it handles the race.</p></div>
+
+  <div class="qa"><h4>What happens if an object or function is in the dependency array?</h4>
+   <div class="say"><b>Say this:</b> "React compares dependencies with <code>Object.is</code>, so an object or function created in the component body is new on every render and the effect re-runs every time. I first try to move it inside the effect, or depend on the primitive values I actually read. If it must be shared, I stabilise it with <code>useMemo</code> or <code>useCallback</code>, but only after trying the first two."</div>
+   <p class="fu"><b>Follow-up:</b> "Does the React Compiler fix this?" It can stabilise these values automatically, but it is not a substitute for honest dependencies (<a href="/memoization">memoisation</a>).</p></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

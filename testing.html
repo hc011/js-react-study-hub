@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing: RTL and Playwright (React) · Study hub</title>
+<meta name="description" content="React Testing Library, user-event, mocking network calls, and Playwright end-to-end basics.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/testing">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Testing: RTL and Playwright (React) · Study hub">
+<meta property="og:description" content="React Testing Library, user-event, mocking network calls, and Playwright end-to-end basics.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/testing">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="testing">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react" open><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready on" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="testing">
+ <div class="crumb">React</div>
+ <h1>Testing: RTL and Playwright</h1>
+ <p class="hook">Good UI tests don't check how your component is built. They check what a person would see and be able to do.</p>
+ <div class="meta"><span>About 30 min to read, 60 min to practise</span><button class="donebtn" data-done="testing" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>React Testing Library renders your component into jsdom and lets you find things the way a user (or a screen reader) would: by role, label and text, not by class names or state. You act with <code>user-event</code>, which plays the whole interaction, and assert on what's on screen. Async UI uses <code>findBy</code> or <code>waitFor</code>. Network calls are faked at the network edge with MSW, so your real fetch code still runs. Hooks are tested through <code>renderHook</code> or, better, through a component that uses them. Playwright sits above all that: it drives a real browser through a few critical flows end to end. Many fast RTL tests, a few Playwright tests.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: the mystery shopper</h2>
+  <div class="analogy">
+   <p>A shop wants to know if its checkout works. One way is to inspect the till's wiring. Another is to send in a <b>mystery shopper</b> who walks up, finds the "Pay" button, taps it, and reports what happened.</p>
+   <p>Wiring checks break every time you swap the till for a new model, even though customers notice nothing. The shopper's report only changes when the customer experience changes.</p>
+   <p>RTL is the mystery shopper. It never asks "what is the component's state?" It asks "is there a button called Pay, and after I click it, does the page say Thank you?" You can refactor the insides as much as you like and the test stays green, as long as the behaviour is the same.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p><b>React Testing Library</b> (RTL, <code>@testing-library/react</code>) renders a component into a fake browser DOM called <b>jsdom</b>, and gives you queries and helpers. It sits on top of <code>@testing-library/dom</code>, which does the real finding. The guiding idea, from its own docs, is that the more your tests resemble how the software is used, the more confidence they give you.</p>
+  <p>RTL is not a test runner. You still need one: <b>Vitest</b> (the usual pick in Vite projects) or Jest. The runner finds <code>*.test.jsx</code> files, runs them and reports. RTL plus <code>@testing-library/jest-dom</code> (extra matchers like <code>toBeInTheDocument</code>) plus <code>@testing-library/user-event</code> is the standard bundle.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Layer</th><th>Tool</th><th>What it proves</th></tr></thead>
+   <tbody>
+    <tr><td>Unit / component</td><td>Vitest or Jest + RTL, in jsdom</td><td>One component or hook behaves right for a user. Fast: milliseconds.</td></tr>
+    <tr><td>Integration</td><td>Same tools, a bigger tree, MSW for the network</td><td>Several components, your fetch code and your state fit together.</td></tr>
+    <tr><td>End to end</td><td>Playwright (or Cypress) in a real browser</td><td>The deployed app, real CSS, real routing, real server. Slow: seconds each.</td></tr>
+   </tbody>
+  </table></div>
+  <p>The query helpers come in three flavours, and the word at the front is the whole story:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Prefix</th><th>Not found</th><th>Use it for</th></tr></thead>
+   <tbody>
+    <tr><td><code>getBy…</code></td><td>throws now</td><td>Something that must be there right now.</td></tr>
+    <tr><td><code>queryBy…</code></td><td>returns <code>null</code></td><td>Asserting something is <b>not</b> there. Nothing else.</td></tr>
+    <tr><td><code>findBy…</code></td><td>waits, then throws (default 1000 ms)</td><td>Something that appears later, after an async update.</td></tr>
+   </tbody>
+  </table></div>
+  <p>Each has an <code>All</code> version (<code>getAllByRole</code>) that returns an array. The singular versions also throw if they find <b>more than one</b> match.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Tests that poke at internals are expensive. If a test reads <code>component.state.count</code> or finds a node by <code>.btn-primary</code>, renaming a variable or restyling the button fails it, though nothing is broken. Teams learn to ignore red tests, or to stop refactoring. Testing behaviour keeps the safety net while letting the code change.</p>
+  <p>Querying by <b>role</b> has a second payoff: it checks accessibility for free. <code>getByRole("button", { name: "Save" })</code> only works if the element really is a button with an accessible name. If a test has to fall back to a test id, that's often a hint the markup is missing semantics.</p>
+  <p>Why Playwright on top: jsdom is not a browser. It has no layout, no real CSS, no real navigation. A test can pass in jsdom while the button is hidden behind a modal in Chrome. Playwright catches that class of bug, at a much higher cost per test, so you spend it on the few flows that must never break: sign up, log in, pay.</p>
+  <p>Why you should care: "how do you test your React code?" is a standard question, and "I test implementation details" or "I don't test" are both weak answers. Also, <a href="/ai-coding">AI-written code</a> is exactly the kind of code you want behaviour tests around, since the tests tell you whether it really works.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <p>Every test output below is real: I installed Vitest 5, RTL 16, user-event 14, jest-dom, jsdom and MSW in a scratch project and ran these files. Your version numbers will differ a little. The pattern hasn't changed in years.</p>
+
+  <h3>1. Set up the runner</h3>
+<pre><code class="language-bash" data-norun>npm install -D vitest jsdom @testing-library/react @testing-library/dom \
+  @testing-library/user-event @testing-library/jest-dom</code></pre>
+<pre><code class="language-js" data-norun>// vitest.config.js
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  test: {
+    environment: "jsdom",
+    setupFiles: ["./setup.js"],
+  },
+});</code></pre>
+<pre><code class="language-js" data-norun>// setup.js
+import "@testing-library/jest-dom/vitest";
+import { afterEach } from "vitest";
+import { cleanup } from "@testing-library/react";
+
+afterEach(() =&gt; cleanup());</code></pre>
+  <p>The <code>cleanup</code> line matters in Vitest. RTL unmounts rendered components after each test by itself, but only if the runner has a global <code>afterEach</code>. Jest has one. Vitest doesn't unless you turn on its <code>globals</code> option, so without this line components pile up between tests and queries find duplicates. (If you enable <code>globals</code>, you can drop it.) Add <code>@vitejs/plugin-react</code> to the config if your files use syntax the default transform can't handle.</p>
+
+  <h3>2. A first test: render, act, assert</h3>
+  <p>The component under test, a tiny sign-up form:</p>
+<pre><code class="language-jsx" data-norun>// signup.jsx
+import { useState } from "react";
+
+export function Signup({ onSubmit }) {
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    if (!email.includes("@")) {
+      setError("Enter a valid email");
+      return;
+    }
+    setError("");
+    onSubmit(email);
+  }
+
+  return (
+    &lt;form onSubmit={handleSubmit}&gt;
+      &lt;label htmlFor="email"&gt;Email&lt;/label&gt;
+      &lt;input id="email" value={email} onChange={(e) =&gt; setEmail(e.target.value)} /&gt;
+      &lt;button type="submit"&gt;Sign up&lt;/button&gt;
+      {error &amp;&amp; &lt;p role="alert"&gt;{error}&lt;/p&gt;}
+    &lt;/form&gt;
+  );
+}</code></pre>
+<pre><code class="language-jsx" data-norun>// signup.test.jsx
+import { describe, it, expect, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { Signup } from "./signup.jsx";
+
+describe("Signup", () =&gt; {
+  it("rejects an email without @", async () =&gt; {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    render(&lt;Signup onSubmit={onSubmit} /&gt;);
+
+    await user.type(screen.getByLabelText("Email"), "nope");
+    await user.click(screen.getByRole("button", { name: "Sign up" }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Enter a valid email");
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("submits a valid email", async () =&gt; {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    render(&lt;Signup onSubmit={onSubmit} /&gt;);
+
+    await user.type(screen.getByLabelText("Email"), "a@b.com");
+    await user.click(screen.getByRole("button", { name: "Sign up" }));
+
+    expect(onSubmit).toHaveBeenCalledWith("a@b.com");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+});</code></pre>
+<pre class="out"> RUN  v5.1.2 /tmp/react-e/rtl
+
+ ✓ t/signup.test.jsx (2 tests) 141ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)</pre>
+  <p>Notice the shape: <b>arrange</b> (render), <b>act</b> (type, click), <b>assert</b> (what's on screen, plus the one thing that leaves the component, the callback). There's no mention of <code>useState</code>, <code>error</code> or <code>handleSubmit</code>. Rewrite the component with a form library tomorrow and this test still passes.</p>
+
+  <h3>3. Query priority: find things like a user</h3>
+  <p>RTL's docs rank the queries. Go down the list and stop at the first one that works:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Order</th><th>Query</th><th>Use when</th></tr></thead>
+   <tbody>
+    <tr><td>1</td><td><code>getByRole</code></td><td>Almost always. Buttons, links, headings, inputs. Pass <code>{ name }</code> to pick one.</td></tr>
+    <tr><td>2</td><td><code>getByLabelText</code></td><td>Form fields with a label.</td></tr>
+    <tr><td>3</td><td><code>getByPlaceholderText</code></td><td>A field with no label (a weak fallback; fix the label).</td></tr>
+    <tr><td>4</td><td><code>getByText</code></td><td>Non-interactive content like paragraphs.</td></tr>
+    <tr><td>5</td><td><code>getByDisplayValue</code></td><td>The current value of a filled input.</td></tr>
+    <tr><td>6–7</td><td><code>getByAltText</code>, <code>getByTitle</code></td><td>Images, and elements with a title attribute.</td></tr>
+    <tr><td>8</td><td><code>getByTestId</code></td><td>Last resort, when nothing a user can perceive identifies the element.</td></tr>
+   </tbody>
+  </table></div>
+  <p>The first five are things everyone can use, including assistive tech. A test id is invisible to users, so it proves less. When a query fails, the error prints every accessible role it found, which is usually enough to fix the query:</p>
+<pre class="out">TestingLibraryElementError: Unable to find an accessible element with
+the role "button" and name "Log in"
+Here are the accessible roles:
+  textbox:
+  Name "Email":
+  --------------------------------------------------
+  button:
+  Name "Sign up":
+  --------------------------------------------------</pre>
+  <p class="cap">Trimmed from real output. The real error also prints the whole DOM with colours.</p>
+
+  <h3>4. user-event vs fireEvent</h3>
+  <p><code>fireEvent</code> dispatches <b>one</b> DOM event. <code>userEvent</code> simulates the <b>whole interaction</b>, with all the events a browser would fire, and it also checks things a real user is bound by, like not clicking a hidden or disabled element. I logged the events on an input to see the difference:</p>
+<pre><code class="language-jsx" data-norun>fireEvent.change(input, { target: { value: "hi" } });
+// events seen: change
+
+await userEvent.type(input, "hi");
+// events seen: keydown, change, keyup, keydown, change, keyup</code></pre>
+  <p>Typing "hi" is really six events, and code that listens for <code>keydown</code> (shortcuts, Enter to submit) only works in the second case. That's the reason to default to <code>userEvent</code>. Always call <code>userEvent.setup()</code> first, before <code>render</code>, and <code>await</code> every call: user-event is async. Keep <code>fireEvent</code> for the odd event user-event can't produce.</p>
+
+  <h3>5. Async UI: findBy and waitFor</h3>
+  <p>Data that arrives later isn't there on the first line after <code>render</code>. <code>getBy</code> fails instantly. Use <code>findBy</code>, which is <code>getBy</code> wrapped in a retry loop (it polls and also watches DOM changes, up to a timeout):</p>
+<pre><code class="language-jsx" data-norun>render(&lt;Users /&gt;);
+expect(screen.getByText("Loading...")).toBeInTheDocument();   // right now
+expect(await screen.findByText("Asha")).toBeInTheDocument();  // wait for it</code></pre>
+  <p><code>waitFor(() =&gt; expect(...))</code> retries any assertion until it passes or times out. Use it when there's no single element to wait for, for example a mock function being called. Don't use it to wait for an element: <code>findBy</code> says the same thing shorter. Don't put side effects (clicks) inside the <code>waitFor</code> callback, because it runs many times.</p>
+  <p>What about <code>act()</code> warnings? RTL's <code>render</code>, <code>userEvent</code> (via the RTL config), <code>findBy</code> and <code>waitFor</code> already wrap updates in <code>act</code>, which makes React finish its updates before you assert. You only call <code>act</code> yourself when you change state outside those helpers, like a hook's returned function in <code>renderHook</code>. A warning "not wrapped in act" in your own test usually means a state update landed after the test moved on: you forgot to <code>await</code> something.</p>
+
+  <h3>6. Mock the network, not your code (MSW)</h3>
+  <p>A test for a component that calls <code>fetch</code> has three choices: call the real server (slow, flaky), replace <code>fetch</code> with <code>vi.fn()</code> (your real request code never runs, and the test knows too much about how you call it), or fake the <b>server</b>. <b>MSW</b> (Mock Service Worker) does the third: you describe requests and responses, and it intercepts at the network level. In Node it extends the request classes (rather than patching modules); in a browser it uses a service worker. Your component code runs unchanged.</p>
+<pre><code class="language-jsx" data-norun>// users.jsx
+import { useEffect, useState } from "react";
+
+export function Users() {
+  const [users, setUsers] = useState(null);
+  const [error, setError] = useState(null);
+
+  useEffect(() =&gt; {
+    fetch("/api/users")
+      .then((res) =&gt; {
+        if (!res.ok) throw new Error("Request failed");
+        return res.json();
+      })
+      .then(setUsers)
+      .catch((e) =&gt; setError(e.message));
+  }, []);
+
+  if (error) return &lt;p role="alert"&gt;{error}&lt;/p&gt;;
+  if (!users) return &lt;p&gt;Loading...&lt;/p&gt;;
+  return (
+    &lt;ul&gt;
+      {users.map((u) =&gt; &lt;li key={u.id}&gt;{u.name}&lt;/li&gt;)}
+    &lt;/ul&gt;
+  );
+}</code></pre>
+<pre><code class="language-jsx" data-norun>// users.test.jsx
+import { describe, it, expect, beforeAll, afterEach, afterAll } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
+import { setupServer } from "msw/node";
+import { Users } from "./users.jsx";
+
+const server = setupServer(
+  http.get("/api/users", () =&gt;
+    HttpResponse.json([{ id: 1, name: "Asha" }, { id: 2, name: "Ravi" }])
+  )
+);
+
+beforeAll(() =&gt; server.listen({ onUnhandledRequest: "error" }));
+afterEach(() =&gt; server.resetHandlers());
+afterAll(() =&gt; server.close());
+
+describe("Users", () =&gt; {
+  it("shows loading, then the users", async () =&gt; {
+    render(&lt;Users /&gt;);
+    expect(screen.getByText("Loading...")).toBeInTheDocument();
+    expect(await screen.findByText("Asha")).toBeInTheDocument();
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  });
+
+  it("shows an error when the API fails", async () =&gt; {
+    server.use(http.get("/api/users", () =&gt; new HttpResponse(null, { status: 500 })));
+    render(&lt;Users /&gt;);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Request failed");
+  });
+});</code></pre>
+<pre class="out"> ✓ t/users.test.jsx &gt; Users &gt; shows loading, then the users 81ms
+ ✓ t/users.test.jsx &gt; Users &gt; shows an error when the API fails 16ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)</pre>
+  <p>Three details. <code>onUnhandledRequest: "error"</code> makes any request you forgot to mock fail loudly. <code>server.use(...)</code> adds a one-test override (here a 500), and <code>resetHandlers</code> removes it afterwards. And the happy path and the error path both get tested cheaply, which is the main win. The same handlers can be reused in the browser for local development.</p>
+
+  <h3>7. Testing hooks</h3>
+  <p>Hooks can't be called outside a component, so RTL gives you <code>renderHook</code>: it renders a throwaway component that calls your hook and hands you <code>result.current</code>. Use <code>act</code> when you call something that updates state.</p>
+<pre><code class="language-jsx" data-norun>// counter.jsx
+import { useState, useCallback } from "react";
+
+export function useCounter(start = 0) {
+  const [count, setCount] = useState(start);
+  const inc = useCallback(() =&gt; setCount((c) =&gt; c + 1), []);
+  const reset = useCallback(() =&gt; setCount(start), [start]);
+  return { count, inc, reset };
+}</code></pre>
+<pre><code class="language-jsx" data-norun>// counter.test.jsx
+import { it, expect } from "vitest";
+import { renderHook, act } from "@testing-library/react";
+import { useCounter } from "./counter.jsx";
+
+it("counts and resets", () =&gt; {
+  const { result } = renderHook(() =&gt; useCounter(5));
+  expect(result.current.count).toBe(5);
+
+  act(() =&gt; result.current.inc());
+  act(() =&gt; result.current.inc());
+  expect(result.current.count).toBe(7);
+
+  act(() =&gt; result.current.reset());
+  expect(result.current.count).toBe(5);
+});
+
+it("reacts to new props", () =&gt; {
+  const { result, rerender } = renderHook(({ start }) =&gt; useCounter(start), {
+    initialProps: { start: 1 },
+  });
+  rerender({ start: 10 });
+  act(() =&gt; result.current.reset());
+  expect(result.current.count).toBe(10);
+});</code></pre>
+<pre class="out"> ✓ t/hook.test.jsx &gt; counts and resets 13ms
+ ✓ t/hook.test.jsx &gt; reacts to new props 2ms</pre>
+  <p><code>result.current</code> is always the latest return value, which is why you read it again after each <code>act</code>. Don't destructure it once at the top: that's a <a href="/state-updates">stale snapshot</a>. Rule of thumb: test a <a href="/custom-hooks">custom hook</a> directly when it's a shared, reusable piece with real logic. If it exists only for one component, test the component, and the hook gets covered on the way.</p>
+
+  <h3>8. Playwright: the real browser</h3>
+  <p><b>Playwright</b> launches real Chromium, Firefox and WebKit, loads your running app, and drives it. It has the same "find like a user" idea (<code>getByRole</code>, <code>getByLabel</code>, <code>getByText</code>), but every action <b>auto-waits</b>: before a click it waits for the element to be attached, visible, stable and enabled. Its assertions retry until they pass. So there's almost no manual waiting.</p>
+<pre><code class="language-bash" data-norun>npm init playwright@latest      # scaffolds config and an example test
+npx playwright test             # runs all tests, headless, in parallel
+npx playwright show-report      # opens the HTML report</code></pre>
+<pre><code class="language-js" data-norun>// e2e/signup.spec.js
+import { test, expect } from "@playwright/test";
+
+test("a new user can sign up", async ({ page }) =&gt; {
+  await page.goto("http://localhost:5173/signup");
+
+  await page.getByLabel("Email").fill("a@b.com");
+  await page.getByRole("button", { name: "Sign up" }).click();
+
+  await expect(page.getByRole("heading", { name: "Welcome" })).toBeVisible();
+  await expect(page).toHaveURL(/\/welcome/);
+});</code></pre>
+  <p>Each test gets a fresh browser context (clean cookies and storage), so tests don't leak into each other. When one fails, the <b>trace viewer</b> shows a step-by-step recording with screenshots, so you can see what the page looked like at each action. In the config you can set <code>baseURL</code> and a <code>webServer</code> entry so Playwright starts your dev server itself. For flaky external services, <code>page.route()</code> can fake a response, but prefer a real test backend for e2e: the point is to test the whole chain.</p>
+  <pre class="diagram">          few, slow, high confidence
+                  ┌──────────┐
+                  │  e2e     │   Playwright: real browser, real server
+                  ├──────────┤
+                  │ integr.  │   RTL + MSW: several components together
+              ┌───┴──────────┴───┐
+              │  component/unit  │   RTL: one component or hook
+              └──────────────────┘
+          many, fast, cheap to run on every save</pre>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Testing implementation details</h4>
+    <p>Reading state, spying on internal functions or finding nodes by class name couples the test to the code. A refactor breaks the test while the behaviour is fine, and a real bug can slip past because the internals still look right. Assert on what the user sees.</p></div>
+   <div class="g"><h4>Forgetting to <code>await</code> user-event</h4>
+    <p><code>user.click()</code> returns a promise. Without <code>await</code> your assertion runs before the click is processed and sees the old screen. Exercise 5.</p></div>
+   <div class="g"><h4><code>getBy</code> for things that appear later</h4>
+    <p><code>getBy</code> checks once. After any async update use <code>await findBy…</code>. And use <code>queryBy</code> only to assert absence: if you use it to find an element you want, a miss gives you <code>null</code> and a confusing error one line later. Exercises 1 and 4.</p></div>
+   <div class="g"><h4>Assertions inside a <code>waitFor</code> that can pass too early</h4>
+    <p>An empty callback or <code>expect(true)</code> in <code>waitFor</code> passes at once and waits for nothing. Also keep one assertion per <code>waitFor</code>, and no clicks or other side effects inside it, because it re-runs the callback many times.</p></div>
+   <div class="g"><h4>State leaking between tests</h4>
+    <p>Without cleanup, components from earlier tests stay mounted (the Vitest case from step 1). A shared MSW override that isn't reset, a module-level cache, or a mock that isn't cleared does the same. Reset handlers in <code>afterEach</code>, and make each test render its own tree.</p></div>
+   <div class="g"><h4>jsdom is not a browser</h4>
+    <p>No layout, so no real sizes, scrolling or "is it visible on screen". <code>IntersectionObserver</code> and <code>matchMedia</code> don't exist. CSS is mostly ignored. Mock those APIs, and push anything visual to Playwright.</p></div>
+   <div class="g"><h4>Too many Playwright tests</h4>
+    <p>End-to-end tests are slow and flakier, so a suite full of them gets skipped or ignored. Keep a small set for the journeys that earn money, and check the edge cases in cheap RTL tests.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In React apps</h4><ul>
+    <li>CI runs Vitest on every pull request, and Playwright on the preview or staging deploy.</li>
+    <li>Forms, validation, loading and error states are the best places for RTL tests: they have branches users actually hit. See <a href="/forms">Forms</a> and <a href="/data-fetching">Data fetching</a>.</li>
+    <li>With TanStack Query, give each test its own fresh <code>QueryClient</code> (with retries off) so cached data from one test can't leak into the next.</li>
+   </ul></div>
+   <div class="w"><h4>On the back end</h4><ul>
+    <li>Same philosophy, different tool: <a href="/py-testing">pytest</a> checks behaviour, and <a href="/fa-testing">FastAPI's <code>TestClient</code></a> sends real requests to your app in-process.</li>
+    <li>A contract between front and back end (the shape of <code>/api/users</code>) is what MSW handlers and FastAPI response models both describe. Keep them in step.</li>
+   </ul></div>
+   <div class="w"><h4>With AI-written code</h4><ul>
+    <li>Tests are how you check an assistant's output without reading every line. Ask for the test first, read it, then let it write the code. See <a href="/ai-coding">Working with AI coding tools</a>.</li>
+    <li>Watch for AI-written tests that assert on internals or mock so much that nothing real runs. A green test that can't fail is worse than none.</li>
+   </ul></div>
+   <div class="w"><h4>In interviews</h4><ul>
+    <li>"How do you test a component?" and "RTL vs Enzyme" are common. Enzyme is effectively unmaintained: its last official adapter was for React 16, and React 18 and 19 have none, so the answer is RTL.</li>
+    <li>Machine-coding rounds sometimes ask for a test or two. Knowing <code>getByRole</code> and <code>userEvent</code> by heart helps.</li>
+    <li>Senior-level questions ask what you'd put in e2e vs component tests, and how you stop flaky tests.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://kentcdodds.com/blog/common-mistakes-with-react-testing-library">Common mistakes with React Testing Library</a><span>By the library's author. Fifteen mistakes with fixes. This is the philosophy in practice.</span></li>
+   <li><span class="tag read">Read</span><a href="https://testing-library.com/docs/queries/about/#priority">About Queries (priority order)</a><span>The official ranking of queries and the get/query/find variants.</span></li>
+   <li><span class="tag read">Read</span><a href="https://testing-library.com/docs/user-event/intro">user-event: Introduction</a><span>Why user-event beats fireEvent, and why to call setup() first.</span></li>
+   <li><span class="tag read">Read</span><a href="https://mswjs.io/docs/">Mock Service Worker: Introduction</a><span>How network-level mocking works in Node and in the browser.</span></li>
+   <li><span class="tag play">Try</span><a href="https://playwright.dev/docs/writing-tests">Playwright: Writing tests</a><span>Locators, auto-waiting and web-first assertions, with short examples.</span></li>
+   <li><span class="tag read">Read</span><a href="https://playwright.dev/docs/intro">Playwright: Installation</a><span>The three commands to scaffold, run and open the report.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <p>These are test files, so they run in a project with Vitest and RTL, not in the page. I ran each one in the scratch project and the output shown is real.</p>
+
+  <h3>Predict the output</h3>
+
+  <div class="ex"><h4>1. Which tests pass?</h4>
+<pre><code class="language-jsx" data-norun>function Late() {
+  const [on, setOn] = useState(false);
+  useEffect(() =&gt; {
+    const t = setTimeout(() =&gt; setOn(true), 50);
+    return () =&gt; clearTimeout(t);
+  }, []);
+  return &lt;ul&gt;&lt;li&gt;one&lt;/li&gt;&lt;li&gt;two&lt;/li&gt;{on &amp;&amp; &lt;li&gt;three&lt;/li&gt;}&lt;/ul&gt;;
+}
+
+it("A", () =&gt; { render(&lt;Late /&gt;); expect(screen.queryByText("three")).toBeNull(); });
+it("B", () =&gt; { render(&lt;Late /&gt;); screen.getByRole("listitem"); });
+it("C", async () =&gt; {
+  render(&lt;Late /&gt;);
+  await waitFor(() =&gt; expect(screen.getAllByRole("listitem")).toHaveLength(3));
+});
+it("D", () =&gt; { render(&lt;Late /&gt;); expect(screen.getByText("three")).toBeInTheDocument(); });</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out"> ✓ A: queryBy for absence
+ × B: getByRole with many matches
+   → Found multiple elements with the role "listitem"
+ ✓ C: waitFor
+ × D: getBy for something late
+   → Unable to find an element with the text: three.
+
+      Tests  2 failed | 2 passed (4)</pre>
+    <p>A passes: right after render the third item doesn't exist, and <code>queryBy</code> returns <code>null</code>. B fails because <code>getByRole</code> (singular) throws when it finds more than one match; use <code>getAllByRole</code>. C passes because <code>waitFor</code> retries until the timer fires at 50 ms. D fails because <code>getBy</code> checks once, at 0 ms, before the timer.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. fireEvent or userEvent: what does the log say?</h4>
+<pre><code class="language-jsx" data-norun>function Field() {
+  const [log, setLog] = useState([]);
+  const add = (n) =&gt; () =&gt; setLog((l) =&gt; [...l, n]);
+  return (
+    &lt;div&gt;
+      &lt;input aria-label="name" onKeyDown={add("keydown")} onChange={add("change")} onKeyUp={add("keyup")} /&gt;
+      &lt;p data-testid="log"&gt;{log.join(",")}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+it("one", () =&gt; {
+  render(&lt;Field /&gt;);
+  fireEvent.change(screen.getByLabelText("name"), { target: { value: "hi" } });
+  // what is in the log?
+});
+it("two", async () =&gt; {
+  render(&lt;Field /&gt;);
+  await userEvent.type(screen.getByLabelText("name"), "hi");
+  // and now?
+});</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Test one: <code>change</code>, and nothing else. Test two: <code>keydown,change,keyup,keydown,change,keyup</code>. I asserted exactly those strings with <code>toHaveTextContent</code> and both tests passed. <code>fireEvent.change</code> sets the value and fires one event. <code>userEvent.type</code> presses each key, so any key handler runs, as it would for a real user.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. What does RTL print when a query fails?</h4>
+   <p>You render the <code>Signup</code> form from step 2 and run <code>screen.getByRole("button", { name: "Log in" })</code>. What would the error contain, and how do you use it?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>It's a <code>TestingLibraryElementError</code>: <code>Unable to find an accessible element with the role "button" and name "Log in"</code>. Below that it lists every accessible role it found (a textbox named "Email", a button named "Sign up") and then prints the whole DOM. The usual fix is in that list: the name is "Sign up", not "Log in". If the element isn't in the roles list at all, it probably isn't an accessible element, which is a markup problem, not a test problem.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+
+  <div class="ex"><h4>4. The async save test that can't find "saved"</h4>
+<pre><code class="language-jsx" data-norun>function Save() {
+  const [status, setStatus] = useState("idle");
+  async function save() {
+    await new Promise((r) =&gt; setTimeout(r, 30));
+    setStatus("saved");
+  }
+  return &lt;div&gt;&lt;button onClick={save}&gt;Save&lt;/button&gt;&lt;p&gt;{status}&lt;/p&gt;&lt;/div&gt;;
+}
+
+it("shows saved", async () =&gt; {
+  render(&lt;Save /&gt;);
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  expect(screen.getByText("saved")).toBeInTheDocument();
+});</code></pre>
+<pre class="out"> × shows saved
+   → Unable to find an element with the text: saved. ...
+     &lt;p&gt;idle&lt;/p&gt;</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>The click returns as soon as the handler starts, but <code>setStatus</code> only runs 30 ms later. <code>getByText</code> looks once and sees <code>idle</code>. Wait for the new text with <code>findBy</code>:</p>
+<pre><code class="language-jsx" data-norun>expect(await screen.findByText("saved")).toBeInTheDocument();</code></pre>
+<pre class="out"> ✓ shows saved</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>5. The toggle test that is always one step behind</h4>
+<pre><code class="language-jsx" data-norun>function Toggle() {
+  const [on, setOn] = useState(false);
+  return &lt;button onClick={() =&gt; setOn(!on)}&gt;{on ? "On" : "Off"}&lt;/button&gt;;
+}
+
+it("toggles", async () =&gt; {
+  const user = userEvent.setup();
+  render(&lt;Toggle /&gt;);
+  user.click(screen.getByRole("button"));
+  expect(screen.getByRole("button")).toHaveTextContent("On");
+});</code></pre>
+<pre class="out"> × toggles
+   → expect(element).toHaveTextContent()
+     Expected element to have text content: On
+     Received: Off</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>The <code>await</code> is missing. <code>user.click()</code> is async, so the assertion runs before the click has been dispatched. Fix:</p>
+<pre><code class="language-jsx" data-norun>await user.click(screen.getByRole("button"));
+expect(screen.getByRole("button")).toHaveTextContent("On");</code></pre>
+<pre class="out"> ✓ toggles</pre>
+    <p>Some runs of this kind of bug pass by luck, which makes them worse. A lint rule from <code>eslint-plugin-testing-library</code> catches un-awaited async calls.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>6. "Found multiple elements"</h4>
+<pre><code class="language-jsx" data-norun>function Page() {
+  return &lt;main&gt;&lt;h1&gt;Sign up&lt;/h1&gt;&lt;Signup onSubmit={() =&gt; {}} /&gt;&lt;/main&gt;;
+}
+
+it("has a sign up button", () =&gt; {
+  render(&lt;Page /&gt;);
+  expect(screen.getByText("Sign up")).toBeInTheDocument();
+});</code></pre>
+<pre class="out"> × has a sign up button
+   → Found multiple elements with the text: Sign up</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>The heading and the button both contain "Sign up". Don't reach for <code>getAllByText(...)[1]</code> (that breaks when the order changes) or a test id. Say which one you mean, using the role:</p>
+<pre><code class="language-jsx" data-norun>expect(screen.getByRole("button", { name: "Sign up" })).toBeInTheDocument();</code></pre>
+<pre class="out"> ✓ has a sign up button</pre>
+    <p>A test that fails with "multiple elements" is usually telling you the query is vague. A role plus a name nearly always pins it down.</p>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+
+  <div class="ex"><h4>7. Test a login form's busy and error states</h4>
+   <p>Component: a form with an Email field and a button that reads "Log in". On submit it calls <code>login(email)</code> (a promise-returning prop), disables the button and shows "Logging in..." while waiting, then shows an <code>alert</code> with the error message if the promise rejects. Write two tests without touching the network.</p>
+<pre><code class="language-jsx" data-norun>// login.jsx
+export function Login({ login }) {
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function submit(e) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await login(email);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    &lt;form onSubmit={submit}&gt;
+      &lt;label&gt;
+        Email
+        &lt;input value={email} onChange={(e) =&gt; setEmail(e.target.value)} /&gt;
+      &lt;/label&gt;
+      &lt;button disabled={busy}&gt;{busy ? "Logging in..." : "Log in"}&lt;/button&gt;
+      {error &amp;&amp; &lt;p role="alert"&gt;{error}&lt;/p&gt;}
+    &lt;/form&gt;
+  );
+}</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-jsx" data-norun>import { it, expect, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { Login } from "./login.jsx";
+
+it("disables the button while logging in, then re-enables it", async () =&gt; {
+  const user = userEvent.setup();
+  let finish;
+  const login = vi.fn(() =&gt; new Promise((resolve) =&gt; { finish = resolve; }));
+  render(&lt;Login login={login} /&gt;);
+
+  await user.type(screen.getByLabelText("Email"), "a@b.com");
+  await user.click(screen.getByRole("button", { name: "Log in" }));
+
+  expect(login).toHaveBeenCalledWith("a@b.com");
+  expect(screen.getByRole("button", { name: "Logging in..." })).toBeDisabled();
+
+  finish();
+  expect(await screen.findByRole("button", { name: "Log in" })).toBeEnabled();
+});
+
+it("shows the error when login fails", async () =&gt; {
+  const user = userEvent.setup();
+  const login = vi.fn().mockRejectedValue(new Error("Wrong password"));
+  render(&lt;Login login={login} /&gt;);
+
+  await user.click(screen.getByRole("button", { name: "Log in" }));
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("Wrong password");
+});</code></pre>
+<pre class="out"> ✓ disables the button while logging in, then re-enables it
+ ✓ shows the error when login fails
+
+      Tests  2 passed (2)</pre>
+    <p>The trick in the first test: the fake <code>login</code> returns a promise that you resolve by hand with <code>finish()</code>. That freezes the component in its busy state so you can assert on it, then lets it complete. No timers, no sleeping. Once the button is "Log in" again, the update has landed.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>8. Test a custom hook</h4>
+   <p>Write tests for <code>useToggle(initial = false)</code>, which returns <code>[on, toggle]</code>. Check it starts off, flips, and that <code>toggle</code> keeps the same identity between renders.</p>
+<pre><code class="language-jsx" data-norun>export function useToggle(initial = false) {
+  const [on, setOn] = useState(initial);
+  const toggle = useCallback(() =&gt; setOn((v) =&gt; !v), []);
+  return [on, toggle];
+}</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-jsx" data-norun>import { it, expect } from "vitest";
+import { renderHook, act } from "@testing-library/react";
+import { useToggle } from "./toggle.jsx";
+
+it("starts off and flips", () =&gt; {
+  const { result } = renderHook(() =&gt; useToggle());
+  expect(result.current[0]).toBe(false);
+  act(() =&gt; result.current[1]());
+  expect(result.current[0]).toBe(true);
+});
+
+it("keeps the same toggle function between renders", () =&gt; {
+  const { result, rerender } = renderHook(() =&gt; useToggle(true));
+  const first = result.current[1];
+  rerender();
+  expect(result.current[1]).toBe(first);
+});</code></pre>
+<pre class="out"> ✓ starts off and flips
+ ✓ keeps the same toggle function between renders
+
+      Tests  2 passed (2)</pre>
+    <p>Read <code>result.current</code> fresh each time. The identity check is the kind of thing that matters when the function goes into an effect's dependency array (see <a href="/use-effect">useEffect</a>).</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. Plan the tests for a checkout flow</h4>
+   <p>A shop app has a cart, a coupon box, an address form and a pay button that calls <code>/api/pay</code> and redirects to a thank-you page. Say what you'd test with RTL, what with Playwright, and what you'd mock.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p><b>RTL + MSW (many, fast):</b> the coupon box (valid, invalid, expired), address validation messages, totals when quantities change, the pay button disabled while waiting, and the error message when <code>/api/pay</code> returns 500 or 402. MSW supplies each response.</p>
+    <p><b>Playwright (one or two):</b> the happy path in a real browser against a test backend: add an item, apply a coupon, fill the address, pay with the payment provider's test mode, land on the thank-you page. This catches wiring bugs: wrong route, a CSS overlay covering the button, a cookie that isn't sent.</p>
+    <p><b>Mock or not:</b> mock the network in RTL tests. In e2e, use a real test backend, and fake only the third parties you can't control (the card form), ideally with the provider's test mode. Don't mock your own components.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What's the philosophy behind React Testing Library?</h4>
+   <div class="say"><b>Say this:</b> "Test the way users use the app. RTL renders into jsdom and makes you find things by role, label and text, the same things a user or a screen reader sees, not by class names or component state. So tests survive refactors, and they push you to write accessible markup. I assert on what's on screen, and I only check internals like a callback prop when that's the output of the component."</div>
+   <p class="fu"><b>Follow-up:</b> "Isn't that slower or less precise than unit testing internals?" It's the opposite for maintenance: internal tests break on every refactor. Precision comes from picking the right role and name.</p></div>
+
+  <div class="qa"><h4>getBy, queryBy and findBy: when do you use each?</h4>
+   <div class="say"><b>Say this:</b> "getBy for things that must be there now, it throws if not. queryBy returns null, so I use it only to assert something is absent. findBy is for things that show up after an async update: it retries until the element appears or it times out. They all throw if there's more than one match, and each has an All version."</div>
+   <p class="fu"><b>Follow-up:</b> "findBy or waitFor?" findBy for an element, waitFor for any other assertion that needs retrying, such as a mock being called.</p></div>
+
+  <div class="qa"><h4>userEvent or fireEvent?</h4>
+   <div class="say"><b>Say this:</b> "userEvent by default. fireEvent sends a single DOM event. userEvent plays the whole interaction: typing fires keydown, input and keyup for each key, clicking does pointer events and focus, and it refuses to click disabled or hidden things like a real user. I call setup first and await every call because it's async."</div>
+   <p class="fu"><b>Follow-up:</b> "When would you still use fireEvent?" For an event user-event doesn't model, or a quick low-level check. It's rare.</p></div>
+
+  <div class="qa"><h4>How do you test a component that fetches data?</h4>
+   <div class="say"><b>Say this:</b> "I mock at the network boundary with MSW, so my real fetch or TanStack Query code runs. I define handlers for the success case, then override one test to return a 500 or an empty list. I assert the loading state straight after render, then await findBy for the result. I avoid mocking fetch itself because then the test knows too much about how I call it."</div>
+   <p class="fu"><b>Follow-up:</b> "What about React Query's cache between tests?" Create a new QueryClient per test, with retries off, so one test's cache can't leak into the next and a failing request doesn't retry for seconds.</p></div>
+
+  <div class="qa"><h4>How do you test a custom hook?</h4>
+   <div class="say"><b>Say this:</b> "With renderHook from RTL. It renders a tiny host component and gives me result.current. I wrap anything that updates state in act, and re-read result.current afterwards. If the hook only exists for one component, I'd rather test through the component, since that's what users touch. I test hooks directly when they're shared and have real logic."</div>
+   <p class="fu"><b>Follow-up:</b> "How do you give it a context provider?" Pass a <code>wrapper</code> option to <code>renderHook</code>.</p></div>
+
+  <div class="qa"><h4>What do you put in Playwright rather than RTL?</h4>
+   <div class="say"><b>Say this:</b> "A handful of critical journeys end to end: sign up, log in, pay. Things jsdom can't judge, like real layout, routing and cookies, and flows that cross pages. Everything else, the branches and error states, is cheaper in RTL. Playwright auto-waits on actions and retries assertions, so I rarely write sleeps, and traces help me debug failures in CI."</div>
+   <p class="fu"><b>Follow-up:</b> "How do you stop flaky e2e tests?" Use web-first assertions instead of fixed waits, keep tests independent with fresh contexts and seeded data, and don't depend on third-party services you don't control.</p></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

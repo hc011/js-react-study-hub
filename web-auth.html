@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cookies, sessions, JWT and OAuth (Web and APIs) · Study hub</title>
+<meta name="description" content="Session cookies vs tokens, where to store tokens, refresh flows, and OAuth and OpenID Connect in plain words.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/web-auth">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Cookies, sessions, JWT and OAuth (Web and APIs) · Study hub">
+<meta property="og:description" content="Session cookies vs tokens, where to store tokens, refresh flows, and OAuth and OpenID Connect in plain words.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/web-auth">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="web-auth">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web" open><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready on" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="web-auth">
+ <div class="crumb">Web and APIs</div>
+ <h1>Cookies, sessions, JWT and OAuth</h1>
+ <p class="hook">HTTP forgets you after every request, so all of web login is about what you carry back and who can steal it.</p>
+ <div class="meta"><span>About 35 min to read, 60 min to practise</span><button class="donebtn" data-done="web-auth" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>Authentication is who you are, authorisation is what you may do. After login the server either keeps a session and gives the browser a random id in a cookie, or signs a token (usually a JWT) that any server can verify without a lookup. Sessions are easy to revoke; JWTs are easy to scale and hard to revoke, so they are kept short-lived and paired with a rotating refresh token. In a browser I prefer <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite</code> cookies over <code>localStorage</code>, because scripts can't read them. For "log in with Google" I use OAuth 2.0's authorisation code flow with PKCE, and OpenID Connect on top when I need to know who the user is.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: cloakroom ticket or stamped wristband</h2>
+  <div class="analogy">
+   <p>A <b>session</b> is a <b>cloakroom ticket</b>. The ticket is just a number. All the information is behind the counter, so the attendant must look it up every time, and can tear up the record whenever they like.</p>
+   <p>A <b>signed token</b> is a <b>wristband with a tamper-proof stamp</b> that says "adult, VIP, valid until 11 pm". Any guard can check the stamp without phoning the desk. But if you want to kick someone out at 9 pm, the wristband still looks fine until 11.</p>
+   <p><b>OAuth</b> is the <b>valet key</b>: you let a parking attendant drive your car without handing over your house keys. An app gets limited access to your account somewhere else, and never sees your password.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p><b>Authentication</b> (authn) establishes identity: password, passkey, one-time code. <b>Authorisation</b> (authz) decides what that identity may do: roles, ownership checks. A request that fails the first gets 401, one that fails the second gets 403 (see <a href="/web-http">HTTP, REST and status codes</a>).</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Question</th><th>Server session</th><th>Signed token (JWT)</th></tr></thead>
+   <tbody>
+    <tr><td>What the client holds</td><td>A random id</td><td>The data itself, signed</td></tr>
+    <tr><td>Server work per request</td><td>Look up the id in a store</td><td>Check a signature</td></tr>
+    <tr><td>Logout or ban</td><td>Delete the row: immediate</td><td>Hard until it expires</td></tr>
+    <tr><td>Many services</td><td>All need the store</td><td>Each only needs the key</td></tr>
+   </tbody>
+  </table></div>
+  <p>Two separate choices hide in here, and interviewers like to see you keep them apart. The <b>format</b> is a random id or a signed token. The <b>transport</b> is a cookie or an <code>Authorization: Bearer</code> header. You can put a JWT in a cookie, or send an opaque id in a header.</p>
+  <p>A <b>cookie</b> is a small name and value that the server sets with <code>Set-Cookie</code> and the browser then attaches to matching requests by itself. That automatic sending is what makes cookies convenient, and also what makes <a href="/web-cors">CSRF</a> possible.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>Sending the password with every request would mean storing it in the browser and hashing it on every call. So you prove who you are once and get a stand-in that is <b>limited</b>: it expires, it can be revoked or rotated, and losing it is less bad than losing the password.</p>
+  <p>Every design here is a trade between <b>revocation</b> and <b>lookups</b>. A store you consult on each request can say "not any more" instantly. A self-contained token saves the lookup and gives that up. Short-lived access tokens plus a stored refresh token are the usual middle ground.</p>
+  <p>OAuth exists because of the "give this app your Google password" problem. A password gives everything, forever. A token gives one app some permissions for some time, and you can withdraw it.</p>
+  <p>Why you should care: almost every product has login, so "where would you keep the token?" comes up constantly, and a wrong answer is a security hole, not just a style issue.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+
+  <h3>1. A server session over a cookie</h3>
+<pre><code class="language-python" data-norun>from fastapi import Cookie, FastAPI, HTTPException, Response
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+sessions = {}                       # in production: Redis or a database table
+
+@app.post("/login")
+def login(response: Response):      # password check left out here
+    sid = "s3ss10n-id"              # in production: secrets.token_urlsafe(32)
+    sessions[sid] = {"user": "asha"}
+    response.set_cookie("sid", sid, httponly=True, secure=True,
+                        samesite="lax", max_age=3600)
+    return {"ok": True}
+
+@app.get("/me")
+def me(sid: str | None = Cookie(None)):
+    if sid not in sessions:
+        raise HTTPException(401, "not logged in")
+    return sessions[sid]
+
+@app.post("/logout")
+def logout(response: Response, sid: str | None = Cookie(None)):
+    sessions.pop(sid, None)
+    response.delete_cookie("sid")
+    return {"ok": True}
+
+c = TestClient(app, base_url="https://testserver")
+print(c.get("/me").status_code)
+print(c.post("/login").headers["set-cookie"])
+print(c.get("/me").json())          # the client sent the cookie by itself
+c.post("/logout")
+c.cookies.set("sid", "s3ss10n-id")  # an attacker replays the old id
+print(c.get("/me").status_code)</code></pre>
+<pre class="out">401
+sid=s3ss10n-id; HttpOnly; Max-Age=3600; Path=/; SameSite=lax; Secure
+{'user': 'asha'}
+401</pre>
+  <p>The important line is the last one. Logout deleted the session <b>on the server</b>, so a copied cookie is worthless. Also create a fresh session id at login, never reuse the one the visitor arrived with, or an attacker who planted it shares the logged-in session (<b>session fixation</b>).</p>
+
+  <h3>2. Cookie attributes</h3>
+<pre><code class="language-python">from http.cookies import SimpleCookie
+
+c = SimpleCookie()
+c["__Host-sid"] = "abc123"
+m = c["__Host-sid"]
+m["path"] = "/"
+m["max-age"] = 3600
+m["secure"] = True
+m["httponly"] = True
+m["samesite"] = "Lax"
+print(c.output())</code></pre>
+<pre class="out">Set-Cookie: __Host-sid=abc123; HttpOnly; Max-Age=3600; Path=/; SameSite=Lax; Secure</pre>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Attribute</th><th>What it does</th></tr></thead>
+   <tbody>
+    <tr><td><code>HttpOnly</code></td><td>JavaScript can't read it through <code>document.cookie</code></td></tr>
+    <tr><td><code>Secure</code></td><td>Only sent over HTTPS</td></tr>
+    <tr><td><code>SameSite=Strict</code></td><td>Never sent on requests started by another site, even a clicked link</td></tr>
+    <tr><td><code>SameSite=Lax</code></td><td>Sent when the user navigates to you with a link, not on cross-site POSTs, images or fetches</td></tr>
+    <tr><td><code>SameSite=None</code></td><td>Sent cross-site too; requires <code>Secure</code></td></tr>
+    <tr><td><code>Domain</code></td><td>Omit it and only the exact host gets the cookie. Set it and subdomains get it too</td></tr>
+    <tr><td><code>Path</code></td><td>Which URL paths get it. Not a security boundary</td></tr>
+    <tr><td><code>Max-Age</code> / <code>Expires</code></td><td>Lifetime. Without either it lasts for the browser session</td></tr>
+   </tbody>
+  </table></div>
+  <p>The <code>__Host-</code> name prefix makes the browser refuse the cookie unless it is <code>Secure</code>, has <code>Path=/</code> and has no <code>Domain</code>, so a subdomain can't overwrite it. Browsers differ on the default when <code>SameSite</code> is missing (Chrome treats it as Lax), so set it yourself.</p>
+
+  <h3>3. A JWT by hand</h3>
+  <p>A <b>JWT</b> is <code>header.payload.signature</code>, each part in base64url. With HS256 the signature is an HMAC-SHA256 of the first two parts using a secret. Building one takes a few lines of the standard library:</p>
+<pre><code class="language-python">import base64, hashlib, hmac, json
+
+def b64(data: bytes) -&gt; str:
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
+
+def unb64(s: str) -&gt; bytes:
+    return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
+
+def sign(signing_input: str, secret: bytes) -&gt; str:
+    return b64(hmac.new(secret, signing_input.encode(), hashlib.sha256).digest())
+
+def j(obj) -&gt; str:
+    return b64(json.dumps(obj, separators=(",", ":")).encode())
+
+secret = b"demo-secret-not-for-real-use-32b"
+head = j({"alg": "HS256", "typ": "JWT"})
+body = j({"sub": "42", "role": "user", "exp": 2000000000})
+token = f"{head}.{body}.{sign(head + '.' + body, secret)}"
+print(token.count("."), head)
+
+# anyone can read the payload, no secret needed
+print(json.loads(unb64(token.split(".")[1])))
+
+# change the role and keep the old signature
+h, p, s = token.split(".")
+forged = j({"sub": "42", "role": "admin", "exp": 2000000000})
+print(hmac.compare_digest(sign(h + "." + p, secret), s))
+print(hmac.compare_digest(sign(h + "." + forged, secret), s))</code></pre>
+<pre class="out">2 eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9
+{'sub': '42', 'role': 'user', 'exp': 2000000000}
+True
+False</pre>
+  <p>Two facts to say out loud. The payload is <b>encoded, not encrypted</b>: never put secrets in it. And the signature makes it <b>tamper-evident</b>: change one character and verification fails. <code>compare_digest</code> compares in constant time so that timing doesn't leak how much of a forged signature was right.</p>
+
+  <h3>4. Verifying properly</h3>
+  <p>Checking the signature is not enough. In real code use a library and tell it what you accept:</p>
+<pre><code class="language-python" data-norun>import jwt
+
+SECRET = "demo-secret-not-for-real-use-32b"
+good = jwt.encode({"sub": "42", "aud": "orders-api", "exp": 2000000000}, SECRET, algorithm="HS256")
+old = jwt.encode({"sub": "42", "aud": "orders-api", "exp": 1000000000}, SECRET, algorithm="HS256")
+unsigned = jwt.encode({"sub": "1", "aud": "orders-api"}, None, algorithm="none")
+
+def check(token, audience="orders-api"):
+    try:
+        claims = jwt.decode(token, SECRET, algorithms=["HS256"], audience=audience,
+                            options={"require": ["exp", "sub"]})
+        print("ok", claims["sub"])
+    except jwt.InvalidTokenError as e:
+        print(type(e).__name__)
+
+check(good)
+check(old)
+check(unsigned)
+check(good, audience="billing-api")</code></pre>
+<pre class="out">ok 42
+ExpiredSignatureError
+InvalidAlgorithmError
+InvalidAudienceError</pre>
+  <p>Fix the allowed <code>algorithms</code> yourself; never trust the <code>alg</code> in the token header. Require <code>exp</code>, and check <code>aud</code> (and <code>iss</code>) so a token made for one service can't be replayed at another. With several services, prefer RS256 or ES256: the auth server signs with a private key and everyone else verifies with the public one, so they can't mint tokens.</p>
+
+  <h3>5. Access token plus rotating refresh token</h3>
+<pre class="diagram">login ──► access A1 (minutes) + refresh R1 (days)
+
+call API with A1 ─────────────► ok
+A1 expires ───────────────────► 401
+send R1 to /refresh ──────────► A2 + R2      R1 is now used up
+send R1 again (a thief, or a bug) ──► reuse! revoke R1, R2 and on</pre>
+<pre><code class="language-python">tokens = {}          # refresh token -&gt; {"family", "used"}
+dead = set()         # revoked families
+n = 0
+
+def issue(family):
+    global n
+    n += 1
+    tokens[f"R{n}"] = {"family": family, "used": False}
+    return f"R{n}"
+
+def refresh(rt):
+    row = tokens.get(rt)
+    if row is None or row["family"] in dead:
+        return "401"
+    if row["used"]:
+        dead.add(row["family"])          # someone has a copy
+        return "401 reuse detected"
+    row["used"] = True
+    return issue(row["family"])
+
+r1 = issue("login-1")
+r2 = refresh(r1)
+print("user refreshes:", r2)
+print("thief replays R1:", refresh(r1))
+print("user's R2 now:", refresh(r2))</code></pre>
+<pre class="out">user refreshes: R2
+thief replays R1: 401 reuse detected
+user's R2 now: 401</pre>
+  <p>The server stores refresh tokens (hashed, in real life), which is exactly where you get revocation back. The FastAPI version with real tokens is in <a href="/fa-auth">Auth: hashing, JWT and OAuth2</a>. One practical catch: two tabs refreshing at once can look like reuse, so the client should send a single refresh and share the result.</p>
+
+  <h3>6. Where does a single-page app keep tokens?</h3>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Place</th><th>Good</th><th>Bad</th></tr></thead>
+   <tbody>
+    <tr><td><code>localStorage</code></td><td>Easy, survives reload, no CSRF</td><td>Any injected script can read it and send it away</td></tr>
+    <tr><td>Memory (a variable)</td><td>Nothing persisted to steal later</td><td>Gone on reload; needs a silent refresh</td></tr>
+    <tr><td><code>HttpOnly</code> cookie</td><td>Scripts can't read it</td><td>Sent automatically, so you need CSRF protection</td></tr>
+    <tr><td>Backend for frontend</td><td>No tokens in the browser at all</td><td>You run a server component</td></tr>
+   </tbody>
+  </table></div>
+  <p>Be honest about the limit: <code>HttpOnly</code> stops <b>stealing</b> the token, not <b>using</b> it. A script injected into your page can still make requests with your cookie while the tab is open. So XSS has to be prevented anyway (<a href="/web-cors">CORS and browser security</a>).</p>
+  <p>A <b>BFF</b> (backend for frontend) is a small server of your own that does the OAuth exchange, keeps the tokens on its side, gives the browser only a session cookie, and forwards API calls with the token attached. The IETF's best current practice for browser apps, RFC 10017, describes it as one of its three architectures, and it is the one that keeps tokens furthest from page scripts.</p>
+  <p>A reasonable default: same-site app and API, use a session cookie. SPA with its own token API, keep the access token in memory and the refresh token in an <code>HttpOnly</code> cookie limited to the refresh path.</p>
+
+  <h3>7. OAuth 2.0: the authorisation code flow with PKCE</h3>
+  <p>Four roles: the <b>resource owner</b> (you), the <b>client</b> (the app that wants access), the <b>authorisation server</b> (Google's login), and the <b>resource server</b> (the API holding your data).</p>
+<pre class="diagram">Browser / App                 Auth server               API
+     │                             │                     │
+     │ make verifier, challenge    │                     │
+     │ 1. redirect: client_id,     │                     │
+     │    redirect_uri, scope,     │                     │
+     │    state, challenge ───────►│                     │
+     │ 2. user logs in, consents   │                     │
+     │◄─────── 3. redirect back with code + state        │
+     │ 4. check state              │                     │
+     │ 5. POST code + verifier ───►│                     │
+     │◄──── 6. access token (+ refresh, + ID token)      │
+     │ 7. call with access token ───────────────────────►│
+     │◄────────────────────────────────────────── data   │</pre>
+  <p>The code travels through the browser's address bar, where it can leak. <b>PKCE</b> (say "pixie") makes a stolen code useless: the app invents a random <b>verifier</b>, sends only its hash (the <b>challenge</b>) at step 1, and must present the verifier itself at step 5.</p>
+<pre><code class="language-python">import base64, hashlib
+
+def challenge_for(verifier: str) -&gt; str:
+    digest = hashlib.sha256(verifier.encode()).digest()
+    return base64.urlsafe_b64encode(digest).rstrip(b"=").decode()
+
+codes = {}                              # inside the auth server
+
+def authorize(challenge):
+    codes["code-1"] = challenge
+    return "code-1"                     # goes back via the browser URL
+
+def token(code, verifier):
+    expected = codes.pop(code, None)    # a code works once
+    if expected is None or challenge_for(verifier) != expected:
+        return "invalid_grant"
+    return "access-token"
+
+verifier = "random-string-that-only-the-real-app-knows-43"
+code = authorize(challenge_for(verifier))
+print("thief:", token(code, "guess"))
+code = authorize(challenge_for(verifier))
+print("app:  ", token(code, verifier))
+print("again:", token(code, verifier))</code></pre>
+<pre class="out">thief: invalid_grant
+app:   access-token
+again: invalid_grant</pre>
+  <p>PKCE was designed for apps that can't keep a secret (SPAs and mobile apps), and current guidance recommends it for server apps too. <code>state</code> ties the redirect back to the browser that started it. Register exact redirect URIs.</p>
+  <p>Where the standards stand: the older <b>implicit</b> flow (token straight in the URL) and the <b>password</b> grant are advised against by the security best practice, RFC 9700. <b>OAuth 2.1</b> folds those lessons into one document, leaving both out and requiring PKCE with the code flow, but as of December 2026 it is still an IETF draft, not an RFC. FastAPI's <code>OAuth2PasswordBearer</code> tutorial uses the password shape, which is a teaching setup for your own first-party login, not a model for third-party access.</p>
+
+  <h3>8. OpenID Connect: OAuth plus identity</h3>
+  <p>OAuth answers "may this app read the calendar?". It does not say who the user is. <b>OpenID Connect</b> (OIDC) adds that: request the <code>openid</code> scope and you also get an <b>ID token</b>, a JWT about the login.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Token</th><th>Meant for</th><th>Contains</th></tr></thead>
+   <tbody>
+    <tr><td>ID token</td><td>Your app (the client)</td><td>Who logged in: <code>iss</code>, <code>sub</code>, <code>aud</code>, <code>exp</code>, maybe email</td></tr>
+    <tr><td>Access token</td><td>The API</td><td>Permission; treat it as opaque in the client</td></tr>
+    <tr><td>Refresh token</td><td>The auth server only</td><td>The right to get new tokens</td></tr>
+   </tbody>
+  </table></div>
+  <p>Verify the ID token (signature against the provider's published keys, issuer, audience, expiry, and the <code>nonce</code> you sent), then identify the user by <code>iss</code> + <code>sub</code>, not by email, which can change. Then start your own session.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Decoding is not verifying</h4>
+    <p>Reading the payload with base64 proves nothing. A server that trusts a decoded token without checking the signature lets anyone become admin. Exercise 5.</p></div>
+   <div class="g"><h4>Logout that only deletes the client's copy</h4>
+    <p>If the token is still valid, a copy still works. Revoke the refresh token on the server and keep access tokens short.</p></div>
+   <div class="g"><h4>Stale claims</h4>
+    <p>A role baked into a token stays until it expires, even after you remove it in the database. Check sensitive permissions against the database.</p></div>
+   <div class="g"><h4>Cookies over cross-origin fetch</h4>
+    <p>The client needs <code>credentials: "include"</code>, the server needs an exact allowed origin plus allow-credentials, and if the two are different <i>sites</i> the cookie needs <code>SameSite=None</code> (and browsers may block it as third-party anyway).</p></div>
+   <div class="g"><h4>Using an access token as proof of login</h4>
+    <p>An access token may have been issued to a different app. For "who is this?", use the OIDC ID token and check its audience.</p></div>
+   <div class="g"><h4>Weak or shared HMAC secrets</h4>
+    <p>A short HS256 secret can be brute-forced offline from one token. Use 32 random bytes or more, from configuration, not source code.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In React apps</h4><ul>
+    <li>An auth context that asks <code>/me</code> on load, and protected routes that wait for that answer before redirecting.</li>
+    <li>A fetch wrapper that on 401 refreshes once, shares that one promise between callers, then retries.</li>
+    <li>Hiding a button is convenience only. The server must check permission.</li>
+   </ul></div>
+   <div class="w"><h4>In FastAPI</h4><ul>
+    <li>A <code>get_current_user</code> dependency, then a role or ownership dependency on top.</li>
+    <li><code>response.set_cookie(..., httponly=True, secure=True, samesite="lax")</code>.</li>
+    <li>Password hashing with a slow algorithm, covered in <a href="/fa-auth">Auth: hashing, JWT and OAuth2</a>.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Sessions in Redis keep app servers stateless (<a href="/redis-caching">Redis and caching</a>).</li>
+    <li>An API gateway verifies tokens at the edge; services still check authorisation.</li>
+    <li>Common mistakes are collected in <a href="/sec-auth-pitfalls">token and password pitfalls</a>.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies">Using HTTP cookies - HTTP | MDN</a><span>Every attribute, explained by the reference you can trust.</span></li>
+   <li><span class="tag read">Read</span><a href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html">Session Management - OWASP Cheat Sheet Series</a><span>A practical checklist for session ids, cookies, expiry and fixation.</span></li>
+   <li><span class="tag read">Read</span><a href="https://oauth.net/2/pkce/">PKCE (oauth.net)</a><span>Short explanation of PKCE with links to the specs.</span></li>
+   <li><span class="tag read">Read</span><a href="https://openid.net/developers/how-connect-works/">How OpenID Connect Works - OpenID Foundation</a><span>The identity layer, from the people who publish it.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.rfc-editor.org/rfc/rfc10017.html">RFC 10017: OAuth 2.0 for Browser-Based Applications</a><span>For depth: threats to tokens in a SPA and the BFF pattern. Read the architecture sections.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+
+  <div class="ex"><h4>1. What can a stranger read?</h4>
+   <p>This token is from step 3's recipe. What prints, without knowing the secret?</p>
+<pre><code class="language-python">import base64, json
+
+token = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI3IiwicGxhbiI6InBybyJ9.not-a-real-signature"
+
+def part(i):
+    s = token.split(".")[i]
+    return json.loads(base64.urlsafe_b64decode(s + "=" * (-len(s) % 4)))
+
+print(part(0))
+print(part(1))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">{'alg': 'HS256'}
+{'sub': '7', 'plan': 'pro'}</pre>
+    <p>Header and payload are plain JSON in base64url. The signature is rubbish and it still decodes, because decoding checks nothing.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Secure cookie, plain HTTP</h4>
+   <p>A server sets a cookie with <code>secure=True</code>. The client then calls over HTTPS and over HTTP. What does each see?</p>
+<pre><code class="language-python" data-norun>from fastapi import Cookie, FastAPI, Response
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/set")
+def set_it(response: Response):
+    response.set_cookie("sid", "abc", secure=True, httponly=True)
+    return {}
+
+@app.get("/read")
+def read(sid: str | None = Cookie(None)):
+    return {"sid": sid}
+
+c = TestClient(app, base_url="https://testserver")
+c.get("/set")
+print(c.get("https://testserver/read").json())
+print(c.get("http://testserver/read").json())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">{'sid': 'abc'}
+{'sid': None}</pre>
+    <p>A <code>Secure</code> cookie is only attached to HTTPS requests. The test client follows the same rule a browser does here. This is also why cookie login sometimes "doesn't work" on a plain HTTP staging box.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Which tokens survive?</h4>
+   <p>With the rotation code from step 5: log in, refresh twice, then replay the second token. What happens to the newest one, and to a different login?</p>
+<pre><code class="language-python">tokens, dead = {}, set()
+
+def issue(fam):
+    name = f"R{len(tokens) + 1}"
+    tokens[name] = [fam, False]
+    return name
+
+def refresh(rt):
+    fam, used = tokens[rt]
+    if fam in dead:
+        return "revoked"
+    if used:
+        dead.add(fam)
+        return "reuse"
+    tokens[rt][1] = True
+    return issue(fam)
+
+phone = issue("phone")
+laptop = issue("laptop")
+p2 = refresh(phone)
+p3 = refresh(p2)
+print(p2, p3)
+print(refresh(p2))
+print(refresh(p3))
+print(refresh(laptop))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">R3 R4
+reuse
+revoked
+R5
+</pre>
+    <p>Replaying a used token kills its whole family, including the newest one. The laptop is a separate family, so it stays logged in.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Is the cookie sent?</h4>
+   <p>Your app is at <code>bank.example</code> and its session cookie is <code>SameSite=Lax</code>. Which of these requests from <code>evil.test</code> carry it: a link the user clicks to <code>bank.example/home</code>; a hidden form that POSTs to <code>bank.example/transfer</code>; an <code>&lt;img&gt;</code> pointing at <code>bank.example/x</code>?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Only the clicked link (a top-level GET navigation). The cross-site POST and the image request go without it. That is why Lax blocks the classic CSRF form, and why a GET that changes data is still dangerous.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+
+  <div class="ex"><h4>5. Anyone can be admin</h4>
+   <p>Find the hole.</p>
+<pre><code class="language-python" data-norun>import jwt
+
+SECRET = "demo-secret-not-for-real-use-32b"
+
+def role_of(token):
+    return jwt.decode(token, options={"verify_signature": False})["role"]
+
+forged = jwt.encode({"role": "admin"}, "attacker-key-that-we-never-issued", algorithm="HS256")
+print(role_of(forged))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">admin</pre>
+    <p>Verification is switched off, so a token signed with any key is believed. Verify with your key and a fixed algorithm list, and require an expiry:</p>
+<pre><code class="language-python" data-norun>import jwt
+
+SECRET = "demo-secret-not-for-real-use-32b"
+
+def role_of(token):
+    try:
+        claims = jwt.decode(token, SECRET, algorithms=["HS256"], options={"require": ["exp"]})
+    except jwt.InvalidTokenError as e:
+        return "rejected: " + type(e).__name__
+    return claims["role"]
+
+forged = jwt.encode({"role": "admin"}, "attacker-key-that-we-never-issued", algorithm="HS256")
+real = jwt.encode({"role": "user", "exp": 2000000000}, SECRET, algorithm="HS256")
+print(role_of(forged))
+print(role_of(real))</code></pre>
+<pre class="out">rejected: InvalidSignatureError
+user</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. The unsafe login cookie</h4>
+   <p>This login works. What would a security review flag?</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI, Response
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.post("/login")
+def login(response: Response):
+    response.set_cookie("sid", "abc", max_age=60 * 60 * 24 * 365)
+    return {}
+
+print(TestClient(app).post("/login").headers["set-cookie"])</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">sid=abc; Max-Age=31536000; Path=/; SameSite=lax</pre>
+    <p>No <code>HttpOnly</code> (XSS can read it), no <code>Secure</code> (sent over HTTP), and it lives for a year. The library adds <code>SameSite=lax</code> by default, but be explicit:</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI, Response
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.post("/login")
+def login(response: Response):
+    response.set_cookie("__Host-sid", "abc", max_age=60 * 60 * 8,
+                        httponly=True, secure=True, samesite="lax", path="/")
+    return {}
+
+print(TestClient(app).post("/login").headers["set-cookie"])</code></pre>
+<pre class="out">__Host-sid=abc; HttpOnly; Max-Age=28800; Path=/; SameSite=lax; Secure</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>7. Refresh stampede</h4>
+   <p>A React app fires five requests, all get 401, and each calls <code>/refresh</code> with the same refresh token. With rotation and reuse detection the user is logged out. Fix it on the client.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Keep one in-flight refresh and let every caller await it:</p>
+<pre><code class="language-js">let refreshing = null;
+let calls = 0;
+
+async function doRefresh() {
+  calls += 1;
+  await new Promise((r) =&gt; setTimeout(r, 20));
+  return "new-token";
+}
+
+function refreshOnce() {
+  refreshing ??= doRefresh().finally(() =&gt; { refreshing = null; });
+  return refreshing;
+}
+
+Promise.all([1, 2, 3, 4, 5].map(refreshOnce)).then((tokens) =&gt; {
+  console.log(tokens.length, tokens[4], "refresh calls:", calls);
+});</code></pre>
+<pre class="out">5 new-token refresh calls: 1</pre>
+    <p>The promise is stored before any await, so later callers find it. Across several tabs you also need coordination (the Web Locks API or <code>BroadcastChannel</code>), or a short grace window on the server.</p>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+
+  <div class="ex"><h4>8. HS256 sign and verify</h4>
+   <p>Write <code>encode(claims, secret)</code> and <code>decode(token, secret, now)</code> with the standard library. Reject a bad signature, a wrong algorithm and an expired token.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">import base64, hashlib, hmac, json
+
+def b64(b): return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
+def unb64(s): return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
+
+def mac(msg, secret):
+    return b64(hmac.new(secret, msg.encode(), hashlib.sha256).digest())
+
+def encode(claims, secret):
+    msg = b64(b'{"alg":"HS256"}') + "." + b64(json.dumps(claims).encode())
+    return msg + "." + mac(msg, secret)
+
+def decode(token, secret, now):
+    try:
+        head, body, sig = token.split(".")
+        if json.loads(unb64(head)).get("alg") != "HS256":
+            return "bad algorithm"
+        if not hmac.compare_digest(mac(head + "." + body, secret), sig):
+            return "bad signature"
+        claims = json.loads(unb64(body))
+    except ValueError:
+        return "malformed"
+    if claims.get("exp", 0) &lt;= now:
+        return "expired"
+    return claims
+
+key = b"k" * 32
+t = encode({"sub": "9", "exp": 100}, key)
+print(decode(t, key, now=50))
+print(decode(t, key, now=150))
+print(decode(t, b"x" * 32, now=50))
+print(decode("abc", key, now=50))</code></pre>
+<pre class="out">{'sub': '9', 'exp': 100}
+expired
+bad signature
+malformed</pre>
+    <p>Note the order: check the signature before believing anything in the payload. Passing <code>now</code> in makes expiry testable. In production, use a maintained library.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. A session store with expiry and "log out everywhere"</h4>
+   <p>Build <code>create(user, now)</code>, <code>get(sid, now)</code> and <code>revoke_user(user)</code>.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">import secrets
+
+class Sessions:
+    def __init__(self, ttl):
+        self.ttl = ttl
+        self.rows = {}                       # sid -&gt; (user, expires_at)
+
+    def create(self, user, now):
+        sid = secrets.token_urlsafe(32)      # unguessable
+        self.rows[sid] = (user, now + self.ttl)
+        return sid
+
+    def get(self, sid, now):
+        row = self.rows.get(sid)
+        if row is None:
+            return None
+        if row[1] &lt;= now:
+            del self.rows[sid]
+            return None
+        return row[0]
+
+    def revoke_user(self, user):
+        for sid in [s for s, (u, _) in self.rows.items() if u == user]:
+            del self.rows[sid]
+
+s = Sessions(ttl=60)
+a = s.create("asha", now=0)
+b = s.create("asha", now=10)
+c = s.create("ravi", now=10)
+print(s.get(a, now=30), s.get(a, now=60))
+s.revoke_user("asha")
+print(s.get(b, now=20), s.get(c, now=20))</code></pre>
+<pre class="out">asha None
+None ravi</pre>
+    <p>In Redis this is a key per session with a TTL, plus a set of session ids per user so that "log out everywhere" doesn't need a scan.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>Sessions or JWT?</h4>
+   <div class="say"><b>Say this:</b> "For a normal web app with one backend I'd use server sessions in a cookie: simple, and I can revoke instantly. JWTs earn their place when several services need to verify identity without a shared store. Then I keep access tokens short and put revocation on the refresh token."</div>
+   <p class="fu"><b>Follow-up:</b> "How do you revoke a JWT?" A deny list by <code>jti</code> or a per-user token version checked on each request, which brings back the lookup you were avoiding.</p></div>
+  <div class="qa"><h4>Where should a SPA store its token?</h4>
+   <div class="say"><b>Say this:</b> "Not in localStorage if I can help it, because any XSS can read and exfiltrate it. I'd use an HttpOnly, Secure, SameSite cookie for the refresh token and keep the access token in memory, or go further with a backend for frontend so the browser holds only a session cookie. Cookies bring CSRF, which SameSite plus a CSRF token handles."</div></div>
+  <div class="qa"><h4>Walk me through "Log in with Google".</h4>
+   <div class="say"><b>Say this:</b> "My app makes a PKCE verifier and state, and redirects to Google with the challenge and the openid scope. The user signs in and Google redirects back with a short-lived code. I check state, then exchange the code and verifier for tokens. I validate the ID token, find or create the user by issuer and subject, and start my own session."</div></div>
+  <div class="qa"><h4>What problem does PKCE solve?</h4>
+   <div class="say"><b>Say this:</b> "The authorisation code passes through the browser and could be intercepted. PKCE binds it to whoever started the flow: the app sends a hash of a random secret first and the secret itself when exchanging the code, so a stolen code alone is useless."</div></div>
+  <div class="qa"><h4>OAuth vs OpenID Connect?</h4>
+   <div class="say"><b>Say this:</b> "OAuth is delegated authorisation: it gives an app limited access to an API. OpenID Connect is a layer on top for authentication: it adds an ID token, a signed statement of who logged in, meant for the client."</div></div>
+  <div class="qa"><h4>Is a JWT encrypted?</h4>
+   <div class="say"><b>Say this:</b> "A normal signed JWT isn't. The payload is only base64url encoded, so anyone holding it can read it. The signature gives integrity, not secrecy. Encrypted tokens exist (JWE), but usually the right answer is not to put secrets in the token."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

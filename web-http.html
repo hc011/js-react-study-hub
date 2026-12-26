@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTP, REST and status codes (Web and APIs) · Study hub</title>
+<meta name="description" content="Methods, headers, status codes, REST resource design, and what happens when you type a URL.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/web-http">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="HTTP, REST and status codes (Web and APIs) · Study hub">
+<meta property="og:description" content="Methods, headers, status codes, REST resource design, and what happens when you type a URL.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/web-http">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="web-http">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web" open><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready on" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="web-http">
+ <div class="crumb">Web and APIs</div>
+ <h1>HTTP, REST and status codes</h1>
+ <p class="hook">Every API call you will ever debug is a short block of plain text going one way and another coming back.</p>
+ <div class="meta"><span>About 30 min to read, 55 min to practise</span><button class="donebtn" data-done="web-http" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>HTTP is a stateless request and response protocol: the client sends a method, a path, headers and an optional body, and the server answers with a status code, headers and a body. The method says what you want (GET reads, POST creates or triggers, PUT replaces, PATCH changes part, DELETE removes), and GET, PUT and DELETE are safe to retry because they are idempotent. The status code family tells the client who to blame: 2xx worked, 3xx go elsewhere, 4xx the client got it wrong, 5xx the server did. REST means designing the API around resources (nouns in URLs, verbs as methods) and using those codes honestly. When you type a URL, the browser resolves the name with DNS, opens a TCP (or QUIC) connection, does a TLS handshake, sends the request, then parses and renders what comes back.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: ordering at a counter</h2>
+  <div class="analogy">
+   <p>HTTP is <b>ordering at a counter</b> where the person serving has no memory. You hand over a slip: "<i>GET me the menu for table 4</i>", plus some notes (can't eat nuts, pay by card). They hand back a slip with a number on top: <b>200</b> here you go, <b>404</b> no such dish, <b>503</b> kitchen is overwhelmed, try later.</p>
+   <p>The server forgets you the moment it hands the slip over. If you want it to know you next time, you have to carry proof with you (a cookie, a token) and show it on every slip. That is what <b>stateless</b> means.</p>
+   <p>The method is the verb on your slip. "Show me the menu" can be repeated all day with no harm. "Charge my card" cannot. The protocol writes that difference down so that browsers, caches and retry logic know which slips they may safely resend.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p><b>HTTP</b> (HyperText Transfer Protocol) is the application-level protocol the web runs on. It sits on top of a reliable byte stream (TCP, or QUIC for HTTP/3), usually encrypted with TLS, which together is <b>HTTPS</b>. One <b>request</b> gets one <b>response</b>. The client always starts.</p>
+  <p>A request and a response have the same shape: a first line, headers, a blank line, then an optional body.</p>
+<pre><code class="language-http">POST /api/v1/orders HTTP/1.1
+Host: shop.example.com
+Content-Type: application/json
+Authorization: Bearer eyJ...
+Content-Length: 24
+
+{"sku": "A12", "qty": 2}</code></pre>
+<pre><code class="language-http">HTTP/1.1 201 Created
+Content-Type: application/json
+Location: /api/v1/orders/9001
+Content-Length: 36
+
+{"id": 9001, "sku": "A12", "qty": 2}</code></pre>
+  <p class="cap">The request line is <code>METHOD target version</code>. The status line is <code>version code reason</code>. In HTTP/2 and HTTP/3 the same information is sent in a binary form, but the ideas are identical.</p>
+
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Method</th><th>Meaning</th><th>Safe?</th><th>Idempotent?</th></tr></thead>
+   <tbody>
+    <tr><td><code>GET</code></td><td>Read a resource</td><td>yes</td><td>yes</td></tr>
+    <tr><td><code>HEAD</code></td><td>Like GET, headers only</td><td>yes</td><td>yes</td></tr>
+    <tr><td><code>OPTIONS</code></td><td>What can I do here? (also CORS preflight)</td><td>yes</td><td>yes</td></tr>
+    <tr><td><code>POST</code></td><td>Create, or run an action</td><td>no</td><td>no</td></tr>
+    <tr><td><code>PUT</code></td><td>Replace the whole resource at this URL</td><td>no</td><td>yes</td></tr>
+    <tr><td><code>PATCH</code></td><td>Change part of a resource</td><td>no</td><td>not guaranteed</td></tr>
+    <tr><td><code>DELETE</code></td><td>Remove it</td><td>no</td><td>yes</td></tr>
+   </tbody>
+  </table></div>
+  <p><b>Safe</b> means the client isn't asking for any change, so crawlers, prefetchers and caches may call it freely. <b>Idempotent</b> means that sending the same request twice leaves the server in the same state as sending it once, so it can be retried after a timeout. Idempotent is about the <i>state</i>, not the response: a second DELETE may return 404 and it is still idempotent.</p>
+
+  <p>Status codes come in five families. These are the ones that come up in real work and in interviews:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Code</th><th>Name</th><th>Use it when</th></tr></thead>
+   <tbody>
+    <tr><td>200</td><td>OK</td><td>Normal success with a body</td></tr>
+    <tr><td>201</td><td>Created</td><td>POST made something; add a <code>Location</code> header</td></tr>
+    <tr><td>204</td><td>No Content</td><td>Success with nothing to return (usually DELETE or PUT)</td></tr>
+    <tr><td>301 / 308</td><td>Moved Permanently</td><td>The URL changed for good (308 keeps the method)</td></tr>
+    <tr><td>302 / 307</td><td>Found / Temporary Redirect</td><td>Go there for now (307 keeps the method)</td></tr>
+    <tr><td>304</td><td>Not Modified</td><td>Your cached copy is still good</td></tr>
+    <tr><td>400</td><td>Bad Request</td><td>Malformed request the server can't parse</td></tr>
+    <tr><td>401</td><td>Unauthorized</td><td>Not authenticated: no or bad credentials</td></tr>
+    <tr><td>403</td><td>Forbidden</td><td>Authenticated, but not allowed</td></tr>
+    <tr><td>404</td><td>Not Found</td><td>No such resource</td></tr>
+    <tr><td>409</td><td>Conflict</td><td>Clashes with current state (duplicate, version mismatch)</td></tr>
+    <tr><td>422</td><td>Unprocessable Content</td><td>Well-formed, but the values fail validation (FastAPI's default)</td></tr>
+    <tr><td>429</td><td>Too Many Requests</td><td>Rate limited; send <code>Retry-After</code></td></tr>
+    <tr><td>500</td><td>Internal Server Error</td><td>Your bug</td></tr>
+    <tr><td>502</td><td>Bad Gateway</td><td>A proxy got a broken answer from the app behind it</td></tr>
+    <tr><td>503</td><td>Service Unavailable</td><td>Overloaded or down for maintenance</td></tr>
+    <tr><td>504</td><td>Gateway Timeout</td><td>A proxy gave up waiting for the app</td></tr>
+   </tbody>
+  </table></div>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p><b>Stateless</b> was a deliberate choice. If every request carries everything the server needs, any server can answer it, so you can put a load balancer in front of ten identical machines and add an eleventh without ceremony. Caches and proxies can also understand a message without knowing the conversation.</p>
+  <p><b>Method semantics</b> exist so that the machinery between you and the server can behave sensibly without understanding your app. A browser will reload a GET page freely but warns before resending a POST. A CDN will cache a GET but not a DELETE. A client library will auto-retry a PUT after a network blip but not a POST. Break those rules (a GET that deletes data) and you get a crawler wiping your database.</p>
+  <p><b>Status codes</b> exist so that a machine can react without reading your error message. A 401 makes an app refresh its token. A 429 tells a client to back off. A 503 tells a load balancer to try another instance. If you return 200 with <code>{"error": "not found"}</code> you have thrown that away: monitoring shows a healthy API while users see failures.</p>
+  <p>Why you should care: HTTP is the thing under every FastAPI route and every <code>fetch</code> call (see <a href="/fa-basics">Routes, parameters and Pydantic models</a> and <a href="/abort-fetch">Fetch, AbortController and race conditions</a>). Most "mysterious" bugs (CORS, caching, auth, redirects) are a header or status code you could have read in the network tab.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <p>The code below uses FastAPI's <code>TestClient</code> so that you see real requests and responses without a network. It needs third-party packages, so the editor can't run it, but the output is real and checked.</p>
+
+  <h3>1. Anatomy of a URL</h3>
+<pre><code class="language-python">from urllib.parse import urlsplit, parse_qs
+
+u = urlsplit("https://shop.example.com:8443/api/v1/orders?status=paid&amp;page=2#top")
+print(u.scheme, u.hostname, u.port, u.path)
+print(parse_qs(u.query))
+print(repr(u.fragment))</code></pre>
+<pre class="out">https shop.example.com 8443 /api/v1/orders
+{'status': ['paid'], 'page': ['2']}
+'top'</pre>
+  <p>The <b>path</b> picks the resource, the <b>query string</b> filters or tunes it, and the <b>fragment</b> (<code>#top</code>) never leaves the browser: it is not sent to the server at all.</p>
+
+  <h3>2. A real request and response</h3>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.post("/echo")
+def echo(data: dict):
+    return {"got": data}
+
+client = TestClient(app)
+r = client.post("/echo", json={"a": 1}, headers={"X-Trace": "t1"})
+
+print(r.request.method, r.request.url.path)
+for k, v in sorted(r.request.headers.items()):
+    print("  &gt;", k, ":", v)
+print(r.status_code, r.reason_phrase)
+for k, v in sorted(r.headers.items()):
+    print("  &lt;", k, ":", v)
+print(r.text)</code></pre>
+<pre class="out">POST /echo
+  &gt; accept : */*
+  &gt; accept-encoding : gzip, deflate
+  &gt; connection : keep-alive
+  &gt; content-length : 7
+  &gt; content-type : application/json
+  &gt; host : testserver
+  &gt; user-agent : testclient
+  &gt; x-trace : t1
+200 OK
+  &lt; content-length : 15
+  &lt; content-type : application/json
+{"got":{"a":1}}</pre>
+  <p>Your code sent a body and one custom header; the client library added <code>content-type</code> and <code>content-length</code> for you, and the server added its own. In the browser, open the network tab and click a request: you see exactly this, split into "Request Headers" and "Response Headers".</p>
+
+  <h3>3. Safe and idempotent in practice</h3>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+users = {}
+next_id = 1
+
+@app.post("/users", status_code=201)       # server picks the id: not idempotent
+def create(name: str):
+    global next_id
+    users[next_id] = name
+    next_id += 1
+    return {"id": next_id - 1}
+
+@app.put("/users/{uid}")                   # client names the id: idempotent
+def replace(uid: int, name: str):
+    users[uid] = name
+    return {"id": uid}
+
+c = TestClient(app)
+c.post("/users", params={"name": "asha"})
+c.post("/users", params={"name": "asha"})
+print("after 2 POSTs:", users)
+
+users.clear()
+c.put("/users/7", params={"name": "asha"})
+c.put("/users/7", params={"name": "asha"})
+print("after 2 PUTs: ", users)</code></pre>
+<pre class="out">after 2 POSTs: {1: 'asha', 2: 'asha'}
+after 2 PUTs:  {7: 'asha'}</pre>
+  <p>Retrying a POST after a timeout can create a duplicate. Retrying a PUT can't. That's the whole practical meaning of idempotency, and it is why payment APIs add an <b>idempotency key</b> to POST (see <a href="/web-api-design">API design: pagination, idempotency, versioning</a>).</p>
+
+  <h3>4. Status codes are an enum you can look up</h3>
+<pre><code class="language-python">from http import HTTPStatus
+
+for code in (200, 201, 204, 301, 304, 308, 400, 401, 403, 404, 409, 422, 429, 500, 502, 503, 504):
+    s = HTTPStatus(code)
+    print(code, s.phrase)</code></pre>
+<pre class="out">200 OK
+201 Created
+204 No Content
+301 Moved Permanently
+304 Not Modified
+308 Permanent Redirect
+400 Bad Request
+401 Unauthorized
+403 Forbidden
+404 Not Found
+409 Conflict
+422 Unprocessable Content
+429 Too Many Requests
+500 Internal Server Error
+502 Bad Gateway
+503 Service Unavailable
+504 Gateway Timeout</pre>
+  <p>The Python standard library ships the registry. In FastAPI you can write <code>status.HTTP_201_CREATED</code> or just <code>201</code>.</p>
+
+  <h3>5. Honest status codes from a FastAPI app</h3>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI, HTTPException, Response
+from fastapi.testclient import TestClient
+from pydantic import BaseModel
+
+app = FastAPI()
+items = {1: {"id": 1, "name": "pen"}}
+
+class NewItem(BaseModel):
+    name: str
+    qty: int
+
+@app.post("/items", status_code=201)
+def create(item: NewItem, response: Response):
+    if any(i["name"] == item.name for i in items.values()):
+        raise HTTPException(409, "name already exists")
+    new_id = max(items) + 1
+    items[new_id] = {"id": new_id, **item.model_dump()}
+    response.headers["Location"] = f"/items/{new_id}"
+    return items[new_id]
+
+@app.get("/items/{item_id}")
+def read(item_id: int):
+    if item_id not in items:
+        raise HTTPException(404, "no such item")
+    return items[item_id]
+
+@app.delete("/items/{item_id}", status_code=204)
+def delete(item_id: int):
+    items.pop(item_id, None)               # a second DELETE is fine too
+
+c = TestClient(app)
+r = c.post("/items", json={"name": "ink", "qty": 3})
+print(r.status_code, r.headers["location"], r.json())
+print(c.post("/items", json={"name": "ink", "qty": 3}).status_code)
+print(c.post("/items", json={"name": "cap", "qty": "lots"}).status_code)
+print(c.get("/items/99").status_code, c.get("/items/99").json())
+print(c.delete("/items/2").status_code, repr(c.delete("/items/2").content))</code></pre>
+<pre class="out">201 /items/2 {'id': 2, 'name': 'ink', 'qty': 3}
+409
+422
+404 {'detail': 'no such item'}
+204 b''</pre>
+  <p>Each status is a different message: 201 plus <code>Location</code> says where the new thing lives, 409 says "that clashes with what exists", 422 says "I understood the JSON but the values are wrong", 404 says "no such thing", 204 says "done, nothing to show". See <a href="/py-errors">Exceptions and error handling</a> for how a custom exception class maps onto these via an exception handler.</p>
+
+  <h3>6. 401 vs 403</h3>
+  <p>Think of a building. <b>401</b> is "who are you?": the guard has no valid pass from you. <b>403</b> is "I know who you are, and you can't go in there". The name "Unauthorized" in the spec is historically wrong: it means unauthenticated. A 401 should come with a <code>WWW-Authenticate</code> header saying how to authenticate. One common choice: return <b>404</b> instead of 403 for resources a user must not even know exist (other people's orders), so you don't leak their existence. More in <a href="/web-auth">Cookies, sessions, JWT and OAuth</a>.</p>
+
+  <h3>7. Redirects: which method survives?</h3>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI, Request
+from fastapi.responses import RedirectResponse
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.api_route("/final", methods=["GET", "POST"])
+def final(request: Request):
+    return {"method": request.method}
+
+@app.post("/hop/{code}")
+def hop(code: int):
+    return RedirectResponse("/final", status_code=code)
+
+c = TestClient(app)
+for code in (301, 302, 303, 307, 308):
+    r = c.post(f"/hop/{code}", follow_redirects=True)
+    print(code, "followed with", r.json()["method"])</code></pre>
+<pre class="out">301 followed with GET
+302 followed with GET
+303 followed with GET
+307 followed with POST
+308 followed with POST</pre>
+  <p>When the redirect target is meant to be fetched with GET (after a form POST, say), use <b>303</b>. When you want the client to repeat the exact same method and body elsewhere, use <b>307</b> (temporary) or <b>308</b> (permanent). The old 301 and 302 are ambiguous: for historical reasons many clients turn a POST into a GET, as you can see above. Use 301 and 302 for GET pages (a moved blog post, <code>http</code> to <code>https</code>).</p>
+
+  <h3>8. 304: asking "has it changed?"</h3>
+<pre><code class="language-python" data-norun>import hashlib
+from fastapi import FastAPI, Request, Response
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+DOC = b'{"title": "hello"}'
+ETAG = '"' + hashlib.sha256(DOC).hexdigest()[:12] + '"'
+
+@app.get("/doc")
+def doc(request: Request):
+    if request.headers.get("if-none-match") == ETAG:
+        return Response(status_code=304, headers={"ETag": ETAG})
+    return Response(DOC, media_type="application/json",
+                    headers={"ETag": ETAG, "Cache-Control": "no-cache"})
+
+c = TestClient(app)
+first = c.get("/doc")
+print(first.status_code, first.headers["etag"] == ETAG, len(first.content))
+second = c.get("/doc", headers={"If-None-Match": first.headers["etag"]})
+print(second.status_code, len(second.content))</code></pre>
+<pre class="out">200 True 18
+304 0</pre>
+  <p>The server tags each version with an <b>ETag</b>. The browser stores the body and the tag, and next time asks "send it only if it differs from this tag". A 304 has no body, so you pay a round trip but not the download. <code>Cache-Control: no-cache</code> means "store it, but revalidate before using", not "don't store". The full caching story lives in <a href="/web-caching">HTTP caching and CDNs</a>.</p>
+
+  <h3>9. REST: nouns in the URL, verbs in the method</h3>
+  <p><b>REST</b> is a style for designing HTTP APIs around <b>resources</b>: things with an identity, like an order or a user. The URL names the thing, the method says what to do to it, the status says how it went. In practice "REST API" usually means this much and no more.</p>
+<pre class="diagram">Bad (verbs in URLs)              Good (resources)
+─────────────────────────────    ─────────────────────────────────────
+POST /createOrder                POST   /orders
+GET  /getOrder?id=9              GET    /orders/9
+POST /updateOrder                PATCH  /orders/9
+POST /deleteOrder                DELETE /orders/9
+GET  /getUserOrders?user=3       GET    /users/3/orders
+POST /cancelOrder                POST   /orders/9/cancellation
+                                 (an action as a sub-resource)</pre>
+  <p>Rules of thumb: plural nouns for collections (<code>/orders</code>), the id picks one (<code>/orders/9</code>), nesting shows ownership but stop at two levels, filters go in the query (<code>?status=paid</code>), and not everything fits CRUD, so model actions as POST to a noun-like sub-path rather than inventing verbs for everything. Return the right status, a consistent JSON error shape, and never change data on a GET.</p>
+
+  <h3>10. Typing a URL: the whole journey</h3>
+<pre class="diagram">  you type https://shop.example.com/orders
+    │
+    ▼
+ 1. Parse URL; check HSTS list (force https?), check browser cache
+    │
+    ▼
+ 2. DNS: name ──► IP   (browser cache, OS cache, resolver, then
+    │                   root ► .com ► authoritative as needed)
+    ▼
+ 3. TCP handshake (SYN, SYN-ACK, ACK)   [HTTP/3: QUIC over UDP]
+    │
+    ▼
+ 4. TLS handshake: SNI, certificate checked, keys agreed, ALPN
+    │                picks h2 or http/1.1
+    ▼
+ 5. HTTP request ──► CDN / load balancer ──► app server ──► DB
+    │                                   ◄── response back the same way
+    ▼
+ 6. Browser parses HTML ► finds CSS, JS, images ► fetches them
+    │
+    ▼
+ 7. DOM + CSSOM ► layout ► paint ► composite on screen;
+    JS runs, may call fetch() and start the loop again</pre>
+  <p class="cap">Every step can be cached or skipped on a repeat visit, which is why the second load is so much faster.</p>
+  <p><b>DNS</b> turns <code>shop.example.com</code> into an IP address, and the answer is cached at several layers for a time set by the record's TTL. <b>TCP</b> gives a reliable ordered stream after a three-way handshake (one round trip). <b>TLS</b> then proves the server is who it says (its certificate chains to a trusted authority and matches the hostname) and agrees on encryption keys. With TLS 1.3 that costs one more round trip, and a repeat connection can be faster still. The browser sends the hostname inside TLS (<b>SNI</b>) so one IP can serve many sites, and ALPN settles which HTTP version to speak.</p>
+  <p>Only then does the HTTP request go out. A typical production path is <b>browser ► CDN ► load balancer ► reverse proxy ► app ► database</b>, and 502 or 504 tells you which hop broke. The browser then builds the DOM from the HTML, discovers CSS, scripts and images as it parses, builds layout, paints and composites. Scripts that block parsing are why <code>defer</code> and <code>async</code> exist.</p>
+
+  <h3>11. HTTP/1.1 vs HTTP/2 vs HTTP/3</h3>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Version</th><th>Transport</th><th>What changed</th></tr></thead>
+   <tbody>
+    <tr><td>HTTP/1.1</td><td>TCP</td><td>Text format. Keep-alive reuses a connection, but one request at a time per connection, so browsers open several connections per host.</td></tr>
+    <tr><td>HTTP/2</td><td>TCP + TLS</td><td>Binary frames, header compression, and many <b>multiplexed</b> streams on one connection. But one lost TCP packet still stalls every stream (head-of-line blocking at the TCP level).</td></tr>
+    <tr><td>HTTP/3</td><td>QUIC over UDP</td><td>Same model as HTTP/2, but streams are independent, so loss on one doesn't stall the others. TLS 1.3 is built in, and connections start faster and survive a change of network.</td></tr>
+   </tbody>
+  </table></div>
+  <p>Your app code doesn't change between versions: methods, headers and status codes are the same. A server advertises HTTP/3 with an <code>Alt-Svc</code> header and the browser upgrades on a later request. In practice the CDN or load balancer speaks h2 or h3 to browsers and plain HTTP/1.1 to your app.</p>
+
+  <h3>12. Headers you should recognise</h3>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Header</th><th>Direction</th><th>What it does</th></tr></thead>
+   <tbody>
+    <tr><td><code>Host</code></td><td>request</td><td>Which site on this IP (required in HTTP/1.1)</td></tr>
+    <tr><td><code>Content-Type</code></td><td>both</td><td>Format of the body (<code>application/json</code>)</td></tr>
+    <tr><td><code>Accept</code></td><td>request</td><td>Formats the client can handle</td></tr>
+    <tr><td><code>Authorization</code></td><td>request</td><td>Credentials, like <code>Bearer &lt;token&gt;</code></td></tr>
+    <tr><td><code>Cookie</code> / <code>Set-Cookie</code></td><td>request / response</td><td>Browser-stored state, sent back automatically</td></tr>
+    <tr><td><code>Cache-Control</code>, <code>ETag</code></td><td>response</td><td>How long and how to cache</td></tr>
+    <tr><td><code>Location</code></td><td>response</td><td>Where a redirect or a created resource is</td></tr>
+    <tr><td><code>Retry-After</code></td><td>response</td><td>When to try again (429, 503)</td></tr>
+    <tr><td><code>Origin</code>, <code>Access-Control-*</code></td><td>both</td><td>CORS (see <a href="/web-cors">CORS and browser security</a>)</td></tr>
+   </tbody>
+  </table></div>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>200 with an error in the body</h4>
+    <p>It breaks retries, monitoring, caches and every client that checks <code>response.ok</code>. Use a real 4xx or 5xx and put detail in the body. Exercise 5.</p></div>
+   <div class="g"><h4>fetch doesn't reject on 404 or 500</h4>
+    <p>The promise only rejects on a network failure. You must check <code>response.ok</code> or the status yourself, then read the error body. Covered in <a href="/abort-fetch">Fetch, AbortController and race conditions</a>.</p></div>
+   <div class="g"><h4>Changing data on GET</h4>
+    <p>Prefetchers, link checkers, email scanners and crawlers all issue GETs. A <code>GET /delete?id=3</code> will be called by something you didn't expect. Exercise 6.</p></div>
+   <div class="g"><h4>PUT vs PATCH vs POST for updates</h4>
+    <p>PUT replaces the whole thing, so fields you leave out are cleared. PATCH sends only changes. POST is for creating or for actions. Mixing them up causes silently lost fields.</p></div>
+   <div class="g"><h4>Redirects change the method</h4>
+    <p>A 301 or 302 on a POST often turns into a GET and drops the body. Use 307 or 308 when the method must survive, 303 when you want a GET on purpose.</p></div>
+   <div class="g"><h4>502 and 504 aren't your app's status codes</h4>
+    <p>They come from the proxy in front. 502 means the app returned garbage or the connection broke, 504 means the app was too slow. Look at the app logs and the proxy timeout, not the route code.</p></div>
+   <div class="g"><h4>Query strings aren't secret</h4>
+    <p>URLs end up in logs, browser history and Referer headers. Put tokens and personal data in headers or the body, never in the query string.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In React apps</h4><ul>
+    <li>Every <code>fetch</code> or axios call is one of these requests. Handle <code>!response.ok</code>, show different UI for 401 (log in), 403 (no access), 404 (not found) and 5xx (try again).</li>
+    <li>Data libraries decide whether to retry by status: retry 5xx and network errors, don't retry 4xx.</li>
+    <li>The network tab shows the exact headers and timing of each step in the journey above.</li>
+   </ul></div>
+   <div class="w"><h4>In FastAPI</h4><ul>
+    <li><code>status_code=201</code> on the decorator, <code>HTTPException</code> for errors, <code>response_model</code> for the body. See <a href="/fa-basics">Routes, parameters and Pydantic models</a>.</li>
+    <li>Validation errors are automatic 422s with a list of what failed and where.</li>
+    <li>Exception handlers map your domain errors (<code>OutOfStock</code>) to codes (409) in one place.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Design the API for a parking lot, library or booking system: resources, methods, status codes and error body.</li>
+    <li>Say which operations are idempotent and how a retry stays safe.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>The path browser ► CDN ► load balancer ► app is the first box diagram you draw.</li>
+    <li>Pick the version and transport for the problem: h2 or h3 at the edge, gRPC or plain HTTP between services.</li>
+    <li>429 and 503 with <code>Retry-After</code> are how rate limiting and load shedding talk to clients.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview">Overview of HTTP - HTTP | MDN</a><span>The clearest official walkthrough of requests, responses, proxies and versions.</span></li>
+   <li><span class="tag read">Read</span><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status">HTTP response status codes - HTTP | MDN</a><span>Keep this open as the reference for every code and when to use it.</span></li>
+   <li><span class="tag read">Read</span><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies">Using HTTP cookies - HTTP | MDN</a><span>How state gets added to a stateless protocol; leads into the auth topic.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.rfc-editor.org/rfc/rfc9110.html">RFC 9110: HTTP Semantics</a><span>The actual definition of methods, safe and idempotent. Skim the method section, don't read it cover to cover.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+
+  <div class="ex"><h4>1. Splitting a URL</h4>
+   <p>What does this print?</p>
+<pre><code class="language-python">from urllib.parse import urlsplit, parse_qs
+
+u = urlsplit("http://api.example.com/search?q=a&amp;q=b&amp;sort=new#results")
+print(u.netloc, u.port)
+print(parse_qs(u.query))
+print(u.fragment in u.geturl())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">api.example.com None
+{'q': ['a', 'b'], 'sort': ['new']}
+True</pre>
+    <p>No port in the URL, so <code>port</code> is <code>None</code> (the default 80 isn't filled in). A repeated key becomes a list. The fragment is part of the URL string, but a browser never sends it to the server.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. How many users?</h4>
+   <p>Both requests are sent twice. How many users exist at the end, and what are their ids?</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+db = {}
+
+@app.post("/users")
+def post_user(name: str):
+    uid = len(db) + 1
+    db[uid] = name
+    return {"id": uid}
+
+@app.put("/users/{uid}")
+def put_user(uid: int, name: str):
+    db[uid] = name
+    return {"id": uid}
+
+c = TestClient(app)
+for _ in range(2):
+    c.post("/users", params={"name": "ravi"})
+print(sorted(db))
+db.clear()
+for _ in range(2):
+    c.put("/users/5", params={"name": "ravi"})
+print(sorted(db))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">[1, 2]
+[5]</pre>
+    <p>The server chooses the id for POST, so two POSTs make two users. PUT names the id, so the second one overwrites the first with the same data.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Which method reaches the target?</h4>
+   <p>A route replies 308 to <code>POST /a</code> pointing at <code>/b</code>, which accepts GET and POST and returns the method it saw. A second route does the same with 303. What do you see?</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI, Request
+from fastapi.responses import RedirectResponse
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.post("/a/{code}")
+def a(code: int):
+    return RedirectResponse("/b", status_code=code)
+
+@app.api_route("/b", methods=["GET", "POST"])
+def b(request: Request):
+    return {"saw": request.method}
+
+c = TestClient(app)
+for code in (308, 303):
+    r = c.post(f"/a/{code}", follow_redirects=False)
+    print(code, r.status_code, r.headers["location"])
+    print("  ", c.post(f"/a/{code}").json())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">308 308 /b
+   {'saw': 'POST'}
+303 303 /b
+   {'saw': 'GET'}</pre>
+    <p>With <code>follow_redirects=False</code> you see the raw redirect and its <code>Location</code>. When followed, 308 repeats the POST and 303 switches to GET.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Does the second call send a body?</h4>
+   <p>Using the ETag route from step 8, what do the three calls print: a plain GET, a GET with the right <code>If-None-Match</code>, and a GET with a wrong one?</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI, Request, Response
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/v")
+def v(request: Request):
+    if request.headers.get("if-none-match") == '"v2"':
+        return Response(status_code=304, headers={"ETag": '"v2"'})
+    return Response("data-v2", headers={"ETag": '"v2"'})
+
+c = TestClient(app)
+for h in ({}, {"If-None-Match": '"v2"'}, {"If-None-Match": '"v1"'}):
+    r = c.get("/v", headers=h)
+    print(r.status_code, repr(r.text))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">200 'data-v2'
+304 ''
+200 'data-v2'
+</pre>
+    <p>Only the matching tag gets a 304 with an empty body. A stale tag means the client's copy is out of date, so the full response comes back.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+
+  <div class="ex"><h4>5. The API that always says 200</h4>
+   <p>A frontend dev says "the request succeeded but there's no data". Find what is wrong with the status codes and fix it.</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+books = {1: "SICP"}
+
+@app.get("/books/{bid}")
+def get_book(bid: int):
+    if bid not in books:
+        return {"error": "book not found"}
+    return {"id": bid, "title": books[bid]}
+
+c = TestClient(app)
+r = c.get("/books/2")
+print(r.status_code, r.json())</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">200 {'error': 'book not found'}</pre>
+    <p>A missing book is reported with 200, so clients, caches and monitoring think it worked. Raise the proper error:</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI, HTTPException
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+books = {1: "SICP"}
+
+@app.get("/books/{bid}")
+def get_book(bid: int):
+    if bid not in books:
+        raise HTTPException(status_code=404, detail="book not found")
+    return {"id": bid, "title": books[bid]}
+
+c = TestClient(app)
+r = c.get("/books/2")
+print(r.status_code, r.json())</code></pre>
+<pre class="out">404 {'detail': 'book not found'}</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. The delete link that a crawler clicks</h4>
+   <p>A crawler walks every link on the admin page using GET. Show what goes wrong, then fix the API so the crawler can't do damage.</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+notes = {1: "a", 2: "b", 3: "c"}
+
+@app.get("/notes/{nid}/delete")
+def delete_note(nid: int):
+    notes.pop(nid, None)
+    return {"deleted": nid}
+
+c = TestClient(app)
+for nid in list(notes):          # the "crawler": it only issues GETs
+    c.get(f"/notes/{nid}/delete")
+print(notes)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">{}</pre>
+    <p>GET is supposed to be safe, so anything may call it. Make deletion a DELETE on the resource. The crawler's GETs now only read:</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+notes = {1: "a", 2: "b", 3: "c"}
+
+@app.delete("/notes/{nid}", status_code=204)
+def delete_note(nid: int):
+    notes.pop(nid, None)
+
+@app.get("/notes/{nid}")
+def read_note(nid: int):
+    return {"id": nid, "text": notes.get(nid)}
+
+c = TestClient(app)
+for nid in list(notes):
+    c.get(f"/notes/{nid}")             # the crawler
+print(notes)
+print(c.delete("/notes/2").status_code, notes)
+print(c.get("/notes/2/delete").status_code)</code></pre>
+<pre class="out">{1: 'a', 2: 'b', 3: 'c'}
+204 {1: 'a', 3: 'c'}
+404</pre>
+    <p>Browsers can only send GET and POST from plain links and forms, but your JavaScript can send DELETE. Add authentication and CSRF protection too (see <a href="/web-cors">CORS and browser security</a>).</p>
+   </div></details></div>
+
+  <div class="ex"><h4>7. A client error shown as a server crash</h4>
+   <p>A bad <code>qty</code> from the client produces a 500. Fix it so the client gets a 4xx and your logs aren't full of false alarms.</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/total")
+def total(price: str, qty: str):
+    return {"total": int(price) * int(qty)}
+
+c = TestClient(app, raise_server_exceptions=False)
+r = c.get("/total", params={"price": "50", "qty": "two"})
+print(r.status_code)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">500</pre>
+    <p>The unhandled <code>ValueError</code> becomes a 500, which says "my bug". The input was the client's fault. Let FastAPI validate it by typing the parameters, which gives a 422 with the failing field:</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+
+@app.get("/total")
+def total(price: int, qty: int):
+    return {"total": price * qty}
+
+c = TestClient(app)
+r = c.get("/total", params={"price": "50", "qty": "two"})
+print(r.status_code, r.json()["detail"][0]["loc"], r.json()["detail"][0]["type"])</code></pre>
+<pre class="out">422 ['query', 'qty'] int_parsing</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+
+  <div class="ex"><h4>8. Parse a raw HTTP request</h4>
+   <p>Write <code>parse_request(raw)</code> that takes the raw text of a request and returns the method, path, a dict of lower-cased headers, and the body. Respect <code>Content-Length</code>. This is the first thing every web server does.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">def parse_request(raw: str):
+    head, _, body = raw.partition("\r\n\r\n")        # blank line ends the headers
+    lines = head.split("\r\n")
+    method, path, version = lines[0].split(" ")
+    headers = {}
+    for line in lines[1:]:
+        name, _, value = line.partition(":")
+        headers[name.strip().lower()] = value.strip()
+    length = int(headers.get("content-length", 0))
+    return method, path, headers, body[:length]
+
+raw = (
+    "POST /api/orders HTTP/1.1\r\n"
+    "Host: shop.example.com\r\n"
+    "Content-Type: application/json\r\n"
+    "Content-Length: 10\r\n"
+    "\r\n"
+    '{"qty": 2}EXTRA'
+)
+method, path, headers, body = parse_request(raw)
+print(method, path)
+print(headers["host"], headers["content-length"])
+print(repr(body))</code></pre>
+<pre class="out">POST /api/orders
+shop.example.com 10
+'{"qty": 2}'</pre>
+    <p>Header names are case-insensitive, so lower-casing them is the standard trick. The blank line is the only thing that separates headers from body, and <code>Content-Length</code> says where the body stops: the extra bytes after it belong to something else (the next request on the same connection).</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. A tiny conditional-GET helper</h4>
+   <p>Write <code>respond(body, if_none_match)</code> that returns <code>(status, headers, body)</code>. It computes an ETag from the body, returns 304 with no body if the client's tag matches, and 200 otherwise.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">import hashlib
+
+def etag_for(body: bytes) -&gt; str:
+    return '"' + hashlib.sha256(body).hexdigest()[:10] + '"'
+
+def respond(body: bytes, if_none_match: str | None):
+    tag = etag_for(body)
+    if if_none_match == tag:
+        return 304, {"ETag": tag}, b""
+    return 200, {"ETag": tag, "Content-Length": str(len(body))}, body
+
+page = b"&lt;h1&gt;hi&lt;/h1&gt;"
+s1, h1, b1 = respond(page, None)
+s2, h2, b2 = respond(page, h1["ETag"])
+s3, h3, b3 = respond(page + b"!", h1["ETag"])
+print(s1, len(b1))
+print(s2, len(b2))
+print(s3, len(b3), h3["ETag"] != h1["ETag"])</code></pre>
+<pre class="out">200 11
+304 0
+200 12 True</pre>
+    <p>A real server also handles a list of tags, weak tags (<code>W/"..."</code>) and <code>If-Modified-Since</code>, but this is the core idea.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What's the difference between safe and idempotent?</h4>
+   <div class="say"><b>Say this:</b> "Safe means the request doesn't change server state, like GET and HEAD, so anything can call it freely. Idempotent means doing it many times has the same effect on state as doing it once. PUT and DELETE are idempotent but not safe. POST is neither, which is why retrying it can create duplicates and why payment APIs use idempotency keys."</div>
+   <p class="fu"><b>Follow-up:</b> "Is DELETE idempotent if the second call returns 404?" Yes. Idempotency is about the end state (the thing is gone), not whether the response is identical.</p></div>
+  <div class="qa"><h4>401 vs 403?</h4>
+   <div class="say"><b>Say this:</b> "401 means I don't know who you are: the credentials are missing or invalid, and the client should log in or refresh its token. 403 means I know who you are and you aren't allowed. For resources the user shouldn't even know exist, I sometimes return 404 instead, so I don't leak that they exist."</div></div>
+  <div class="qa"><h4>PUT vs PATCH vs POST?</h4>
+   <div class="say"><b>Say this:</b> "POST creates a resource where the server picks the id, or triggers an action. PUT replaces the whole resource at a URL the client names, so it's idempotent. PATCH sends only the fields that change. I'd pick PATCH for partial edits, and be careful because PATCH isn't guaranteed idempotent, for example a patch that says 'add one to the count'."</div></div>
+  <div class="qa"><h4>301 vs 302 vs 307 vs 308?</h4>
+   <div class="say"><b>Say this:</b> "301 and 308 are permanent, 302 and 307 are temporary. The difference within each pair is the method: 307 and 308 guarantee that the client repeats the same method and body, while 301 and 302 let old clients switch a POST into a GET. For http to https on pages I'd use 301 or 308. After a form POST, I'd use 303 to land on a GET page."</div></div>
+  <div class="qa"><h4>What happens when you type a URL and press Enter?</h4>
+   <div class="say"><b>Say this:</b> "The browser parses the URL and checks caches and the HSTS list. It resolves the hostname with DNS, opens a TCP connection, or QUIC for HTTP/3, then does a TLS handshake where the certificate is checked and keys are agreed. It sends the HTTP request, which usually passes a CDN and load balancer before reaching the app, and gets a response. Then it parses the HTML, fetches CSS, JS and images, builds the DOM and CSSOM, and does layout, paint and composite. JavaScript can then make more requests."</div>
+   <p class="fu"><b>Follow-up:</b> "What does HTTP/2 improve?" Multiplexing many requests over one connection and header compression. HTTP/3 then moves it to QUIC so a lost packet doesn't stall unrelated streams.</p></div>
+  <div class="qa"><h4>What makes an API RESTful in practice?</h4>
+   <div class="say"><b>Say this:</b> "I model nouns as resources with stable URLs, like <code>/orders/9</code>, and use methods for the verbs. I use status codes honestly, return a consistent error shape, keep GET safe, and make PUT and DELETE idempotent. Collections support filtering and pagination. Strict hypermedia REST is rarely done; the practical value is predictable, cacheable, retry-friendly APIs."</div></div>
+  <div class="qa"><h4>Your users get a 502 after a deploy. Where do you look?</h4>
+   <div class="say"><b>Say this:</b> "A 502 comes from a proxy or load balancer that couldn't get a valid answer from the app. I'd check that the app instances are up and passing health checks, whether they crashed or are still starting, and whether the proxy points at the right port. A 504 would instead mean the app is running but too slow for the proxy timeout."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

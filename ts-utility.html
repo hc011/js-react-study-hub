@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Utility types (TypeScript) · Study hub</title>
+<meta name="description" content="Partial, Pick, Omit, Record, ReturnType, and writing your own mapped types.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/ts-utility">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="Utility types (TypeScript) · Study hub">
+<meta property="og:description" content="Partial, Pick, Omit, Record, ReturnType, and writing your own mapped types.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/ts-utility">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="ts-utility">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts" open><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready on" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="ts-utility">
+ <div class="crumb">TypeScript</div>
+ <h1>Utility types</h1>
+ <p class="hook">Most types in a real codebase are not written from scratch: they're derived from another type with a one-line transformation.</p>
+ <div class="meta"><span>About 25 min to read, 50 min to practise</span><button class="donebtn" data-done="ts-utility" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>Utility types are built-in generic types that transform other types: <code>Partial</code> makes every property optional, <code>Pick</code> and <code>Omit</code> keep or drop keys, <code>Record</code> builds an object type from keys and a value type, <code>Exclude</code> and <code>Extract</code> filter unions, and <code>ReturnType</code>, <code>Parameters</code> and <code>Awaited</code> pull types out of functions and promises. They aren't magic: they're written with <b>mapped types</b> (<code>{ [K in keyof T]: ... }</code>) and <b>conditional types</b> (<code>T extends U ? X : Y</code>, with <code>infer</code> to capture a piece). Deriving types this way keeps them in sync with a single source of truth. <code>satisfies</code> checks a value against a type without widening what TypeScript infers for it.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: a stencil and a photocopier</h2>
+  <div class="analogy">
+   <p>You have one master form: <b>User</b>, with ten fields. Nobody redraws the form for the "edit profile" screen, the "create account" screen and the public API. You <b>photocopy it with a tweak</b>: a copy with every box optional (<code>Partial</code>), a copy with only three boxes (<code>Pick</code>), a copy with the password box blacked out (<code>Omit</code>).</p>
+   <p>If the master form gains a field, every copy is derived from it, so every copy updates. If you had redrawn each copy by hand, you'd forget one, and that's the bug.</p>
+   <p>Mapped types are the photocopier itself: "for each box on the master, do this". Conditional types are a stamp that behaves differently depending on what's printed on the box.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>A <b>utility type</b> is a generic type from TypeScript's standard library that builds a new type from an existing one. All of them are erased at runtime: they only change what the compiler allows. The ones you need to know:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Utility</th><th>What it gives you</th><th>Example result</th></tr></thead>
+   <tbody>
+    <tr><td><code>Partial&lt;T&gt;</code> / <code>Required&lt;T&gt;</code></td><td>All properties optional / all required</td><td><code>{ id?: number; name?: string }</code></td></tr>
+    <tr><td><code>Readonly&lt;T&gt;</code></td><td>All properties read-only</td><td><code>{ readonly id: number }</code></td></tr>
+    <tr><td><code>Pick&lt;T, K&gt;</code> / <code>Omit&lt;T, K&gt;</code></td><td>Only keys K / everything except K</td><td><code>Pick&lt;User, "id"&gt;</code></td></tr>
+    <tr><td><code>Record&lt;K, V&gt;</code></td><td>Object with keys K, all values V</td><td><code>Record&lt;"a" | "b", number&gt;</code></td></tr>
+    <tr><td><code>Exclude&lt;U, X&gt;</code> / <code>Extract&lt;U, X&gt;</code></td><td>Remove / keep union members assignable to X</td><td><code>"a" | "b"</code> minus <code>"a"</code></td></tr>
+    <tr><td><code>NonNullable&lt;T&gt;</code></td><td>Remove <code>null</code> and <code>undefined</code></td><td><code>string | null</code> becomes <code>string</code></td></tr>
+    <tr><td><code>ReturnType&lt;F&gt;</code> / <code>Parameters&lt;F&gt;</code></td><td>Return type / parameter tuple of a function type</td><td><code>[id: number]</code></td></tr>
+    <tr><td><code>Awaited&lt;T&gt;</code></td><td>What a promise resolves to, unwrapping nested promises</td><td><code>Promise&lt;User&gt;</code> becomes <code>User</code></td></tr>
+   </tbody>
+  </table></div>
+  <p>Two ideas sit underneath: <b>mapped types</b> loop over keys to build an object type, and <b>conditional types</b> choose between two types based on a check. The rest of this page is those two ideas, with the utilities as examples.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>The goal is a <b>single source of truth</b>. A <code>User</code> type is defined once; the create form, the patch request, the list item and the public profile are all derived from it. Change <code>User</code> and the compiler shows every place that needs updating.</p>
+  <p>It also keeps types honest about the runtime shape: a PATCH body really is "any subset of the fields", so <code>Partial&lt;User&gt;</code> says exactly that. And a function's type can be taken from the function itself with <code>ReturnType</code>, so a hand-written copy can't drift out of date.</p>
+  <p>Why you should care: this is the second half of "do you know TypeScript?" interviews, after generics. <code>Partial</code>, <code>Pick</code>, <code>Omit</code>, <code>Record</code> and <code>ReturnType</code> come up constantly, and "implement your own <code>Pick</code>" is a classic. It's also the same job Pydantic does on the backend: in FastAPI you derive request and response models from a base model, as in <a href="/fa-basics">Routes, parameters and Pydantic models</a>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+  <p>Types vanish at runtime, so the examples below do two things: they print runtime values to show where the types are used, and they show what <code>tsc --strict</code> says about the mistakes the types prevent. Read the compile errors as the real output.</p>
+
+  <h3>1. <code>Partial</code>, <code>Required</code>, <code>Readonly</code></h3>
+<pre><code class="language-ts">type User = { id: number; name: string; email?: string };
+
+// A PATCH body: any subset of the fields, but never a changed id.
+function patchUser(user: User, changes: Partial&lt;Omit&lt;User, "id"&gt;&gt;): User {
+  return { ...user, ...changes };
+}
+
+const base: User = { id: 1, name: "Asha" };
+console.log(patchUser(base, { email: "a@x.dev" }));
+console.log(patchUser(base, {}));</code></pre>
+<pre class="out">{ id: 1, name: 'Asha', email: 'a@x.dev' }
+{ id: 1, name: 'Asha' }</pre>
+<pre><code class="language-ts" data-norun>const full: Required&lt;User&gt; = { id: 1, name: "a" };
+const ro: Readonly&lt;User&gt; = { id: 1, name: "a" };
+ro.name = "b";</code></pre>
+<pre class="out">error TS2741: Property 'email' is missing in type '{ id: number; name: string; }' but required in type 'Required&lt;User&gt;'.
+error TS2540: Cannot assign to 'name' because it is a read-only property.</pre>
+  <p><code>Readonly</code> is checked by the compiler only. At runtime the object is a plain mutable object unless you also call <code>Object.freeze</code>. And it's shallow: <code>Readonly&lt;{ tags: string[] }&gt;</code> still lets you <code>push</code> into <code>tags</code>.</p>
+
+  <h3>2. <code>Pick</code> and <code>Omit</code></h3>
+<pre><code class="language-ts">type User = { id: number; name: string; email: string; passwordHash: string };
+
+type PublicUser = Omit&lt;User, "passwordHash"&gt;;
+type UserCard = Pick&lt;User, "id" | "name"&gt;;
+
+function toPublic(u: User): PublicUser {
+  const { passwordHash, ...rest } = u;
+  return rest;
+}
+
+const u: User = { id: 1, name: "Asha", email: "a@x.dev", passwordHash: "x" };
+const card: UserCard = { id: u.id, name: u.name };
+console.log(toPublic(u), card);</code></pre>
+<pre class="out">{ id: 1, name: 'Asha', email: 'a@x.dev' } { id: 1, name: 'Asha' }</pre>
+  <p>Use <code>Pick</code> when you want a few keys, <code>Omit</code> when you want most of them. Note the type is only a promise: <code>toPublic</code> really removes the field because the code does, not because of <code>Omit</code>.</p>
+<pre><code class="language-ts" data-norun>const bad: Pick&lt;User, "id"&gt; = { id: 1, name: "x" };</code></pre>
+<pre class="out">error TS2353: Object literal may only specify known properties, and 'name' does not exist in type 'Pick&lt;User, "id"&gt;'.</pre>
+
+  <h3>3. <code>Record</code></h3>
+  <p><code>Record&lt;K, V&gt;</code> is an object where every key in <code>K</code> must be present and has type <code>V</code>. With a union of literals as the key it's an exhaustive lookup table:</p>
+<pre><code class="language-ts">type Status = "idle" | "loading" | "error";
+
+const labels: Record&lt;Status, string&gt; = {
+  idle: "Ready",
+  loading: "Please wait",
+  error: "Something went wrong",
+};
+
+const counts: Record&lt;string, number&gt; = {};
+for (const w of ["a", "b", "a"]) counts[w] = (counts[w] ?? 0) + 1;
+
+console.log(labels.loading, counts);</code></pre>
+<pre class="out">Please wait { a: 2, b: 1 }</pre>
+<pre><code class="language-ts" data-norun>const l: Record&lt;Status, string&gt; = { idle: "Ready", loading: "..." };</code></pre>
+<pre class="out">error TS2741: Property 'error' is missing in type '{ idle: string; loading: string; }' but required in type 'Record&lt;Status, string&gt;'.</pre>
+  <p>Add a fourth status and every <code>Record&lt;Status, ...&gt;</code> in the codebase fails to compile until you fill it in. That's the same safety as the <code>never</code> exhaustiveness check in <a href="/ts-narrowing">Types, unions and narrowing</a>, without a <code>switch</code>. With <code>Record&lt;string, number&gt;</code>, any key is allowed and reading a missing one is typed as <code>number</code> even though it's <code>undefined</code> (unless <code>noUncheckedIndexedAccess</code> is on).</p>
+
+  <h3>4. <code>Exclude</code>, <code>Extract</code>, <code>NonNullable</code>: filtering unions</h3>
+  <p>These work on <b>union members</b>, one at a time. <code>Exclude&lt;U, X&gt;</code> drops members assignable to <code>X</code>; <code>Extract</code> keeps them.</p>
+<pre><code class="language-ts">type AppEvent =
+  | { type: "click"; x: number }
+  | { type: "key"; key: string }
+  | { type: "scroll"; dy: number };
+
+type Mouse = Extract&lt;AppEvent, { type: "click" | "scroll" }&gt;;   // click and scroll members
+type EventName = AppEvent["type"];                              // "click" | "key" | "scroll"
+type NoKey = Exclude&lt;EventName, "key"&gt;;                      // "click" | "scroll"
+
+const names: NoKey[] = ["click", "scroll"];
+const m: Mouse = { type: "scroll", dy: 40 };
+
+function f(x: string | null | undefined): NonNullable&lt;typeof x&gt; {
+  return x ?? "default";
+}
+console.log(names, m, f(null), f("hi"));</code></pre>
+<pre class="out">[ 'click', 'scroll' ] { type: 'scroll', dy: 40 } default hi</pre>
+
+  <h3>5. <code>ReturnType</code>, <code>Parameters</code>, <code>Awaited</code>: pulling types out of functions</h3>
+  <p>Sometimes the function is the source of truth and you want its types without restating them. Use <code>typeof</code> to get a function's type from a value, then extract:</p>
+<pre><code class="language-ts">async function loadUser(id: number) {
+  return { id, name: "Asha", roles: ["admin"] };
+}
+
+type LoadArgs = Parameters&lt;typeof loadUser&gt;;          // [id: number]
+type Loading = ReturnType&lt;typeof loadUser&gt;;           // Promise&lt;{ id: number; ... }&gt;
+type User = Awaited&lt;ReturnType&lt;typeof loadUser&gt;&gt;;     // { id: number; name: string; roles: string[] }
+
+const args: LoadArgs = [7];
+loadUser(...args).then((u: User) =&gt; console.log(u.name, u.roles.length));</code></pre>
+<pre class="out">Asha 1</pre>
+  <p>Without <code>Awaited</code>, <code>ReturnType</code> of an <code>async</code> function is the <code>Promise</code>, not the value. The pair <code>Awaited&lt;ReturnType&lt;typeof fn&gt;&gt;</code> is the standard way to say "what does this async function give me". Another standard trick: <code>typeof arr[number]</code> gives the element type of an array, and <code>(typeof obj)[keyof typeof obj]</code> gives the union of an object's value types.</p>
+
+  <h3>6. Mapped types: writing your own</h3>
+  <p>A mapped type loops over a union of keys. The pattern is <code>{ [K in Keys]: NewType }</code>. Almost always the keys are <code>keyof T</code>, and the value is something about <code>T[K]</code>. Here are the real definitions of three utilities, simplified, with my own names:</p>
+<pre><code class="language-ts">type MyPartial&lt;T&gt; = { [K in keyof T]?: T[K] };
+type MyReadonly&lt;T&gt; = { readonly [K in keyof T]: T[K] };
+type MyPick&lt;T, Keys extends keyof T&gt; = { [K in Keys]: T[K] };
+type MyRecord&lt;Keys extends string | number | symbol, V&gt; = { [K in Keys]: V };
+
+// Modifiers can be removed with a minus: -? makes required, -readonly makes writable.
+type Mutable&lt;T&gt; = { -readonly [K in keyof T]-?: T[K] };
+
+// Change the value type per key:
+type Getters&lt;T&gt; = { [K in keyof T]-?: () =&gt; T[K] };
+
+type P = { id: number; name?: string };
+const g: Getters&lt;P&gt; = { id: () =&gt; 1, name: () =&gt; "Asha" };
+const w: Mutable&lt;Readonly&lt;P&gt;&gt; = { id: 2, name: "x" };
+w.id = 3;
+const pk: MyPick&lt;P, "id"&gt; = { id: 1 };
+const pt: MyPartial&lt;P&gt; = {};
+console.log(g.id(), g.name(), w.id, pk, pt);</code></pre>
+<pre class="out">1 Asha 3 { id: 1 } {}</pre>
+  <p>The <code>as</code> clause in a mapped type renames keys. Combine it with template literal types to build things like event handler names:</p>
+<pre><code class="language-ts">type Handlers&lt;T&gt; = {
+  [K in keyof T &amp; string as `on${Capitalize&lt;K&gt;}Change`]: (value: T[K]) =&gt; void;
+};
+
+type Form = { name: string; age: number };
+
+const h: Handlers&lt;Form&gt; = {
+  onNameChange: (v) =&gt; console.log("name is", v.toUpperCase()),
+  onAgeChange: (v) =&gt; console.log("age is", v + 1),
+};
+h.onNameChange("asha");
+h.onAgeChange(30);</code></pre>
+<pre class="out">name is ASHA
+age is 31</pre>
+  <p>Each handler's parameter type came from the matching field: <code>v</code> is a <code>string</code> in the first and a <code>number</code> in the second.</p>
+  <pre class="diagram">type MyPartial&lt;T&gt; = { [K in keyof T]?: T[K] }
+
+  T = { id: number; name: string }
+         │
+   keyof T = "id" | "name"
+         │
+   loop:  K = "id"    ──►  id?:   number
+          K = "name"  ──►  name?: string
+         │
+         ▼
+  { id?: number; name?: string }</pre>
+
+  <h3>7. Conditional types and <code>infer</code></h3>
+  <p>A <b>conditional type</b> is an if-expression for types: <code>T extends U ? X : Y</code>. "If <code>T</code> is assignable to <code>U</code>, the answer is <code>X</code>, otherwise <code>Y</code>." The keyword <code>infer</code> declares a variable inside the check that captures whatever matched.</p>
+<pre><code class="language-ts">type IsString&lt;T&gt; = T extends string ? "yes" : "no";
+
+// How ReturnType is written (simplified):
+type MyReturn&lt;F&gt; = F extends (...args: any[]) =&gt; infer R ? R : never;
+
+// Unwrap one array level, or leave the type alone:
+type Item&lt;T&gt; = T extends (infer U)[] ? U : T;
+
+// A simplified Awaited, using recursion:
+type Unwrap&lt;T&gt; = T extends Promise&lt;infer V&gt; ? Unwrap&lt;V&gt; : T;
+
+const a: IsString&lt;"x"&gt; = "yes";
+const b: IsString&lt;42&gt; = "no";
+const c: MyReturn&lt;() =&gt; number&gt; = 5;
+const d: Item&lt;string[]&gt; = "s";
+const e: Unwrap&lt;Promise&lt;Promise&lt;boolean&gt;&gt;&gt; = true;
+console.log(a, b, c, d, e);</code></pre>
+<pre class="out">yes no 5 s true</pre>
+  <p>Conditional types are <b>distributive</b> over a naked type parameter: if <code>T</code> is a union, the condition runs once per member and the results are joined. That's how <code>Exclude</code> works:</p>
+<pre><code class="language-ts">type MyExclude&lt;T, U&gt; = T extends U ? never : T;
+type MyExtract&lt;T, U&gt; = T extends U ? T : never;
+
+type Letters = "a" | "b" | "c";
+//  MyExclude&lt;Letters, "a"&gt;  =  (never) | "b" | "c"  =  "b" | "c"
+
+const x: MyExclude&lt;Letters, "a"&gt; = "b";
+const y: MyExtract&lt;Letters, "a" | "c"&gt; = "c";
+console.log(x, y);</code></pre>
+<pre class="out">b c</pre>
+  <pre class="diagram">MyExclude&lt;"a" | "b" | "c", "a"&gt;     (distributes over the union)
+
+   "a" extends "a" ? never : "a"   ──►  never
+   "b" extends "a" ? never : "b"   ──►  "b"
+   "c" extends "a" ? never : "c"   ──►  "c"
+                                         │
+        union of results, never vanishes ▼
+                                       "b" | "c"</pre>
+
+  <h3>8. <code>satisfies</code>: check without widening</h3>
+  <p>There are three ways to relate a value to a type, and they behave differently:</p>
+<pre><code class="language-ts">type Palette = Record&lt;"red" | "green", string | number[]&gt;;
+
+const annotated: Palette = { red: [255, 0, 0], green: "#0f0" };
+// annotated.red is string | number[]: the annotation widened it. This would not compile:
+// annotated.red.map(...)
+
+const checked = { red: [255, 0, 0], green: "#0f0" } satisfies Palette;
+// checked.red is number[], checked.green is string: still validated against Palette.
+console.log(checked.red.map((n) =&gt; n / 255), checked.green.toUpperCase());
+
+const fixed = { mode: "dev", ports: [80, 443] } as const;
+// fixed is deeply readonly, with literal types: "dev" and readonly [80, 443]
+const mode: "dev" = fixed.mode;
+console.log(mode, fixed.ports.length);</code></pre>
+<pre class="out">[ 1, 0, 0 ] #0F0
+dev 2</pre>
+  <p><code>satisfies</code> says "make sure this value fits that type, but keep the more specific type you inferred". Use it for config objects, route tables and lookup maps. Use <code>as const</code> to freeze literal types. Use an annotation when you want the wider type on purpose. It also catches typos in keys:</p>
+<pre><code class="language-ts" data-norun>const pal = { red: [255, 0, 0], grn: "#0f0" } satisfies Palette;</code></pre>
+<pre class="out">error TS2353: Object literal may only specify known properties, and 'grn' does not exist in type 'Palette'.</pre>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4><code>Omit</code> doesn't check that the key exists</h4>
+    <p><code>Omit&lt;User, "emial"&gt;</code> compiles and silently omits nothing, because <code>Omit</code>'s key parameter is just <code>string | number | symbol</code>. <code>Pick</code> is strict, <code>Omit</code> is not. If it matters, write <code>Omit&lt;T, K extends keyof T&gt;</code> yourself. Exercise 4.</p></div>
+   <div class="g"><h4>They're shallow</h4>
+    <p><code>Partial</code>, <code>Readonly</code> and <code>Required</code> only touch the top level. <code>Partial&lt;Config&gt;</code> doesn't make <code>config.db.host</code> optional. For nested versions, write a recursive mapped type (exercise 8).</p></div>
+   <div class="g"><h4>Types don't change runtime values</h4>
+    <p><code>Readonly</code> doesn't freeze, <code>Omit&lt;User, "passwordHash"&gt;</code> doesn't remove the field, and <code>Partial</code> doesn't validate. If a secret must not leak, delete it in code. For validation, use a runtime schema.</p></div>
+   <div class="g"><h4><code>Partial&lt;T&gt;</code> accepts the empty object</h4>
+    <p><code>{}</code> is a valid <code>Partial&lt;User&gt;</code>, and so is <code>{ name: undefined }</code> unless <code>exactOptionalPropertyTypes</code> is on. A PATCH handler still has to check for "nothing to change".</p></div>
+   <div class="g"><h4>Distribution surprises</h4>
+    <p>A conditional type on a naked <code>T</code> distributes over unions, which is usually what you want. To stop it, wrap both sides: <code>[T] extends [U] ? X : Y</code>. And <code>T extends never ? ...</code> with <code>T = never</code> gives <code>never</code>, because there are zero members to distribute over.</p></div>
+   <div class="g"><h4>Don't over-engineer</h4>
+    <p>A page of nested conditional types is a maintenance problem and slows the compiler. If the team can't read it, write a plain interface. Use the built-ins first. Write your own when the same transformation appears three or more times.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In React apps</h4><ul>
+    <li><code>Partial&lt;State&gt;</code> for <code>setState</code>-style updates and form patch objects; <code>Omit&lt;Props, "onChange"&gt;</code> when wrapping a component and replacing one prop.</li>
+    <li><code>Record&lt;Status, ReactNode&gt;</code> for "status to icon" maps that must cover every status.</li>
+    <li><code>ComponentProps&lt;"button"&gt;</code> and <code>ReturnType&lt;typeof useX&gt;</code>. See <a href="/ts-react">Typing React</a>.</li>
+   </ul></div>
+   <div class="w"><h4>In API code</h4><ul>
+    <li>A <code>User</code> entity with derived <code>CreateUserInput = Omit&lt;User, "id" | "createdAt"&gt;</code> and <code>UpdateUserInput = Partial&lt;CreateUserInput&gt;</code>.</li>
+    <li>On the Python side, Pydantic models do the same job: a base model, then create, update and read variants. See <a href="/fa-basics">Routes, parameters and Pydantic models</a>.</li>
+    <li><code>Awaited&lt;ReturnType&lt;typeof service.getOrders&gt;&gt;</code> as the type of rows a handler gets back.</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li><code>Record&lt;string, number&gt;</code> for counters and <code>Record&lt;string, string[]&gt;</code> for adjacency lists.</li>
+    <li><code>Readonly&lt;number[]&gt;</code> (or <code>readonly number[]</code>) for input arrays a function must not mutate.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Command and event tables: <code>Record&lt;EventType, Handler&gt;</code> makes the compiler enforce that every event has a handler.</li>
+    <li>Immutable value objects with <code>Readonly</code>, plus <code>Partial</code> for builder-style config.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://www.typescriptlang.org/docs/handbook/utility-types.html">TypeScript Handbook: Utility Types</a><span>The official list with a short example for every utility. Keep it open as a reference.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.typescriptlang.org/docs/handbook/2/mapped-types.html">TypeScript Handbook: Mapped Types</a><span>Key remapping with <code>as</code>, and the <code>+</code> and <code>-</code> modifiers.</span></li>
+   <li><span class="tag read">Read</span><a href="https://www.typescriptlang.org/docs/handbook/2/conditional-types.html">TypeScript Handbook: Conditional Types</a><span>Covers <code>infer</code> and distribution, the two parts people get stuck on.</span></li>
+   <li><span class="tag play">Try</span><a href="https://github.com/type-challenges/type-challenges">Type Challenges</a><span>Re-implementing <code>Pick</code>, <code>Readonly</code>, <code>Exclude</code> and <code>ReturnType</code> is the easy tier, and the best drill for this topic.</span></li>
+   <li><span class="tag play">Try</span><a href="https://www.typescriptlang.org/play">TypeScript Playground</a><span>Hover a type alias to see what it expands to.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. What does this print?</h4>
+<pre><code class="language-ts">type Cfg = { host: string; port: number; debug?: boolean };
+
+function withDefaults(c: Partial&lt;Cfg&gt;): Required&lt;Cfg&gt; {
+  return { host: "localhost", port: 8000, debug: false, ...c };
+}
+
+console.log(withDefaults({ port: 9000 }));
+console.log(withDefaults({ debug: undefined, host: "x" }));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">{ host: 'localhost', port: 9000, debug: false }
+{ host: 'x', port: 8000, debug: undefined }</pre>
+    <p>The second call shows the gap between the type and the runtime: spreading <code>{ debug: undefined }</code> overwrites the default with <code>undefined</code>, even though the return type claims <code>debug</code> is a <code>boolean</code>. (Under default settings <code>Partial</code> allows an explicit <code>undefined</code>.) Safer: <code>c.debug ?? false</code> for each field.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Predict the error</h4>
+   <p>What does the compiler say?</p>
+<pre><code class="language-ts" data-norun>type Role = "admin" | "user";
+const perms: Record&lt;Role, number&gt; = { admin: 1, user: 2, guest: 3 };</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">error TS2353: Object literal may only specify known properties, and 'guest' does not exist in type 'Record&lt;Role, number&gt;'.</pre>
+    <p><code>Record&lt;Role, number&gt;</code> has exactly the keys <code>admin</code> and <code>user</code>. Extra keys in a fresh object literal are an error, and so are missing ones.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. What are these types?</h4>
+<pre><code class="language-ts">type A = Exclude&lt;"a" | "b" | "c", "a" | "c"&gt;;
+type B = Extract&lt;string | number | (() =&gt; void), Function | number&gt;;
+type C = ReturnType&lt;typeof Math.max&gt;;
+
+const a: A = "b";
+const c: C = Math.max(1, 2);
+console.log(a, c);</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">b 2</pre>
+    <p><code>A</code> is <code>"b"</code>. <code>B</code> is <code>number | (() =&gt; void)</code>: a function type is assignable to <code>Function</code>, and <code>string</code> isn't assignable to either, so it's dropped. <code>C</code> is <code>number</code>.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>4. The typo that <code>Omit</code> swallowed</h4>
+   <p>The team wants to hide <code>passwordHash</code> from the API type. The response leaks it anyway, and the compiler said nothing.</p>
+<pre><code class="language-ts">type User = { id: number; name: string; passwordHash: string };
+type PublicUser = Omit&lt;User, "passwordHsh"&gt;;      // typo
+
+const u: User = { id: 1, name: "Asha", passwordHash: "x" };
+const pub: PublicUser = u;      // compiles: extra properties are allowed on a variable
+console.log(JSON.stringify(pub));</code></pre>
+<pre class="out">{"id":1,"name":"Asha","passwordHash":"x"}</pre>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Two problems. <code>Omit</code> accepts any key, so the typo omitted nothing. And a type is not a filter: assigning a wider object to a narrower type keeps the extra fields at runtime. Fix both: a strict <code>Omit</code>, and a function that really removes the field.</p>
+<pre><code class="language-ts">type User = { id: number; name: string; passwordHash: string };
+type StrictOmit&lt;T, K extends keyof T&gt; = Omit&lt;T, K&gt;;
+type PublicUser = StrictOmit&lt;User, "passwordHash"&gt;;
+
+function toPublic({ passwordHash, ...rest }: User): PublicUser {
+  return rest;
+}
+
+const u: User = { id: 1, name: "Asha", passwordHash: "x" };
+console.log(JSON.stringify(toPublic(u)));</code></pre>
+<pre class="out">{"id":1,"name":"Asha"}</pre>
+<pre><code class="language-ts" data-norun>type Oops = StrictOmit&lt;User, "passwordHsh"&gt;;</code></pre>
+<pre class="out">error TS2344: Type '"passwordHsh"' does not satisfy the constraint 'keyof User'.</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>5. <code>ReturnType</code> of an async function</h4>
+   <p>The author wants <code>Row</code> to be the object the function returns, but the code below doesn't compile. What is the mistake?</p>
+<pre><code class="language-ts" data-norun>async function getRow() {
+  return { id: 1, label: "a" };
+}
+type Row = ReturnType&lt;typeof getRow&gt;;
+const r: Row = { id: 2, label: "b" };</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">error TS2353: Object literal may only specify known properties, and 'id' does not exist in type 'Promise&lt;{ id: number; label: string; }&gt;'.</pre>
+    <p>An <code>async</code> function returns a <code>Promise</code>, so <code>ReturnType</code> is the promise. Wrap it: <code>type Row = Awaited&lt;ReturnType&lt;typeof getRow&gt;&gt;</code>.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>6. The widened config</h4>
+   <p>A route table is annotated with a broad type, so the compiler no longer knows which handler is a function. What fixes it without losing the check?</p>
+<pre><code class="language-ts" data-norun>type Route = string | (() =&gt; string);
+const routes: Record&lt;"home" | "about", Route&gt; = {
+  home: () =&gt; "welcome",
+  about: "about page",
+};
+routes.home();</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">error TS2349: This expression is not callable.
+  Not all constituents of type 'Route' are callable.
+    Type 'string' has no call signatures.</pre>
+    <p>Replace the annotation with <code>satisfies</code>, so each entry keeps its own type but the object is still validated:</p>
+<pre><code class="language-ts">type Route = string | (() =&gt; string);
+const routes = {
+  home: () =&gt; "welcome",
+  about: "about page",
+} satisfies Record&lt;"home" | "about", Route&gt;;
+
+console.log(routes.home(), routes.about.toUpperCase());</code></pre>
+<pre class="out">welcome ABOUT PAGE</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>7. Write <code>MyOmit</code>, <code>Mutable</code> and <code>Nullable</code></h4>
+   <p>Using only <code>keyof</code>, mapped types and <code>Exclude</code>, define: <code>MyOmit&lt;T, K&gt;</code> (like <code>Omit</code> but only valid keys), <code>Mutable&lt;T&gt;</code> (removes <code>readonly</code>) and <code>Nullable&lt;T&gt;</code> (every property can also be <code>null</code>). Show them in use.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-ts">type MyOmit&lt;T, K extends keyof T&gt; = { [P in Exclude&lt;keyof T, K&gt;]: T[P] };
+type Mutable&lt;T&gt; = { -readonly [P in keyof T]: T[P] };
+type Nullable&lt;T&gt; = { [P in keyof T]: T[P] | null };
+
+type User = { readonly id: number; name: string; email: string };
+
+const noEmail: MyOmit&lt;User, "email"&gt; = { id: 1, name: "Asha" };
+const edit: Mutable&lt;User&gt; = { id: 1, name: "Asha", email: "a@x.dev" };
+edit.id = 2;
+const form: Nullable&lt;User&gt; = { id: null, name: "Asha", email: null };
+
+console.log(noEmail, edit.id, form);</code></pre>
+<pre class="out">{ id: 1, name: 'Asha' } 2 { id: null, name: 'Asha', email: null }</pre>
+    <p><code>Omit</code> is "<code>Pick</code> of everything except K": the key set is <code>Exclude&lt;keyof T, K&gt;</code>. Mapped types over a <code>keyof T</code> keep modifiers (<code>readonly</code>, <code>?</code>) unless you add or remove them.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>8. <code>DeepPartial</code> and a typed patch</h4>
+   <p>Write a recursive <code>DeepPartial&lt;T&gt;</code>, and a <code>deepMerge</code> that applies a deep patch to a config. Prove it with a nested example.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-ts">type DeepPartial&lt;T&gt; = T extends object
+  ? { [K in keyof T]?: DeepPartial&lt;T[K]&gt; }
+  : T;
+
+type Config = { server: { host: string; port: number }; debug: boolean };
+
+function deepMerge&lt;T extends object&gt;(base: T, patch: DeepPartial&lt;T&gt;): T {
+  const out: any = { ...base };
+  for (const [k, v] of Object.entries(patch)) {
+    const cur = (base as any)[k];
+    const isObj = (x: unknown) =&gt; typeof x === "object" &amp;&amp; x !== null;
+    out[k] = isObj(v) &amp;&amp; isObj(cur) ? deepMerge(cur, v as any) : v;
+  }
+  return out;
+}
+
+const base: Config = { server: { host: "localhost", port: 80 }, debug: false };
+console.log(deepMerge(base, { server: { port: 8080 } }));
+console.log(base.server.port);</code></pre>
+<pre class="out">{ server: { host: 'localhost', port: 8080 }, debug: false }
+80</pre>
+    <p>The type recurses through conditional + mapped types. The function has a few <code>any</code> casts because TypeScript can't follow a loop over <code>Object.entries</code>: the casts live in one small function and the public signature stays typed. Arrays and functions need extra care in a production version, and the original <code>base</code> is untouched.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What is the difference between <code>Pick</code> and <code>Omit</code>, and when do you use each?</h4>
+   <div class="say"><b>Say this:</b> "<code>Pick&lt;T, K&gt;</code> builds a type with only the listed keys, <code>Omit&lt;T, K&gt;</code> builds one with everything except them. I pick when I want a few fields, like a list item with id and name, and omit when I want most of a type minus one or two, like a user without the password hash. One subtle thing: <code>Pick</code> only accepts real keys of <code>T</code>, but <code>Omit</code> accepts any key, so a typo silently does nothing."</div></div>
+  <div class="qa"><h4>How would you implement <code>Partial&lt;T&gt;</code> yourself?</h4>
+   <div class="say"><b>Say this:</b> "<code>type MyPartial&lt;T&gt; = { [K in keyof T]?: T[K] }</code>. It's a mapped type: it loops over every key of <code>T</code>, keeps the property type, and adds the <code>?</code> modifier. <code>Required</code> is the same with <code>-?</code>, and <code>Readonly</code> adds <code>readonly</code>."</div>
+   <p class="fu"><b>Follow-up:</b> "Is it deep?" No, only one level. For nested objects, write a recursive version that applies itself to each property.</p></div>
+  <div class="qa"><h4>What does <code>infer</code> do? Write <code>ReturnType</code>.</h4>
+   <div class="say"><b>Say this:</b> "<code>infer</code> declares a type variable inside the <code>extends</code> clause of a conditional type, and TypeScript fills it in with whatever matched. <code>type MyReturn&lt;F&gt; = F extends (...args: any[]) =&gt; infer R ? R : never</code>: if F is a function, capture its return type as R and give it back, otherwise <code>never</code>. The same pattern gives you <code>Parameters</code>, and unwrapping a <code>Promise</code> or array element."</div></div>
+  <div class="qa"><h4>What's the difference between a type annotation, <code>as</code> and <code>satisfies</code>?</h4>
+   <div class="say"><b>Say this:</b> "An annotation sets the variable's type, so the value is widened to it and I lose the specific shape. <code>as</code> is an assertion: I'm telling the compiler to trust me, and it can hide real errors. <code>satisfies</code> checks that the value fits a type and still keeps the narrower inferred type. I use <code>satisfies</code> for config objects and lookup tables so I get both validation and autocomplete on the exact keys."</div></div>
+  <div class="qa"><h4>How do you get the type of what an async function resolves to?</h4>
+   <div class="say"><b>Say this:</b> "<code>Awaited&lt;ReturnType&lt;typeof fn&gt;&gt;</code>. <code>typeof fn</code> gets the function's type, <code>ReturnType</code> gives the <code>Promise</code> it returns, and <code>Awaited</code> unwraps the promise, including nested ones. That way the type follows the function and I don't keep a hand-written copy that can go stale."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

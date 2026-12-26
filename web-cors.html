@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CORS and browser security (Web and APIs) · Study hub</title>
+<meta name="description" content="Same-origin policy, CORS preflights, XSS, CSRF, and the headers that defend against them.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/web-cors">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="CORS and browser security (Web and APIs) · Study hub">
+<meta property="og:description" content="Same-origin policy, CORS preflights, XSS, CSRF, and the headers that defend against them.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/web-cors">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="web-cors">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react"><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web" open><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready on" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="web-cors">
+ <div class="crumb">Web and APIs</div>
+ <h1>CORS and browser security</h1>
+ <p class="hook">CORS doesn't protect your server. It is the browser loosening a rule that protects your users.</p>
+ <div class="meta"><span>About 35 min to read, 60 min to practise</span><button class="donebtn" data-done="web-cors" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p>The same-origin policy stops a page on one origin (scheme, host, port) from reading responses from another. CORS is how a server opts in, by sending <code>Access-Control-Allow-Origin</code> and friends; for requests a plain HTML form couldn't make, the browser first asks with an <code>OPTIONS</code> preflight. CORS only restricts browsers and is not authentication. XSS is attacker script running in your page, stopped by escaping output and a Content Security Policy. CSRF is another site making your browser send a request with your cookies, stopped by <code>SameSite</code> cookies plus a CSRF token or an origin check.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: flats in one building</h2>
+  <div class="analogy">
+   <p>Your browser is a <b>building</b> and each origin is a <b>flat</b>. A visitor from one flat can post a letter into another's letterbox, but can't open the door and read what's inside. That is the <b>same-origin policy</b>.</p>
+   <p><b>CORS</b> is a flat owner leaving a note with the doorman: "people from flat 3 may read my replies". The doorman (the browser) enforces it. Someone who walks up from the street without going through the doorman (curl, a script) isn't affected at all.</p>
+   <p><b>XSS</b> is an intruder who got <i>inside</i> your flat, so every door rule is useless. <b>CSRF</b> is someone tricking you into posting a letter with your signature already on it.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p>An <b>origin</b> is the triple <b>scheme, host, port</b>. All three must match. A <b>site</b> is looser: roughly the scheme plus the registrable domain, so <code>app.example.com</code> and <code>api.example.com</code> are different origins but the same site. CORS cares about origins; cookie <code>SameSite</code> cares about sites.</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Attack or rule</th><th>What happens</th><th>Main defence</th></tr></thead>
+   <tbody>
+    <tr><td>Same-origin policy</td><td>Cross-origin reads are blocked by default</td><td>Built in; CORS relaxes it</td></tr>
+    <tr><td>XSS (cross-site scripting)</td><td>Attacker's JavaScript runs on your origin</td><td>Output escaping, CSP</td></tr>
+    <tr><td>CSRF (cross-site request forgery)</td><td>Another site makes the browser send an authenticated request</td><td>SameSite, CSRF token, origin check</td></tr>
+    <tr><td>Clickjacking</td><td>Your page is framed invisibly and clicked through</td><td><code>frame-ancestors</code></td></tr>
+    <tr><td>Downgrade to HTTP</td><td>Traffic read or changed on the network</td><td>HSTS</td></tr>
+   </tbody>
+  </table></div>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>You are logged in to your bank in one tab and open a random page in another. That page can ask your browser to request <code>bank.example/statement</code>, and the browser would attach your cookies. Without the same-origin policy the page could then <b>read</b> your statement. So reading is blocked.</p>
+  <p>Sending was never blocked: forms and images have been able to hit other sites since the early web, and blocking that would break it. That gap is exactly what CSRF uses.</p>
+  <p>CORS came later because real apps do want cross-origin calls (a frontend on one host, an API on another). The preflight exists to protect <b>old servers</b> that assumed no browser page could ever send them a cross-origin <code>DELETE</code> or custom header: the browser asks first, and a server that knows nothing about CORS says nothing, so the request is never sent.</p>
+  <p>Why you should care: every full-stack developer hits a CORS error, and interviewers use it to find out who understands it and who pasted <code>allow_origins=["*"]</code>.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+
+  <h3>1. Comparing origins</h3>
+<pre><code class="language-python">from urllib.parse import urlsplit
+
+def origin(url):
+    u = urlsplit(url)
+    port = u.port or {"http": 80, "https": 443}[u.scheme]
+    return (u.scheme, u.hostname, port)
+
+page = "https://app.example.com/cart"
+for other in [
+    "https://app.example.com:443/api",
+    "http://app.example.com/api",
+    "https://api.example.com/api",
+    "https://app.example.com:8443/api",
+]:
+    print(origin(page) == origin(other), other)</code></pre>
+<pre class="out">True https://app.example.com:443/api
+False http://app.example.com/api
+False https://api.example.com/api
+False https://app.example.com:8443/api</pre>
+  <p>The path doesn't count, and the default port is the same as writing it. In development, <code>localhost:5173</code> and <code>localhost:8000</code> are different origins, which is why CORS errors show up on day one.</p>
+
+  <h3>2. Simple requests are sent first and judged later</h3>
+  <p>A request is <b>simple</b> (no preflight) if the method is GET, HEAD or POST and it uses only safelisted headers, with <code>Content-Type</code> limited to <code>application/x-www-form-urlencoded</code>, <code>multipart/form-data</code> or <code>text/plain</code>. The browser sends it, and only then checks the response headers to decide whether the script may see the answer.</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+app.add_middleware(CORSMiddleware, allow_origins=["https://app.example.com"])
+log = []
+
+@app.post("/ping")
+def ping():
+    log.append("handler ran")
+    return {"ok": True}
+
+c = TestClient(app)
+r = c.post("/ping", headers={"Origin": "https://evil.test"})
+print(r.status_code, r.headers.get("access-control-allow-origin"))
+print(log)</code></pre>
+<pre class="out">200 None
+['handler ran']</pre>
+  <p>This is the most important output on the page. The evil origin gets no allow header, so its script can't read the reply, <b>but the handler still ran</b>. CORS is not a firewall.</p>
+
+  <h3>3. The preflight</h3>
+<pre class="diagram">Browser (page on app.example.com)               api.example.com
+   │                                                   │
+   │ OPTIONS /items/1                                  │
+   │ Origin: https://app.example.com                   │
+   │ Access-Control-Request-Method: DELETE             │
+   │ Access-Control-Request-Headers: authorization ──► │
+   │                                                   │
+   │ ◄── Access-Control-Allow-Origin, -Methods,        │
+   │     -Headers, Max-Age                             │
+   │                                                   │
+   │ allowed? ── no ──► stop: real request never sent  │
+   │ yes                                               │
+   │ DELETE /items/1 ────────────────────────────────► │</pre>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://app.example.com"],
+    allow_methods=["GET", "DELETE"],
+    allow_headers=["Authorization"],
+    max_age=600,
+)
+
+c = TestClient(app)
+
+def preflight(method, headers="authorization"):
+    r = c.options("/items/1", headers={
+        "Origin": "https://app.example.com",
+        "Access-Control-Request-Method": method,
+        "Access-Control-Request-Headers": headers,
+    })
+    print(method, headers, "-&gt;", r.status_code, r.text)
+    return r
+
+r = preflight("DELETE")
+print(r.headers["access-control-allow-methods"], "|", r.headers["access-control-max-age"])
+preflight("PUT")
+preflight("DELETE", "x-api-key")</code></pre>
+<pre class="out">DELETE authorization -&gt; 200 OK
+GET, DELETE | 600
+PUT authorization -&gt; 400 Disallowed CORS method
+DELETE x-api-key -&gt; 400 Disallowed CORS headers</pre>
+  <p>The middleware answers the <code>OPTIONS</code> itself, so your route and your auth never see it. A preflight carries no cookies or <code>Authorization</code> header, so auth code that rejects it breaks every cross-origin call. The setup details are in <a href="/fa-deploy">Settings, middleware, CORS and deployment</a>.</p>
+
+  <h3>4. Credentials and wildcards</h3>
+  <p>Cross-origin <code>fetch</code> doesn't send cookies unless you pass <code>credentials: "include"</code>, and the browser then only exposes the response if the server returns <code>Access-Control-Allow-Credentials: true</code> with the <b>exact origin</b>. <code>*</code> is rejected for credentialed requests.</p>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.testclient import TestClient
+
+def headers_for(**options):
+    app = FastAPI()
+    app.add_middleware(CORSMiddleware, **options)
+
+    @app.get("/me")
+    def me():
+        return {}
+
+    r = TestClient(app).get("/me", headers={"Origin": "https://evil.test", "Cookie": "sid=1"})
+    return (r.headers.get("access-control-allow-origin"),
+            r.headers.get("access-control-allow-credentials"))
+
+print(headers_for(allow_origins=["*"]))
+print(headers_for(allow_origins=["*"], allow_credentials=True))</code></pre>
+<pre class="out">('*', None)
+('https://evil.test', 'true')</pre>
+  <p>Look at the second line. The browser would refuse a literal <code>*</code> with credentials, but this version of the middleware <b>echoes the caller's origin</b> instead, which means any website can read logged-in responses. Never combine them: list your origins.</p>
+
+  <h3>5. XSS: data that turns into code</h3>
+<pre><code class="language-python">from html import escape
+
+comment = '&lt;img src=x onerror="steal()"&gt;'
+print("&lt;p&gt;" + comment + "&lt;/p&gt;")            # the browser would run steal()
+print("&lt;p&gt;" + escape(comment) + "&lt;/p&gt;")    # shown as text</code></pre>
+<pre class="out">&lt;p&gt;&lt;img src=x onerror="steal()"&gt;&lt;/p&gt;
+&lt;p&gt;&amp;lt;img src=x onerror=&amp;quot;steal()&amp;quot;&amp;gt;&lt;/p&gt;</pre>
+  <p>Three kinds: <b>stored</b> (saved in your database and shown to others), <b>reflected</b> (echoed from the URL) and <b>DOM-based</b> (your own JavaScript writes untrusted data into the page). React escapes text in JSX for you:</p>
+<pre><code class="language-jsx">const comment = '&lt;img src=x onerror="steal()"&gt;';
+
+function Safe() {
+  return &lt;p&gt;{comment}&lt;/p&gt;;
+}
+
+function Unsafe() {
+  return &lt;p dangerouslySetInnerHTML={{ __html: comment }} /&gt;;
+}
+
+render(&lt;Safe /&gt;);
+console.log(html("p"));
+render(&lt;Unsafe /&gt;);
+console.log(html("p"));</code></pre>
+<pre class="out">&amp;lt;img src=x onerror="steal()"&amp;gt;
+&lt;img src="x" onerror="steal()"&gt;</pre>
+  <p>The first output is inert text. The second created a real <code>img</code> element with an event handler. If you must render user HTML, run it through a sanitiser such as DOMPurify first. Also watch the other doors: user-controlled URLs in <code>href</code> (allow only <code>http</code> and <code>https</code>), <code>innerHTML</code> through refs, and <code>eval</code>.</p>
+
+  <h3>6. CSRF: your cookie, their request</h3>
+<pre class="diagram">You: logged in to bank.example (cookie in the browser)
+You visit evil.test, which contains a self-submitting form:
+
+evil.test ──► POST bank.example/transfer  to=mallory
+              + your cookie, attached by the browser
+              (only if the cookie's SameSite setting lets it)</pre>
+<pre><code class="language-python" data-norun>from fastapi import Cookie, FastAPI, Form, Header, HTTPException
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+CSRF = {"sid1": "tok-9f2c"}           # per session, random in real life
+
+@app.post("/transfer")
+def transfer(to: str = Form(), sid: str = Cookie(),
+             x_csrf_token: str = Header("")):
+    if x_csrf_token != CSRF.get(sid):
+        raise HTTPException(403, "bad CSRF token")
+    return {"sent_to": to}
+
+c = TestClient(app, cookies={"sid": "sid1"})
+# the forged form: the cookie goes along, but it can't set a custom header
+print(c.post("/transfer", data={"to": "mallory"}).status_code)
+# your own page, which was given the token
+print(c.post("/transfer", data={"to": "asha"},
+             headers={"X-CSRF-Token": "tok-9f2c"}).json())</code></pre>
+<pre class="out">403
+{'sent_to': 'asha'}</pre>
+  <p>The attacker can make the browser <i>send</i> the cookie but can't <i>read</i> your token, because of the same-origin policy. Defences, usually layered:</p>
+  <div class="flow">
+   <div class="fs"><div class="q"><b>Cookie</b></div><div class="a"><code>SameSite=Lax</code> or <code>Strict</code> stops most cross-site sends. It doesn't stop attacks from another subdomain of your own site.</div></div>
+   <div class="fs"><div class="q"><b>Token</b></div><div class="a">A secret the page must echo in a header or form field.</div></div>
+   <div class="fs"><div class="q"><b>Origin check</b></div><div class="a">Reject state-changing requests whose <code>Origin</code> or <code>Sec-Fetch-Site</code> shows another site.</div></div>
+   <div class="fs"><div class="q"><b>No cookies at all</b></div><div class="a">If auth is only an <code>Authorization</code> header your code adds, the browser attaches nothing by itself, so classic CSRF doesn't apply.</div></div>
+  </div>
+
+  <h3>7. Security headers</h3>
+<pre><code class="language-python" data-norun>from fastapi import FastAPI, Request
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+HEADERS = {
+    "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+}
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.update(HEADERS)
+    return response
+
+r = TestClient(app).get("/missing")
+print(r.status_code)
+for name in HEADERS:
+    print(name, "=", r.headers[name])</code></pre>
+<pre class="out">404
+Content-Security-Policy = default-src 'self'; frame-ancestors 'none'
+Strict-Transport-Security = max-age=31536000; includeSubDomains
+X-Content-Type-Options = nosniff
+Referrer-Policy = strict-origin-when-cross-origin</pre>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Header</th><th>What it does</th></tr></thead>
+   <tbody>
+    <tr><td><code>Content-Security-Policy</code></td><td>Says where scripts, styles and more may load from. Blocks inline script unless you allow it, so an injected tag usually fails</td></tr>
+    <tr><td><code>frame-ancestors</code> (in CSP)</td><td>Who may put your page in a frame. Replaces <code>X-Frame-Options</code></td></tr>
+    <tr><td><code>Strict-Transport-Security</code></td><td>Browser uses only HTTPS for this host from now on</td></tr>
+    <tr><td><code>X-Content-Type-Options: nosniff</code></td><td>Don't guess a type different from the declared one</td></tr>
+    <tr><td><code>Referrer-Policy</code></td><td>How much of your URL is told to other sites</td></tr>
+   </tbody>
+  </table></div>
+  <p>CSP is a second line of defence, not a replacement for escaping. A policy with <code>'unsafe-inline'</code> scripts gives up most of the protection; strict policies use a per-response nonce or hashes. Roll one out with <code>Content-Security-Policy-Report-Only</code> first. The pages your CSP protects are the HTML ones, so set it wherever your frontend is served from.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Trying to fix CORS in the frontend</h4>
+    <p>The server must send the headers. <code>mode: "no-cors"</code> only gives you an unreadable response. A dev-server proxy works because the browser then sees one origin.</p></div>
+   <div class="g"><h4>A 500 that looks like a CORS error</h4>
+    <p>If an error response lacks the CORS headers, the console blames CORS. Check the status in the network tab and the server log.</p></div>
+   <div class="g"><h4>Sloppy origin matching</h4>
+    <p><code>origin.endswith("example.com")</code> also matches <code>evilexample.com</code>. Compare against an exact list. Exercise 6.</p></div>
+   <div class="g"><h4>Thinking CORS secures the API</h4>
+    <p>curl, a mobile app or another server ignore it completely. You still need authentication and authorisation.</p></div>
+   <div class="g"><h4>XSS beats CSRF defences</h4>
+    <p>A script on your origin can read the CSRF token and send requests with cookies. Fix XSS first.</p></div>
+   <div class="g"><h4>HSTS is sticky</h4>
+    <p>Browsers remember it for <code>max-age</code>. Turn it on with a short value first, and be careful with <code>includeSubDomains</code> if some subdomain can't do HTTPS.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In React apps</h4><ul>
+    <li>Vite's dev proxy, or an allowed origin on the API, for local development.</li>
+    <li>Review every <code>dangerouslySetInnerHTML</code>: rich text, markdown, CMS content.</li>
+    <li>Never ship secrets in frontend code. Anything in the bundle is public.</li>
+   </ul></div>
+   <div class="w"><h4>In FastAPI</h4><ul>
+    <li><code>CORSMiddleware</code> with an origin list from settings.</li>
+    <li>Cookie auth needs CSRF protection; header auth doesn't.</li>
+    <li>WebSocket connections aren't covered by CORS, so check the <code>Origin</code> header yourself (<a href="/fa-realtime">Background tasks, WebSockets and SSE</a>).</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Serving frontend and API from one origin through a reverse proxy removes CORS entirely.</li>
+    <li>A CDN or gateway is a good place to set security headers once.</li>
+    <li>The wider attack list is in <a href="/sec-owasp">the OWASP topic</a>; login storage is in <a href="/web-auth">Cookies, sessions, JWT and OAuth</a>.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS">Cross-Origin Resource Sharing (CORS) - HTTP | MDN</a><span>The exact rules for simple, preflighted and credentialed requests.</span></li>
+   <li><span class="tag read">Read</span><a href="https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy">Same-origin policy - Security | MDN</a><span>What is and isn't blocked across origins.</span></li>
+   <li><span class="tag read">Read</span><a href="https://web.dev/articles/same-site-same-origin">"Same-site" and "same-origin" (web.dev)</a><span>Clears up the two words people mix up.</span></li>
+   <li><span class="tag read">Read</span><a href="https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html">Cross-Site Request Forgery Prevention - OWASP Cheat Sheet Series</a><span>Every CSRF defence and when each is enough.</span></li>
+   <li><span class="tag read">Read</span><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP">Content Security Policy (CSP) - HTTP | MDN</a><span>How to write a policy that actually stops injected scripts.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+
+  <div class="ex"><h4>1. Preflight or not?</h4>
+   <p>Which of these cross-origin calls trigger a preflight?</p>
+<pre><code class="language-js">const SIMPLE_TYPES = ["application/x-www-form-urlencoded", "multipart/form-data", "text/plain"];
+const SAFE_HEADERS = ["accept", "accept-language", "content-language", "content-type"];
+
+function needsPreflight(method, headers = {}) {
+  if (!["GET", "HEAD", "POST"].includes(method)) return true;
+  return Object.entries(headers).some(([name, value]) =&gt; {
+    const n = name.toLowerCase();
+    if (!SAFE_HEADERS.includes(n)) return true;
+    return n === "content-type" &amp;&amp; !SIMPLE_TYPES.includes(value);
+  });
+}
+
+console.log(needsPreflight("GET"));
+console.log(needsPreflight("POST", { "Content-Type": "application/json" }));
+console.log(needsPreflight("POST", { "Content-Type": "text/plain" }));
+console.log(needsPreflight("GET", { Authorization: "Bearer x" }));
+console.log(needsPreflight("DELETE"));</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">false
+true
+false
+true
+true</pre>
+    <p>A JSON POST, an <code>Authorization</code> header and DELETE all go beyond what an HTML form could send. (This is the core rule; the spec also limits header values and a few other things.)</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Same origin?</h4>
+   <p>Which of these share an origin with <code>http://localhost:3000</code>?</p>
+<pre><code class="language-js">const base = new URL("http://localhost:3000").origin;
+for (const u of ["http://localhost:3000/api", "http://127.0.0.1:3000", "https://localhost:3000", "http://LOCALHOST:3000"]) {
+  console.log(new URL(u).origin === base, u);
+}</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">true http://localhost:3000/api
+false http://127.0.0.1:3000
+false https://localhost:3000
+true http://LOCALHOST:3000</pre>
+    <p><code>127.0.0.1</code> and <code>localhost</code> are different host strings, so different origins. Host names are case-insensitive.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. What does React put in the DOM?</h4>
+<pre><code class="language-jsx">const name = "&lt;script&gt;alert(1)&lt;/script&gt;";
+
+render(&lt;h1 title={name}&gt;Hi {name}&lt;/h1&gt;);
+console.log(text("h1"));
+console.log(document.querySelectorAll("script").length);</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">Hi &lt;script&gt;alert(1)&lt;/script&gt;
+0
+</pre>
+    <p>The string shows up as visible text and no script element is created.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Who can read it?</h4>
+   <p>An API sends <code>Access-Control-Allow-Origin: https://app.example.com</code>. For each, can the response be read: a page on <code>app.example.com</code>, a page on <code>www.example.com</code>, a Python script?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>The app page yes. The <code>www</code> page no: it's a different origin even though it's the same site. The Python script yes: nothing outside a browser enforces CORS.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+
+  <div class="ex"><h4>5. The greeting page</h4>
+   <p>A server builds HTML from a query parameter.</p>
+<pre><code class="language-python">def greet(name):
+    return f"&lt;h1&gt;Hello {name}&lt;/h1&gt;"
+
+print(greet("&lt;script&gt;steal()&lt;/script&gt;"))</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">&lt;h1&gt;Hello &lt;script&gt;steal()&lt;/script&gt;&lt;/h1&gt;</pre>
+    <p>Reflected XSS: a crafted link runs script in the victim's session. Escape on output (a template engine with auto-escaping does it for you):</p>
+<pre><code class="language-python">from html import escape
+
+def greet(name):
+    return f"&lt;h1&gt;Hello {escape(name)}&lt;/h1&gt;"
+
+print(greet("&lt;script&gt;steal()&lt;/script&gt;"))</code></pre>
+<pre class="out">&lt;h1&gt;Hello &amp;lt;script&amp;gt;steal()&amp;lt;/script&amp;gt;&lt;/h1&gt;</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. The origin allowlist</h4>
+<pre><code class="language-python">def allowed(origin):
+    return origin.endswith("example.com")
+
+for o in ["https://app.example.com", "https://evilexample.com", "http://app.example.com"]:
+    print(allowed(o), o)</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">True https://app.example.com
+True https://evilexample.com
+True http://app.example.com</pre>
+    <p>It accepts an attacker's look-alike domain and plain HTTP. Use exact matching:</p>
+<pre><code class="language-python">ALLOWED = {"https://app.example.com", "https://admin.example.com"}
+
+def allowed(origin):
+    return origin in ALLOWED
+
+for o in ["https://app.example.com", "https://evilexample.com", "http://app.example.com"]:
+    print(allowed(o), o)</code></pre>
+<pre class="out">True https://app.example.com
+False https://evilexample.com
+False http://app.example.com</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>7. The profile link</h4>
+   <p>Users set their website URL and you render <code>&lt;a href={url}&gt;</code>. Text escaping doesn't help with <code>javascript:</code> URLs. Write the check.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">function safeUrl(input) {
+  try {
+    const u = new URL(input);
+    return ["http:", "https:"].includes(u.protocol) ? u.href : "#";
+  } catch {
+    return "#";
+  }
+}
+
+for (const s of ["https://asha.dev", "javascript:alert(1)", " JavaScript:alert(1)", "not a url"]) {
+  console.log(safeUrl(s));
+}</code></pre>
+<pre class="out">https://asha.dev/
+#
+#
+#</pre>
+    <p>Parse first, then allow-list the protocol. Blocklisting the string <code>javascript:</code> misses case and whitespace tricks. React 19 swaps a <code>javascript:</code> URL for one that only throws an error, but don't depend on that for data you also use elsewhere.</p>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+
+  <div class="ex"><h4>8. A tiny CORS decision</h4>
+   <p>Write <code>preflight(origin, method, headers)</code> returning response headers, or <code>None</code> when refused.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">ORIGINS = {"https://app.example.com"}
+METHODS = {"GET", "POST", "DELETE"}
+HEADERS = {"authorization", "content-type"}
+
+def preflight(origin, method, headers):
+    wanted = {h.strip().lower() for h in headers.split(",") if h.strip()}
+    if origin not in ORIGINS or method not in METHODS or not wanted &lt;= HEADERS:
+        return None
+    return {
+        "Access-Control-Allow-Origin": origin,
+        "Access-Control-Allow-Methods": ", ".join(sorted(METHODS)),
+        "Access-Control-Allow-Headers": ", ".join(sorted(HEADERS)),
+        "Vary": "Origin",
+    }
+
+ok = preflight("https://app.example.com", "DELETE", "Authorization")
+print(ok["Access-Control-Allow-Methods"])
+print(preflight("https://evil.test", "GET", ""))
+print(preflight("https://app.example.com", "PUT", ""))</code></pre>
+<pre class="out">DELETE, GET, POST
+None
+None</pre>
+    <p><code>Vary: Origin</code> tells caches that the answer depends on who asked, so one origin's headers aren't served to another.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>9. A CSRF token tied to the session</h4>
+   <p>Make a token you can verify without storing it: a random part plus an HMAC over the session id and that part.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-python">import hashlib, hmac, secrets
+
+KEY = b"server-only-secret-32-bytes-long"
+
+def sign(sid, nonce):
+    return hmac.new(KEY, f"{sid}:{nonce}".encode(), hashlib.sha256).hexdigest()
+
+def issue(sid):
+    nonce = secrets.token_hex(16)
+    return f"{nonce}.{sign(sid, nonce)}"
+
+def valid(sid, token):
+    nonce, _, mac = token.partition(".")
+    return hmac.compare_digest(mac, sign(sid, nonce))
+
+t = issue("sid-asha")
+print(valid("sid-asha", t))
+print(valid("sid-mallory", t))
+print(valid("sid-asha", "made.up"))</code></pre>
+<pre class="out">True
+False
+False</pre>
+    <p>Binding the token to the session means an attacker can't use a token from their own account on yours.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>What is CORS, and why does it exist?</h4>
+   <div class="say"><b>Say this:</b> "Browsers enforce the same-origin policy: a page can't read responses from a different scheme, host or port. CORS lets a server opt specific origins back in with response headers. It's enforced by the browser to protect users, so it does nothing against curl or another server."</div></div>
+  <div class="qa"><h4>When does the browser send a preflight?</h4>
+   <div class="say"><b>Say this:</b> "When the request is more than a form could send: methods like PUT or DELETE, custom or Authorization headers, or a JSON content type. It sends OPTIONS with the intended method and headers, and only sends the real request if the answer allows it."</div>
+   <p class="fu"><b>Follow-up:</b> "How do you reduce preflights?" Cache them with <code>Access-Control-Max-Age</code>, or serve the API on the same origin.</p></div>
+  <div class="qa"><h4>XSS vs CSRF?</h4>
+   <div class="say"><b>Say this:</b> "XSS is the attacker's code running inside my site, so it can do anything the user can. CSRF is another site making the browser send a request with the user's cookies, without being able to read the reply. I stop XSS by escaping output, sanitising any raw HTML and adding CSP. I stop CSRF with SameSite cookies plus a token or origin check."</div></div>
+  <div class="qa"><h4>Does React prevent XSS?</h4>
+   <div class="say"><b>Say this:</b> "It escapes text and attribute values in JSX, which covers most cases. It doesn't protect <code>dangerouslySetInnerHTML</code>, direct DOM writes through refs, or untrusted URLs and props spread from user data."</div></div>
+  <div class="qa"><h4>You see a CORS error in production. How do you debug it?</h4>
+   <div class="say"><b>Say this:</b> "I open the network tab and find the failing request and its preflight. I compare the Origin sent with the allow-origin returned, check the method and headers are listed, and check the real status, because a 500 or a proxy error page without CORS headers shows up as a CORS error too."</div></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

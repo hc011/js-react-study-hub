@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>State, batching and immutability (React) · Study hub</title>
+<meta name="description" content="useState, batching, updater functions, immutable updates to objects and arrays, and derived state.">
+<link rel="canonical" href="https://js-react-study-hub.vercel.app/state-updates">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Study hub">
+<meta property="og:title" content="State, batching and immutability (React) · Study hub">
+<meta property="og:description" content="useState, batching, updater functions, immutable updates to objects and arrays, and derived state.">
+<meta property="og:url" content="https://js-react-study-hub.vercel.app/state-updates">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23ff8fa3%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="/app.css">
+<script>
+try{var s=JSON.parse(localStorage.getItem("studyhub.state.v2")||"{}").skin;var r=document.documentElement;if(!s){var t=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=t==="light"?"paper":"plum"}r.dataset.skin=s}catch(e){}
+</script>
+</head>
+<body data-page="state-updates">
+
+<div class="topbar"><button class="menu" id="menuBtn" aria-label="Open topic list">☰</button><b>Study hub</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side">
+ <a class="brand" href="/"><span class="dot"></span><span><b>Study hub</b><small>JS · React · Python · Systems</small></span></a>
+ <div class="skins" role="radiogroup" aria-label="Colour theme" id="skins"></div>
+ <nav class="nav" id="nav"><a class="maplink" href="/map" data-id="map"><i></i>Connection map</a><details class="grp-d" data-s="js" open><summary class="grp">JavaScript core<span>0/10</span></summary><a href="/scope-hoisting" class="ready" data-id="scope-hoisting"><i></i>Scope, hoisting and the TDZ</a><a href="/closures" class="ready" data-id="closures"><i></i>Closures</a><a href="/this-keyword" class="ready" data-id="this-keyword"><i></i>The this keyword</a><a href="/event-loop" class="ready" data-id="event-loop"><i></i>The event loop</a><a href="/promises-async" class="ready" data-id="promises-async"><i></i>Promises and async/await</a><a href="/values-references" class="ready" data-id="values-references"><i></i>Values, references and copying</a><a href="/equality-coercion" class="ready" data-id="equality-coercion"><i></i>Types, equality and coercion</a><a href="/prototypes" class="ready" data-id="prototypes"><i></i>Prototypes and classes</a><a href="/debounce-throttle" class="ready" data-id="debounce-throttle"><i></i>Debounce and throttle</a><a href="/abort-fetch" class="ready" data-id="abort-fetch"><i></i>Fetch, AbortController and race conditions</a></details><details class="grp-d" data-s="react" open><summary class="grp">React<span>0/14</span></summary><a href="/react-rendering" class="ready" data-id="react-rendering"><i></i>How React renders</a><a href="/state-updates" class="ready on" data-id="state-updates"><i></i>State, batching and immutability</a><a href="/keys-reconciliation" class="ready" data-id="keys-reconciliation"><i></i>Keys and reconciliation</a><a href="/use-effect" class="ready" data-id="use-effect"><i></i>useEffect, cleanup and stale closures</a><a href="/use-ref" class="ready" data-id="use-ref"><i></i>useRef and the DOM</a><a href="/memoization" class="ready" data-id="memoization"><i></i>useMemo, useCallback and React.memo</a><a href="/custom-hooks" class="ready" data-id="custom-hooks"><i></i>Custom hooks</a><a href="/forms" class="ready" data-id="forms"><i></i>Forms: controlled vs uncontrolled</a><a href="/context-state" class="ready" data-id="context-state"><i></i>Context vs state libraries</a><a href="/data-fetching" class="ready" data-id="data-fetching"><i></i>Data fetching and TanStack Query</a><a href="/error-suspense" class="ready" data-id="error-suspense"><i></i>Error boundaries, Suspense and code splitting</a><a href="/performance" class="ready" data-id="performance"><i></i>Profiling and performance</a><a href="/testing" class="ready" data-id="testing"><i></i>Testing: RTL and Playwright</a><a href="/react-19" class="ready" data-id="react-19"><i></i>React 19: Actions, use, useOptimistic</a></details><details class="grp-d" data-s="ts"><summary class="grp">TypeScript<span>0/4</span></summary><a href="/ts-narrowing" class="ready" data-id="ts-narrowing"><i></i>Types, unions and narrowing</a><a href="/ts-generics" class="ready" data-id="ts-generics"><i></i>Generics</a><a href="/ts-utility" class="ready" data-id="ts-utility"><i></i>Utility types</a><a href="/ts-react" class="ready" data-id="ts-react"><i></i>Typing React</a></details><details class="grp-d" data-s="py" open><summary class="grp">Python<span>0/12</span></summary><a href="/py-references" class="ready" data-id="py-references"><i></i>Names, references and mutability</a><a href="/py-decorators" class="ready" data-id="py-decorators"><i></i>Scope, closures and decorators</a><a href="/py-iterators" class="ready" data-id="py-iterators"><i></i>Iterators, generators and comprehensions</a><a href="/py-context-managers" class="ready" data-id="py-context-managers"><i></i>Context managers and with</a><a href="/py-classes" class="ready" data-id="py-classes"><i></i>Classes, dunder methods and dataclasses</a><a href="/py-typing" class="ready" data-id="py-typing"><i></i>Type hints, Protocols and generics</a><a href="/py-stdlib-dsa" class="ready" data-id="py-stdlib-dsa"><i></i>collections, heapq, bisect and itertools</a><a href="/py-errors" class="ready" data-id="py-errors"><i></i>Exceptions and error handling</a><a href="/py-concurrency" class="ready" data-id="py-concurrency"><i></i>The GIL, threads and processes</a><a href="/py-asyncio" class="ready" data-id="py-asyncio"><i></i>asyncio and the event loop</a><a href="/py-testing" class="ready" data-id="py-testing"><i></i>Testing with pytest</a><a href="/py-packaging" class="ready" data-id="py-packaging"><i></i>Environments and packaging</a></details><details class="grp-d" data-s="fa"><summary class="grp">FastAPI<span>0/8</span></summary><a href="/fa-basics" class="ready" data-id="fa-basics"><i></i>Routes, parameters and Pydantic models</a><a href="/fa-depends" class="ready" data-id="fa-depends"><i></i>Dependency injection with Depends</a><a href="/fa-async" class="ready" data-id="fa-async"><i></i>async def vs def endpoints</a><a href="/fa-auth" class="ready" data-id="fa-auth"><i></i>Auth: hashing, JWT and OAuth2</a><a href="/fa-db" class="ready" data-id="fa-db"><i></i>Database sessions and transactions</a><a href="/fa-realtime" class="ready" data-id="fa-realtime"><i></i>Background tasks, WebSockets and SSE</a><a href="/fa-testing" class="ready" data-id="fa-testing"><i></i>Testing FastAPI apps</a><a href="/fa-deploy" class="ready" data-id="fa-deploy"><i></i>Settings, middleware, CORS and deployment</a></details><details class="grp-d" data-s="db"><summary class="grp">Postgres and Redis<span>0/9</span></summary><a href="/sql-joins" class="ready" data-id="sql-joins"><i></i>SQL: joins, GROUP BY and HAVING</a><a href="/sql-windows" class="ready" data-id="sql-windows"><i></i>Window functions and CTEs</a><a href="/db-schema" class="ready" data-id="db-schema"><i></i>Schema design and normalisation</a><a href="/db-indexes" class="ready" data-id="db-indexes"><i></i>Indexes and EXPLAIN</a><a href="/db-transactions" class="ready" data-id="db-transactions"><i></i>Transactions, ACID and isolation levels</a><a href="/db-locks" class="ready" data-id="db-locks"><i></i>Locks, deadlocks and optimistic concurrency</a><a href="/db-n-plus-one" class="ready" data-id="db-n-plus-one"><i></i>N+1 queries and pagination</a><a href="/db-scaling" class="ready" data-id="db-scaling"><i></i>Replication, sharding and connection pooling</a><a href="/redis-caching" class="ready" data-id="redis-caching"><i></i>Redis: data structures and caching</a></details><details class="grp-d" data-s="web"><summary class="grp">Web and APIs<span>0/6</span></summary><a href="/web-http" class="ready" data-id="web-http"><i></i>HTTP, REST and status codes</a><a href="/web-auth" class="ready" data-id="web-auth"><i></i>Cookies, sessions, JWT and OAuth</a><a href="/web-cors" class="ready" data-id="web-cors"><i></i>CORS and browser security</a><a href="/web-realtime" class="ready" data-id="web-realtime"><i></i>WebSockets vs SSE vs polling</a><a href="/web-api-design" class="ready" data-id="web-api-design"><i></i>API design: pagination, idempotency, versioning</a><a href="/web-caching" class="ready" data-id="web-caching"><i></i>HTTP caching and CDNs</a></details><details class="grp-d" data-s="hld"><summary class="grp">System design (HLD)<span>0/9</span></summary><a href="/hld-basics" class="ready" data-id="hld-basics"><i></i>How to run a system design round</a><a href="/hld-scaling" class="ready" data-id="hld-scaling"><i></i>Scaling: load balancers and stateless services</a><a href="/hld-caching" class="ready" data-id="hld-caching"><i></i>Caching strategies and invalidation</a><a href="/hld-data" class="ready" data-id="hld-data"><i></i>Databases at scale</a><a href="/hld-queues" class="ready" data-id="hld-queues"><i></i>Queues, Kafka and async processing</a><a href="/hld-consistency" class="ready" data-id="hld-consistency"><i></i>Consistency, CAP and idempotency</a><a href="/hld-rate-limit" class="ready" data-id="hld-rate-limit"><i></i>Design: rate limiter</a><a href="/hld-url-shortener" class="ready" data-id="hld-url-shortener"><i></i>Design: URL shortener</a><a href="/hld-chat" class="ready" data-id="hld-chat"><i></i>Design: chat and notifications</a></details><details class="grp-d" data-s="lld"><summary class="grp">LLD and machine coding<span>0/7</span></summary><a href="/lld-framework" class="ready" data-id="lld-framework"><i></i>The 4-step LLD framework</a><a href="/lld-solid" class="ready" data-id="lld-solid"><i></i>SOLID and the patterns that matter</a><a href="/lld-lru" class="ready" data-id="lld-lru"><i></i>LRU cache</a><a href="/lld-rate-limiter" class="ready" data-id="lld-rate-limiter"><i></i>Machine coding: rate limiter</a><a href="/lld-state-machine" class="ready" data-id="lld-state-machine"><i></i>State machines: vending machine and ATM</a><a href="/lld-elevator" class="ready" data-id="lld-elevator"><i></i>Elevator and scheduling problems</a><a href="/lld-concurrency" class="ready" data-id="lld-concurrency"><i></i>Concurrency in LLD: locks and thread safety</a></details><details class="grp-d" data-s="dsa"><summary class="grp">DSA patterns (in Python)<span>0/14</span></summary><a href="/dsa-complexity" class="ready" data-id="dsa-complexity"><i></i>Big-O and analysing your code</a><a href="/dsa-hashing" class="ready" data-id="dsa-hashing"><i></i>Arrays and hashing</a><a href="/dsa-two-pointers" class="ready" data-id="dsa-two-pointers"><i></i>Two pointers</a><a href="/dsa-sliding-window" class="ready" data-id="dsa-sliding-window"><i></i>Sliding window</a><a href="/dsa-stack" class="ready" data-id="dsa-stack"><i></i>Stacks and monotonic stacks</a><a href="/dsa-binary-search" class="ready" data-id="dsa-binary-search"><i></i>Binary search</a><a href="/dsa-linked-list" class="ready" data-id="dsa-linked-list"><i></i>Linked lists</a><a href="/dsa-trees" class="ready" data-id="dsa-trees"><i></i>Trees: DFS and BFS</a><a href="/dsa-heaps" class="ready" data-id="dsa-heaps"><i></i>Heaps and top-K</a><a href="/dsa-graphs" class="ready" data-id="dsa-graphs"><i></i>Graphs: BFS, DFS, topo sort, Dijkstra</a><a href="/dsa-backtracking" class="ready" data-id="dsa-backtracking"><i></i>Backtracking</a><a href="/dsa-dp" class="ready" data-id="dsa-dp"><i></i>Dynamic programming</a><a href="/dsa-intervals-greedy" class="ready" data-id="dsa-intervals-greedy"><i></i>Intervals and greedy</a><a href="/dsa-tries" class="ready" data-id="dsa-tries"><i></i>Tries</a></details><details class="grp-d" data-s="ops"><summary class="grp">Delivery and tooling<span>0/6</span></summary><a href="/ops-git" class="ready" data-id="ops-git"><i></i>Git beyond add, commit, push</a><a href="/ops-linux" class="ready" data-id="ops-linux"><i></i>Linux and the command line</a><a href="/ops-docker" class="ready" data-id="ops-docker"><i></i>Docker and Docker Compose</a><a href="/ops-cicd" class="ready" data-id="ops-cicd"><i></i>CI/CD with GitHub Actions</a><a href="/ops-cloud" class="ready" data-id="ops-cloud"><i></i>Cloud basics (AWS)</a><a href="/ops-observability" class="ready" data-id="ops-observability"><i></i>Observability: logs, metrics and traces</a></details><details class="grp-d" data-s="sec"><summary class="grp">Security<span>0/2</span></summary><a href="/sec-owasp" class="ready" data-id="sec-owasp"><i></i>OWASP Top 10 in practice</a><a href="/sec-auth-pitfalls" class="ready" data-id="sec-auth-pitfalls"><i></i>Passwords, tokens and secrets</a></details><details class="grp-d" data-s="ai"><summary class="grp">AI in apps<span>0/3</span></summary><a href="/ai-llm-apis" class="ready" data-id="ai-llm-apis"><i></i>Calling LLM APIs</a><a href="/ai-rag" class="ready" data-id="ai-rag"><i></i>RAG with embeddings and pgvector</a><a href="/ai-coding" class="ready" data-id="ai-coding"><i></i>Working with AI coding tools</a></details><details class="grp-d" data-s="beh"><summary class="grp">Interviews and behavioural<span>0/3</span></summary><a href="/beh-star" class="ready" data-id="beh-star"><i></i>Behavioural answers with STAR</a><a href="/beh-intro" class="ready" data-id="beh-intro"><i></i>Tell me about yourself and your projects</a><a href="/beh-questions" class="ready" data-id="beh-questions"><i></i>Questions to ask, salary and offers</a></details></nav>
+ <div class="sync" id="sync"><i></i><span>Saved in this browser</span></div>
+</aside>
+<main id="main">
+<article class="topic view" id="state-updates">
+ <div class="crumb">React</div>
+ <h1>State, batching and immutability</h1>
+ <p class="hook">State isn't a variable you change. It's a photo React takes before each render, and every update asks for a new photo.</p>
+ <div class="meta"><span>About 30 min to read, 60 min to practise</span><button class="donebtn" data-done="state-updates" aria-pressed="false">Mark as done</button></div>
+ <div class="tldr"><h4>Say this in 30 seconds</h4><p><code>useState</code> gives a component memory that survives renders. Inside one render, the state value is a fixed snapshot: calling the setter doesn't change the variable you're holding, it schedules a new render with the new value. React batches all the updates from one event into a single render. When the next value depends on the previous one, pass an updater function (<code>setN(n => n + 1)</code>), which runs against the latest queued value. Objects and arrays in state must be replaced, never mutated, because React detects change by reference. And store the smallest state you can, then derive everything else during render.</p></div>
+
+ <section>
+  <h2 data-short="Intuition">Intuition: the photo and the order form</h2>
+  <div class="analogy">
+   <p>Each render is a <b>photograph</b> of your app. In the photo, <code>count</code> is 3. It stays 3 for the whole render, in every handler and every timer that photo created, even if the real count moves on. A photo can't change.</p>
+   <p>Calling <code>setCount</code> isn't editing the photo. It's filling in an <b>order form</b>: "next time, please use 4". React collects the forms from one event, then takes a fresh photo with the result.</p>
+   <p>An updater function, <code>setCount(c => c + 1)</code>, is a form that says "take whatever the latest number is and add one". Plain <code>setCount(count + 1)</code> says "use the number from the photo I'm holding, plus one". Three of those in a row all say the same thing.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="What">What it is</h2>
+  <p><code>const [value, setValue] = useState(initial)</code> returns the state for this component instance in the current render, and a setter. The initial value is used only on the first render. Each mounted instance has its own state, kept by React, not inside your function (the function is re-run on every render and its variables vanish).</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>Form</th><th>Means</th><th>Use when</th></tr></thead>
+   <tbody>
+    <tr><td><code>setX(5)</code></td><td>Replace with this value</td><td>The new value doesn't depend on the old</td></tr>
+    <tr><td><code>setX(x => x + 1)</code></td><td>Compute from the latest queued value</td><td>Next value depends on the previous one</td></tr>
+    <tr><td><code>useState(() => load())</code></td><td>Lazy initialiser: runs only on mount</td><td>The first value is expensive to compute</td></tr>
+   </tbody>
+  </table></div>
+  <p><b>Immutable update</b> means you never change an object or array that's in state. You build a new one with the change in it and pass that to the setter. Everything you don't change is shared with the old version, so copies are shallow and cheap.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Why">Why it works this way</h2>
+  <p>React decides whether to re-render by asking "is the new state a different value from the old?", using <code>Object.is</code>. For objects that is a reference check: one pointer comparison, however big the object is. Deep-comparing every state object on every update would be slow, so React asks you to make change visible by creating a new reference. That's the whole reason mutation is forbidden.</p>
+  <p>Immutability pays off elsewhere too. Old snapshots stay intact, so handlers and timers see consistent data, and features like undo, time-travel debugging and concurrent rendering work because past states are never altered. It's the same idea as <a href="/values-references">values and references in JavaScript</a>, and the same bug as aliasing in <a href="/py-references">Python</a>.</p>
+  <p>Batching exists because rendering is the expensive step. If one click calls three setters, rendering three times would be wasteful and could show half-finished states. React waits until the handler finishes, then renders once.</p>
+  <p>Why you should care: "why is my state stale" and "why didn't my UI update" are the two classic React bugs, and both come down to this page.</p>
+ </section>
+
+ <section>
+  <h2 data-short="How">How it works, step by step</h2>
+
+  <h3>1. State is a snapshot</h3>
+<pre><code class="language-jsx">import { useState } from "react";
+
+const seen = [];
+
+function Msg() {
+  const [msg, setMsg] = useState("hello");
+  function send() {
+    setTimeout(() =&gt; seen.push("timer saw: " + msg), 20);
+    setMsg("changed");
+  }
+  return &lt;div&gt;&lt;button onClick={send}&gt;send&lt;/button&gt;&lt;p&gt;{msg}&lt;/p&gt;&lt;/div&gt;;
+}
+
+render(&lt;Msg /&gt;);
+click("send");
+await wait(50);
+console.log(seen.join(), "|", text("p"));</code></pre>
+<pre class="out">timer saw: hello | changed</pre>
+  <p>The timer was created during the render where <code>msg</code> was <code>"hello"</code>, so it reads <code>"hello"</code> even though the screen already says <code>"changed"</code>. Each render has its own <code>msg</code>, its own handlers, its own timers. This is a <a href="/closures">closure</a> at work, and it's the root of stale-closure bugs in <a href="/use-effect">useEffect</a>.</p>
+<pre class="diagram">  render 1                      render 2
+  ┌──────────────────┐          ┌──────────────────┐
+  │ msg = "hello"    │          │ msg = "changed"  │
+  │ send() ► timer   │          │ send() ...       │
+  └────────┬─────────┘          └──────────────────┘
+           │
+           └─ the timer still sees render 1's msg: "hello"</pre>
+
+  <h3>2. Three plain updates add one</h3>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function Counter() {
+  const [n, setN] = useState(0);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; { setN(n + 1); setN(n + 1); setN(n + 1); }}&gt;plain&lt;/button&gt;
+      &lt;button onClick={() =&gt; { setN((c) =&gt; c + 1); setN((c) =&gt; c + 1); setN((c) =&gt; c + 1); }}&gt;updater&lt;/button&gt;
+      &lt;p&gt;{n}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Counter /&gt;);
+click("plain");
+console.log(text("p"));
+click("updater");
+console.log(text("p"));</code></pre>
+<pre class="out">1
+4</pre>
+  <p>Plain updates each say "set it to <code>0 + 1</code>", so three of them are the same instruction. The updater versions chain: 1, 2, 3 on top of the 1 already there, giving 4.</p>
+
+  <h3>3. How React processes the queue</h3>
+  <p>During a batch React just stores your calls in order. Before the next render it walks the queue: a plain value replaces the state, a function is called with the current state and its return value becomes the state. A tiny model of that:</p>
+<pre><code class="language-js">function makeState(initial) {
+  let state = initial;
+  const queue = [];
+  return {
+    set(valueOrFn) { queue.push(valueOrFn); },
+    flush() {                       // what React does before the next render
+      for (const item of queue) {
+        state = typeof item === "function" ? item(state) : item;
+      }
+      queue.length = 0;
+      return state;
+    },
+  };
+}
+
+const s = makeState(6);
+s.set(7);
+s.set((n) =&gt; n + 1);
+s.set((n) =&gt; n * 10);
+console.log(s.flush());</code></pre>
+<pre class="out">80
+</pre>
+  <p>The plain <code>7</code> sets the state to 7, then <code>+ 1</code> gives 8, then <code>* 10</code> gives 80. The state the component started with (6) was thrown away by the plain value. Prove it to yourself with the next one, which you can also run as a component:</p>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function Counter() {
+  const [n, setN] = useState(6);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; { setN(n + 5); setN((c) =&gt; c + 1); }}&gt;A&lt;/button&gt;
+      &lt;button onClick={() =&gt; { setN((c) =&gt; c + 1); setN(100); setN((c) =&gt; c * 2); }}&gt;B&lt;/button&gt;
+      &lt;p&gt;{n}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Counter /&gt;);
+click("A");
+console.log(text("p"));
+click("B");
+console.log(text("p"));</code></pre>
+<pre class="out">12
+200</pre>
+
+  <h3>4. Batching: one event, one render</h3>
+<pre><code class="language-jsx">import { useState } from "react";
+
+let renders = 0;
+
+function Form() {
+  renders++;
+  const [a, setA] = useState(0);
+  const [b, setB] = useState(0);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; { setA(a + 1); setB(b + 1); }}&gt;both&lt;/button&gt;
+      &lt;button onClick={() =&gt; setTimeout(() =&gt; { setA((x) =&gt; x + 1); setB((x) =&gt; x + 1); }, 10)}&gt;later&lt;/button&gt;
+      &lt;p&gt;{a}-{b}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Form /&gt;);
+console.log("mount", renders);
+click("both");
+console.log("after both", renders, text("p"));
+click("later");
+await wait(30);
+console.log("after later", renders, text("p"));</code></pre>
+<pre class="out">mount 1
+after both 2 1-1
+after later 3 2-2</pre>
+  <p>Two setters in one handler cost one render. Since React 18, updates inside timers, promises and other callbacks are batched the same way (older versions only batched inside React event handlers). If two pieces of state always change together, consider putting them in one object or a reducer, which also stops you from ever showing one updated and the other stale.</p>
+
+  <h3>5. Objects: replace, don't edit</h3>
+<pre><code class="language-jsx">import { useState } from "react";
+
+const original = { name: "Asha", address: { city: "Pune", zip: "411001" } };
+let latest;
+
+function Profile() {
+  const [user, setUser] = useState(original);
+  latest = user;
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setUser({ ...user, name: "Ravi" })}&gt;rename&lt;/button&gt;
+      &lt;button onClick={() =&gt; setUser({ ...user, address: { ...user.address, city: "Goa" } })}&gt;move&lt;/button&gt;
+      &lt;p&gt;{user.name}, {user.address.city}, {user.address.zip}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Profile /&gt;);
+click("rename");
+click("move");
+console.log(text("p"));
+console.log(original.name, original.address.city);
+console.log(latest.address === original.address);</code></pre>
+<pre class="out">Ravi, Goa, 411001
+Asha Pune
+false</pre>
+  <p>Spread (<code>{...user}</code>) copies one level. For a nested change you copy every level on the path down to it: the user, then the address. The original object is untouched. Anything off that path, like <code>zip</code>, is shared between old and new versions.</p>
+<pre class="diagram">  old user ──► { name: "Asha", address ─┐ }
+                                         ▼
+                         { city: "Pune", zip: "411001" }
+
+  new user ──► { name: "Asha", address ─► { city: "Goa", zip: "411001" } }
+
+  Changed path (user ► address) is copied. Everything else is reused.</pre>
+
+  <h3>6. Arrays: add, remove, update</h3>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function Todos() {
+  const [items, setItems] = useState([
+    { id: 1, text: "milk", done: false },
+    { id: 2, text: "eggs", done: false },
+  ]);
+  const add = () =&gt; setItems([...items, { id: items.length + 1, text: "tea", done: false }]);
+  const remove = (id) =&gt; setItems(items.filter((t) =&gt; t.id !== id));
+  const toggle = (id) =&gt; setItems(items.map((t) =&gt; (t.id === id ? { ...t, done: !t.done } : t)));
+  return (
+    &lt;div&gt;
+      &lt;button onClick={add}&gt;add&lt;/button&gt;
+      &lt;button onClick={() =&gt; remove(1)}&gt;remove milk&lt;/button&gt;
+      &lt;button onClick={() =&gt; toggle(2)}&gt;toggle eggs&lt;/button&gt;
+      &lt;p&gt;{items.map((t) =&gt; (t.done ? "[x]" : "[ ]") + t.text).join(" ")}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Todos /&gt;);
+console.log(text("p"));
+click("add");
+console.log(text("p"));
+click("toggle eggs");
+console.log(text("p"));
+click("remove milk");
+console.log(text("p"));</code></pre>
+<pre class="out">[ ]milk [ ]eggs
+[ ]milk [ ]eggs [ ]tea
+[ ]milk [x]eggs [ ]tea
+[x]eggs [ ]tea</pre>
+  <p>Keep a small cheat sheet in your head:</p>
+  <div class="tbl"><table class="stack">
+   <thead><tr><th>You want to</th><th>Avoid (mutates)</th><th>Use (returns new)</th></tr></thead>
+   <tbody>
+    <tr><td>Add</td><td><code>push</code>, <code>unshift</code></td><td><code>[...arr, x]</code>, <code>[x, ...arr]</code></td></tr>
+    <tr><td>Remove</td><td><code>splice</code>, <code>pop</code>, <code>shift</code></td><td><code>filter</code></td></tr>
+    <tr><td>Replace or update</td><td><code>arr[i] = x</code>, <code>item.done = true</code></td><td><code>map</code> (return a copy of the changed item)</td></tr>
+    <tr><td>Sort or reverse</td><td><code>sort</code>, <code>reverse</code></td><td>copy first: <code>[...arr].sort()</code>, or <code>toSorted</code>, <code>toReversed</code></td></tr>
+   </tbody>
+  </table></div>
+  <p>Note that <code>items.length + 1</code> as an id is fine for a demo and wrong in real code: after a removal it can repeat an id. Use a counter or a generated id. Why this matters is in <a href="/keys-reconciliation">Keys and reconciliation</a>.</p>
+
+  <h3>7. Derive, don't duplicate</h3>
+  <p>Anything you can compute from existing state or props shouldn't be state. Two copies of the same truth drift apart.</p>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function Search() {
+  const [items, setItems] = useState(["apple", "avocado", "banana"]);
+  const [query, setQuery] = useState("");
+  const shown = items.filter((i) =&gt; i.includes(query));   // derived each render
+  return (
+    &lt;div&gt;
+      &lt;input aria-label="q" value={query} onChange={(e) =&gt; setQuery(e.target.value)} /&gt;
+      &lt;button onClick={() =&gt; setItems([...items, "apricot"])}&gt;add apricot&lt;/button&gt;
+      &lt;p&gt;{shown.join(",")}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Search /&gt;);
+type("q", "ap");
+click("add apricot");
+console.log(text("p"));</code></pre>
+<pre class="out">apple,apricot</pre>
+  <p>Store the list and the query. Compute the filtered list while rendering. It's a plain loop over the data, and it's always in sync. Reach for <code>useMemo</code> only if profiling shows the calculation is slow (see <a href="/memoization">memoisation</a>). Also never copy a prop into state "to edit it" unless you truly want a draft that ignores later prop changes.</p>
+
+  <h3>8. Lazy initial state</h3>
+<pre><code class="language-jsx">import { useState } from "react";
+
+let calls = 0;
+function expensive() { calls++; return [1, 2, 3]; }
+
+function Eager() {
+  const [x, setX] = useState(expensive());        // runs on every render
+  return &lt;button onClick={() =&gt; setX([...x, 4])}&gt;E {x.length}&lt;/button&gt;;
+}
+function Lazy() {
+  const [x, setX] = useState(() =&gt; expensive());  // runs once, on mount
+  return &lt;button onClick={() =&gt; setX([...x, 4])}&gt;L {x.length}&lt;/button&gt;;
+}
+
+render(&lt;Eager /&gt;);
+click("E 3"); click("E 4");
+console.log("eager calls:", calls);
+calls = 0;
+render(&lt;Lazy /&gt;);
+click("L 3"); click("L 4");
+console.log("lazy calls:", calls);</code></pre>
+<pre class="out">eager calls: 3
+lazy calls: 1</pre>
+  <p>With <code>useState(expensive())</code> the result is ignored after the first render but the work is still done each time. Pass a function instead (do not call it). Handy for reading <code>localStorage</code> or building a big initial structure.</p>
+ </section>
+
+ <section>
+  <h2 data-short="Gotchas">Gotchas</h2>
+  <div class="gotchas">
+   <div class="g"><h4>Reading state right after setting it</h4>
+    <p><code>setN(n + 1); console.log(n)</code> logs the old value. The variable is the render's snapshot. If you need the new value, compute it into a local variable first and use that for both the setter and what comes next. Exercise 1.</p></div>
+   <div class="g"><h4>Mutating, then setting the same object</h4>
+    <p><code>user.visits++; setUser(user)</code> passes the same reference, so React bails out. Or worse, it works by accident because something else re-rendered. Always build a new object. Exercise 6.</p></div>
+   <div class="g"><h4><code>sort</code>, <code>reverse</code> and <code>splice</code> mutate</h4>
+    <p>They change the array in place. Sorting state directly also changes any other variable pointing to that array. Copy first. Exercise 5.</p></div>
+   <div class="g"><h4>Spread is shallow</h4>
+    <p><code>{...user}</code> makes a new top-level object, but <code>user.address</code> is still the old one. Changing <code>copy.address.city</code> edits the original. Copy each level on the path.</p></div>
+   <div class="g"><h4>A function value in state gets called</h4>
+    <p><code>setHandler(myFn)</code> treats <code>myFn</code> as an updater and calls it. To store a function, wrap it: <code>setHandler(() => myFn)</code>. The same applies to the initial value, which is why lazy initialisation uses a function.</p></div>
+   <div class="g"><h4>Duplicated and copied state</h4>
+    <p>A filtered list, a total or a <code>fullName</code> kept in state goes stale the moment its source changes. Compute it in render. Exercise 7.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Where">Where it shows up</h2>
+  <div class="where">
+   <div class="w"><h4>In React apps</h4><ul>
+    <li>Every form, toggle, modal and list. <a href="/forms">Forms</a> are mostly state updates plus validation.</li>
+    <li>Reducers (<code>useReducer</code>, Redux Toolkit) are the same rule: return a new object, never edit the old one. Redux Toolkit uses Immer so you can write "mutating" code that is turned into immutable updates.</li>
+    <li>Setters inside <code>useEffect</code> callbacks and timers should usually use the updater form, to avoid stale snapshots (<a href="/use-effect">useEffect</a>).</li>
+   </ul></div>
+   <div class="w"><h4>DSA</h4><ul>
+    <li>Persistent data structures share unchanged parts between versions. Updating a nested path as in step 5 is path copying on a tree.</li>
+    <li>The same aliasing trap in Python is in <a href="/py-references">Names, references and mutability</a>.</li>
+   </ul></div>
+   <div class="w"><h4>LLD / machine coding</h4><ul>
+    <li>Todo list, cart, kanban board, tic-tac-toe: all are "list or grid of objects in state, update one item". Practise add, remove, update and toggle with <code>map</code> and <code>filter</code> until they're automatic.</li>
+    <li>Interviewers check whether you mutate state, derive values and use functional updates in async code.</li>
+   </ul></div>
+   <div class="w"><h4>HLD</h4><ul>
+    <li>Immutable snapshots resemble event sourcing and database MVCC: new versions instead of in-place edits, so readers never see half-finished writes.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-short="Resources">Best resources</h2>
+  <ul class="res">
+   <li class="pick"><span class="tag read">Read</span><a href="https://react.dev/learn/state-as-a-snapshot">State as a Snapshot</a><span>The mental model for this whole topic, with the "setTimeout sees old state" example.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/learn/queueing-a-series-of-state-updates">Queueing a Series of State Updates</a><span>Batching and updater functions, including the 5 + 1 style puzzles interviewers like.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/learn/updating-objects-in-state">Updating Objects in State</a><span>Spread, nested updates and why mutation breaks things.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/learn/updating-arrays-in-state">Updating Arrays in State</a><span>The add, remove, replace, insert and sort recipes in one place.</span></li>
+   <li><span class="tag read">Read</span><a href="https://react.dev/learn/choosing-the-state-structure">Choosing the State Structure</a><span>Avoiding duplicated and contradictory state, with derived values.</span></li>
+  </ul>
+ </section>
+
+ <section>
+  <h2 data-short="Practice">Practice</h2>
+  <h3>Predict the output</h3>
+  <div class="ex"><h4>1. Log, then updater</h4>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function Counter() {
+  const [n, setN] = useState(0);
+  function handle() {
+    setN(n + 1);
+    console.log("logged:", n);
+    setN((c) =&gt; c + 10);
+  }
+  return &lt;button onClick={handle}&gt;n = {n}&lt;/button&gt;;
+}
+
+render(&lt;Counter /&gt;);
+click("n = 0");
+console.log(text());</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">logged: 0
+n = 11</pre>
+    <p>The log shows the snapshot value, 0. The queue is "set to 1", then "add 10 to the latest", so the state ends at 11.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>2. Same component twice</h4>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function Like({ label }) {
+  const [liked, setLiked] = useState(false);
+  return &lt;button onClick={() =&gt; setLiked(true)}&gt;{label}: {String(liked)}&lt;/button&gt;;
+}
+
+render(&lt;div&gt;&lt;Like label="A" /&gt;&lt;Like label="B" /&gt;&lt;/div&gt;);
+click("A: false");
+console.log(text());</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">A: trueB: false</pre>
+    <p>State belongs to each instance of a component, not to the function. The two <code>Like</code>s don't share anything. (Buttons print with no space between them, as <code>text()</code> doesn't add one.)</p>
+   </div></details></div>
+
+  <div class="ex"><h4>3. Three setters, how many renders?</h4>
+<pre><code class="language-jsx">import { useState } from "react";
+
+let renders = 0;
+
+function Box() {
+  renders++;
+  const [a, setA] = useState(0);
+  return &lt;button onClick={() =&gt; { setA(1); setA(1); setA(a + 1); }}&gt;a = {a}&lt;/button&gt;;
+}
+
+render(&lt;Box /&gt;);
+click("a = 0");
+console.log(renders, text());</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">2 a = 1</pre>
+    <p>The mount is render 1. The three updates are batched into a single render (2), and all three said "1".</p>
+   </div></details></div>
+
+  <div class="ex"><h4>4. Eager vs lazy</h4>
+   <p>Using step 8's code, how many times does <code>expensive</code> run in <code>Eager</code> after the mount plus two clicks, and in <code>Lazy</code>? Why?</p>
+   <details class="ans"><summary>Show answer</summary><div>
+    <p>Eager: 3 (mount plus two re-renders, since the argument expression is evaluated every render). Lazy: 1, because React calls the initialiser function only on mount.</p>
+   </div></details></div>
+
+  <h3>Fix the bug</h3>
+  <div class="ex"><h4>5. Sorting makes the list jump, then lie</h4>
+<pre><code class="language-jsx">import { useState } from "react";
+
+const people = [{ id: 1, name: "Zed" }, { id: 2, name: "Amy" }, { id: 3, name: "Bob" }];
+
+function Sorter() {
+  const [list, setList] = useState(people);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; { list.sort((a, b) =&gt; a.name.localeCompare(b.name)); setList(list); }}&gt;sort&lt;/button&gt;
+      &lt;p&gt;{list.map((p) =&gt; p.name).join(",")}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Sorter /&gt;);
+click("sort");
+console.log(text("p"), "|", people.map((p) =&gt; p.name).join(","));   // expected Amy,Bob,Zed | Zed,Amy,Bob</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">Zed,Amy,Bob | Amy,Bob,Zed</pre>
+    <p>Two bugs in one. <code>sort</code> sorted the original <code>people</code> array in place (the one passed to <code>useState</code>), and passing the same array to the setter makes React bail out, so the screen didn't change. Sort a copy:</p>
+<pre><code class="language-jsx">import { useState } from "react";
+
+const people = [{ id: 1, name: "Zed" }, { id: 2, name: "Amy" }, { id: 3, name: "Bob" }];
+
+function Sorter() {
+  const [list, setList] = useState(people);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setList([...list].sort((a, b) =&gt; a.name.localeCompare(b.name)))}&gt;sort&lt;/button&gt;
+      &lt;p&gt;{list.map((p) =&gt; p.name).join(",")}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Sorter /&gt;);
+click("sort");
+console.log(text("p"), "|", people.map((p) =&gt; p.name).join(","));</code></pre>
+<pre class="out">Amy,Bob,Zed | Zed,Amy,Bob</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>6. The visit counter that stays at zero</h4>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function Profile() {
+  const [user, setUser] = useState({ name: "Asha", visits: 0 });
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; { user.visits++; setUser(user); }}&gt;visit&lt;/button&gt;
+      &lt;p&gt;{user.name}: {user.visits}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Profile /&gt;);
+click("visit");
+click("visit");
+console.log(text("p"));   // expected Asha: 2</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">Asha: 0</pre>
+    <p>Same reference, so no re-render (see <a href="/react-rendering">How React renders</a>). Fix with a new object:</p>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function Profile() {
+  const [user, setUser] = useState({ name: "Asha", visits: 0 });
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setUser((u) =&gt; ({ ...u, visits: u.visits + 1 }))}&gt;visit&lt;/button&gt;
+      &lt;p&gt;{user.name}: {user.visits}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Profile /&gt;);
+click("visit");
+click("visit");
+console.log(text("p"));</code></pre>
+<pre class="out">Asha: 2</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>7. The filter that forgets new items</h4>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function Search() {
+  const [items, setItems] = useState(["apple", "avocado", "banana"]);
+  const [query, setQuery] = useState("");
+  const [shown, setShown] = useState(items);        // a second copy of the truth
+  return (
+    &lt;div&gt;
+      &lt;input aria-label="q" value={query} onChange={(e) =&gt; {
+        setQuery(e.target.value);
+        setShown(items.filter((i) =&gt; i.includes(e.target.value)));
+      }} /&gt;
+      &lt;button onClick={() =&gt; setItems([...items, "apricot"])}&gt;add apricot&lt;/button&gt;
+      &lt;p&gt;{shown.join(",")}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Search /&gt;);
+type("q", "ap");
+click("add apricot");
+console.log(text("p"));   // expected apple,apricot</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">apple
+</pre>
+    <p><code>shown</code> was computed when you typed and never again, so adding an item doesn't reach it. Delete the copy and derive it:</p>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function Search() {
+  const [items, setItems] = useState(["apple", "avocado", "banana"]);
+  const [query, setQuery] = useState("");
+  const shown = items.filter((i) =&gt; i.includes(query));
+  return (
+    &lt;div&gt;
+      &lt;input aria-label="q" value={query} onChange={(e) =&gt; setQuery(e.target.value)} /&gt;
+      &lt;button onClick={() =&gt; setItems([...items, "apricot"])}&gt;add apricot&lt;/button&gt;
+      &lt;p&gt;{shown.join(",")}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Search /&gt;);
+type("q", "ap");
+click("add apricot");
+console.log(text("p"));</code></pre>
+<pre class="out">apple,apricot</pre>
+   </div></details></div>
+
+  <div class="ex"><h4>8. "Add 3" adds 1</h4>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function Counter() {
+  const [n, setN] = useState(0);
+  function addThree() {
+    for (let i = 0; i &lt; 3; i++) setN(n + 1);
+  }
+  return &lt;div&gt;&lt;button onClick={addThree}&gt;add 3&lt;/button&gt;&lt;p&gt;{n}&lt;/p&gt;&lt;/div&gt;;
+}
+
+render(&lt;Counter /&gt;);
+click("add 3");
+console.log(text("p"));   // expected 3</code></pre>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre class="out">1</pre>
+    <p>Three identical "set to 1" instructions. Use the updater form so each one builds on the last:</p>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function Counter() {
+  const [n, setN] = useState(0);
+  function addThree() {
+    for (let i = 0; i &lt; 3; i++) setN((c) =&gt; c + 1);
+  }
+  return &lt;div&gt;&lt;button onClick={addThree}&gt;add 3&lt;/button&gt;&lt;p&gt;{n}&lt;/p&gt;&lt;/div&gt;;
+}
+
+render(&lt;Counter /&gt;);
+click("add 3");
+console.log(text("p"));</code></pre>
+<pre class="out">3</pre>
+   </div></details></div>
+
+  <h3>Build from scratch</h3>
+  <div class="ex"><h4>9. A shopping cart</h4>
+   <p>Build a <code>Cart</code> with "+ pen" (10), "+ book" (120) and "- pen" buttons. Adding an existing item raises its quantity, "- pen" lowers it and removes the line at zero, and the total is derived, not stored. Log a few clicks to prove it.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-jsx">import { useState } from "react";
+
+function Cart() {
+  const [lines, setLines] = useState([]);
+  const add = (sku, price) =&gt;
+    setLines((ls) =&gt;
+      ls.some((l) =&gt; l.sku === sku)
+        ? ls.map((l) =&gt; (l.sku === sku ? { ...l, qty: l.qty + 1 } : l))
+        : [...ls, { sku, price, qty: 1 }]
+    );
+  const dec = (sku) =&gt;
+    setLines((ls) =&gt;
+      ls
+        .map((l) =&gt; (l.sku === sku ? { ...l, qty: l.qty - 1 } : l))
+        .filter((l) =&gt; l.qty &gt; 0)
+    );
+  const total = lines.reduce((sum, l) =&gt; sum + l.price * l.qty, 0);   // derived
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; add("pen", 10)}&gt;+ pen&lt;/button&gt;
+      &lt;button onClick={() =&gt; add("book", 120)}&gt;+ book&lt;/button&gt;
+      &lt;button onClick={() =&gt; dec("pen")}&gt;- pen&lt;/button&gt;
+      &lt;p className="lines"&gt;{lines.map((l) =&gt; `${l.sku}x${l.qty}`).join(" ") || "empty"}&lt;/p&gt;
+      &lt;p className="total"&gt;Total: {total}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+render(&lt;Cart /&gt;);
+click("+ pen"); click("+ pen"); click("+ book");
+console.log(text(".lines"), "|", text(".total"));
+click("- pen"); click("- pen");
+console.log(text(".lines"), "|", text(".total"));</code></pre>
+<pre class="out">penx2 bookx1 | Total: 140
+bookx1 | Total: 120</pre>
+    <p>Each update is an updater function that returns a new array with <code>map</code>, <code>filter</code> or spread. The <code>total</code> is computed in render, so it can never disagree with the lines.</p>
+   </div></details></div>
+
+  <div class="ex"><h4>10. An immutable <code>updateIn</code> helper</h4>
+   <p>Write <code>updateIn(obj, path, fn)</code> that returns a new copy of a nested structure with <code>fn</code> applied at the path (keys and array indices), copying only along the path. Show that untouched branches are the same objects.</p>
+   <details class="ans"><summary>Show answer</summary><div>
+<pre><code class="language-js">function updateIn(obj, path, fn) {
+  if (path.length === 0) return fn(obj);
+  const [head, ...rest] = path;
+  const child = updateIn(obj[head], rest, fn);
+  if (Array.isArray(obj)) {
+    const copy = obj.slice();
+    copy[head] = child;
+    return copy;
+  }
+  return { ...obj, [head]: child };
+}
+
+const state = {
+  user: { name: "Asha", address: { city: "Pune" } },
+  todos: [{ id: 1, done: false }, { id: 2, done: false }],
+};
+const next = updateIn(state, ["todos", 1, "done"], () =&gt; true);
+console.log(next.todos[1].done, state.todos[1].done);
+console.log(next.user === state.user, next.todos === state.todos, next.todos[0] === state.todos[0]);
+const moved = updateIn(state, ["user", "address", "city"], (c) =&gt; c.toUpperCase());
+console.log(moved.user.address.city, state.user.address.city, moved.todos === state.todos);</code></pre>
+<pre class="out">true false
+true false true
+PUNE Pune true</pre>
+    <p>The todos array and the second todo are new. The first todo and the whole <code>user</code> branch are reused, which is why immutable updates are cheap, and why a <code>React.memo</code> child that receives <code>user</code> can skip re-rendering. This is what Immer does for you with a friendlier syntax.</p>
+   </div></details></div>
+ </section>
+
+ <section>
+  <h2 data-short="Interview">Interview questions</h2>
+  <div class="qa"><h4>I call setCount(count + 1) three times. What's the result, and how do you fix it?</h4>
+   <div class="say"><b>Say this:</b> "It goes up by one, because all three calls use the same <code>count</code> from the current render's snapshot. I'd use the updater form, <code>setCount(c => c + 1)</code>, which React runs against the latest queued value, so three calls add three."</div>
+   <p class="fu"><b>Follow-up:</b> "Why not always use the updater?" You can. It's required when the next value depends on the previous one, especially in timers and effects. For a plain "set to this" it makes no difference.</p></div>
+  <div class="qa"><h4>Why can't you mutate state directly?</h4>
+   <div class="say"><b>Say this:</b> "React decides whether state changed by comparing references with <code>Object.is</code>. If I mutate an object and pass the same reference, React sees no change and skips the render, so the UI goes stale. Mutation also breaks snapshots held by handlers, memoisation and anything relying on old values. I create a new object or array with spread, <code>map</code> or <code>filter</code> instead."</div></div>
+  <div class="qa"><h4>What is batching?</h4>
+   <div class="say"><b>Say this:</b> "React groups several state updates made in the same tick into one re-render, instead of rendering after each setter. Since React 18 that applies everywhere: event handlers, timers, promises. It avoids wasted work and avoids rendering inconsistent in-between states."</div>
+   <p class="fu"><b>Follow-up:</b> "Can you opt out?" There's <code>flushSync</code> from <code>react-dom</code> to force a synchronous render, but it's rarely needed.</p></div>
+  <div class="qa"><h4>Why does my handler log the old value after setState?</h4>
+   <div class="say"><b>Say this:</b> "State is a snapshot per render. The setter schedules the next render, it doesn't change the variable in the running function. The handler is a closure over that render's value. If I need the new value now, I compute it into a local and use it for both the setter and the next line."</div></div>
+  <div class="qa"><h4>What is derived state and why prefer it?</h4>
+   <div class="say"><b>Say this:</b> "It's a value I can compute from existing state or props, like a filtered list or a total. I calculate it during render instead of storing it, so there's a single source of truth and nothing to keep in sync. I only memoise it if profiling shows it's expensive."</div>
+   <p class="fu"><b>Follow-up:</b> "When is copying a prop into state OK?" When it's an intentional draft, like an edit form's initial values, and you accept that later prop changes won't update it (or you reset it with a key, see <a href="/keys-reconciliation">Keys and reconciliation</a>).</p></div>
+ </section>
+ <aside class="ask"><b>Missing something, or spotted a mistake?</b> <a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic or report it →</a></aside>
+<div class="pager"></div>
+</article>
+<footer class="foot"><span>Study hub · free full-stack interview prep</span><nav aria-label="Site"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="https://forms.gle/eSCR5EKRYJ2NFTyT8" target="_blank" rel="noopener">Request a topic</a><a href="https://github.com/hc011/js-react-study-hub" rel="noopener">GitHub</a></nav></footer>
+</main>
+</div>
+
+<button class="edfab" id="edOpen" aria-label="Open the code editor and notes">{ } Editor</button>
+<aside class="ed" id="ed" hidden aria-label="Code editor and notes">
+ <div class="edhead">
+  <div class="edtabs" role="tablist"><button role="tab" id="tabCode" aria-selected="true">Code</button><button role="tab" id="tabNotes" aria-selected="false">Notes</button></div>
+  <div class="edwho"><b id="edTopic">General</b><small id="edSave">Saved automatically</small></div>
+  <button class="edx" id="edClose" aria-label="Close the editor">✕</button>
+ </div>
+ <div class="edpane" id="paneCode">
+  <div class="edbar"><button id="edRun" class="primary">▶ Run</button><select id="edLang" aria-label="Language"><option value="js">JavaScript</option><option value="ts">TypeScript</option><option value="jsx">React (JSX)</option><option value="tsx">React (TSX)</option><option value="py">Python</option><option value="sql">SQL (Postgres)</option></select><span class="kbd">Ctrl + Enter</span><button id="edClearOut">Clear output</button><button id="edWipe">Clear code</button></div>
+  <div class="edcm" id="edCM"><textarea id="edText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>
+  <div class="edprev" id="edPrev" hidden></div>
+  <div class="edout" id="edOut" aria-live="polite"><div class="info">Output shows here. Pick a language above: JavaScript, TypeScript, React (with a live preview), Python or SQL (a real Postgres). Everything runs in your browser; Python, Postgres and React load on their first run.</div></div>
+ </div>
+ <div class="edpane" id="paneNotes" hidden>
+  <div class="notehint">Notes for this topic: terms you couldn't explain, mistakes you made, things to revise.</div>
+  <textarea id="edNotes" aria-label="Notes"></textarea>
+ </div>
+</aside>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>try { Prism.plugins.autoloader.languages_path = "https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/"; } catch (e) {}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
