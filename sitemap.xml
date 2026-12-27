@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://js-react-study-hub.vercel.app/</loc><lastmod>2026-12-26</lastmod></url>
-<url><loc>https://js-react-study-hub.vercel.app/map</loc><lastmod>2026-12-26</lastmod></url>
-<url><loc>https://js-react-study-hub.vercel.app/about</loc><lastmod>2026-12-26</lastmod></url>
-<url><loc>https://js-react-study-hub.vercel.app/privacy</loc><lastmod>2026-12-26</lastmod></url>
-<url><loc>https://js-react-study-hub.vercel.app/contact</loc><lastmod>2026-12-26</lastmod></url>
+<url><loc>https://js-react-study-hub.vercel.app/</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://js-react-study-hub.vercel.app/map</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://js-react-study-hub.vercel.app/about</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://js-react-study-hub.vercel.app/privacy</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://js-react-study-hub.vercel.app/contact</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://js-react-study-hub.vercel.app/dsa-problems</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://js-react-study-hub.vercel.app/scope-hoisting</loc><lastmod>2026-12-16</lastmod></url>
 <url><loc>https://js-react-study-hub.vercel.app/closures</loc><lastmod>2026-12-16</lastmod></url>
 <url><loc>https://js-react-study-hub.vercel.app/this-keyword</loc><lastmod>2026-12-16</lastmod></url>

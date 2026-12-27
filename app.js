@@ -128,6 +128,7 @@ const SH_TOPICS = [
  { id: "beh-questions", t: "Questions to ask, salary and offers", s: "beh", c: "Good questions for each round, talking about notice periods and CTC, and comparing offers.", pre: ["beh-intro"], rel: [] },
 ];
 const SH_WRITTEN = ["scope-hoisting", "closures", "this-keyword", "event-loop", "promises-async", "values-references", "equality-coercion", "prototypes", "debounce-throttle", "abort-fetch", "react-rendering", "state-updates", "keys-reconciliation", "use-effect", "use-ref", "memoization", "custom-hooks", "forms", "context-state", "data-fetching", "error-suspense", "performance", "testing", "react-19", "ts-narrowing", "ts-generics", "ts-utility", "ts-react", "py-references", "py-decorators", "py-iterators", "py-context-managers", "py-classes", "py-typing", "py-stdlib-dsa", "py-errors", "py-concurrency", "py-asyncio", "py-testing", "py-packaging", "fa-basics", "fa-depends", "fa-async", "fa-auth", "fa-db", "fa-realtime", "fa-testing", "fa-deploy", "sql-joins", "sql-windows", "db-schema", "db-indexes", "db-transactions", "db-locks", "db-n-plus-one", "db-scaling", "redis-caching", "web-http", "web-auth", "web-cors", "web-realtime", "web-api-design", "web-caching", "hld-basics", "hld-scaling", "hld-caching", "hld-data", "hld-queues", "hld-consistency", "hld-rate-limit", "hld-url-shortener", "hld-chat", "lld-framework", "lld-solid", "lld-lru", "lld-rate-limiter", "lld-state-machine", "lld-elevator", "lld-concurrency", "dsa-complexity", "dsa-hashing", "dsa-two-pointers", "dsa-sliding-window", "dsa-stack", "dsa-binary-search", "dsa-linked-list", "dsa-trees", "dsa-heaps", "dsa-graphs", "dsa-backtracking", "dsa-dp", "dsa-intervals-greedy", "dsa-tries", "ops-git", "ops-linux", "ops-docker", "ops-cicd", "ops-cloud", "ops-observability", "sec-owasp", "sec-auth-pitfalls", "ai-llm-apis", "ai-rag", "ai-coding", "beh-star", "beh-intro", "beh-questions"];
+const SH_PROBLEMS = 99;
 const SH_EXCOUNT = {"scope-hoisting": 9, "closures": 11, "this-keyword": 11, "event-loop": 12, "py-references": 9, "py-decorators": 8, "py-asyncio": 8, "ai-coding": 8, "ai-llm-apis": 7, "ai-rag": 7, "beh-intro": 8, "beh-questions": 8, "beh-star": 9, "db-indexes": 9, "db-locks": 7, "db-n-plus-one": 10, "db-scaling": 8, "db-schema": 10, "db-transactions": 9, "redis-caching": 9, "sql-joins": 10, "sql-windows": 10, "dsa-backtracking": 9, "dsa-binary-search": 10, "dsa-complexity": 9, "dsa-dp": 9, "dsa-graphs": 10, "dsa-hashing": 10, "dsa-heaps": 10, "dsa-intervals-greedy": 10, "dsa-linked-list": 10, "dsa-sliding-window": 10, "dsa-stack": 10, "dsa-trees": 10, "dsa-tries": 9, "dsa-two-pointers": 10, "fa-async": 9, "fa-auth": 10, "fa-basics": 9, "fa-db": 10, "fa-depends": 9, "fa-deploy": 9, "fa-realtime": 9, "fa-testing": 7, "hld-basics": 7, "hld-caching": 7, "hld-chat": 7, "hld-consistency": 8, "hld-data": 7, "hld-queues": 7, "hld-rate-limit": 7, "hld-scaling": 7, "hld-url-shortener": 7, "abort-fetch": 10, "debounce-throttle": 10, "equality-coercion": 9, "promises-async": 9, "prototypes": 9, "values-references": 9, "lld-concurrency": 7, "lld-elevator": 7, "lld-framework": 7, "lld-lru": 7, "lld-rate-limiter": 7, "lld-solid": 8, "lld-state-machine": 7, "ops-cicd": 8, "ops-cloud": 7, "ops-docker": 8, "ops-git": 9, "ops-linux": 8, "ops-observability": 8, "py-classes": 10, "py-concurrency": 10, "py-context-managers": 10, "py-errors": 10, "py-iterators": 10, "py-packaging": 10, "py-stdlib-dsa": 10, "py-testing": 10, "py-typing": 10, "context-state": 10, "custom-hooks": 10, "data-fetching": 8, "error-suspense": 9, "forms": 10, "keys-reconciliation": 8, "memoization": 8, "performance": 9, "react-19": 8, "react-rendering": 9, "state-updates": 10, "testing": 9, "use-effect": 9, "use-ref": 8, "sec-auth-pitfalls": 8, "sec-owasp": 7, "ts-generics": 8, "ts-narrowing": 8, "ts-react": 7, "ts-utility": 8, "web-api-design": 7, "web-auth": 9, "web-caching": 7, "web-cors": 9, "web-http": 9, "web-realtime": 7};
 {
 /* ---------- topics (from the curriculum script) ---------- */
@@ -1132,7 +1133,7 @@ const ago = (at) => { const n = dayDiff(at); return n <= 0 ? "today" : n === 1 ?
 
 /* ---------- saved state (browser first, account when available) ---------- */
 const SKEY = "studyhub.state.v2";
-const blank = () => ({ v: 2, updatedAt: 0, done: [], solved: [], last: null, days: [], skin: null });
+const blank = () => ({ v: 2, updatedAt: 0, done: [], solved: [], last: null, days: [], skin: null, prob: {} });
 function norm(o) {
   const s = blank();
   if (!o || typeof o !== "object") return s;
@@ -1140,6 +1141,10 @@ function norm(o) {
   s.updatedAt = Number(o.updatedAt) || 0;
   s.last = o.last && typeof o.last.id === "string" ? { id: o.last.id, at: Number(o.last.at) || 0 } : null;
   s.skin = typeof o.skin === "string" ? o.skin : null;
+  /* problem list: key -> { d: done, n: note, at: last change } */
+  if (o.prob && typeof o.prob === "object") for (const [k, v] of Object.entries(o.prob)) {
+    if (/^[a-z0-9]{1,12}$/.test(k) && v && typeof v === "object") s.prob[k] = { d: v.d ? 1 : 0, n: typeof v.n === "string" ? v.n.slice(0, 4000) : "", at: Number(v.at) || 0 };
+  }
   return s;
 }
 let state = blank();
@@ -1161,6 +1166,7 @@ function merge(remote, local) {
   m.days = union(remote.days, local.days).sort();
   m.last = !remote.last ? local.last : !local.last ? remote.last : (local.last.at >= remote.last.at ? local.last : remote.last);
   m.skin = local.skin || remote.skin;
+  for (const src of [remote.prob, local.prob]) for (const [k, v] of Object.entries(src)) if (!m.prob[k] || v.at >= m.prob[k].at) m.prob[k] = v;
   m.updatedAt = Date.now();
   return m;
 }
@@ -1292,7 +1298,8 @@ function drawConns() {
   $$("[data-path]").forEach((el) => { if (byId[el.dataset.path]) el.innerHTML = pathHTML(el.dataset.path); });
   $$(".links a").forEach((a) => { const t = byId[(a.getAttribute("href") || "").replace(/^[#/]/, "")]; if (t) a.classList.toggle("soon", !t.r); });
 }
-const openGroups = new Set(["js", "py"]);
+const openGroups = new Set(PAGE === "dsa-problems" ? ["dsa"] : ["js", "py"]);
+const probDone = () => Object.values(state.prob).filter((x) => x.d).length;
 function drawNav() {
   const cur = byId[PAGE];
   if (cur) openGroups.add(cur.s);
@@ -1300,6 +1307,7 @@ function drawNav() {
     const list = T.filter((x) => x.s === k);
     const n = list.filter((x) => state.done.includes(x.id)).length;
     return `<details class="grp-d" data-s="${k}" ${openGroups.has(k) ? "open" : ""}><summary class="grp">${name}<span>${n}/${list.length}</span></summary>` +
+      (k === "dsa" ? `<a href="/dsa-problems" class="plink" data-id="dsa-problems"><i></i>Problem list<em>${probDone()}/${SH_PROBLEMS}</em></a>` : "") +
       list.map((x) => `<a href="${U(x.id)}" class="${cls(x)}" data-id="${x.id}"><i></i>${esc(x.t)}</a>`).join("") + "</details>";
   }).join("");
   if ($("#metro")) $("#metro").innerHTML = Object.entries(S).map(([k, name]) => {
@@ -1308,6 +1316,7 @@ function drawNav() {
     const ready = list.filter((x) => x.r).length;
     return `<div class="line"><h3>${name}<span>${n} done · ${ready} ready · ${list.length} total</span></h3>
       <div class="bar"><b style="width:${Math.round((n / list.length) * 100)}%"></b></div>
+      ${k === "dsa" ? `<p class="plcard"><a href="/dsa-problems">Problem list</a><span>${probDone()}/${SH_PROBLEMS} solved</span></p>` : ""}
       <ul class="stops">${list.map((x) => {
         const s = solvedIn(x.id);
         const tag = state.done.includes(x.id) ? "done" : x.r ? (s ? `${s}/${exCount[x.id]} solved` : "start") : "";
@@ -1424,6 +1433,71 @@ document.addEventListener("click", (e) => {
   const s = e.target.closest(".solvebtn");
   if (s) { toggleIn(state.solved, s.dataset.ex); markStudy(); commit(); syncSolved(); drawNav(); }
 });
+/* ---------- DSA problem list ---------- */
+const probRows = $$(".prow");
+let probFilter = "all";
+function syncProb() {
+  if (!probRows.length) return;
+  probRows.forEach((li) => {
+    const v = state.prob[li.dataset.p] || { d: 0, n: "" };
+    $("input", li).checked = !!v.d;
+    li.classList.toggle("isdone", !!v.d);
+    const ta = $("textarea", li);
+    if (document.activeElement !== ta && ta.value !== v.n) ta.value = v.n;
+    const has = !!v.n.trim();
+    $(".pnote", li).classList.toggle("has", has);
+    $(".pnote summary", li).textContent = has ? "Your note" : "Add a note";
+    li.hidden = !(probFilter === "all" || (probFilter === "todo" && !v.d) || (probFilter === "done" && v.d) || (probFilter === "notes" && has));
+  });
+  $$(".pgroup").forEach((g) => {
+    const rows = $$(".prow", g);
+    $("[data-pc]", g).textContent = `${rows.filter((x) => x.classList.contains("isdone")).length}/${rows.length}`;
+    g.hidden = rows.every((x) => x.hidden);
+  });
+  $$(".ppart").forEach((p) => { p.hidden = $$(".pgroup", p).every((g) => g.hidden); });
+  const n = probRows.filter((x) => x.classList.contains("isdone")).length;
+  $("#pCount").textContent = n;
+  $("#pBar").style.width = `${(n / probRows.length) * 100}%`;
+  $("#pEmpty").hidden = probRows.some((x) => !x.hidden);
+  $$("#pFilter button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.f === probFilter)));
+}
+function setProb(k, patch) {
+  const old = state.prob[k] || { d: 0, n: "", at: 0 };
+  state.prob[k] = { ...old, ...patch, at: Date.now() };
+  if (!state.prob[k].d && !state.prob[k].n) state.prob[k].n = "";
+  markStudy(); commit();
+}
+if (probRows.length) {
+  const timers = {};
+  const saveNote = (li) => {
+    const k = li.dataset.p, v = $("textarea", li).value.slice(0, 4000);
+    clearTimeout(timers[k]); delete timers[k];
+    if (v === ((state.prob[k] || {}).n || "")) return;
+    setProb(k, { n: v });
+    $(".pnote", li).classList.toggle("has", !!v.trim());
+  };
+  const list = $("#dsa-problems");
+  list.addEventListener("change", (e) => {
+    const li = e.target.closest(".prow");
+    if (!li) return;
+    if (e.target.matches("input[type=checkbox]")) {
+      setProb(li.dataset.p, { d: e.target.checked ? 1 : 0 });
+      const y = li.getBoundingClientRect().top;
+      const keep = probFilter; if (keep === "todo" || keep === "done") probFilter = "all";   /* don't make the row vanish under the finger */
+      syncProb(); probFilter = keep; $$("#pFilter button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.f === keep)));
+      if (keep !== "all") scrollBy(0, li.getBoundingClientRect().top - y);
+      drawNav();
+    } else if (e.target.matches("textarea")) { saveNote(li); }
+  });
+  list.addEventListener("input", (e) => {
+    const li = e.target.closest(".prow");
+    if (li && e.target.matches("textarea")) { clearTimeout(timers[li.dataset.p]); timers[li.dataset.p] = setTimeout(() => saveNote(li), 500); }
+  });
+  list.addEventListener("focusout", (e) => { if (e.target.matches("textarea")) { saveNote(e.target.closest(".prow")); $(".pnote summary", e.target.closest(".prow")).textContent = e.target.value.trim() ? "Your note" : "Add a note"; } });
+  addEventListener("pagehide", () => Object.keys(timers).forEach((k) => saveNote(document.getElementById(k))));
+  $("#pFilter").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { probFilter = b.dataset.f; syncProb(); } });
+}
+
 $$("article.topic").forEach((art) => {
   $$(".ex", art).forEach((ex, i) => {
     const h = $("h4", ex);
@@ -1823,7 +1897,8 @@ function frameDoc(js, token, mods) {
   const user = "window.__shStarted = true;\n(async function (require, exports, module, React, " + H + ") {\n" + js +
     "\n})(require, {}, { exports: {} }, __shR, " + H.split(", ").map((k) => "__shH." + k).join(", ") +
     ").then(function () { __shPost('done'); }, function (e) { __shPost('err', __shErrText(e)); __shPost('done', 'fail'); });";
-  return "<!doctype html><html><head><meta charset='utf-8'></head><body><div id='host'></div>" +
+  return "<!doctype html><html><head><meta charset='utf-8'><style>body{margin:12px;font:15px/1.5 Inter,system-ui,sans-serif;color:" + v("--ink", "#222") +
+    ";background:" + v("--p1", "#fff") + "}button,input,select,textarea{font:inherit}button{padding:4px 12px;margin:2px;cursor:pointer}input,select,textarea{padding:4px 8px;margin:2px}</style></head><body><div id='host'></div>" +
     tag(boot) + mods.map(([n, src]) => tag("__shDef(" + JSON.stringify(n) + ", function (module, exports, require) {\n" + src + "\n});")).join("") +
     tag(HARNESS_SRC + "\nvar __shR = require('react');\nvar __shH = makeHarness({ React: __shR, ReactDOMClient: require('react-dom/client'), document: document, host: document.getElementById('host'), onUncaught: function (e) { __shPost('err', 'Uncaught ' + __shErrText(e)); } });") +
     tag(user) + tag("if (!window.__shStarted) __shPost('done', 'fail');") + "</body></html>";
@@ -2145,7 +2220,15 @@ if (lv) {
 }
 
 /* ---------- start ---------- */
-function applyAll() { applySkin(state.skin); drawNav(); syncDone(); syncSolved(); drawJourney(); }
+function applyAll() { applySkin(state.skin); drawNav(); syncDone(); syncSolved(); syncProb(); drawJourney(); }
+/* another tab (or a page restored by the Back button) may hold older progress: take the newest */
+function adoptNewer(raw) {
+  try { const r = norm(JSON.parse(raw || "null")); if (r.updatedAt > state.updatedAt) { state = r; applyAll(); } } catch (e) {}
+}
+addEventListener("storage", (e) => { if (e.key === SKEY && e.newValue) adoptNewer(e.newValue); });
+const rereadState = () => { try { adoptNewer(localStorage.getItem(SKEY)); } catch (e) {} };
+addEventListener("pageshow", (e) => { if (e.persisted) rereadState(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) rereadState(); });
 applyAll();
 show();
 try { if (sessionStorage.getItem("studyhub.edOpen")) Editor.open(); } catch (e) {}

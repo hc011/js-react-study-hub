@@ -12,6 +12,7 @@ A plain static site; there's no build step on the host. Every file sits at the r
 
 - `index.html`: home. `map.html`: the connection map. `about.html`, `privacy.html`, `contact.html`, `404.html`
 - `<topic-id>.html`: one page per topic
+- `dsa-problems.html`: the DSA problem list (99 questions with links, done ticks, notes and hidden explanations)
 - `app.css`, `app.js`: shared styles and script (curriculum, glossary, editor and runners)
 - `sucrase.js`: the TypeScript/JSX compiler, loaded the first time TS or React code runs
 - `sitemap.xml`, `robots.txt`, `vercel.json` (clean URLs)
